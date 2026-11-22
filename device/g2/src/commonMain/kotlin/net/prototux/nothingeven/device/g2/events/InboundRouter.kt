@@ -3,12 +3,10 @@ package net.prototux.nothingeven.device.g2.events
 import g2.dashboard.DashboardDataPackage
 import g2.dashboard.eDashboardCommandId
 import g2.even_ai.EvenAIDataPackage
-import g2.even_ai.eEvenAIStatus
 import g2.evenhub.EvenHub_Cmd_List
 import g2.evenhub.evenhub_main_msg_ctx
 import g2.g2_setting.G2SettingPackage
 import g2.onboarding.OnboardingDataPackage
-import g2.onboarding.eOnboardingEvent
 import g2.sync_info.Sync_Info_Cmd_list
 import g2.sync_info.sync_info_main_msg_ctx
 import kotlin.time.Clock
@@ -16,7 +14,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.AiTrigger
 import net.prototux.nothingeven.core.device.ForwardedInput
 import net.prototux.nothingeven.core.device.GlassesEvent
 import net.prototux.nothingeven.core.device.GlassesModel
@@ -25,11 +22,13 @@ import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.UnknownFrame
 import net.prototux.nothingeven.core.device.UnknownLog
 import net.prototux.nothingeven.core.link.LinkMode
+import net.prototux.nothingeven.device.g2.input.AiTriggers
+import net.prototux.nothingeven.device.g2.input.ForwardedInputs
+import net.prototux.nothingeven.device.g2.input.WearEvents
 import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
 import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
 import net.prototux.nothingeven.device.g2.ports.G2TextPort
 import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
-import net.prototux.nothingeven.device.g2.protocol.HubMessages
 import net.prototux.nothingeven.device.g2.protocol.Inbound
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
 import net.prototux.nothingeven.device.g2.transport.G2Reply
@@ -69,16 +68,11 @@ class InboundRouter(
                 DeviceInfoReply.parse(inbound.message.payload)?.let { deviceInfo(lens, it) }
                 body.deviceSendInfoToApp?.silentModeSwitch?.let { settings.onSilentModeReport(it != 0) }
             }
-            is OnboardingDataPackage -> body.event?.takeIf { it.event == eOnboardingEvent.GLS_WEAR_STATUS }?.let {
-                // eventParam != 0 meaning "worn" is inferred from the name, unverified on hardware.
-                val on = it.eventParam != 0
+            is OnboardingDataPackage -> WearEvents.decode(body)?.let { on ->
                 status.update { s -> s.copy(wearing = on) }
                 emit(GlassesEvent.Wear(on))
             }
-            is EvenAIDataPackage -> if (body.ctrl?.status == eEvenAIStatus.EVEN_AI_WAKE_UP) {
-                // v1 verified the wake-up ctrl; long press (2.4.1 eEvenAIEvent 5) needs the updated proto.
-                emit(AiTrigger(AiTrigger.Kind.WakeUp))
-            }
+            is EvenAIDataPackage -> AiTriggers.decode(body)?.let { emit(it) }
             is sync_info_main_msg_ctx -> if (body.cmdList == Sync_Info_Cmd_list.OS_NOTIFY_SYNC_INFO) {
                 val foreground = body.dataMsg?.foregroundAppID ?: 0
                 if (foreground != ServiceTable.EVENHUB && text.pageUp) {
@@ -112,7 +106,7 @@ class InboundRouter(
 
     private suspend fun hub(body: evenhub_main_msg_ctx) {
         if (body.Cmd != EvenHub_Cmd_List.OS_NOITY_EVENT_TO_APP_PACKET) return
-        val input = body.DevEvent?.let(HubMessages::input) ?: return
+        val input = body.DevEvent?.let(ForwardedInputs::decode) ?: return
         if (input == ForwardedInput.SystemExit) {
             text.pageClosed()
             setMode(LinkMode.Native)

@@ -78,7 +78,7 @@ object SettingMessages {
         DeviceReceiveInfoFromAPP(deviceReceiveSilentMode = DeviceReceive_Silent_Mode_Setting(silentModeSwitch = on.toInt())),
     )
 
-    /** The 2.4.1 long-press shortcuts (f13, `APP_Send_Shortcut_Setting`); see [ShortcutPlan]. */
+    /** The 2.4.1 long-press shortcuts (f13, `APP_Send_Shortcut_Setting`); see `input/ShortcutPlan`. */
     fun shortcuts(msgId: Int, setting: APP_Send_Shortcut_Setting): ByteArray =
         setting(msgId, DeviceReceiveInfoFromAPP(appSendShortcutSetting = setting))
 

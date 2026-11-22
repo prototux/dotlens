@@ -3,16 +3,12 @@ package net.prototux.nothingeven.device.g2.protocol
 import g2.evenhub.CreateStartUpPageContainer
 import g2.evenhub.EvenHub_Cmd_List
 import g2.evenhub.HeartBeatPacket
-import g2.evenhub.OsEventTypeList
-import g2.evenhub.SendDeviceEvent
 import g2.evenhub.ShutDownContaniner
 import g2.evenhub.TextContainerProperty
 import g2.evenhub.TextContainerUpgrade
 import g2.evenhub.evenhub_main_msg_ctx
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GestureKind
 
-/** EvenHub (SID 224): phone-drawn pages (`G2_BLE_PROTOCOL.md` §5). */
+/** EvenHub (SID 224): phone-drawn pages (`G2_BLE_PROTOCOL.md` §5); input events are in `input/ForwardedInputs`. */
 object HubMessages {
     /** Display size the containers are laid out in (§7; v1 renderer). */
     const val WIDTH = 576
@@ -79,34 +75,6 @@ object HubMessages {
             MagicRandom = msgId,
             ShutDownCmd = ShutDownContaniner(exitMode = exitMode),
         ).encode()
-
-    /** Maps an `e0-01 f1=2` input event to [ForwardedInput] (§6.6); null when it carries no event. */
-    fun input(event: SendDeviceEvent): ForwardedInput? {
-        event.ListEvent?.let { return ForwardedInput.ListSelect(it.ContainerID, it.CurrentSelectItemIndex) }
-        event.TextEvent?.let { text ->
-            val gesture = gestureOf(text.EventType) ?: return ForwardedInput.Other(text.EventType.value)
-            return ForwardedInput.TextEvent(text.ContainerID, gesture)
-        }
-        val sys = event.SysEvent ?: return null
-        return when (sys.EventType) {
-            OsEventTypeList.CLICK_EVENT -> ForwardedInput.Click
-            OsEventTypeList.SCROLL_TOP_EVENT -> ForwardedInput.ScrollTop
-            OsEventTypeList.SCROLL_BOTTOM_EVENT -> ForwardedInput.ScrollBottom
-            OsEventTypeList.DOUBLE_CLICK_EVENT -> ForwardedInput.DoubleClick
-            OsEventTypeList.FOREGROUND_ENTER_EVENT -> ForwardedInput.FgEnter
-            OsEventTypeList.FOREGROUND_EXIT_EVENT -> ForwardedInput.FgExit
-            OsEventTypeList.SYSTEM_EXIT_EVENT -> ForwardedInput.SystemExit
-            else -> ForwardedInput.Other(sys.EventType.value)
-        }
-    }
-
-    private fun gestureOf(type: OsEventTypeList): GestureKind? = when (type) {
-        OsEventTypeList.CLICK_EVENT -> GestureKind.Click
-        OsEventTypeList.SCROLL_TOP_EVENT -> GestureKind.ScrollTop
-        OsEventTypeList.SCROLL_BOTTOM_EVENT -> GestureKind.ScrollBottom
-        OsEventTypeList.DOUBLE_CLICK_EVENT -> GestureKind.DoubleClick
-        else -> null
-    }
 
     /** SDK caps (§7.3). */
     const val MAX_TEXT_CONTAINERS = 8

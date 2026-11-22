@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.nothingeven.device.g2.input
 
 import g2.g2_setting.APP_Send_Shortcut_Setting
 import g2.g2_setting.ShortcutApplicationType
@@ -12,13 +12,13 @@ import net.prototux.nothingeven.core.device.ShortcutConfig
 import net.prototux.nothingeven.core.device.ShortcutPattern
 
 /**
- * A shortcut list as the 2.4.1 firmware takes it: one long-press action for one touchpad and one for the ring
+ * A shortcut matrix as the 2.4.1 firmware takes it: one long-press action for one touchpad and one for the ring
  * (`APP_Send_Shortcut_Setting`). The app strings say so: "You can only customize one of your TouchPads",
- * "Choose a shortcut when outside of features", "Ring: During features". The other patterns are the fixed
- * "Default gestures" (single tap scroll, double tap select/return); tap-then-long-press has no message yet.
+ * "Choose a shortcut when outside of features", "Ring: During features". Every other cell is fixed ([G2Gestures]).
  *
- * The older `APP_Send_Gesture_Control_List` (f10) is not used: its `operationType`/`screenOn` numbering is
- * unknown and 2.4.1 configures long-press through f13.
+ * [ShortcutAction.None] is the firmware default in every cell: SHORTCUT_APP_NONE is what "Reset all long-press
+ * settings" sends ("Long-press settings will return to their default actions"), so a cell left out and a cell set
+ * to None mean the same. An empty matrix resets both long-press shortcuts.
  */
 class ShortcutPlan private constructor(val setting: APP_Send_Shortcut_Setting, val dominantHand: Hand?) {
     companion object {
@@ -28,30 +28,38 @@ class ShortcutPlan private constructor(val setting: APP_Send_Shortcut_Setting, v
          */
         const val RING_WHILE_DISPLAY_OFF = false
 
-        /**
-         * Null when the firmware cannot express [configs]: a pattern other than long-press, both touchpads,
-         * two entries for one source, or entries that disagree on the dominant hand. An empty list resets both
-         * shortcuts to none ("Reset all long-press settings").
-         */
+        /** Null when the firmware cannot express [configs]; [problem] says why. */
         fun of(configs: List<ShortcutConfig>): ShortcutPlan? {
-            if (configs.any { it.pattern != ShortcutPattern.LongPress }) return null
-            val (ring, pads) = configs.partition { it.source == InputSource.Ring }
-            if (ring.size > 1 || pads.size > 1) return null
-            val hands = configs.map { it.dominantHand }.toSet()
-            if (hands.size > 1) return null
-            val pad = pads.singleOrNull()
+            if (problem(configs) != null) return null
+            val longPress = configs.filter { it.pattern == ShortcutPattern.LongPress && it.action != ShortcutAction.None }
+            val pad = longPress.firstOrNull { it.source != InputSource.Ring }
+            val ring = longPress.firstOrNull { it.source == InputSource.Ring }
             val setting = APP_Send_Shortcut_Setting(
                 glasses = Shortcut_Glasses_Setting(
-                    target = pad?.takeIf { it.action != ShortcutAction.None }?.let { target(it.source) }
-                        ?: Shortcut_Glasses_Target.SHORTCUT_GLASSES_NONE,
+                    target = pad?.let { target(it.source) } ?: Shortcut_Glasses_Target.SHORTCUT_GLASSES_NONE,
                     application = applicationType(pad?.action ?: ShortcutAction.None),
                 ),
                 ring = Shortcut_Ring_Setting(
-                    application = applicationType(ring.singleOrNull()?.action ?: ShortcutAction.None),
+                    application = applicationType(ring?.action ?: ShortcutAction.None),
                     displayOffEnable = RING_WHILE_DISPLAY_OFF,
                 ),
             )
-            return ShortcutPlan(setting, hands.singleOrNull())
+            return ShortcutPlan(setting, configs.firstOrNull()?.dominantHand)
+        }
+
+        /** Why the firmware cannot express [configs], or null when it can. */
+        fun problem(configs: List<ShortcutConfig>): String? {
+            val twice = configs.groupBy { it.source to it.pattern }.filterValues { it.size > 1 }.keys.firstOrNull()
+            if (twice != null) return "${twice.first} ${twice.second} is set twice"
+            configs.firstOrNull { !G2Gestures.cell(it.source, it.pattern).accepts(it.action) }?.let {
+                return "${it.source} ${it.pattern} is fixed by the firmware and cannot run ${it.action}"
+            }
+            val pads = configs.filter {
+                it.pattern == ShortcutPattern.LongPress && it.source != InputSource.Ring && it.action != ShortcutAction.None
+            }
+            if (pads.size > 1) return "only one touchpad can have a long-press shortcut"
+            if (configs.map { it.dominantHand }.toSet().size > 1) return "the cells disagree on the dominant hand"
+            return null
         }
 
         private fun target(source: InputSource): Shortcut_Glasses_Target = when (source) {

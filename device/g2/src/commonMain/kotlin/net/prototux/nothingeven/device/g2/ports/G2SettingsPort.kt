@@ -11,10 +11,10 @@ import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.core.device.SettingsPort
 import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.device.g2.input.ShortcutPlan
 import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
 import net.prototux.nothingeven.device.g2.protocol.SettingMessages
-import net.prototux.nothingeven.device.g2.protocol.ShortcutPlan
 import net.prototux.nothingeven.device.g2.transport.G2Request
 import net.prototux.nothingeven.device.g2.transport.G2Transport
 import net.prototux.nothingeven.device.g2.transport.toPortResult
