@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.NavigationBar
@@ -49,7 +50,9 @@ private val HUB_PANE = 400.dp
 fun AppShell(models: ScreenModels, navigator: Navigator) {
     val nav by navigator.state.collectAsState()
     val firstRun by models.firstRun.state.collectAsState()
-    val frame = Modifier.fillMaxSize().backdrop(Themed.tokens.backdrop)
+    // The backdrop runs under the system bars; the content stays clear of them, of a display cutout and of the
+    // keyboard (Android draws edge to edge; on the desktop these insets are zero).
+    val frame = Modifier.fillMaxSize().backdrop(Themed.tokens.backdrop).safeDrawingPadding()
         .onPreviewKeyEvent { it.type == KeyEventType.KeyUp && it.key == Key.Escape && navigator.back() }
     CompositionLocalProvider(LocalNavigator provides navigator) {
         if (firstRun.active) {

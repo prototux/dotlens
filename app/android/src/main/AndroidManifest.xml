@@ -46,13 +46,16 @@
         <provider android:authorities="org.tasks.api" />
     </queries>
 
-    <!-- No Android backup or device transfer of the app's data (data_extraction_rules.xml, I103). -->
+    <!-- No Android backup or device transfer of the app's data (data_extraction_rules.xml, I103). No action bar:
+         the Compose UI draws edge to edge (enforced from targetSdk 35) and pads itself for the system bars and
+         the keyboard, which needs adjustResize to report the keyboard's height. -->
     <application
         android:name=".NothingEvenApplication"
         android:label="NothingEven"
         android:allowBackup="false"
-        android:dataExtractionRules="@xml/data_extraction_rules">
-        <activity android:name=".MainActivity" android:exported="true">
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -26,6 +26,7 @@ fun AppTheme(theme: ThemeId, darkMode: DarkMode, dynamicColor: Boolean, content:
     val fonts = themeFonts()
     val dynamic = if (theme == ThemeId.Material && dynamicColor) dynamicColorScheme(dark) else null
     val spec = remember(theme, dark, fonts, dynamic) { ThemeSpecs.build(theme, dark, fonts, dynamic) }
+    SystemBarIcons(darkBackground = dark)
     CompositionLocalProvider(LocalThemeSpec provides spec) {
         MaterialTheme(colorScheme = spec.colors, typography = spec.typography, shapes = spec.shapes, content = content)
     }

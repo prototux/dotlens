@@ -3,6 +3,7 @@ package net.prototux.nothingeven
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CoroutineScope
@@ -43,6 +44,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Edge to edge is enforced from targetSdk 35 anyway; asking for it makes the bars transparent on Android 12-14
+        // too, so every version looks the same. The shell pads itself (AppShell, safeDrawing).
+        enableEdgeToEdge()
         setContent { NothingEvenApp(graph, navigator) }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
