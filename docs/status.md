@@ -329,6 +329,39 @@ Pending the architect
   Endpoints card's Maps URL; LiveCaptions (Transcribe) vs Conversate's caption pipeline.
 - Which P5 screens to wire first (I65), and a transcript table for Transcribe's history.
 
+## P5 review fixes (2026-11-22)
+
+Four review findings, all confirmed and fixed, each with a test that failed on the old logic and passes now.
+
+- CalDAV line folding (`ICalText.fold`) counted UTF-16 units, so a fold could split a surrogate pair (emoji) and
+  the half-pairs went to the server as `?`; `render()` refolds every line, so any edit damaged other clients'
+  long properties too. It now folds by whole code points (RFC 5545 §3.1). Test: `foldingNeverSplitsASurrogatePair`.
+- Notes voice draft: it was cleared before the write, so a failed save lost it. `fileNote` (new, `NoteFiling.kt`)
+  writes to the user's back-end and, when that refuses or throws (CalDAV offline, SAF grant revoked, none set up),
+  to this device's notes table (`NotesDeps.local`, `LocalNotes(db.notes)` in the graph), logged as "not synced".
+  The draft is cleared only once something stored it; when nothing did, it stays for another Save and the glasses
+  get `offline(true)`. Tests: `aDraftNothingTookIsKeptForAnotherSave`, `aDraftTheBackEndRefusesOrThrowsOnIsKeptInTheLocalNotes`.
+- Transcribe: transcripts go through `NotesFeature.save`, which now uses the same `fileNote` rescue, so a refused
+  transcript lands in the local notes table instead of being dropped. Tests: `aNoteTheBackEndRefusesIsKeptOnThisDevice`,
+  `aTranscriptTheNotesBackEndRefusesIsKeptOnThisDevice`.
+- Android Navigate on the phone's GPS: `LinkService` had no `location` foreground type, so while-in-use fixes
+  stopped once the app left the screen. The manifest declares `location` and FOREGROUND_SERVICE_LOCATION;
+  `MicForeground` became the generic `ForegroundType` (one per type), and `ForegroundPositions` holds the
+  `location` type while a trip collects fixes, logging when Android refuses it (the fixes still flow then).
+  Test: `ForegroundPositionsTest`. Unverified on a device (no emulator, D37): the system's behaviour for a
+  START_STICKY background restart, as for the microphone.
+
+Verified (through heavy.sh): `:core:providers:jvmTest --tests '*ICalTextTest*' --tests '*CalDav*'` 21 passed,
+`:core:features:jvmTest --tests '*notes*' --tests '*transcribe*'` 22 passed, `:platform:android:testDebugUnitTest
+--tests '*Foreground*'` 7 passed, `:app:desktop:compileKotlin`, `:tools:cli:compileKotlin`, `:app:android:assembleDebug`.
+
+Pending the architect
+- The UI does not show rescued notes as "not synced" yet, and nothing retries them on the user's back-end: they
+  are in the local table (visible with `[notes] backend = "local"`). Options: a "not synced" list on the Notes
+  screen with a "send again" action, or an automatic retry queue.
+- `offline(true)` is the only error the notes port has; the glasses' wording for it ("speech service unreachable")
+  does not match a failed save.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
