@@ -136,7 +136,7 @@ class SimApps(private val verbose: Boolean) {
 
     private fun features(db: AppDatabase): Apps {
         val quickList = QuickListFeature(QuickListDeps { LocalTasks(db.quickList) })
-        val notes = NotesFeature(NotesDeps({ LocalNotes(db.notes) }, Talker(1)) { ScriptedStt("Call the plumber on Monday") })
+        val notes = NotesFeature(NotesDeps({ LocalNotes(db.notes) }, Talker(1), stt = { ScriptedStt("Call the plumber on Monday") }))
         val conversate = ConversateFeature(
             ConversateDeps(
                 services = { ConversateServices(stt = ScriptedStt(*CONVERSATION), llm = ConversateLlm(), decision = listOf(laya)) },
