@@ -640,6 +640,30 @@ Pending the architect
 - I107: persist the address type with the pairing (pairing.json format) or scan before reconnecting after a
   Bluetooth restart.
 
+## agentd support (2026-11-22)
+
+The user's even-terminal server is now agentd (same API, port and token, plus liveness, 409 codes, toolUseId,
+`expired`, `pi` sessions); Terminal speaks both (I108), every new field optional. Tests through heavy.sh,
+targeted: :core:providers jvmTest terminal 24 (AgentdClientTest 6 new, MockEngine incl. SSE);
+(the whole module compiled, its other tests not re-run: the shared change is an optional `code` field); :core:features terminal 26 (TerminalAgentdTest 6 new, mapper 3 new); :core:sim terminal 2;
+:ui Terminal 4 (LiveTerminalTest 1 new); `:tools:cli:compileKotlin`, `:app:desktop:compileKotlin`. APK:
+`scripts/build-test-kit.sh --apk` run in a clean worktree of this commit (other work was uncommitted in the
+main tree), copied to dist/ with SHA256SUMS refreshed.
+
+Done
+- Sessions: liveness/drive/canApprove parsed; promptable = hosted, ended (resumed in place) or a terminal with a
+  drive; unknown liveness read-only; plain even-terminal keeps the `/status` 404 rule. The phone's list says
+  where each session runs in plain words.
+- Answers send the event's `toolUseId`. 409 `session_live`: error on the glasses, the prompt kept as an unsent
+  item. 409 `request_not_pending`: query dropped, `/status` refreshed, session leaves AWAIT_USER.
+- `expired` decision and an empty `question_answer` shown as expired (glasses item, phone log).
+- Providers other than the configured agents (`pi`) listed as "pi: title" and driven with their own name.
+
+Not verified
+- Against the running agentd (fixtures follow its description and source, not a live capture), and on the
+  glasses: that leaving AWAIT_USER closes a stale query overlay is inferred (api doc §6).
+- `fork` and an explicit `drive` on `/prompt` are not used.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
