@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.core.sim
 
+import net.prototux.nothingeven.core.link.ReadResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -39,7 +40,7 @@ class RingSimAndScenarioTest {
         val link = world.central().link(ring.addr)
         assertIs<ConnectResult.Connected>(link.connect(quick.copy(notify = setOf(RingGatt.BATTERY_LEVEL))))
 
-        assertEquals("2.2.0.0014", (link.read(RingGatt.DIS_FIRMWARE) as SimRead.Value).bytes.decodeToString())
+        assertEquals("2.2.0.0014", (link.read(RingGatt.DIS_FIRMWARE) as ReadResult.Value).bytes.decodeToString())
         ring.setBattery(42)
         testScheduler.runCurrent()
         val notify = link.history().filterIsInstance<GattEvent.Notify>().single()

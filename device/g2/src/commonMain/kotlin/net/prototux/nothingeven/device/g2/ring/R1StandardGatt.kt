@@ -3,6 +3,7 @@ package net.prototux.nothingeven.device.g2.ring
 import kotlin.uuid.Uuid
 import net.prototux.nothingeven.core.link.CharId
 import net.prototux.nothingeven.core.link.GattLink
+import net.prototux.nothingeven.core.link.readOrNull
 
 /**
  * The R1's standard GATT services (`RING.md` "Phone ↔ ring link"): Battery `2a19` and Device Information
@@ -23,10 +24,11 @@ object R1StandardGatt {
     val DIS_SOFTWARE = CharId(DIS_SERVICE, sig("2a28"))
 }
 
-/**
- * One GATT read: the value, or null when it cannot be read. [GattLink] has no read yet (docs/status.md
- * "P1 interface requests"), so the platform passes one in; [NO_GATT_READ] leaves battery and DIS unknown.
- */
+/** One GATT read: the value, or null when it cannot be read. A seam for tests; [LINK_GATT_READ] in production. */
 typealias GattRead = suspend (link: GattLink, ch: CharId) -> ByteArray?
 
+/** [GattLink.read] on whatever link the platform gave (Android, BlueZ, the sim). */
+val LINK_GATT_READ: GattRead = { link, ch -> link.readOrNull(ch) }
+
+/** Leaves battery and DIS unknown. */
 val NO_GATT_READ: GattRead = { _, _ -> null }

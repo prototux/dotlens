@@ -1,5 +1,7 @@
 package net.prototux.nothingeven.core.sim
 
+import net.prototux.nothingeven.core.sim.audio.SimMic
+
 /**
  * SID `0xE0`, the EvenHub page (`G2_BLE_PROTOCOL.md` §5-§7). Field numbers from `proto/g2/EvenHub.proto`
  * (`evenhub_main_msg_ctx` and the container messages), confirmed by the §5 catalogue.
@@ -26,6 +28,7 @@ internal class HubService(private val fw: G2Firmware) {
             CMD_REBUILD -> layout(req, REBUILD_FIELD, timings.rebuildAck, newPage = false)
             CMD_TEXT -> text(req)
             CMD_IMAGE -> image(req)
+            SimMic.CMD_AUDIO -> fw.mic.handle(req)
             CMD_SHUTDOWN -> {
                 fw.update { it.copy(hub = null) }
                 listOf(fw.ack(req, timings.shutdownAck, CMD_SHUTDOWN + 1))

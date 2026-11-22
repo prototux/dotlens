@@ -6,6 +6,8 @@ import net.prototux.nothingeven.core.device.ForwardedInput
 import net.prototux.nothingeven.core.device.InputSource
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.sim.evenai.EvenAiService
+import net.prototux.nothingeven.core.sim.evenai.EvenAiSim
 
 /**
  * Addresses are locally administered fakes (no real MACs in the repo). Firmware strings follow the
@@ -37,9 +39,14 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
 
     val view: StateFlow<GlassesView> = firmware.view.asStateFlow()
 
+    /** The native Even AI popup (SID 7). */
+    val evenAi = EvenAiSim(world.env, firmware.evenAi)
+
     init {
         world.register(left)
         world.register(right)
+        firmware.evenAi.push = { right.push(G2Svc.notify(EvenAiService.SID), it) }
+        firmware.mic.attach(left, right)
     }
 
     fun lens(lens: Lens): G2LensSim = if (lens == Lens.Left) left else right

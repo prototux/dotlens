@@ -54,10 +54,11 @@ class G2LinkConfigTest {
     }
 
     @Test
-    fun reviveListsDifferOnlyByTheRelayout() {
+    fun hubReviveAddsTheRelayoutThenTheMicrophone() {
         val native = G2LinkConfig.policy.reviveSteps.getValue(LinkMode.Native)
         val hub = G2LinkConfig.policy.reviveSteps.getValue(LinkMode.Hub)
-        assertEquals(native + G2Steps.HUB_RELAYOUT, hub)
+        // The mic dies with the page, so it is re-armed after the relayout.
+        assertEquals(native + G2Steps.HUB_RELAYOUT + G2Steps.MIC, hub)
         assertEquals(G2Steps.AUTH, native.first())
         assertEquals(G2Steps.INIT, G2LinkConfig.policy.initSteps)
     }

@@ -1,6 +1,8 @@
 package net.prototux.nothingeven.core.device.audio
 
 import kotlinx.coroutines.flow.Flow
+import net.prototux.nothingeven.core.device.Port
+import net.prototux.nothingeven.core.device.PortKey
 
 /** A microphone: the glasses' (decoded LC3) or the phone's/desktop's. */
 interface AudioIn {
@@ -24,4 +26,18 @@ interface AudioOut {
 
     /** Silences the current playback at once; queued audio is dropped. Safe from any thread. */
     fun stop()
+}
+
+/**
+ * The glasses' microphone, found like any port (`driver.port(MicPort)`); absent when the glasses have none or the
+ * build has no decoder for it.
+ */
+interface MicPort : Port {
+    /** Switched on by the app (on the G2: EvenHub cmd 15, needs one of our pages up). */
+    val hub: AudioIn
+
+    /** Listens while the firmware streams by itself (native Even AI, Conversate); arms nothing. */
+    val native: AudioIn
+
+    companion object Key : PortKey<MicPort>("mic")
 }

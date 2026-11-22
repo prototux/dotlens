@@ -16,6 +16,7 @@ import net.prototux.nothingeven.core.link.Phy
 import net.prototux.nothingeven.core.link.PhyPref
 import net.prototux.nothingeven.core.link.TuneStatus
 import net.prototux.nothingeven.core.link.WriteMode
+import net.prototux.nothingeven.core.link.ReadResult
 import net.prototux.nothingeven.core.link.WriteStatus
 import kotlin.time.Duration
 
@@ -73,12 +74,11 @@ class SimGattLink internal constructor(override val addr: BdAddr, private val ce
         Unit
     }
 
-    /** Sim-only GATT read (`GattLink` has no read yet, see docs/status.md "P1 interface requests"). */
-    suspend fun read(ch: CharId): SimRead = env.locked {
-        val c = conn ?: return@locked SimRead.Error(WriteStatus.NotConnected)
-        if (ch !in c.peripheral.characteristics) return@locked SimRead.Error(WriteStatus.UnknownCharacteristic(ch))
-        c.peripheral.onRead(ch)?.let { SimRead.Value(it) }
-            ?: SimRead.Error(WriteStatus.Failed(GATT_READ_NOT_PERMITTED, "not readable"))
+    override suspend fun read(ch: CharId): ReadResult = env.locked {
+        val c = conn ?: return@locked ReadResult.Failed(WriteStatus.NotConnected)
+        if (ch !in c.peripheral.characteristics) return@locked ReadResult.Failed(WriteStatus.UnknownCharacteristic(ch))
+        c.peripheral.onRead(ch)?.let { ReadResult.Value(it) }
+            ?: ReadResult.Failed(WriteStatus.Failed(GATT_READ_NOT_PERMITTED, "not readable"))
     }
 
     internal fun emit(event: GattEvent) {
@@ -138,11 +138,4 @@ class SimGattLink internal constructor(override val addr: BdAddr, private val ce
         /** ATT error 0x02 Read Not Permitted. */
         const val GATT_READ_NOT_PERMITTED = 0x02
     }
-}
-
-/** Result of [SimGattLink.read]. */
-sealed interface SimRead {
-    class Value(val bytes: ByteArray) : SimRead
-
-    data class Error(val status: WriteStatus) : SimRead
 }

@@ -40,7 +40,7 @@ import net.prototux.nothingeven.device.g2.protocol.R1Gatt
 
 class R1DriverConfig(
     /** Battery and Device Information reads; see [GattRead]. */
-    val read: GattRead = NO_GATT_READ,
+    val read: GattRead = LINK_GATT_READ,
     val log: (String) -> Unit = {},
     /** Tells a connect window that ran out from a quick failure; tests pass their virtual time. */
     val timeSource: TimeSource = TimeSource.Monotonic,

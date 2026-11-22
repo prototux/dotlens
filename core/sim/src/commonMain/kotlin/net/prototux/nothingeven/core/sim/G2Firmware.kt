@@ -4,6 +4,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.sim.audio.SimMic
+import net.prototux.nothingeven.core.sim.evenai.EvenAiService
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.CharId
 import kotlin.time.Duration
@@ -40,6 +42,8 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     private val dashboard = DashboardService(this)
     private val notification = NotificationService(this)
     private val menu = MenuService(this)
+    val evenAi = EvenAiService(this, env)
+    val mic = SimMic(env, view, timings.nativeAck)
 
     fun handle(lens: Lens, peer: BdAddr, msg: AaMessage): List<Reply> {
         val fields = PbReader.read(msg.payload) ?: return drop(peer, msg.service, DropReason.Malformed)
@@ -63,6 +67,7 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
             G2Svc.DASHBOARD -> dashboard.handle(req)
             G2Svc.NOTIFICATION -> notification.handle(req)
             G2Svc.MENU -> menu.handle(req)
+            EvenAiService.SID -> evenAi.handle(req)
             else -> unmodelled(req)
         }
     }
@@ -113,7 +118,10 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
      */
     fun linkLost(lens: Lens) {
         update { v -> v.copy(authenticated = v.authenticated - lens, hub = if (lens == Lens.Right) null else v.hub) }
-        if (lens == Lens.Right) hubWatchdog?.cancel()
+        if (lens == Lens.Right) {
+            hubWatchdog?.cancel()
+            evenAi.linkLost()
+        }
     }
 
     /** No `e0-20` traffic for [SimTimings.hubSessionTimeout] ends the page (see there for the source). */

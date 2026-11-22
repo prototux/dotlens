@@ -6,7 +6,7 @@ import kotlin.uuid.Uuid
 
 /**
  * The G2 lens GATT table as the sim exposes it: the driver's own UUIDs (`ble-uuids.md`, `G2_BLE_PROTOCOL.md`
- * §1.3), so a sim lens and the driver cannot drift. Both lenses expose all four; whether the left lens has
+ * §1.3), so a sim lens and the driver cannot drift. Both lenses expose all five; whether the left lens has
  * the file service is unverified on hardware.
  */
 object G2Gatt {
@@ -25,7 +25,10 @@ object G2Gatt {
     /** §1.3 handle 0x0884, file-push acks; UUID `…7402` is v1's reading (unverified on hardware). */
     val FILE_NOTIFY: CharId = DriverGatt.FILE_NOTIFY
 
-    val ALL: Set<CharId> = setOf(WRITE, NOTIFY, FILE_WRITE, FILE_NOTIFY)
+    /** v1 `docs/AUDIO.md`: notify, the microphone's raw LC3 packets, on both lenses. */
+    val AUDIO_NOTIFY: CharId = DriverGatt.AUDIO_NOTIFY
+
+    val ALL: Set<CharId> = setOf(WRITE, NOTIFY, FILE_WRITE, FILE_NOTIFY, AUDIO_NOTIFY)
 }
 
 /** AA service ids (header bytes 6-7): SID in the high byte, `0x20` request / `0x00` reply / `0x01` notify. */

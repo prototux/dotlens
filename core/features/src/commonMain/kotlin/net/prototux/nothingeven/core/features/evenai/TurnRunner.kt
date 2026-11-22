@@ -14,6 +14,9 @@ import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.SettingsPort
 import net.prototux.nothingeven.core.device.TurnId
 import net.prototux.nothingeven.core.device.TurnRef
+import net.prototux.nothingeven.core.device.audio.AudioIn
+import net.prototux.nothingeven.core.device.audio.FallbackAudioIn
+import net.prototux.nothingeven.core.device.audio.MicPort
 import net.prototux.nothingeven.core.device.audio.AudioOut
 import net.prototux.nothingeven.core.device.audio.Pcm16k
 import net.prototux.nothingeven.core.device.audio.PcmChunk
@@ -107,7 +110,7 @@ internal class TurnRunner(
             var asked = false
             val events = when (input) {
                 is TurnInput.Typed -> backend.ask(input.question, tools)
-                is TurnInput.Voice -> deps.audioIn?.let { backend.session(input.trigger, it.capture().until(speechEnd), tools) }
+                is TurnInput.Voice -> microphone()?.let { backend.session(input.trigger, it.capture().until(speechEnd), tools) }
             }
             if (events == null) failure = AssistantEvent.Failed(AssistantFailure.Audio, "no microphone")
             events?.collect { e ->
@@ -181,6 +184,17 @@ internal class TurnRunner(
         } catch (e: Exception) {
             ctx.log("even_ai: speaking the answer failed: $e")
         }
+    }
+
+    /**
+     * The glasses' microphone (native Even AI streams without being armed), else the phone's or desktop's
+     * ([EvenAiDeps.audioIn]); with both, the phone takes over when the glasses send nothing (v1).
+     */
+    private fun microphone(): AudioIn? {
+        val glasses = ctx.port(MicPort)?.native
+        val phone = deps.audioIn
+        if (glasses == null || phone == null) return glasses ?: phone
+        return FallbackAudioIn(glasses, phone) { ctx.log("even_ai: $it; using the ${phone.name} microphone") }
     }
 
     private fun backendFor(choice: BackendChoice): AssistantBackend? = when (choice) {

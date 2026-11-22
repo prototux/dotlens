@@ -85,7 +85,7 @@ class R1DriverOnSimTest {
             override suspend fun save(pairing: Pairing) {}
             override suspend fun clear() {}
         }
-        val config = R1DriverConfig(read = simGattRead, timeSource = testScheduler.timeSource)
+        val config = R1DriverConfig(timeSource = testScheduler.timeSource)
         return Rig(world, ring, central, store, R1Driver(central, pairing, store, config))
     }
 

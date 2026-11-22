@@ -5,6 +5,15 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import net.prototux.nothingeven.core.device.audio.MicPort
+import net.prototux.nothingeven.core.device.audio.Lc3Params
+import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
+import net.prototux.nothingeven.core.device.audio.Lc3Decoder
+import net.prototux.nothingeven.core.device.TextPort
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -61,6 +70,39 @@ class DriverOnSimTest {
         backgroundScope.launch { driver.run() }
         withTimeout(STEP) { driver.status.first { s -> Lens.entries.all { s.links[it] == LinkState.Ready } } }
         return Rig(world, glasses, driver, clock)
+    }
+
+    @Test
+    fun theGlassesMicStreamsThroughTheDriverOnceAPageIsUp() = runTest {
+        val world = SimWorld(backgroundScope, testScheduler.timeSource)
+        val glasses = GlassesSim(world)
+        val clock = MonotonicClock(Instant.fromEpochSeconds(1_700_000_000), testScheduler.timeSource)
+        val silent = Lc3DecoderFactory {
+            object : Lc3Decoder {
+                override fun decode(frame: ByteArray?, offset: Int, length: Int) = ShortArray(Lc3Params.FRAME_SAMPLES)
+                override fun close() = Unit
+            }
+        }
+        val config = G2DriverConfig({ Duration.ZERO }, clock, clock, lc3 = silent)
+        val driver = G2Driver(world.central(), pairing(glasses), NO_UNKNOWN_LOG, config)
+        assertTrue(MicPort in driver.caps.value.ports)
+        backgroundScope.launch { driver.run() }
+        withTimeout(STEP) { driver.status.first { s -> Lens.entries.all { s.links[it] == LinkState.Ready } } }
+        assertEquals(PortResult.Ok, assertNotNull(driver.port(TextPort)).show("listening"))
+
+        // The link host routes …6402 to the mic (not the AA reassembler); the second lens's copy is dropped.
+        val chunks = withTimeout(STEP) { assertNotNull(driver.port(MicPort)).hub.capture().take(4).toList() }
+        assertEquals(4, chunks.size)
+        assertTrue(chunks.all { it.samples.size == Lc3Params.FRAME_SAMPLES * 5 /* five frames per packet */ })
+        withTimeout(STEP) { glasses.firmware.mic.on.first { !it } }
+    }
+
+    @Test
+    fun withoutADecoderTheDriverHasNoMicPort() = runTest {
+        val world = SimWorld(backgroundScope, testScheduler.timeSource)
+        val driver = G2Driver(world.central(), pairing(GlassesSim(world)), NO_UNKNOWN_LOG, G2DriverConfig({ Duration.ZERO }))
+        assertNull(driver.port(MicPort))
+        assertFalse(MicPort in driver.caps.value.ports)
     }
 
     @Test

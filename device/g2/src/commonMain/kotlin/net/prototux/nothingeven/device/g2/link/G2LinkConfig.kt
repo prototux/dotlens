@@ -80,7 +80,8 @@ object G2LinkConfig {
     val SYNC_PERIOD = 15.seconds
     val SYNC_STAGGER = 2.seconds
 
-    val connect = ConnectOpts(notify = setOf(G2Gatt.MAIN_NOTIFY, G2Gatt.FILE_NOTIFY))
+    // The microphone stream (…6402) is subscribed on both lenses: v1 found the same packets on each (docs/AUDIO.md).
+    val connect = ConnectOpts(notify = setOf(G2Gatt.MAIN_NOTIFY, G2Gatt.FILE_NOTIFY, G2Gatt.AUDIO_NOTIFY))
 
     val policy = LinkPolicy(
         connect = connect,

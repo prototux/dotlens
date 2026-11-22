@@ -21,6 +21,9 @@ object G2Steps {
     val MENU = ReviveStep("menu")
     val HUB_RELAYOUT = ReviveStep("hub_relayout")
 
+    /** Re-arms the microphone if something listens: it dies with the page, so it runs after [HUB_RELAYOUT]. */
+    val MIC = ReviveStep("mic")
+
     /**
      * Prelude for a freshly reset G2 (D12), in the official order (`G2_BLE_PROTOCOL.md` §4) restricted to the
      * steps this driver can build, plus v1's onboarding FINISH and sync-info request. Not sent: the app
@@ -39,6 +42,6 @@ object G2Steps {
 
     val REVIVE: Map<LinkMode, List<ReviveStep>> = mapOf(
         LinkMode.Native to REVIVE_NATIVE,
-        LinkMode.Hub to REVIVE_NATIVE + HUB_RELAYOUT,
+        LinkMode.Hub to REVIVE_NATIVE + HUB_RELAYOUT + MIC,
     )
 }

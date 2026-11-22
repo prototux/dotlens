@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.device.Capabilities
 import net.prototux.nothingeven.core.device.DashboardPort
+import net.prototux.nothingeven.core.device.EvenAiPort
 import net.prototux.nothingeven.core.device.MenuPort
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.GlassesEvent
@@ -38,6 +39,7 @@ import net.prototux.nothingeven.core.link.LinkEngine
 import net.prototux.nothingeven.core.link.LinkMetric
 import net.prototux.nothingeven.core.link.LinkMode
 import net.prototux.nothingeven.core.link.MonotonicClock
+import net.prototux.nothingeven.device.g2.evenai.G2EvenAiPort
 import net.prototux.nothingeven.device.g2.events.InboundRouter
 import net.prototux.nothingeven.device.g2.link.G2LinkConfig
 import net.prototux.nothingeven.device.g2.link.G2Steps
@@ -50,6 +52,11 @@ import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
 import net.prototux.nothingeven.device.g2.ports.G2TextPort
 import net.prototux.nothingeven.device.g2.ring.G2RingPort
 import net.prototux.nothingeven.device.g2.ring.RingRegistrationPort
+import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
+import net.prototux.nothingeven.core.device.audio.MicPort
+import net.prototux.nothingeven.device.g2.audio.G2Mic
+import net.prototux.nothingeven.device.g2.link.StepAction
+import net.prototux.nothingeven.device.g2.link.StepOutcome
 import net.prototux.nothingeven.device.g2.transport.G2Host
 import net.prototux.nothingeven.device.g2.transport.G2Reply
 import net.prototux.nothingeven.device.g2.transport.G2Request
@@ -72,11 +79,13 @@ class G2DriverConfig(
     val sleep: suspend (Duration) -> Unit = { delay(it) },
     /** Every [LinkMetric], called on the link host's actor: must return at once (e.g. `LinkMetricRecorder.sink`). */
     val metrics: (LinkMetric) -> Unit = {},
+    /** Decodes the microphone's LC3; null (no native decoder in this build) leaves the glasses without [MicPort]. */
+    val lc3: Lc3DecoderFactory? = null,
 )
 
 /**
  * [GlassesDriver] for the Even G2: two lenses on one [LinkEngine], right lens primary. Ports so far: text
- * (one EvenHub page), notifications, dashboard, settings, the menu and ring registration; the others return null
+ * (one EvenHub page), notifications, dashboard, settings, the menu, ring registration and Even AI; the others return null
  * and [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
  */
 class G2Driver(
@@ -87,7 +96,7 @@ class G2Driver(
 ) : GlassesDriver {
     override val model: GlassesModel = GlassesModel.G2
 
-    private val capsState = MutableStateFlow(Capabilities(GlassesModel.G2, ports = PORT_KEYS))
+    private val capsState = MutableStateFlow(Capabilities(GlassesModel.G2, ports = if (config.lc3 != null) PORT_KEYS + MicPort else PORT_KEYS))
     override val caps: StateFlow<Capabilities> = capsState.asStateFlow()
 
     private val statusState = MutableStateFlow(GlassesStatus())
@@ -114,14 +123,18 @@ class G2Driver(
     private val dashboardPort = G2DashboardPort(transport, config.wallClock, config.utcOffset, config.portTimeout, config.log)
     private val menuPort = G2MenuPort(transport, config.portTimeout)
     private val textPort = G2TextPort(transport, config.portTimeout) { mode -> host?.setMode(mode) }
+    private val evenAiPort = G2EvenAiPort(transport, config.portTimeout, config.engineClock::now, config.sleep, config.log)
 
-    private val ports: Map<PortKey<*>, Port> = mapOf(
+    private val mic = config.lc3?.let { G2Mic(transport, it, config.portTimeout, config.log) }
+
+    private val ports: Map<PortKey<*>, Port> = listOfNotNull(mic?.let { MicPort to it }).toMap() + mapOf(
         TextPort to textPort,
         NotificationPort to notificationPort,
         DashboardPort to dashboardPort,
         SettingsPort to settingsPort,
         MenuPort to menuPort,
         RingRegistrationPort to ringPort,
+        EvenAiPort to evenAiPort,
     )
 
     private val init = InitSequence(transport, config.wallClock, config.utcOffset) { ring }
@@ -134,6 +147,7 @@ class G2Driver(
             G2Steps.HUB_RELAYOUT to textPort.reviveLayout,
             // Replaces the init sequence's ring step: a ring registered at run time is re-sent too.
             G2Steps.RING_REGISTER to ringPort.reviveRegistration,
+            G2Steps.MIC to (mic?.reviveMic ?: NO_MIC),
         ),
         config.log,
     )
@@ -149,6 +163,7 @@ class G2Driver(
         wallClock = config.wallClock,
         monotonic = config.engineClock,
         log = config.log,
+        evenAi = evenAiPort::onInbound,
     )
 
     /** Returns at once when no G2 is paired: pairing a freshly reset G2 is the onboarding flow's job (D12). */
@@ -162,16 +177,18 @@ class G2Driver(
         }
         ring = p.ring
         val engine = LinkEngine(G2LinkConfig.policy, G2LinkConfig.heartbeat, G2LinkConfig.probe)
-        val delegate = G2HostDelegate(statusState, router, steps, textPort, init::timeSyncProbe, config.log, config.metrics)
+        val delegate = G2HostDelegate(statusState, router, steps, textPort, init::timeSyncProbe, config.log, config.metrics) { mic?.feed(it) }
         val h = G2Host(central, config.engineClock, engine, delegate, config.sleep)
         host = h
         try {
             coroutineScope {
                 val glassesRequests = launch { dashboardPort.serveGlassesRequests() }
+                val evenAi = launch { evenAiPort.run() }
                 try {
                     h.run(mapOf(Lens.Left to left, Lens.Right to right))
                 } finally {
                     glassesRequests.cancel()
+                    evenAi.cancel()
                 }
             }
         } finally {
@@ -186,7 +203,10 @@ class G2Driver(
     override suspend fun openSurface(spec: SurfaceSpec): OpenResult = OpenResult.Failed(PortResult.Unsupported)
 
     private companion object {
-        val PORT_KEYS: Set<PortKey<*>> = setOf(TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort, RingRegistrationPort)
+        val PORT_KEYS: Set<PortKey<*>> =
+            setOf(TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort, RingRegistrationPort, EvenAiPort)
+
+        val NO_MIC: StepAction = { StepOutcome.Skipped("no microphone decoder in this build") }
 
         /** Events beyond this wait for a slow collector (emit suspends; nothing is dropped). */
         const val EVENT_BUFFER = 64

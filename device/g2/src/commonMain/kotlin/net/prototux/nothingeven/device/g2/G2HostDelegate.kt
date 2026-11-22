@@ -32,8 +32,11 @@ internal class G2HostDelegate(
     private val timeSyncProbe: () -> G2Request,
     private val logger: (String) -> Unit,
     private val metrics: (LinkMetric) -> Unit = {},
+    private val audio: (ByteArray) -> Unit = {},
 ) : G2Host.Delegate {
     override fun log(message: String) = logger(message)
+
+    override fun onAudio(lens: Lens, bytes: ByteArray) = audio(bytes)
 
     override suspend fun onInbound(lens: Lens, inbound: Inbound) = router.route(lens, inbound)
 

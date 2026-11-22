@@ -71,6 +71,9 @@ internal class G2Host(
         fun heartbeat(lens: Lens, kind: HeartbeatKind): G2Request?
         fun probe(lens: Lens, kind: ProbeKind): G2Request?
         fun log(message: String)
+
+        /** One microphone notification (`G2Gatt.AUDIO_NOTIFY`, raw LC3, not AA-framed); must return at once. */
+        fun onAudio(lens: Lens, bytes: ByteArray) {}
     }
 
     private sealed interface Cmd {
@@ -161,6 +164,7 @@ internal class G2Host(
         link.events.collect { event ->
             post(Cmd.Input(LinkInput.Gatt(id, event)))
             if (event !is GattEvent.Notify) return@collect
+            if (event.ch == G2Gatt.AUDIO_NOTIFY) return@collect delegate.onAudio(lens, event.bytes)
             val reassembler = when (event.ch) {
                 G2Gatt.MAIN_NOTIFY -> main
                 G2Gatt.FILE_NOTIFY -> file

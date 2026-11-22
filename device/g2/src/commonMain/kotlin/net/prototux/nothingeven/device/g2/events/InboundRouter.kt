@@ -48,6 +48,8 @@ class InboundRouter(
     private val wallClock: Clock,
     private val monotonic: Clock,
     private val log: (String) -> Unit,
+    /** Every Even AI frame, for the Even AI port: lens, whether it is a notify, the package. */
+    private val evenAi: (Lens, Boolean, EvenAIDataPackage) -> Unit = { _, _, _ -> },
 ) {
     private var lastInput: Pair<ForwardedInput, Instant>? = null
 
@@ -72,7 +74,10 @@ class InboundRouter(
                 status.update { s -> s.copy(wearing = on) }
                 emit(GlassesEvent.Wear(on))
             }
-            is EvenAIDataPackage -> AiTriggers.decode(body)?.let { emit(it) }
+            is EvenAIDataPackage -> {
+                AiTriggers.decode(body)?.let { emit(it) }
+                evenAi(lens, inbound.message.isNotify, body)
+            }
             is sync_info_main_msg_ctx -> if (body.cmdList == Sync_Info_Cmd_list.OS_NOTIFY_SYNC_INFO) {
                 val foreground = body.dataMsg?.foregroundAppID ?: 0
                 if (foreground != ServiceTable.EVENHUB && text.pageUp) {
