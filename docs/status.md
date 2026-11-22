@@ -7,8 +7,8 @@
 
 ## P1: link engine, G2 wire, sim, BlueZ (integrated, 2026-11-22)
 
-Tests (JVM, all green): :core:link 51, :core:device 3, :device:g2 63, :core:sim 14, :platform:desktop 27
-(158 total). `ne sim-demo` (tools/cli) runs the real driver + engine against the sim end to end and exits 0.
+Tests (JVM, all green): :core:link 54, :core:device 3, :device:g2 72, :core:sim 14, :platform:desktop 28
+(171 total, after the review fixes below). `ne sim-demo` (tools/cli) runs the real driver + engine against the sim end to end and exits 0.
 Compiled: every module above, :tools:cli, :app:desktop, :app:android (assembleDebug).
 
 Done
@@ -40,10 +40,22 @@ Unverified on hardware (named constants or KDoc in code)
 - Left lens answering auth and time sync; file names and flag byte of the file service; ring registration
   on 0x80 cmd 6 vs 0x91; onboarding wear event; device-info brightness field.
 - Brightness/head-up as one oneof member per message (2.4.1 schema), and the order switch-then-value.
-- Wire omits zero fields, so msgId 0 and v1's explicit zeros are not on the wire.
+- Wire omits zero fields, so v1's explicit zeros are not on the wire (msgId 0 is never allocated, I17).
+- Native probe = time sync (I19); DEVICE_INFO reply f2 echo (best effort until C1); ring MAC little-endian in
+  RING_CONNECT_INFO (I20); 2 init retries (I15); 5 s late-ack window of the file service (I21).
 - BlueZ: InterfacesAdded signal source, MTU property (bluez >= 5.62), 512 B long writes, fd close.
 - Sim: f1 echo in acks, keepalive ack value, 22 s Hub timeout, one central per lens, 09-01 layout, UUIDs of
   the file service and ring.
+
+## P1 review fixes (2026-11-22)
+
+Eight review findings, all confirmed and fixed with a test that failed before (decisions I15-I21):
+stray frames no longer ack requests; the watchdog counts timed-out requests; recovery disconnects before
+reconnecting (host queue + BlueZ); msgIds skip 0; Error only for MTU, missing characteristics and an init
+that fails every retry; DEVICE_INFO best effort and a time-sync native probe; ring MAC little-endian; the
+notification port waits out late acks instead of blocking until a reconnect. Verified: the tests above,
+`:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `ne sim-demo` (OK). Not covered: real hardware
+(every changed constant is unverified there), the Android GattLink (not written yet).
 
 ## P1 interface requests
 

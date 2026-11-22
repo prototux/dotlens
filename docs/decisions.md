@@ -40,7 +40,7 @@ recommendations (PLAN.md §8) until the phase that needs them.
 | I2 | Heartbeat and probe frames skip the ack gate (wait only for the writer); Content and Init frames wait for the previous ack; a queued probe goes first | A wedged content ack must not starve the watchdog | One gate for all frames |
 | I3 | An acked probe abandons older missing acks as `Failed(WriteStatus.Failed(null, ACK_ABANDONED))` | No interface change; `FrameOutcome.AckLost` is the cleaner option, left to the user | Keeping them outstanding |
 | I4 | No probe for the current mode: bad ticks are reported, never torn down | A teardown without a probe would be a guess | Teardown on bad ticks alone |
-| I5 | Failed init step -> Error (fix 10); failed revive step -> rate-limited recovery; 10 s limit counts from the start of the previous connect cycle | Init failure means wrong device/state; revive failure is transient | Same handling for both |
+| I5 | (Init part replaced by I15.) Failed init step -> Error (fix 10); failed revive step -> rate-limited recovery; 10 s limit counts from the start of the previous connect cycle | Init failure means wrong device/state; revive failure is transient | Same handling for both |
 | I6 | Link loss / Error / Stop end queued frames with `LinkLost` / `Failed(NotConnected)` / `Cancelled`; frames before Ready are queued; during revive only Init frames go out | Callers always get an outcome | Dropping queued frames silently |
 | I7 | Heartbeats on one grid anchored at the first Start (`anchor + offset + k*period`) | Keeps the L->R 2 s stagger when lenses become ready at different times | Per-link timers from Ready |
 | I8 | An input > 2 s past the last deadline is a host stall and extends the probe window (2 s is ours, unverified) | Phone Doze must not fail our own probe | Ignoring stalls |
@@ -50,3 +50,15 @@ recommendations (PLAN.md §8) until the phase that needs them.
 | I12 | SID 48 is `UI_TERMINAL_APP_ID` (2.4.1), so the prelude's `30-20` init is on the terminal service; four 2.4.1 services added to the manifest | 2.4.1 SID enum | Keeping "svc30" |
 | I13 | The sim takes the GATT UUIDs and AA codec from :device:g2 and decodes payloads by hand | UUIDs/framing have no independent truth to check; the payload schema does | A copied UUID table (it had drifted: file chars were under 5450, the driver uses 7450) |
 | I14 | `ne sim-demo` runs in real time, not virtual time | No test library on the CLI classpath; shows real coroutine timing | kotlinx-coroutines-test in main |
+
+## 2026-11-22 P1 review fixes (crew decisions; the user may overrule any)
+
+| # | Decision | Why | Rejected |
+|---|---|---|---|
+| I15 | Replaces I5 for init: a failed init is retried through the rate-limited recovery `LinkPolicy.initRetries` (2) times, then Error. `AdapterUnavailable` recovers rate-limited (cause `ConnectFailed`) instead of Error. Error stays for MTU and missing characteristics | One lost reply or a Bluetooth toggle parked the lens until the driver restarted; nothing sends Start again | Error on the first failure (I5); the host re-sending Start on adapter events |
+| I16 | Watchdog: a frame cancelled while waiting for its ack (a request timeout) counts as outstanding from its issue time until any ack arrives | Every G2 native request times out at 5 s, so 6 bad ticks of 3 s never happened and a dead slot was never probed | A periodic acked liveness request (more traffic) |
+| I17 | G2Host acks the engine only for a matched request (unmatched keys are a host metric); engine ack key = `(sid shl 8) or msgId`, file acks `0x10000 + phase`; msgIds run 1..255, skipping 0 | Unsolicited non-notify frames carry glasses counters in f2 (G2_BLE_PROTOCOL.md §10, §11); proto3 omits a msgId of 0, so its reply could not be matched | Reading an absent f2 as 0 |
+| I18 | Connect, MTU and disconnect run in engine order on one queue per lens; BlueZ `disconnect()` ends the session before calling BlueZ | A recovery emits Disconnect and Reconnect together; bluetoothd signals Connected=false after the Disconnect reply | The engine waiting for a DisconnectDone input (interface change) |
+| I19 | DEVICE_INFO init/revive step is best effort; the native probe is a time sync (`80-20` 0x80) | §10 reads the basic-info reply's f2 as a glasses counter; the time sync is acked on `80-00` (§4) | Matching device info by service and command |
+| I20 | RING_CONNECT_INFO carries the ring MAC little-endian; v1's display-order vector is kept as decode-only (I11 rule) | Every captured ring MAC from the glasses is little-endian (PROTOCOL_NOTES.md §0x91-00, §4 step 11) | v1's display order |
+| I21 | Notification port: after a timed-out file phase the next transfer starts 5 s (`LATE_ACK_WINDOW`) after the timeout; a revive ends the wait | Blocking until a reconnect stopped notifications for good on a stable link | Rejecting until a revive (old); transfer tags (the file protocol has no id) |
