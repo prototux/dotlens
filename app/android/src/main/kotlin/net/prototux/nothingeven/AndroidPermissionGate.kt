@@ -1,7 +1,9 @@
 package net.prototux.nothingeven
 
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,11 +40,10 @@ internal class AndroidPermissionGate(private val app: Context) : PermissionGate 
 
     override suspend fun request(id: String): Outcome {
         if (id == PermissionTexts.NOTIFICATION_ACCESS) {
-            return try {
-                app.startActivity(notificationListenerSettings(listener))
-                Outcome.Ok("Turn on NothingEven in the list, then come back")
-            } catch (e: android.content.ActivityNotFoundException) {
-                Outcome.Failed("This phone has no notification access page")
+            return if (openFirst(notificationListenerSettings(listener))) {
+                Outcome.Ok(NOTIFICATION_ACCESS_HINT)
+            } else {
+                Outcome.Failed("This phone has no notification access page. Open Settings > Notifications > Notification access (the name varies by phone).")
             }
         }
         val show = prompt ?: return Outcome.Failed("Open the app to answer the permission prompt")
@@ -51,6 +52,16 @@ internal class AndroidPermissionGate(private val app: Context) : PermissionGate 
         answer.await()
         refresh()
         return if (granted(app, id)) Outcome.Ok() else Outcome.Failed("Not allowed; you can change it later in the system settings")
+    }
+
+    /** Starts the first of [pages] this phone's settings app has; false when it has none of them. */
+    private fun openFirst(pages: List<Intent>): Boolean = pages.any { page ->
+        try {
+            app.startActivity(page)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
     }
 
     /** The system prompt closed (allowed or not). */
@@ -69,5 +80,10 @@ internal class AndroidPermissionGate(private val app: Context) : PermissionGate 
 
     private companion object {
         val OPTIONAL = listOf(Permission.RECORD_AUDIO, Permission.ACCESS_FINE_LOCATION, Permission.READ_CALENDAR)
+
+        // Android 13+ greys the switch out ("Restricted setting") for an app installed from a file, not by adb
+        // or a store; the user lifts it on the app's own info page.
+        const val NOTIFICATION_ACCESS_HINT = "Turn on NothingEven in the list, then come back. If the switch is " +
+            "greyed out: Settings > Apps > NothingEven > menu (three dots) > Allow restricted settings, then try again."
     }
 }

@@ -41,7 +41,12 @@ adb install -r dist/nothingeven-*-debug.apk         # -r keeps the app's data on
 ```
 
 **Without adb**: copy the APK to the phone (USB file transfer, a cloud folder, e-mail), open it in the Files app
-and allow "Install unknown apps" for that app when Android asks.
+and allow "Install unknown apps" for that app when Android asks. Android 13 and later then greys out the
+Notification access switch ("Restricted setting"): Settings > Apps > NothingEven > menu (three dots) > **Allow
+restricted settings**, then turn Notification access on again. An adb install does not need this.
+
+The app's data is not in Android's backup or in a phone-to-phone transfer (settings, pairing, history, notes):
+on a new phone, install again and use the config export (desktop) or set it up again.
 
 If Android says the package conflicts with an existing one, a build signed with another debug key is
 installed: uninstall it first (`adb uninstall net.prototux.nothingeven`), which deletes its settings and history.

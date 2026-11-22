@@ -60,8 +60,12 @@ fun bluetoothEnabled(context: Context): Boolean =
 fun notificationListenerGranted(context: Context, listener: ComponentName): Boolean =
     context.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(listener)
 
-/** Opens the system page where the user grants notification access to [listener] (its own page, API 30+). */
-fun notificationListenerSettings(listener: ComponentName): Intent =
+/**
+ * The system pages where the user grants notification access to [listener], to try in order: its own page
+ * (API 30+), then the list of all apps, for phones whose settings app lacks the first.
+ */
+fun notificationListenerSettings(listener: ComponentName): List<Intent> = listOf(
     Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString()),
+    Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
+).map { it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
