@@ -37,6 +37,7 @@ data class AppConfig(
     val notifications: NotificationsConfig = NotificationsConfig(),
     @SerialName("even_cloud") val evenCloud: EvenCloudConfig = EvenCloudConfig(),
     val network: NetworkConfig = NetworkConfig(),
+    val providers: ProvidersConfig = ProvidersConfig(),
 ) {
     companion object {
         /** 2: `[ui]`, `[features]`, `[input]`, the provider sections, `[even_ai]`, `[lapin]` (P4). */
@@ -100,12 +101,34 @@ data class EvenAiConfig(
     @SerialName("lapin_fallback") val lapinFallback: String = "pipeline",
     /** Keep sessions in the local database for the glasses' history pages. */
     @SerialName("save_history") val saveHistory: Boolean = true,
+    /** 2.4.1 `EvenAIConfig.autoExitTimeoutS`; 30 s is ours (unverified on hardware). */
+    @SerialName("auto_exit_s") val autoExitS: Int = 30,
+    /** The home screen's local suggestion sources; notifications off by default (their text shows on the glasses). */
+    @SerialName("suggestion_sources") val suggestionSources: List<String> = DEFAULT_SOURCES,
+    /** The web search offered to the model; empty: none. */
+    @SerialName("search_engine_url") val searchEngineUrl: String = "",
+    @SerialName("speak_replies") val speakReplies: Boolean = false,
+    /** Empty: the built-in prompt. */
+    @SerialName("system_prompt") val systemPrompt: String = "",
 ) {
     companion object {
         val BACKENDS = setOf("pipeline", "lapin", "offline")
         val FALLBACKS = setOf("pipeline", "fail")
+        val SOURCES = setOf("calendar", "quick_list", "notes", "notifications", "recent_topics")
+        val DEFAULT_SOURCES = listOf("calendar", "quick_list", "notes", "recent_topics")
     }
 }
+
+/**
+ * What the Providers screen picks and fills (D25) beyond the keys the typed sections hold (`[llm] base_url`,
+ * `[lapin] url`, ...). [selected]: `kind=id`, the implementation used for a kind. [values]: `kind.id.key=value`,
+ * the value as JSON (`0.4`, `true`, `"fr"`, `["a","b"]`) so its type survives. Secrets are never here (SecretStore).
+ */
+@Serializable
+data class ProvidersConfig(
+    val selected: List<String> = emptyList(),
+    val values: List<String> = emptyList(),
+)
 
 /** A lapin assistant server (v1 `LapinCfg`); the device token is the secret [SecretKeys.LAPIN_TOKEN]. */
 @Serializable

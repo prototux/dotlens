@@ -44,6 +44,11 @@ fun AppConfig.problems(): List<String> = buildList {
     optionalUrl(navigation.geocoderUrl, "navigation.geocoder_url")
     oneOf(evenAi.backend, EvenAiConfig.BACKENDS, "even_ai.backend")
     oneOf(evenAi.lapinFallback, EvenAiConfig.FALLBACKS, "even_ai.lapin_fallback")
+    inRange(evenAi.autoExitS, 5..600, "even_ai.auto_exit_s")
+    evenAi.suggestionSources.forEach { oneOf(it, EvenAiConfig.SOURCES, "even_ai.suggestion_sources") }
+    optionalUrl(evenAi.searchEngineUrl, "even_ai.search_engine_url")
+    pairs(providers.selected, "providers.selected", PROVIDER_SELECTED)
+    pairs(providers.values, "providers.values", PROVIDER_VALUE)
     rule(lapin.url.isEmpty() || lapin.url.startsWith("ws://") || lapin.url.startsWith("wss://"), "lapin.url") {
         "'${lapin.url}' is not a ws(s) URL"
     }
@@ -94,6 +99,8 @@ private val WEATHER_PROVIDERS = setOf("open-meteo", "openweathermap", "even")
 private val NEWS_PROVIDERS = setOf("rss", "even")
 private val CALENDAR_PROVIDERS = setOf("ics", "caldav", "device")
 private val SHORTCUT_ENTRY = Regex("""[a-z_]+\.[a-z_]+=[a-z_]+""")
+private val PROVIDER_SELECTED = Regex("""[a-z_]+=[a-z0-9_-]+""")
+private val PROVIDER_VALUE = Regex("""[a-z_]+\.[a-z0-9_-]+\.[a-z0-9_]+=.+""")
 private val APP_NAME_ENTRY = Regex("""[^=\s][^=]*=.*""")
 private val HOST_NAME = Regex("""^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*\.?$""")
 private val IPV6_LITERAL = Regex("""^\[?[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*]?$""")

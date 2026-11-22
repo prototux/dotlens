@@ -4,11 +4,13 @@ import kotlinx.coroutines.CoroutineScope
 import net.prototux.nothingeven.ui.console.ConsoleModel
 import net.prototux.nothingeven.ui.dashboard.DashboardModel
 import net.prototux.nothingeven.ui.devices.DevicesModel
+import net.prototux.nothingeven.ui.evenai.EvenAiModel
 import net.prototux.nothingeven.ui.glasses.GlassesSettingsModel
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.health.HealthModel
 import net.prototux.nothingeven.ui.home.HomeModel
 import net.prototux.nothingeven.ui.notifications.NotificationsModel
+import net.prototux.nothingeven.ui.providers.ProvidersModel
 import net.prototux.nothingeven.ui.settings.SettingsModel
 
 enum class Screen(val title: String) {
@@ -16,8 +18,10 @@ enum class Screen(val title: String) {
     Devices("Devices"),
     Glasses("Glasses"),
     Health("Health"),
+    EvenAi("Even AI"),
     Dashboard("Dashboard"),
     Notifications("Notifications"),
+    Providers("Providers"),
     Settings("Settings"),
     Console("Console"),
 }
@@ -28,8 +32,10 @@ class ScreenModels(graph: AppGraph, scope: CoroutineScope) {
     val devices = DevicesModel(graph, scope)
     val glasses = GlassesSettingsModel(graph, scope)
     val health = HealthModel(graph, scope)
+    val evenAi = EvenAiModel(graph, scope)
     val dashboard = DashboardModel(graph, scope)
     val notifications = NotificationsModel(graph, scope)
+    val providers = ProvidersModel(graph, scope)
     val settings = SettingsModel(graph, scope)
     val console = ConsoleModel(graph, scope)
 }

@@ -56,7 +56,7 @@ class EvenAiDeps(
     val history: HistoryStore = MemoryHistoryStore(),
     val audioIn: AudioIn? = null,
     val audioOut: AudioOut? = null,
-    val services: (Providers) -> AssistantServices = { AssistantServices() },
+    val services: suspend (Providers) -> AssistantServices = { AssistantServices() },
     /** Backends other than the built-in pipeline (lapin from :core:providers, later offline). */
     val backends: Map<BackendChoice, AssistantBackend> = emptyMap(),
     val apps: AppActions = AppActions(),
@@ -103,6 +103,9 @@ class EvenAiFeature(private val deps: EvenAiDeps = EvenAiDeps()) : Feature {
             engine = null
         }
     }
+
+    /** Whether the feature runs on connected glasses, so [ask] shows the answer there. */
+    val running: Boolean get() = engine != null
 
     /**
      * A typed question through the configured backend, shown on the glasses like a spoken one. Ends with one

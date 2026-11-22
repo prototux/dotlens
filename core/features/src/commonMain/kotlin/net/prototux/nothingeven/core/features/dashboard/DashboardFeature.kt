@@ -69,5 +69,8 @@ class DashboardFeature : Feature {
 
     companion object {
         val ID = FeatureId("dashboard")
+
+        /** Quotes beyond this are not pushed (the settings screen warns). */
+        const val MAX_STOCKS = DashboardRefresher.MAX_STOCKS
     }
 }

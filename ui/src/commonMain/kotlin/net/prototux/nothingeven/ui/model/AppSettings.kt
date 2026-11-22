@@ -21,6 +21,8 @@ data class AppSettings(
     val endpoints: Map<EndpointKind, Endpoint> = emptyMap(),
     val dashboard: DashboardSettings = DashboardSettings(),
     val notifications: NotificationSettings = NotificationSettings(),
+    val evenAi: EvenAiSettings = EvenAiSettings(),
+    val providers: ProviderSettings = ProviderSettings(),
 ) {
     fun feature(f: Feature): FeatureSettings = features[f] ?: FeatureSettings()
 
@@ -45,20 +47,23 @@ data class AppSettings(
 
 data class FeatureSettings(val enabled: Boolean = true, val evenCloud: Boolean = false)
 
-/** One per native glasses app plus firmware updates; [evenCloudCapable] marks those Even's cloud can serve. */
-enum class Feature(val label: String, val evenCloudCapable: Boolean) {
-    EvenAi("Even AI", true),
-    Conversate("Conversate", true),
-    Translate("Translate", true),
-    Transcribe("Transcribe", true),
+/**
+ * One per native glasses app plus firmware updates; [evenCloudCapable] marks those Even's cloud can serve, and
+ * [cloudUse] says what such a feature would send there (shown next to its Even-cloud toggle).
+ */
+enum class Feature(val label: String, val evenCloudCapable: Boolean, val cloudUse: String? = null) {
+    EvenAi("Even AI", true, "Your voice and questions go to Even's assistant"),
+    Conversate("Conversate", true, "Conversation audio goes to Even for captions and cues"),
+    Translate("Translate", true, "Speech goes to Even for translation"),
+    Transcribe("Transcribe", true, "Speech goes to Even for transcription"),
     Navigate("Navigate", false),
     Teleprompt("Teleprompt", false),
     QuickList("QuickList", false),
     Notes("Notes", false),
     Terminal("Terminal", false),
-    Dashboard("Dashboard", true),
+    Dashboard("Dashboard", true, "Your location and watch lists go to Even for weather, news and stocks"),
     Notifications("Notifications", false),
-    Firmware("Firmware updates", true),
+    Firmware("Firmware updates", true, "The glasses' and ring's model and versions go to Even for update checks"),
 }
 
 data class NotificationSettings(

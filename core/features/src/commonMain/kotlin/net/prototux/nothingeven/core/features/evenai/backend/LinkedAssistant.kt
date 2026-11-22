@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.first
@@ -55,6 +56,16 @@ class LinkedAssistant(
     /** The last turn ended on a question: the next spoken turn answers it (lapin `session_end.follow_up`). */
     @Volatile
     private var followUp = false
+
+    /** The link's state, for the settings screen's readiness line. */
+    val status: StateFlow<AssistantStatus> get() = backend.status
+
+    /** Drops the link (the server's settings changed); a later turn links again. */
+    fun close() {
+        link?.cancel()
+        link = null
+        linked = null
+    }
 
     override fun session(trigger: AiTrigger, mic: Flow<Pcm16k>, tools: DeviceTools): Flow<AssistantEvent> =
         turn(tools) { backend.session(trigger, mic, followUp.also { followUp = false }) }

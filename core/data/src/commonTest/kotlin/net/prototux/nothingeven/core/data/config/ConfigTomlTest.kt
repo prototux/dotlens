@@ -22,7 +22,14 @@ class ConfigTomlTest {
         input = InputConfig(dominantHand = "left", shortcuts = listOf("ring.long_press=even_ai", "left_touchpad.long_press=menu")),
         llm = EndpointConfig("http://assistant.local:8080/v1", "qwen3"),
         stt = EndpointConfig("https://stt.example.org/v1", "whisper-large-v3"),
-        evenAi = EvenAiConfig(backend = "lapin", lapinFallback = "fail"),
+        evenAi = EvenAiConfig(
+            backend = "lapin", lapinFallback = "fail", autoExitS = 60, suggestionSources = listOf("calendar"),
+            searchEngineUrl = "https://search.example.org/search?q={q}", speakReplies = true, systemPrompt = "Be \"brief\".",
+        ),
+        providers = ProvidersConfig(
+            selected = listOf("translate=libretranslate"),
+            values = listOf("llm.openai.temperature=0.2", "stt.openai.language=\"fr\"", "assistant.lapin.only_tools=[\"g2_brightness\"]"),
+        ),
         lapin = LapinConfig(url = "ws://assistant.local:8765/v1/device", playReplies = true),
         navigation = NavigationConfig(geocoderUrl = "https://nominatim.example.org"),
     ).let { c ->

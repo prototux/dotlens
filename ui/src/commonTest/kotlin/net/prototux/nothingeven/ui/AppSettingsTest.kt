@@ -59,4 +59,9 @@ class AppSettingsTest {
         assertNotNull(EndpointUrl.problem("https://:8080/x"))
         assertNotNull(EndpointUrl.problem("https://host/a b"))
     }
+
+    @Test
+    fun everyEvenCloudToggleSaysWhatTheFeatureWouldSend() {
+        Feature.entries.forEach { f -> assertEquals(f.evenCloudCapable, f.cloudUse != null, f.label) }
+    }
 }

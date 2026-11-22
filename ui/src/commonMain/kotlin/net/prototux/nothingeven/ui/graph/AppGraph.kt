@@ -27,6 +27,8 @@ interface AppGraph {
     val settings: SettingsStore
     val endpoints: EndpointTester
     val diagnostics: Diagnostics
+    val assistant: Assistant
+    val providers: ProviderConfig
 
     /** Apps that can post notifications on this platform (Android: installed apps; desktop: none). */
     val installedApps: StateFlow<List<NotificationApp>>

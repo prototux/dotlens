@@ -8,10 +8,7 @@ import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.SettingsStore
 import net.prototux.nothingeven.ui.model.AppSettings
 
-/**
- * Settings for this run only: the mapping of the screens' settings to the TOML config (:core:data, D5) is
- * the architect's data-model call (decision I24), so nothing is written yet.
- */
+/** Settings for this run only (tests, previews). The apps persist them with [ConfigSettingsStore] (decision D25). */
 class MemorySettingsStore(initial: AppSettings = AppSettings()) : SettingsStore {
     private val current = MutableStateFlow(initial)
     override val settings: StateFlow<AppSettings> = current.asStateFlow()
@@ -21,11 +18,11 @@ class MemorySettingsStore(initial: AppSettings = AppSettings()) : SettingsStore 
         return Outcome.Ok()
     }
 
-    override suspend fun export(): Outcome = Outcome.Unsupported(CONFIG_PENDING)
+    override suspend fun export(): Outcome = Outcome.Unsupported(NOT_SAVED)
 
-    override suspend fun import(): Outcome = Outcome.Unsupported(CONFIG_PENDING)
+    override suspend fun import(): Outcome = Outcome.Unsupported(NOT_SAVED)
 
     private companion object {
-        const val CONFIG_PENDING = "saving the settings to config.toml waits on the settings-to-config mapping"
+        const val NOT_SAVED = "these settings are not saved to a file"
     }
 }

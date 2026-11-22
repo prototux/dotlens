@@ -27,9 +27,11 @@ fun DashboardScreen(model: DashboardModel) {
     ScreenColumn("Dashboard") {
         NoticeBar(ui.actions, model::dismissNotice)
         SectionCard("Widgets") {
-            SupportingText("Shown on the glasses in this order. Providers are your own services (Settings > Endpoints).")
+            SupportingText("Shown on the glasses in this order. Set up each provider's server on the Providers screen.")
             ui.widgets.forEachIndexed { i, w -> WidgetRow(w, first = i == 0, last = i == ui.widgets.lastIndex, model) }
         }
+        WeatherCard(ui.weather, model)
+        StocksCard(ui, model)
         SectionCard("Refresh") {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Every", style = MaterialTheme.typography.bodyLarge)

@@ -32,7 +32,10 @@ fun SettingsScreen(model: SettingsModel) {
         FeaturesCard(ui.settings, model)
         EndpointsCard(ui, model)
         SectionCard("Configuration") {
-            SupportingText("Export or import every setting above. API keys are not part of the export.")
+            SupportingText(
+                "Export writes the whole config.toml (these settings, Providers, Even AI and Dashboard); import " +
+                    "replaces it. API keys stay in the secret store and are never exported.",
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { model.exportConfig() }) { Text("Export") }
                 OutlinedButton(onClick = { model.importConfig() }) { Text("Import") }

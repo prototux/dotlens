@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.updateAndGet
@@ -48,6 +50,7 @@ import net.prototux.nothingeven.ui.graph.DeviceBackend
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.toOutcome
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * [DeviceBackend] over a real driver, on Bluetooth or the simulator; shared by the desktop and Android
@@ -60,6 +63,9 @@ import kotlin.time.Clock
  *
  * Battery levels and the ring's health records go to [health] for as long as this backend lives, across
  * sessions.
+ *
+ * With [memory], a glasses setting the user applies is also kept in the config, so the features apply it again
+ * on every connect (decision D25); the shortcut matrix then goes through the input feature only (I34).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveDevices(
@@ -71,6 +77,7 @@ class LiveDevices(
     private val runSessions: Boolean = true,
     private val clock: Clock = Clock.System,
     override val health: MemoryHealthHistory = MemoryHealthHistory(clock),
+    private val memory: GlassesSettingsMemory? = null,
 ) : DeviceBackend {
 
     private val modeState = MutableStateFlow(initial)
@@ -162,8 +169,33 @@ class LiveDevices(
         return ring.registerWith(s.driver).toOutcome()
     }
 
-    override suspend fun applySetting(change: SettingChange): PortResult =
+    override suspend fun applySetting(change: SettingChange): PortResult {
+        val memory = memory ?: return applyNow(change)
+        if (change is SettingChange.Shortcuts) return applyThroughInput(change, memory)
+        val result = applyNow(change)
+        if (result == PortResult.Ok) {
+            val saved = memory.remember(change)
+            if (saved !is Outcome.Ok) log("settings: ${change::class.simpleName} applied but not kept: $saved")
+        }
+        return result
+    }
+
+    private suspend fun applyNow(change: SettingChange): PortResult =
         session.value?.driver?.port(SettingsPort)?.apply(change) ?: PortResult.NotConnected
+
+    /**
+     * Saves the matrix, which the input feature sends now and on every later connect, and waits for the feature's
+     * result. Saved while disconnected, it is sent on the next connect (the result is still NotConnected).
+     */
+    private suspend fun applyThroughInput(change: SettingChange.Shortcuts, memory: GlassesSettingsMemory): PortResult {
+        val saved = memory.remember(change)
+        if (saved !is Outcome.Ok) return PortResult.Rejected(null, "shortcuts not saved: $saved")
+        val s = session.value ?: return PortResult.NotConnected
+        val input = s.input ?: return applyNow(change)
+        return withTimeoutOrNull(INPUT_CONFIRM) {
+            input.status.first { it.sent == change.shortcuts && it.result != null }.result
+        } ?: PortResult.Rejected(null, "saved; the input feature did not send it within $INPUT_CONFIRM")
+    }
 
     override suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult =
         session.value?.driver?.port(NotificationPort)?.setAllowed(apps) ?: PortResult.NotConnected
@@ -267,5 +299,8 @@ class LiveDevices(
     private companion object {
         const val APP_ID = "net.prototux.nothingeven"
         const val APP_NAME = "NothingEven"
+
+        /** Generous for one settings write and its ack; a timeout still leaves the matrix saved for the next connect. */
+        val INPUT_CONFIRM = 10.seconds
     }
 }

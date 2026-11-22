@@ -172,6 +172,8 @@ class FakeGraph : AppGraph {
     override val settings = FakeSettings()
     override val endpoints = FakeTester()
     override val diagnostics = FakeDiagnostics()
+    override val assistant = FakeAssistant()
+    override val providers = FakeProviderConfig()
     override val installedApps = MutableStateFlow<List<NotificationApp>>(emptyList())
     override var simulator: SimulatorControls? = null
 }

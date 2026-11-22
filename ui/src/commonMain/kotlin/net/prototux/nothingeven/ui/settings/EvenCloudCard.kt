@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.ui.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -34,7 +35,10 @@ internal fun EvenCloudCard(ui: SettingsUi, model: SettingsModel) {
             Feature.entries.filter { it.evenCloudCapable }.forEach { f ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = s.feature(f).evenCloud, onCheckedChange = { model.setFeatureEvenCloud(f, it) })
-                    Text(f.label, style = MaterialTheme.typography.bodyLarge)
+                    Column(Modifier.weight(1f)) {
+                        Text(f.label, style = MaterialTheme.typography.bodyLarge)
+                        f.cloudUse?.let { SupportingText(it) }
+                    }
                 }
             }
         }
@@ -52,7 +56,7 @@ internal fun EvenCloudCard(ui: SettingsUi, model: SettingsModel) {
 
 private const val OFF_EXPLANATION =
     "Your glasses work fully without Even's cloud: AI, transcription, translation, dashboard data and " +
-        "updates come from the servers you set under Endpoints. While this is off, every Even Realities " +
+        "updates come from the servers you set on the Providers screen. While this is off, every Even Realities " +
         "address is blocked inside the app, whatever a feature asks for."
 
 private const val ON_WARNING =

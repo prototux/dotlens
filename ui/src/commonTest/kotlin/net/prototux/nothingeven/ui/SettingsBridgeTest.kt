@@ -7,6 +7,10 @@ import io.ktor.client.engine.mock.respond
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.data.config.AppConfig
+import net.prototux.nothingeven.core.data.config.EndpointConfig
+import net.prototux.nothingeven.core.data.config.NetworkConfig
+import net.prototux.nothingeven.core.data.config.WeatherConfig
 import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
 import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
@@ -21,6 +25,7 @@ import net.prototux.nothingeven.ui.graph.live.SettingsProviders
 import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.id
 import net.prototux.nothingeven.ui.graph.live.netSettings
+import net.prototux.nothingeven.ui.graph.live.withSettings
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.Endpoint
 import net.prototux.nothingeven.ui.model.EndpointKind
@@ -36,9 +41,11 @@ class SettingsBridgeTest {
     private val chat = NotificationApp("org.example.chat", "Chat", enabled = true)
     private val mail = NotificationApp("org.example.mail", "Mail", enabled = false)
 
+    private fun config(s: AppSettings) = AppConfig().withSettings(s)
+
     @Test
     fun notificationsForwardOnlyAllowedAppsWhileBothSwitchesAreOn() = runTest {
-        val settings = MutableStateFlow(AppSettings(notifications = NotificationSettings(enabled = true, apps = listOf(chat, mail))))
+        val settings = MutableStateFlow(config(AppSettings(notifications = NotificationSettings(enabled = true, apps = listOf(chat, mail)))))
         val source = SettingsFeatureConfig(settings)
         val values = source.settings(NotificationsFeature.ID).first()
         assertEquals(SettingValue.Flag(true), values["enabled"])
@@ -53,7 +60,7 @@ class SettingsBridgeTest {
         val dash = AppSettings().dashboard.let { d ->
             d.move(WidgetKind.News, -1).move(WidgetKind.News, -1).update(WidgetKind.Stocks) { it.copy(enabled = false) }.copy(refreshMinutes = 10)
         }
-        val values = SettingsFeatureConfig(MutableStateFlow(AppSettings(dashboard = dash))).settings(DashboardFeature.ID).first()
+        val values = SettingsFeatureConfig(MutableStateFlow(config(AppSettings(dashboard = dash)))).settings(DashboardFeature.ID).first()
         assertEquals(SettingValue.TextList(listOf("news", "calendar", "weather")), values["widgets"])
         assertEquals(SettingValue.Real(600.0), values["refresh_s"])
     }
@@ -67,26 +74,36 @@ class SettingsBridgeTest {
                 EndpointKind.News to Endpoint(EndpointKind.News, "https://feeds.example/rss"),
             ),
         ).withFeature(Feature.Dashboard) { it.copy(evenCloud = true) }
-        assertEquals(emptySet(), s.netSettings().evenCloudFeatures, "the master switch is off")
-        val on = s.withEvenCloud(true).netSettings()
+        assertEquals(emptySet(), config(s).netSettings().evenCloudFeatures, "the master switch is off")
+        val on = config(s.withEvenCloud(true)).copy(network = NetworkConfig(cleartextHosts = listOf("LAN-box"))).netSettings()
         assertEquals(setOf(FeatureId("dashboard")), on.evenCloudFeatures)
-        assertEquals(setOf("assistant.local", "fd00::5"), on.cleartextHosts)
+        assertEquals(setOf("assistant.local", "fd00::5", "lan-box"), on.cleartextHosts)
         assertEquals(FeatureId("even_ai"), Feature.EvenAi.id)
     }
 
     @Test
-    fun providersAreBuiltFromTheEndpointsAndRebuiltOnlyWhenTheyChange() {
+    fun theFeatureIdsOfTheScreensAreTheRunningFeaturesOwn() {
+        assertEquals(DashboardFeature.ID, Feature.Dashboard.id)
+        assertEquals(NotificationsFeature.ID, Feature.Notifications.id)
+    }
+
+    @Test
+    fun providersAreBuiltFromTheConfigAndRebuiltOnlyWhenItChanges() {
         val http = SharedClients(MockFactory())
-        val settings = MutableStateFlow(AppSettings())
+        val config = MutableStateFlow(AppConfig().copy(news = AppConfig().news.copy(feeds = emptyList())))
         val log = mutableListOf<String>()
-        val providers = SettingsProviders(settings, builtinProviders(), http, log::add)
+        val providers = SettingsProviders(config, builtinProviders(), http, log::add)
         assertTrue(providers.all(NewsProvider).isEmpty(), "no feed URL yet")
         assertTrue(log.any { "feeds" in it }, "$log")
+        assertTrue(providers.all(WeatherProvider).isEmpty(), "Open-Meteo needs a location")
 
-        settings.value = AppSettings(endpoints = mapOf(EndpointKind.News to Endpoint(EndpointKind.News, "https://feeds.example/rss")))
+        config.value = config(AppSettings(endpoints = mapOf(EndpointKind.News to Endpoint(EndpointKind.News, "https://feeds.example/rss"))))
+            .copy(weather = WeatherConfig(lat = 45.76, lon = 4.84, city = "Lyon"))
         val news = providers.all(NewsProvider).single()
-        assertSame(news, providers.all(NewsProvider).single(), "unchanged settings reuse the providers")
-        assertTrue(providers.all(WeatherProvider).isEmpty(), "Open-Meteo needs a location the screens do not offer yet")
+        assertSame(news, providers.all(NewsProvider).single(), "an unchanged config reuses the providers")
+        assertEquals(1, providers.all(WeatherProvider).size, "the config's location builds Open-Meteo")
+        config.value = config.value.copy(llm = EndpointConfig("https://llm.example/v1"))
+        assertSame(news, providers.all(NewsProvider).single(), "sections the dashboard does not use change nothing")
         http.close()
     }
 

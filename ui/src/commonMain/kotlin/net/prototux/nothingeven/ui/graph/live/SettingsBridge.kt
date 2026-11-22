@@ -4,54 +4,115 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.features.FeatureConfigSource
 import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
+import net.prototux.nothingeven.core.features.evenai.EvenAiConfigs
+import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
+import net.prototux.nothingeven.core.features.input.InputFeature
 import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
+import net.prototux.nothingeven.core.features.settings.SettingsFeature
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.NetSettings
 import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.WidgetKind
 import net.prototux.nothingeven.core.features.Feature as RunnableFeature
 
 /**
- * The features read the screens' [AppSettings] (decision I24) until :core:data maps them to the TOML config.
- * Only what the screens can set is mapped; every other key keeps its schema default.
+ * The features read config.toml (decision D25) through [config]. Keys the config does not set are left out, so
+ * the schema default applies, or, for the glasses' settings, the glasses keep their own value.
  */
-class SettingsFeatureConfig(private val settings: StateFlow<AppSettings>) : FeatureConfigSource {
+class SettingsFeatureConfig(private val config: StateFlow<AppConfig>) : FeatureConfigSource {
     override fun settings(id: FeatureId): Flow<Map<String, SettingValue>> =
-        settings.map { featureValues(it, id) }.distinctUntilChanged()
+        config.map { featureValues(it, id) }.distinctUntilChanged()
 }
 
-internal fun featureValues(s: AppSettings, id: FeatureId): Map<String, SettingValue> = when (id) {
+internal fun featureValues(c: AppConfig, id: FeatureId): Map<String, SettingValue> = when (id) {
     NotificationsFeature.ID -> mapOf(
-        RunnableFeature.ENABLED to SettingValue.Flag(s.feature(Feature.Notifications).enabled && s.notifications.enabled),
-        "apps" to SettingValue.Pairs(s.notifications.apps.filter { it.enabled }.map { it.appId to it.name }),
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id) && c.notifications.enabled),
+        "apps" to SettingValue.Pairs(c.notifications.allowedApps.map { it to (c.appName(it) ?: it) }),
     )
     DashboardFeature.ID -> mapOf(
-        RunnableFeature.ENABLED to SettingValue.Flag(s.feature(Feature.Dashboard).enabled),
-        "widgets" to SettingValue.TextList(s.dashboard.widgets.filter { it.enabled }.map { it.kind.featureKey }),
-        "refresh_s" to SettingValue.Real(s.dashboard.refreshMinutes * 60.0),
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
+        "widgets" to SettingValue.TextList(c.dashboard.widgets - c.dashboard.disabledWidgets.toSet()),
+        // The feature's ranges (DashboardConfig.schema); the config allows more, which would disable the feature.
+        "refresh_s" to SettingValue.Real(c.dashboard.refreshS.coerceIn(MIN_REFRESH_S, MAX_REFRESH_S).toDouble()),
+        "days_ahead" to SettingValue.Integer(c.calendar.daysAhead.coerceIn(1, MAX_DAYS_AHEAD).toLong()),
+        "clear_on_connect" to SettingValue.Flag(c.dashboard.clearOnConnect),
     )
-    else -> emptyMap()
+    SettingsFeature.ID -> glassesSettingsValues(c) + (RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)))
+    InputFeature.ID -> buildMap {
+        put(RunnableFeature.ENABLED, SettingValue.Flag(c.enabled(id)))
+        c.input.dominantHand?.let { put("dominant_hand", SettingValue.Text(it)) }
+        c.input.shortcuts?.let { cells -> put("shortcuts", SettingValue.Pairs(cells.map { it.substringBefore('=') to it.substringAfter('=') })) }
+    }
+    EvenAiFeature.ID -> buildMap {
+        put(RunnableFeature.ENABLED, SettingValue.Flag(c.enabled(id)))
+        put(EvenAiConfigs.BACKEND, SettingValue.Text(c.evenAi.backend))
+        put(EvenAiConfigs.FALLBACK, SettingValue.Text(c.evenAi.lapinFallback))
+        put(EvenAiConfigs.AUTO_EXIT_S, SettingValue.Integer(c.evenAi.autoExitS.toLong()))
+        put(EvenAiConfigs.SUGGESTION_SOURCES, SettingValue.TextList(c.evenAi.suggestionSources))
+        put(EvenAiConfigs.SPEAK_REPLIES, SettingValue.Flag(c.evenAi.speakReplies))
+        put(EvenAiConfigs.SEARCH_ENGINE_URL, SettingValue.Text(c.evenAi.searchEngineUrl))
+        c.evenAi.systemPrompt.takeIf { it.isNotBlank() }?.let { put(EvenAiConfigs.SYSTEM_PROMPT, SettingValue.Text(it)) }
+    }
+    else -> mapOf(RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)))
 }
 
-/** The dashboard feature's widget key (`DashboardConfig` in :core:features). */
+/**
+ * `[display]` for the settings feature, only with `apply_on_connect`. Automatic brightness is a plain flag in
+ * the config, so it is sent only next to a level or when on: otherwise "never set" would turn it off.
+ */
+private fun glassesSettingsValues(c: AppConfig): Map<String, SettingValue> {
+    val d = c.display
+    if (!d.applyOnConnect) return emptyMap()
+    return buildMap {
+        d.brightness?.let { put("brightness", SettingValue.Integer(it.toLong())) }
+        if (d.brightness != null || d.autoBrightness) put("auto_brightness", SettingValue.Flag(d.autoBrightness))
+        d.headUp?.let { put("head_up", SettingValue.Flag(it)) }
+        d.headUpAngle?.let { put("head_up_angle", SettingValue.Integer(it.toLong())) }
+        d.wearDetection?.let { put("wear_detection", SettingValue.Flag(it)) }
+        d.silentMode?.let { put("silent_mode", SettingValue.Flag(it)) }
+    }
+}
+
+private fun AppConfig.enabled(id: FeatureId): Boolean = id.value !in features.disabled
+
+private fun AppConfig.appName(id: String): String? =
+    notifications.appNames.firstOrNull { it.substringBefore('=') == id }?.substringAfter('=')
+
+private const val MIN_REFRESH_S = 60
+private const val MAX_REFRESH_S = 86_400
+private const val MAX_DAYS_AHEAD = 31
+
+/** The dashboard feature's widget key (`WidgetKind` in :core:features). */
 internal val WidgetKind.featureKey: String get() = name.lowercase()
 
-/** `EvenAi` -> `even_ai`: the id the net policy and the config tables use for a feature. */
-val Feature.id: FeatureId get() = FeatureId(name.replace(Regex("(?<=[a-z])(?=[A-Z])"), "_").lowercase())
+/**
+ * `EvenAi` -> `even_ai`: the id of a feature in the net policy, `[features] disabled` and `[even_cloud] features`.
+ * Every HTTP client opened for a feature carries this id ([FeatureHttp]), so the Even-cloud toggles match.
+ */
+val Feature.id: FeatureId get() = FeatureId(configName())
 
 /**
- * What :core:net enforces: Even's cloud only for features with both switches on, and cleartext only to the
- * hosts of `http://` and `ws://` endpoints the user entered (D9: user-listed hosts).
+ * What :core:net enforces: Even's cloud only for capable features with both switches on, and cleartext only to
+ * `[network] cleartext_hosts` and the hosts of `http://` and `ws://` URLs the user entered (D9: user-listed hosts).
  */
-fun AppSettings.netSettings(): NetSettings = NetSettings(
-    evenCloud = evenCloud,
-    evenCloudFeatures = Feature.entries.filter { mayUseEvenCloud(it) }.mapTo(mutableSetOf()) { it.id },
-    cleartextHosts = endpoints.values.mapNotNullTo(mutableSetOf()) { cleartextHost(it.url) },
+fun AppConfig.netSettings(): NetSettings = NetSettings(
+    evenCloud = evenCloud.enabled,
+    evenCloudFeatures = if (!evenCloud.enabled) {
+        emptySet()
+    } else {
+        Feature.entries.filter { it.evenCloudCapable && it.id.value in evenCloud.features }.mapTo(mutableSetOf()) { it.id }
+    },
+    offline = network.offline,
+    cleartextHosts = network.cleartextHosts.mapTo(mutableSetOf()) { it.lowercase() } + userUrls().mapNotNull(::cleartextHost),
 )
+
+private fun AppConfig.userUrls(): List<String> =
+    listOf(llm.baseUrl, stt.baseUrl, tts.baseUrl, translate.baseUrl, search.baseUrl, lapin.url, weather.baseUrl, stocks.customUrl, navigation.geocoderUrl) +
+        news.feeds + calendar.icsUrls + evenAi.searchEngineUrl + providerUrls()
 
 internal fun cleartextHost(url: String): String? {
     val u = url.trim()

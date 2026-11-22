@@ -24,10 +24,12 @@ import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.console.ConsoleScreen
 import net.prototux.nothingeven.ui.dashboard.DashboardScreen
 import net.prototux.nothingeven.ui.devices.DevicesScreen
+import net.prototux.nothingeven.ui.evenai.EvenAiScreen
 import net.prototux.nothingeven.ui.glasses.GlassesSettingsScreen
 import net.prototux.nothingeven.ui.health.HealthScreen
 import net.prototux.nothingeven.ui.home.HomeScreen
 import net.prototux.nothingeven.ui.notifications.NotificationsScreen
+import net.prototux.nothingeven.ui.providers.ProvidersScreen
 import net.prototux.nothingeven.ui.settings.SettingsScreen
 
 /** Below this width the navigation is a tab row on top, above it a side list (desktop, tablets). */
@@ -75,8 +77,10 @@ private fun Content(screen: Screen, models: ScreenModels, navigate: (Screen) -> 
         Screen.Devices -> DevicesScreen(models.devices)
         Screen.Glasses -> GlassesSettingsScreen(models.glasses)
         Screen.Health -> HealthScreen(models.health)
+        Screen.EvenAi -> EvenAiScreen(models.evenAi)
         Screen.Dashboard -> DashboardScreen(models.dashboard)
         Screen.Notifications -> NotificationsScreen(models.notifications)
+        Screen.Providers -> ProvidersScreen(models.providers)
         Screen.Settings -> SettingsScreen(models.settings)
         Screen.Console -> ConsoleScreen(models.console)
     }

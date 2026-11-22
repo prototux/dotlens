@@ -1,0 +1,166 @@
+package net.prototux.nothingeven.ui.providers
+
+import net.prototux.nothingeven.core.providers.ProviderFactory
+import net.prototux.nothingeven.core.providers.ProviderRegistry
+import net.prototux.nothingeven.core.providers.settings.SchemaResult
+import net.prototux.nothingeven.core.providers.settings.SettingField
+import net.prototux.nothingeven.core.providers.settings.SettingType
+import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.DashboardOwned
+import net.prototux.nothingeven.ui.model.Parsed
+import net.prototux.nothingeven.ui.model.ProviderRef
+import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.nothingeven.ui.model.cleartextWarning
+
+data class FactoryOption(val id: String, val label: String, val evenCloud: Boolean)
+
+data class TestState(val testing: Boolean = false, val result: Outcome? = null)
+
+data class FieldUi(
+    val field: SettingField,
+    /** The draft, else the saved value. For a secret: only what is typed now, never the stored value. */
+    val text: String,
+    /** The schema default, shown greyed while the field is empty. */
+    val placeholder: String?,
+    val secretStored: Boolean,
+    val error: String?,
+    /** The D9 cleartext warning for an `http://` or `ws://` value. */
+    val warning: String?,
+) {
+    val key: String get() = this.field.key
+    val secret: Boolean get() = this.field.type == SettingType.Secret
+}
+
+/** One form per provider kind, generated from the selected implementation's settings schema. */
+data class ProviderFormUi(
+    val kind: String,
+    val label: String,
+    /** Implementations the user may pick; Even-cloud ones only while allowed for the kind's feature. */
+    val options: List<FactoryOption>,
+    val selected: FactoryOption?,
+    /** Set when the Dashboard screen picks the implementation (its widget's provider). */
+    val pickedOnDashboard: Boolean,
+    /** Why nothing is selected (a pick with no implementation built yet), when [selected] is null. */
+    val unavailable: String?,
+    val fields: List<FieldUi>,
+    /** The kind has fields the Dashboard screen sets (location, symbols); they are not repeated here. */
+    val dashboardOwned: Boolean,
+    val edited: Boolean,
+    /** Schema problems of the values as they stand (required field empty, out of range, cross-field rules). */
+    val problems: List<String>,
+    val test: TestState,
+) {
+    val ref: ProviderRef? get() = selected?.let { ProviderRef(kind, it.id) }
+}
+
+/** Drafts are by provider, then field key; a field absent from the draft shows its saved value. */
+internal typealias Drafts = Map<ProviderRef, Map<String, String>>
+
+internal class FormBuilder(private val registry: ProviderRegistry) {
+    fun forms(s: AppSettings, secrets: Set<SecretRef>, drafts: Drafts, tests: Map<ProviderRef, TestState>): List<ProviderFormUi> =
+        registry.factories.map { it.kind.name }.distinct().map { form(it, s, secrets, drafts, tests) }
+
+    fun factory(kind: String, id: String, s: AppSettings): ProviderFactory<*, *>? = available(kind, s).firstOrNull { it.id == id }
+
+    /** The implementation the user picked for [kind], falling back to the first available one. */
+    fun selected(kind: String, s: AppSettings): ProviderFactory<*, *>? {
+        val available = available(kind, s)
+        val widget = ProviderLabels.widget(kind)
+        if (widget != null) {
+            val factoryId = widget.provider(s.dashboard.widget(widget).provider)?.factoryId ?: return null
+            return available.firstOrNull { it.id == factoryId }
+        }
+        return available.firstOrNull { it.id == s.providers.selected[kind] } ?: available.firstOrNull()
+    }
+
+    private fun available(kind: String, s: AppSettings): List<ProviderFactory<*, *>> {
+        val cloudOk = s.mayUseEvenCloud(ProviderLabels.feature(kind))
+        return registry.factories.filter { it.kind.name == kind && (cloudOk || !it.evenCloud) }
+    }
+
+    private fun form(kind: String, s: AppSettings, secrets: Set<SecretRef>, drafts: Drafts, tests: Map<ProviderRef, TestState>): ProviderFormUi {
+        val base = ProviderFormUi(
+            kind = kind,
+            label = ProviderLabels.kind(kind),
+            options = available(kind, s).map { it.option() },
+            selected = null,
+            pickedOnDashboard = ProviderLabels.widget(kind) != null,
+            unavailable = null,
+            fields = emptyList(),
+            dashboardOwned = false,
+            edited = false,
+            problems = emptyList(),
+            test = TestState(),
+        )
+        val factory = selected(kind, s) ?: return base.copy(unavailable = unavailable(kind, s))
+        val ref = ProviderRef(kind, factory.id)
+        val draft = drafts[ref].orEmpty()
+        val owned = DashboardOwned.keys(kind)
+        val fields = factory.schema.fields.filter { it.key !in owned }.map { field(it, ref, s, secrets, draft) }
+        return base.copy(
+            selected = factory.option(),
+            fields = fields,
+            dashboardOwned = factory.schema.fields.any { it.key in owned },
+            edited = draft.isNotEmpty(),
+            problems = problems(factory, ref, s, secrets, draft).orEmpty(),
+            test = tests[ref] ?: TestState(),
+        )
+    }
+
+    private fun ProviderFactory<*, *>.option() = FactoryOption(id, ProviderLabels.factory(id), evenCloud)
+
+    private fun field(f: SettingField, ref: ProviderRef, s: AppSettings, secrets: Set<SecretRef>, draft: Map<String, String>): FieldUi {
+        val secret = f.type == SettingType.Secret
+        val text = draft[f.key] ?: if (secret) "" else s.providers.values(ref)[f.key]?.let(FieldText::show).orEmpty()
+        val error = (FieldText.parse(f, text) as? Parsed.Bad)?.problem
+        val warning = if (secret) null else text.lines().firstNotNullOfOrNull { cleartextWarning(it) }
+        return FieldUi(f, text, f.default?.let(FieldText::show), SecretRef(ref, f.key) in secrets, error, warning)
+    }
+
+    private fun unavailable(kind: String, s: AppSettings): String {
+        val widget = ProviderLabels.widget(kind)
+        if (widget != null) {
+            val choice = widget.provider(s.dashboard.widget(widget).provider)
+            return "${choice?.label ?: "The picked provider"} is not built yet; pick another on the Dashboard screen"
+        }
+        return "No implementation available"
+    }
+
+    /**
+     * Resolves the values as they would be saved, stored or typed secrets counting as present. Null when a
+     * draft does not parse (its field shows the error).
+     */
+    fun problems(
+        factory: ProviderFactory<*, *>, ref: ProviderRef, s: AppSettings, secrets: Set<SecretRef>, draft: Map<String, String>,
+    ): List<String>? {
+        val raw = withDraft(factory, ref, s, draft)?.plus(DashboardOwned.ownedValues(ref.kind, s.dashboard)) ?: return null
+        val present = factory.schema.fields.filter { it.type == SettingType.Secret }
+            .filter { SecretRef(ref, it.key) in secrets || !draft[it.key].isNullOrBlank() }
+            .associate { it.key to SettingValue.Text(SECRET_PLACEHOLDER) }
+        return when (val r = factory.schema.resolve(raw + present)) {
+            is SchemaResult.Valid -> emptyList()
+            is SchemaResult.Invalid -> r.errors.map { it.message }
+        }
+    }
+
+    companion object {
+        private const val SECRET_PLACEHOLDER = "stored"
+
+        /**
+         * The saved non-secret values with [draft] applied (a blank draft removes the key); null when a draft
+         * does not parse. The Dashboard's own fields are not included.
+         */
+        fun withDraft(factory: ProviderFactory<*, *>, ref: ProviderRef, s: AppSettings, draft: Map<String, String>): Map<String, SettingValue>? {
+            val out = s.providers.values(ref).toMutableMap()
+            for (f in factory.schema.fields.filter { it.type != SettingType.Secret && it.key in draft }) {
+                when (val p = FieldText.parse(f, draft.getValue(f.key))) {
+                    is Parsed.Bad -> return null
+                    is Parsed.Ok -> if (p.value == null) out.remove(f.key) else out[f.key] = p.value
+                }
+            }
+            return out
+        }
+    }
+}
