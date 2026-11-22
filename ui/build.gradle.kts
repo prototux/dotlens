@@ -15,7 +15,10 @@ kotlin {
             api(compose.material3)
             implementation(compose.components.resources)
         }
-        commonTest.dependencies { implementation(libs.kotlinx.coroutines.test) }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
+        }
     }
 }
 

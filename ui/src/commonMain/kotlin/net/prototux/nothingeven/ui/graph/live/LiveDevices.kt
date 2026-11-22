@@ -1,0 +1,232 @@
+package net.prototux.nothingeven.ui.graph.live
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.flow.updateAndGet
+import net.prototux.nothingeven.core.device.Capabilities
+import net.prototux.nothingeven.core.device.GlassesModel
+import net.prototux.nothingeven.core.device.GlassesNotification
+import net.prototux.nothingeven.core.device.GlassesSettings
+import net.prototux.nothingeven.core.device.GlassesStatus
+import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.NotificationPort
+import net.prototux.nothingeven.core.device.Pairing
+import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.RingStatus
+import net.prototux.nothingeven.core.device.SettingChange
+import net.prototux.nothingeven.core.device.SettingsPort
+import net.prototux.nothingeven.core.link.Advert
+import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.link.ScanFilter
+import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.graph.DeviceBackend
+import net.prototux.nothingeven.ui.graph.Outcome
+import kotlin.time.Clock
+
+/**
+ * [DeviceBackend] over a real driver, on Bluetooth or the simulator; shared by the desktop and Android
+ * graphs. A [GlassesSession] is one driver run (plus its features) on the current backend's radio; it is
+ * replaced when the mode or the pairing changes (the driver reads the pairing once per run). Settings and
+ * theme never replace it.
+ *
+ * With [runSessions] the sessions run in [scope] (desktop). Without, the owner runs [session] itself
+ * (Android: the foreground service, so the link has its wake lock and outlives the Activity).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class LiveDevices(
+    private val scope: CoroutineScope,
+    private val backends: Map<BackendMode, Backend>,
+    initial: BackendMode,
+    private val newSession: (Backend) -> GlassesSession,
+    private val log: (String) -> Unit,
+    private val runSessions: Boolean = true,
+    private val clock: Clock = Clock.System,
+) : DeviceBackend {
+
+    private val modeState = MutableStateFlow(initial)
+    private val errorState = MutableStateFlow<String?>(null)
+    private val sessionState = MutableStateFlow<GlassesSession?>(null)
+    private val restarts = Mutex()
+    private val notificationIds = MutableStateFlow(0L)
+
+    /** The session's job when [runSessions]; changed only under [restarts]. */
+    private var job: Job? = null
+
+    /** The current session, null while the backend cannot run. */
+    val session: StateFlow<GlassesSession?> = sessionState.asStateFlow()
+
+    override val mode: StateFlow<BackendMode> = modeState.asStateFlow()
+    override val modes: Set<BackendMode> = backends.keys
+    override val backendError: StateFlow<String?> = errorState.asStateFlow()
+
+    override val pairing: StateFlow<Pairing?> =
+        modeState.flatMapLatest { backend(it).pairing.state }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    override val glasses: StateFlow<GlassesStatus> =
+        session.flatMapLatest { it?.driver?.status ?: flowOf(GlassesStatus()) }.stateIn(scope, SharingStarted.Eagerly, GlassesStatus())
+
+    override val capabilities: StateFlow<Capabilities?> =
+        session.flatMapLatest { it?.driver?.caps ?: flowOf(null) }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    override val glassesSettings: StateFlow<GlassesSettings?> =
+        session.flatMapLatest { it?.driver?.port(SettingsPort)?.settings ?: flowOf(null) }
+            .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** Stub: no RingDriver yet (P3), so a paired ring is shown with its link idle. */
+    override val ring: StateFlow<RingStatus?> =
+        pairing.map { p -> p?.ring?.let { RingStatus() } }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    init {
+        scope.launch {
+            backends.values.forEach { b ->
+                try {
+                    b.pairing.restore()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    log("${b.mode}: saved pairing unreadable: ${e.message}")
+                }
+            }
+            restart()
+        }
+    }
+
+    override fun scan(): Flow<Advert> = flow {
+        // A scan runs next to a live session; only discovery is added, nothing is disconnected.
+        emitAll(current().central().scan(ScanFilter()))
+    }
+
+    override suspend fun setMode(mode: BackendMode): Outcome {
+        if (mode !in backends) return Outcome.Unsupported("$mode is not available in this build")
+        modeState.value = mode
+        return restart()
+    }
+
+    override suspend fun pairGlasses(left: BdAddr, right: BdAddr): Outcome {
+        val store = current().pairing
+        val ring = store.load()?.ring
+        store.save(Pairing(GlassesModel.G2, mapOf(Lens.Left to left, Lens.Right to right), ring, clock.now()))
+        return restart()
+    }
+
+    override suspend fun forgetGlasses(): Outcome = editPairing { it.copy(lenses = emptyMap()) }
+
+    override suspend fun pairRing(addr: BdAddr): Outcome {
+        val store = current().pairing
+        store.save((store.load() ?: Pairing(GlassesModel.G2, emptyMap(), null, clock.now())).copy(ring = addr))
+        return restart()
+    }
+
+    override suspend fun forgetRing(): Outcome = editPairing { it.copy(ring = null) }
+
+    override suspend fun applySetting(change: SettingChange): PortResult =
+        session.value?.driver?.port(SettingsPort)?.apply(change) ?: PortResult.NotConnected
+
+    override suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult =
+        session.value?.driver?.port(NotificationPort)?.setAllowed(apps) ?: PortResult.NotConnected
+
+    override suspend fun sendTestNotification(): PortResult {
+        val port = session.value?.driver?.port(NotificationPort) ?: return PortResult.NotConnected
+        return port.notify(
+            GlassesNotification(
+                id = notificationIds.updateAndGet { it + 1 },
+                appId = APP_ID,
+                appName = APP_NAME,
+                title = "Test notification",
+                body = "Sent from NothingEven on the desktop.",
+                postedAt = clock.now(),
+            ),
+        )
+    }
+
+    /** Asks the dashboard feature for a fetch and push now; the result shows on the next dashboard status. */
+    override suspend fun refreshDashboard(): PortResult {
+        val s = session.value ?: return PortResult.NotConnected
+        val dashboard = s.dashboard ?: return PortResult.Unsupported
+        dashboard.refreshNow()
+        return PortResult.Ok
+    }
+
+    /** Stops the running session and waits for the driver to let go of the radio (a clean disconnect). */
+    suspend fun stop() = restarts.withLock {
+        endSession()
+    }
+
+    /** Starts the current backend again after [stop] (resume after sleep). */
+    suspend fun start(): Outcome = restart()
+
+    private fun backend(mode: BackendMode): Backend = backends.getValue(mode)
+
+    private fun current(): Backend = backend(modeState.value)
+
+    /** Removes what [change] drops; the pairing goes once neither lenses nor ring are left. */
+    private suspend fun editPairing(change: (Pairing) -> Pairing): Outcome {
+        val store = current().pairing
+        val old = store.load() ?: return Outcome.Ok("Nothing was paired")
+        val new = change(old)
+        if (new.lenses.isEmpty() && new.ring == null) store.clear() else store.save(new)
+        return restart()
+    }
+
+    private suspend fun restart(): Outcome = restarts.withLock {
+        endSession()
+        val backend = current()
+        val next = try {
+            backend.central()
+            newSession(backend)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val why = e.message ?: e::class.simpleName ?: "backend failed"
+            errorState.value = why
+            log("${backend.mode}: $why")
+            return@withLock Outcome.Failed(why)
+        }
+        errorState.value = null
+        job = if (runSessions) scope.launch { runSession(next, backend.mode) } else null
+        sessionState.value = next
+        Outcome.Ok()
+    }
+
+    private suspend fun endSession() {
+        job?.cancelAndJoin()
+        job = null
+        sessionState.value = null
+    }
+
+    private suspend fun runSession(session: GlassesSession, mode: BackendMode) {
+        try {
+            session.run()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The driver reports link trouble through its states; an exception here is a bug or a dead adapter.
+            val why = "$mode: driver stopped: ${e.message ?: e::class.simpleName}"
+            errorState.value = why
+            log(why)
+        }
+    }
+
+    private companion object {
+        const val APP_ID = "net.prototux.nothingeven"
+        const val APP_NAME = "NothingEven"
+    }
+}
