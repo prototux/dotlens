@@ -36,5 +36,7 @@ class HealthRepository internal constructor(private val db: NeDatabase, private 
         }.asFlow().mapToList(io)
 
     /** Deletes the buckets that start before [before]. */
-    suspend fun prune(before: Instant) = withContext(io) { db.healthSampleQueries.deleteBefore(before.toEpochMilliseconds()) }
+    suspend fun prune(before: Instant) {
+        withContext(io) { db.healthSampleQueries.deleteBefore(before.toEpochMilliseconds()) }
+    }
 }

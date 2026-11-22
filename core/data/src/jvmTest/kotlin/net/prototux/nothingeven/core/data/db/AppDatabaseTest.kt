@@ -57,6 +57,30 @@ class AppDatabaseTest {
     }
 
     @Test
+    fun aTurnIsReplacedAsAWholeAndSessionsAreFoundByText() = runTest {
+        val h = db.history
+        assertEquals(0L, h.lastTurnId())
+        val s1 = h.startSession("pipeline", t0, title = "100% sure?")
+        h.replaceTurn(s1, turnId = 7, t0, listOf(TurnKind.Ask to "weather?", TurnKind.Reply to "Sun"))
+        h.replaceTurn(s1, turnId = 7, t0, listOf(TurnKind.Ask to "weather in Lyon?", TurnKind.Reply to "Rain"))
+        val s2 = h.startSession("pipeline", t0 + 1.hours)
+        h.replaceTurn(s2, turnId = 8, t0 + 1.hours, listOf(TurnKind.Ask to "time?", TurnKind.Prompt to "ServerError"))
+
+        assertEquals(7L, h.lastTurnId() - 1)
+        assertEquals(listOf("weather in Lyon?", "Rain"), h.turnRecords(7).map { it.text })
+        assertEquals(listOf(s1), h.search("lyon", 10).first().map { it.id }, "LIKE ignores ASCII case")
+        assertEquals(listOf(s1), h.search("100%", 10).first().map { it.id })
+        assertEquals(emptyList(), h.search("1000%", 10).first(), "% is a literal, not a wildcard")
+        assertEquals(listOf(s2, s1), h.search("", 10).first().map { it.id })
+        assertEquals(listOf(s2), h.sessionsAfter(s1, 10).map { it.id })
+        assertEquals(2L, h.session(s1)!!.turns)
+        assertNull(h.session(s2 + 1))
+
+        h.deleteTurnRecords(7)
+        assertEquals(0L, h.session(s1)!!.turns)
+    }
+
+    @Test
     fun deletingASessionDeletesItsRecordsAndForeignKeysAreOn() = runTest {
         val h = db.history
         val s = h.startSession("pipeline", t0)

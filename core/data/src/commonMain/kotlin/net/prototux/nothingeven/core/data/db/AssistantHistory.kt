@@ -55,11 +55,13 @@ class AssistantHistory internal constructor(private val db: NeDatabase, private 
         }
     }
 
-    suspend fun finishSession(id: Long, at: Instant) = withContext(io) {
-        db.aiSessionQueries.finish(at.toEpochMilliseconds(), id)
+    suspend fun finishSession(id: Long, at: Instant) {
+        withContext(io) { db.aiSessionQueries.finish(at.toEpochMilliseconds(), id) }
     }
 
-    suspend fun setTitle(id: Long, title: String) = withContext(io) { db.aiSessionQueries.setTitle(title, id) }
+    suspend fun setTitle(id: Long, title: String) {
+        withContext(io) { db.aiSessionQueries.setTitle(title, id) }
+    }
 
     /** Returns the new record's id. Fails with an SQL exception when [sessionId] does not exist. */
     suspend fun addTurn(
@@ -77,13 +79,44 @@ class AssistantHistory internal constructor(private val db: NeDatabase, private 
     }
 
     /** Rewrites a record's text, for a reply that was streamed in parts. */
-    suspend fun setText(turn: Long, text: String) = withContext(io) { db.aiTurnQueries.setText(text, turn) }
+    suspend fun setText(turn: Long, text: String) {
+        withContext(io) { db.aiTurnQueries.setText(text, turn) }
+    }
 
     /** Newest first. */
     fun sessions(limit: Long, beforeId: Long = Long.MAX_VALUE): Flow<List<AiSessionSummary>> =
-        db.aiSessionQueries.summariesBefore(beforeId, limit) { id, backend, title, started, ended, turns, last ->
-            AiSessionSummary(id, backend, title, instant(started), ended?.let(::instant), turns, instant(last))
-        }.asFlow().mapToList(io)
+        db.aiSessionQueries.summariesBefore(beforeId, limit, ::summary).asFlow().mapToList(io)
+
+    /** Up to [limit] sessions after [afterId] (exclusive), newest first. */
+    suspend fun sessionsAfter(afterId: Long, limit: Long): List<AiSessionSummary> = withContext(io) {
+        db.aiSessionQueries.summariesAfter(afterId, limit, ::summary).executeAsList().reversed()
+    }
+
+    suspend fun session(id: Long): AiSessionSummary? = withContext(io) { db.aiSessionQueries.summaryById(id, ::summary).executeAsOneOrNull() }
+
+    /** Newest first: sessions whose title or any record contains [text] (case-insensitive for ASCII, SQLite LIKE). */
+    fun search(text: String, limit: Long): Flow<List<AiSessionSummary>> {
+        val needle = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        return db.aiSessionQueries.summariesMatching(needle, limit, ::summary).asFlow().mapToList(io)
+    }
+
+    /** The highest turn id stored, 0 when there is none. */
+    suspend fun lastTurnId(): Long = withContext(io) { db.aiTurnQueries.lastTurnId().executeAsOne() }
+
+    /** The records of turn [turnId], in order. */
+    suspend fun turnRecords(turnId: Long): List<AiTurn> = withContext(io) { db.aiTurnQueries.byTurn(turnId, ::turn).executeAsList() }
+
+    /** Replaces every record of turn [turnId] with [records], in one transaction. */
+    suspend fun replaceTurn(sessionId: Long, turnId: Long, at: Instant, records: List<Pair<TurnKind, String>>) = withContext(io) {
+        db.aiTurnQueries.transaction {
+            db.aiTurnQueries.deleteByTurn(turnId)
+            for ((kind, text) in records) db.aiTurnQueries.insert(sessionId, turnId, kind.column, text, null, at.toEpochMilliseconds())
+        }
+    }
+
+    suspend fun deleteTurnRecords(turnId: Long) {
+        withContext(io) { db.aiTurnQueries.deleteByTurn(turnId) }
+    }
 
     fun turns(sessionId: Long): Flow<List<AiTurn>> = db.aiTurnQueries.bySession(sessionId, ::turn).asFlow().mapToList(io)
 
@@ -98,10 +131,17 @@ class AssistantHistory internal constructor(private val db: NeDatabase, private 
         }.executeAsList()
     }
 
-    suspend fun deleteTurn(id: Long) = withContext(io) { db.aiTurnQueries.delete(id) }
+    suspend fun deleteTurn(id: Long) {
+        withContext(io) { db.aiTurnQueries.delete(id) }
+    }
 
     /** Deletes the session and its records. */
-    suspend fun deleteSession(id: Long) = withContext(io) { db.aiSessionQueries.delete(id) }
+    suspend fun deleteSession(id: Long) {
+        withContext(io) { db.aiSessionQueries.delete(id) }
+    }
+
+    private fun summary(id: Long, backend: String, title: String, started: Long, ended: Long?, turns: Long, last: Long) =
+        AiSessionSummary(id, backend, title, instant(started), ended?.let(::instant), turns, instant(last))
 
     private fun turn(id: Long, session: Long, turnId: Long, kind: String, text: String, skill: String?, at: Long) =
         AiTurn(id, session, turnId, TurnKind.of(kind), text, skill, instant(at))

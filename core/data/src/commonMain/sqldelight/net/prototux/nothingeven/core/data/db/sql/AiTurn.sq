@@ -35,3 +35,12 @@ SELECT * FROM ai_turn WHERE id > :anchor ORDER BY id ASC LIMIT :limit;
 
 delete:
 DELETE FROM ai_turn WHERE id = ?;
+
+lastTurnId:
+SELECT COALESCE(MAX(turn_id), 0) FROM ai_turn;
+
+byTurn:
+SELECT * FROM ai_turn WHERE turn_id = ? ORDER BY id;
+
+deleteByTurn:
+DELETE FROM ai_turn WHERE turn_id = ?;

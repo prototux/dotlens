@@ -8,7 +8,8 @@ kotlin {
         commonMain.dependencies {
             api(projects.core.net)
             api(projects.core.data)
-            implementation(libs.kotlinx.serialization.json)
+            // api: LlmProvider, AssistantBackend and DeviceTools carry JsonObject.
+            api(libs.kotlinx.serialization.json)
             // ICS TZID and floating times, RSS dates (approved stack, D3).
             implementation(libs.kotlinx.datetime)
         }

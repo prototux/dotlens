@@ -31,11 +31,17 @@ class SuggestionRepository internal constructor(private val db: NeDatabase, priv
     }
 
     /** The user picked suggestion [id] on the glasses. */
-    suspend fun used(id: Long, at: Instant) = withContext(io) { db.suggestionQueries.markUsed(at.toEpochMilliseconds(), id) }
+    suspend fun used(id: Long, at: Instant) {
+        withContext(io) { db.suggestionQueries.markUsed(at.toEpochMilliseconds(), id) }
+    }
 
-    suspend fun setPinned(id: Long, pinned: Boolean) = withContext(io) { db.suggestionQueries.setPinned(if (pinned) 1L else 0L, id) }
+    suspend fun setPinned(id: Long, pinned: Boolean) {
+        withContext(io) { db.suggestionQueries.setPinned(if (pinned) 1L else 0L, id) }
+    }
 
-    suspend fun delete(id: Long) = withContext(io) { db.suggestionQueries.delete(id) }
+    suspend fun delete(id: Long) {
+        withContext(io) { db.suggestionQueries.delete(id) }
+    }
 
     private fun suggestion(id: Long, text: String, pinned: Long, uses: Long, lastUsed: Long?, @Suppress("UNUSED_PARAMETER") created: Long) =
         Suggestion(id, text, pinned != 0L, uses, lastUsed?.let(::instant))

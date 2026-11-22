@@ -1,0 +1,259 @@
+package net.prototux.nothingeven.core.features.evenai
+
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
+import net.prototux.nothingeven.core.device.AiPrompt
+import net.prototux.nothingeven.core.device.AiTrigger
+import net.prototux.nothingeven.core.device.EvenAiPort
+import net.prototux.nothingeven.core.device.NotificationPort
+import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.SettingsPort
+import net.prototux.nothingeven.core.device.TurnId
+import net.prototux.nothingeven.core.device.TurnRef
+import net.prototux.nothingeven.core.device.audio.AudioOut
+import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.nothingeven.core.device.audio.PcmChunk
+import net.prototux.nothingeven.core.features.FeatureContext
+import net.prototux.nothingeven.core.features.evenai.backend.AssistantBackend
+import net.prototux.nothingeven.core.features.evenai.backend.AssistantEvent
+import net.prototux.nothingeven.core.features.evenai.backend.AssistantFailure
+import net.prototux.nothingeven.core.features.evenai.backend.ChatMessage
+import net.prototux.nothingeven.core.features.evenai.backend.PipelineBackend
+import net.prototux.nothingeven.core.features.evenai.backend.PipelineConfig
+import net.prototux.nothingeven.core.features.evenai.backend.PipelineServices
+import net.prototux.nothingeven.core.features.evenai.history.AiTurnRecord
+import net.prototux.nothingeven.core.features.evenai.history.HistoryPager
+import net.prototux.nothingeven.core.features.evenai.suggest.SuggestionKind
+import net.prototux.nothingeven.core.features.evenai.tools.CardHost
+import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
+import net.prototux.nothingeven.core.features.evenai.tools.GlassesTools
+import net.prototux.nothingeven.core.features.evenai.tools.ToolArgs
+import net.prototux.nothingeven.core.features.evenai.tools.ToolContext
+import net.prototux.nothingeven.core.features.evenai.tools.ToolResult
+import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
+import net.prototux.nothingeven.core.providers.tts.audio
+import kotlin.coroutines.cancellation.CancellationException
+
+/** What starts a turn: the wearer's voice, or a typed question (a confirmed suggestion, the phone's test box). */
+internal sealed interface TurnInput {
+    data class Voice(val trigger: AiTrigger) : TurnInput
+    data class Typed(val question: String, val progress: (AskProgress) -> Unit = {}) : TurnInput
+}
+
+/**
+ * One turn on the glasses: runs the backend, shows its question and streamed answer, its cards and device actions,
+ * speaks the answer when asked to, and saves the turn. A failure never leaves the popup on a spinner (v1): it gets
+ * the device's error prompt and a line of text. Returns whether the backend wants to listen again.
+ */
+internal class TurnRunner(
+    private val port: EvenAiPort,
+    private val ctx: FeatureContext,
+    private val deps: EvenAiDeps,
+    private val engine: EngineShared,
+) {
+    private class Outcome(
+        val question: String,
+        val answer: String,
+        val failure: AssistantEvent.Failed?,
+        val followUp: Boolean,
+        val voiced: Boolean,
+        val asked: Boolean,
+    )
+
+    suspend fun run(session: Long, input: TurnInput, speechEnd: Deferred<Unit>): Boolean {
+        val s = engine.settings.value
+        val history = deps.history
+        val turnId = history.newTurn(session, ctx.clock.now())
+        val ask = TurnRef(TurnId(turnId), HistoryPager.questionId(turnId))
+        val answer = TurnRef(TurnId(turnId), HistoryPager.answerId(turnId))
+        val progress: (AskProgress) -> Unit = (input as? TurnInput.Typed)?.progress ?: {}
+        val services = deps.services(ctx.providers)
+        val cards = CardHost(port, answer, engine.cards, EvenAiFeature.CONFIRM_TIMEOUT) { progress(AskProgress.Step(it)) }
+        val tools = observed(tools(services, cards, s), progress)
+        val pipeline = pipeline(session, turnId, services, s)
+        val chosen = backendFor(s.backend) ?: pipeline
+        val turn = Turn(ask, answer, tools, cards, progress, speechEnd, s)
+        var outcome = turn.play(chosen, input)
+        val unreachable = outcome.failure?.failure == AssistantFailure.Unreachable
+        if (unreachable && !outcome.asked && chosen !== pipeline && s.fallback == Fallback.Pipeline) {
+            ctx.log("even_ai: ${s.backend} unreachable (${outcome.failure?.detail}), answering with the pipeline")
+            outcome = turn.play(pipeline, input)
+        }
+        finish(turn, outcome, services)
+        save(session, turnId, outcome)
+        progress(AskProgress.Done(outcome.failure?.let { failureMessage(it) }, onGlasses = true))
+        return outcome.followUp && outcome.failure == null
+    }
+
+    private inner class Turn(
+        val ask: TurnRef,
+        val answer: TurnRef,
+        val tools: DeviceTools,
+        val cards: CardHost,
+        val progress: (AskProgress) -> Unit,
+        val speechEnd: Deferred<Unit>,
+        val s: EvenAiSettings,
+    ) {
+        suspend fun play(backend: AssistantBackend, input: TurnInput): Outcome = coroutineScope {
+            var question = ""
+            val text = StringBuilder()
+            var failure: AssistantEvent.Failed? = null
+            var followUp = false
+            var voiced = false
+            var asked = false
+            val events = when (input) {
+                is TurnInput.Typed -> backend.ask(input.question, tools)
+                is TurnInput.Voice -> deps.audioIn?.let { backend.session(input.trigger, it.capture().until(speechEnd), tools) }
+            }
+            if (events == null) failure = AssistantEvent.Failed(AssistantFailure.Audio, "no microphone")
+            events?.collect { e ->
+                when (e) {
+                    is AssistantEvent.Question -> {
+                        question = e.text
+                        if (port.ask(ask, e.text) == PortResult.Ok) asked = true
+                    }
+                    AssistantEvent.Thinking -> port.thinking()
+                    is AssistantEvent.Answer -> {
+                        text.append(e.chunk)
+                        port.reply(answer, e.chunk, final = false)
+                        progress(AskProgress.Reply(e.chunk))
+                    }
+                    is AssistantEvent.Voice -> if (s.speakReplies) {
+                        voiced = true
+                        deps.audioOut?.let { out -> launch { speak(out) { e.pcm } } }
+                    }
+                    is AssistantEvent.Confirm -> confirm(e)
+                    is AssistantEvent.Failed -> failure = e
+                    is AssistantEvent.Done -> followUp = e.followUp
+                }
+            }
+            Outcome(question, text.toString(), failure, followUp, voiced, asked)
+        }
+
+        /** Without cards (2.3.2) the question goes out as text and the backend hears the answer or times out (v1). */
+        private suspend fun confirm(e: AssistantEvent.Confirm) {
+            val yes = cards.confirm(e.summary)
+            if (yes != null) {
+                e.answer.complete(yes)
+            } else {
+                port.reply(answer, "${e.summary}?", final = true)
+            }
+        }
+    }
+
+    private suspend fun finish(turn: Turn, o: Outcome, services: AssistantServices) {
+        val failure = o.failure
+        if (failure == null) {
+            port.reply(turn.answer, "", final = true)
+            val out = deps.audioOut
+            val tts = services.tts
+            if (turn.s.speakReplies && !o.voiced && o.answer.isNotBlank() && tts != null && out != null) {
+                speak(out) { tts.speak(o.answer).audio { ctx.log("even_ai: text to speech failed: ${it.message}") } }
+            }
+            return
+        }
+        ctx.log("even_ai: turn failed, ${failure.failure}: ${failure.detail}")
+        port.prompt(turn.answer, promptFor(failure.failure))
+        if (failure.failure != AssistantFailure.NothingHeard) port.reply(turn.answer, failureMessage(failure), final = true)
+    }
+
+    private suspend fun save(session: Long, turnId: Long, o: Outcome) {
+        val history = deps.history
+        if (o.question.isBlank()) {
+            history.deleteTurn(turnId)
+            return
+        }
+        val failed = o.failure?.let { promptFor(it.failure) }
+        history.saveTurn(AiTurnRecord(turnId, session, ctx.clock.now(), o.question, o.answer, failed))
+        if (port.abilities.value.history) engine.pager.topic(session)?.let { port.topic(it) }
+    }
+
+    private suspend fun speak(out: AudioOut, pcm: () -> Flow<PcmChunk>) {
+        try {
+            out.play(pcm())
+        } catch (e: CancellationException) {
+            out.stop()
+            throw e
+        } catch (e: Exception) {
+            ctx.log("even_ai: speaking the answer failed: $e")
+        }
+    }
+
+    private fun backendFor(choice: BackendChoice): AssistantBackend? = when (choice) {
+        BackendChoice.Pipeline -> null
+        BackendChoice.Lapin, BackendChoice.Offline -> deps.backends[choice].also {
+            if (it == null) ctx.log("even_ai: no $choice backend in this build, using the pipeline")
+        }
+    }
+
+    private fun pipeline(session: Long, turnId: Long, services: AssistantServices, s: EvenAiSettings) = PipelineBackend(
+        services = { PipelineServices(services.stt, services.llm) },
+        config = { PipelineConfig(systemPrompt = s.systemPrompt, intents = s.voiceIntents) },
+        context = { earlier(session, turnId, s.historyTurns) },
+        localTime = { engine.local.stamp(ctx.clock.now()) },
+    )
+
+    /** The session's earlier turns for the model (v1 `history_turns`). */
+    private suspend fun earlier(session: Long, turnId: Long, turns: Int): List<ChatMessage> =
+        deps.history.turns(session).filter { it.id != turnId && it.failed == null }.takeLast(turns)
+            .flatMap { listOf(ChatMessage.User(it.question), ChatMessage.Assistant(it.answer)) }
+
+    private fun tools(services: AssistantServices, cards: CardHost, s: EvenAiSettings) = GlassesTools(
+        ToolContext(
+            settings = ctx.port(SettingsPort),
+            notifications = ctx.port(NotificationPort),
+            status = { ctx.status.value },
+            apps = deps.apps,
+            cards = cards,
+            calendars = ctx.providers.all(CalendarProvider),
+            search = services.search,
+            // The same switch that keeps notification texts off the home screen keeps them from the model.
+            recentNotifications = if (SuggestionKind.Notifications in s.suggestions) engine::recentNotifications else null,
+            clock = ctx.clock,
+            local = engine.local,
+        ),
+    )
+
+    /** Tool calls become steps of a typed question, for the phone's test box. */
+    private fun observed(inner: DeviceTools, progress: (AskProgress) -> Unit): DeviceTools = object : DeviceTools {
+        override val specs = inner.specs
+
+        override suspend fun call(name: String, args: ToolArgs): ToolResult =
+            inner.call(name, args).also { progress(AskProgress.Step("$name: ${it.text}")) }
+    }
+
+    companion object {
+        const val SERVER_DOWN = "The assistant server is not reachable."
+        const val SPEECH_DOWN = "The speech server is not reachable."
+        const val NO_MICROPHONE = "No microphone is available."
+
+        fun promptFor(f: AssistantFailure): AiPrompt = when (f) {
+            AssistantFailure.Unreachable -> AiPrompt.ServerError
+            AssistantFailure.NothingHeard -> AiPrompt.NotUnderstood
+            AssistantFailure.SpeechServer -> AiPrompt.SpeechServerError
+            AssistantFailure.AiServer -> AiPrompt.AiServerError
+            AssistantFailure.Audio -> AiPrompt.AudioError
+        }
+
+        fun failureMessage(f: AssistantEvent.Failed): String = when (f.failure) {
+            AssistantFailure.Unreachable, AssistantFailure.AiServer -> SERVER_DOWN
+            AssistantFailure.SpeechServer -> SPEECH_DOWN
+            AssistantFailure.Audio -> NO_MICROPHONE
+            AssistantFailure.NothingHeard -> "Nothing was heard."
+        }
+    }
+}
+
+/** The microphone until [signal] (the glasses' VAD, a push-to-talk release) or its own end. */
+internal fun Flow<Pcm16k>.until(signal: Deferred<Unit>): Flow<Pcm16k> = channelFlow {
+    val reader = launch { collect { send(it) } }
+    select {
+        reader.onJoin {}
+        signal.onAwait {}
+    }
+    reader.cancel()
+}

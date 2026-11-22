@@ -32,3 +32,31 @@ LIMIT :limit;
 
 delete:
 DELETE FROM ai_session WHERE id = ?;
+
+summariesAfter:
+SELECT s.id, s.backend, s.title, s.started_at_ms, s.ended_at_ms,
+       COUNT(t.id) AS turns, COALESCE(MAX(t.created_at_ms), s.started_at_ms) AS last_at_ms
+FROM ai_session s LEFT JOIN ai_turn t ON t.session_id = s.id
+WHERE s.id > :afterId
+GROUP BY s.id
+ORDER BY s.id ASC
+LIMIT :limit;
+
+summaryById:
+SELECT s.id, s.backend, s.title, s.started_at_ms, s.ended_at_ms,
+       COUNT(t.id) AS turns, COALESCE(MAX(t.created_at_ms), s.started_at_ms) AS last_at_ms
+FROM ai_session s LEFT JOIN ai_turn t ON t.session_id = s.id
+WHERE s.id = :id
+GROUP BY s.id;
+
+-- Sessions whose title or any record contains :needle (plain LIKE: D7 keeps FTS5 for kb_chunk). The caller
+-- escapes % and _ with \.
+summariesMatching:
+SELECT s.id, s.backend, s.title, s.started_at_ms, s.ended_at_ms,
+       COUNT(t.id) AS turns, COALESCE(MAX(t.created_at_ms), s.started_at_ms) AS last_at_ms
+FROM ai_session s LEFT JOIN ai_turn t ON t.session_id = s.id
+WHERE s.title LIKE '%' || :needle || '%' ESCAPE '\'
+   OR s.id IN (SELECT session_id FROM ai_turn WHERE text LIKE '%' || :needle || '%' ESCAPE '\')
+GROUP BY s.id
+ORDER BY s.id DESC
+LIMIT :limit;
