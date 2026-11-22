@@ -9,7 +9,6 @@ import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.providers.ConnectionTest
 import net.prototux.nothingeven.core.providers.ProviderRegistry
 import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.settings.SettingType
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.ProviderConfig
@@ -33,7 +32,7 @@ class LiveProviderConfig(
 
     /** Reads which secrets exist; call once at start (the store may prompt for its passphrase). */
     suspend fun refresh() {
-        stored.value = allSecretRefs().filterTo(mutableSetOf()) { ref -> guard { secrets.get(secretKey(ref)) } != null }
+        stored.value = registry.secretRefs().filterTo(mutableSetOf()) { ref -> guard { secrets.get(secretKey(ref)) } != null }
     }
 
     override suspend fun setSecret(ref: SecretRef, value: String?): Outcome = try {
@@ -58,10 +57,6 @@ class LiveProviderConfig(
                 else -> Outcome.Unsupported("${provider.id} has no connection test; it is tried on its first use")
             }
         }
-
-    private fun allSecretRefs(): List<SecretRef> = registry.factories.flatMap { f ->
-        f.schema.fields.filter { it.type == SettingType.Secret }.map { SecretRef(ProviderRef(f.kind.name, f.id), it.key) }
-    }
 
     private suspend fun <T> guard(block: suspend () -> T): T? = try {
         block()

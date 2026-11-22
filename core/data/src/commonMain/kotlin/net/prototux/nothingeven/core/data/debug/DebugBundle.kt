@@ -76,8 +76,11 @@ object DebugBundle {
         addAll(extra)
     }
 
-    /** The stored values of [keys]; a store that cannot be read gives nothing for that key (its own log says why). */
-    suspend fun secretValues(store: SecretStore, keys: Collection<String>): List<String> = keys.mapNotNull { store.get(it) }
+    /**
+     * The stored values of [keys]. Throws [net.prototux.nothingeven.core.data.SecretStoreUnavailableException] when the store cannot be read (keyring
+     * locked, Keystore broken): without the values nothing could be masked by value, so no bundle is made.
+     */
+    suspend fun secretValues(store: SecretStore, keys: Collection<String>): List<String> = keys.mapNotNull { store.read(it) }
 
     /** The bundle's files for [report], with [secrets] (stored secret values) masked in every text file. */
     fun entries(report: DebugReport, secrets: Collection<String>): List<DebugEntry> {

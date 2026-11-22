@@ -14,6 +14,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 import net.prototux.nothingeven.core.device.GlassesModel
 import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.Lens
@@ -64,6 +65,34 @@ class DebugBundleTest {
             assertTrue("glasses.firmware.Left 2.4.1" in versions && "ring.firmware 1.0" in versions && "backend Simulator" in versions, versions)
         }
         assertEquals(listOf("debug.zip"), Files.list(dir).use { s -> s.map { it.fileName.toString() }.toList() })
+    }
+
+    @Test
+    fun storedSecretsAndUrlCredentialsAreMaskedInTheLogAndMetrics() = runTest {
+        val target = dir.resolve("debug.zip")
+        val leaky = snapshot.copy(
+            log = listOf(
+                LogLine(at, "notes: CalDAV https://me:hunter22@dav.lan/notes/: 401"),
+                LogLine(at, "terminal: wss://term.lan/events?token=tok-123456 closed"),
+                LogLine(at, "llm: rejected key sk-live-abcdef"),
+            ),
+            secrets = listOf("sk-live-abcdef"),
+        )
+        val bundle = DebugBundle(FakePicker(target), { leaky }, { out -> out.write("{\"key\":\"sk-live-abcdef\"}\n".encodeToByteArray()) })
+        assertIs<Outcome.Ok>(bundle.export())
+        ZipFile(target.toFile()).use { zip ->
+            val all = zip.entries().toList().joinToString("\n") { zip.getInputStream(it).readBytes().decodeToString() }
+            for (leak in listOf("hunter22", "tok-123456", "sk-live-abcdef")) assertFalse(leak in all, "the bundle leaks $leak")
+            assertTrue("dav.lan" in all, "the rest of the line is kept")
+        }
+    }
+
+    @Test
+    fun anUnreadableSecretStoreWritesNothing() = runTest {
+        val target = dir.resolve("debug.zip")
+        val bundle = DebugBundle(FakePicker(target), { throw SecretStoreUnavailableException("keyring locked") }, {})
+        assertIs<Outcome.Failed>(bundle.export())
+        assertFalse(Files.exists(target))
     }
 
     @Test

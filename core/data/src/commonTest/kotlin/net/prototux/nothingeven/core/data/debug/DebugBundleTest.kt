@@ -3,6 +3,7 @@ package net.prototux.nothingeven.core.data.debug
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.data.SecretKeys
 import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.config.EndpointConfig
 import net.prototux.nothingeven.core.data.config.LapinConfig
@@ -13,6 +14,7 @@ import net.prototux.nothingeven.core.device.GlassesModel
 import net.prototux.nothingeven.core.device.UnknownFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -64,6 +66,17 @@ class DebugBundleTest {
         }
         assertTrue("version" in entries.single { it.name == DebugBundle.REPORT }.text)
         assertTrue("[llm]" in entries.single { it.name == DebugBundle.CONFIG }.text, "the rest of the config is kept")
+    }
+
+    @Test
+    fun aStoreThatCannotBeReadStopsTheBundle() = runTest {
+        val locked = object : SecretStore {
+            override suspend fun get(key: String): String? = null
+            override suspend fun read(key: String): String? = throw SecretStoreUnavailableException("locked")
+            override suspend fun put(key: String, value: String) = Unit
+            override suspend fun delete(key: String) = Unit
+        }
+        assertFailsWith<SecretStoreUnavailableException> { DebugBundle.secretValues(locked, DebugBundle.KNOWN_SECRET_KEYS) }
     }
 
     @Test

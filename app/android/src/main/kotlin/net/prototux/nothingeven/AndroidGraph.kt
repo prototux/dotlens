@@ -249,7 +249,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
         }
     }
 
-    private val debugExport = AndroidDebugExport(app, { settings.config.value }, secrets, { devices.session.value }, diagnostics, metricsFile)
+    private val debugExport = AndroidDebugExport(app, { settings.config.value }, secrets, registry, { devices.session.value }, diagnostics, metricsFile)
 
     /** "Export debug bundle" (D43): versions, config without secrets, log, unknown frames, link metrics, into Downloads. */
     suspend fun exportDebugBundle(): Outcome = debugExport.save()

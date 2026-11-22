@@ -6,15 +6,18 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlin.time.Clock
 import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.debug.DebugBundle
 import net.prototux.nothingeven.core.data.debug.DebugReport
 import net.prototux.nothingeven.core.data.debug.DebugZip
+import net.prototux.nothingeven.core.providers.ProviderRegistry
 import net.prototux.nothingeven.platform.android.metrics.DownloadsExport
 import net.prototux.nothingeven.platform.android.metrics.LinkMetricsFile
 import net.prototux.nothingeven.ui.graph.Diagnostics
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.live.GlassesSession
+import net.prototux.nothingeven.ui.graph.live.debugSecretValues
 
 /**
  * The phone's "Export debug bundle" (D43): versions, the config without secrets, the recent log, unknown frames
@@ -24,6 +27,7 @@ internal class AndroidDebugExport(
     private val app: Context,
     private val config: () -> AppConfig,
     private val secrets: SecretStore,
+    private val registry: ProviderRegistry,
     private val session: () -> GlassesSession?,
     private val diagnostics: Diagnostics,
     private val metrics: LinkMetricsFile,
@@ -45,9 +49,11 @@ internal class AndroidDebugExport(
                 unknownFrames = diagnostics.unknownFrames.value,
                 linkMetricsJsonl = ByteArrayOutputStream().also { metrics.exportTo(it) }.toByteArray(),
             )
-            val entries = DebugBundle.entries(report, DebugBundle.secretValues(secrets, DebugBundle.secretKeys(cfg)))
+            val entries = DebugBundle.entries(report, debugSecretValues(secrets, cfg, registry))
             DownloadsExport.save(app, name, DebugZip.MIME) { DebugZip.write(entries, it) }
             Outcome.Ok("Saved to Downloads as $name")
+        } catch (e: SecretStoreUnavailableException) {
+            Outcome.Failed("Debug bundle not made: the secret store cannot be read, so the secrets could not be masked (${e.message})")
         } catch (e: IOException) {
             Outcome.Failed("Debug bundle export failed: ${e.message}")
         }

@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.desktop
 
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.nio.file.Files
@@ -10,6 +11,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.nothingeven.core.data.debug.Redaction
 import net.prototux.nothingeven.core.device.Capabilities
 import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.RingStatus
@@ -31,17 +34,21 @@ internal data class DebugSnapshot(
     val log: List<LogLine>,
     val metricCounts: Map<String, Int>,
     val unknownFrames: List<UnknownFrame>,
+    /** The stored secret values ([debugSecretValues]), masked wherever they appear in the bundle. */
+    val secrets: List<String> = emptyList(),
     val system: Map<String, String> = systemInfo(),
 )
 
 /**
  * The D43 "export debug bundle" on the desktop: a zip of versions, the log, the link metrics file, the metric
- * counts and the unknown frames. No secrets, no config.toml (it can hold places and hosts) and no device
- * addresses; the unknown frames can hold text shown on the glasses, which the notice says.
+ * counts and the unknown frames. Every text goes through core's [Redaction] (the stored secrets by value, URL
+ * credentials and tokens by shape), as on Android; no config.toml (it can hold places and hosts) and no device
+ * addresses. The unknown frames can hold text shown on the glasses, which the notice says.
  */
 internal class DebugBundle(
     private val picker: FilePicker,
-    private val snapshot: () -> DebugSnapshot,
+    /** Throws [SecretStoreUnavailableException] when the secrets cannot be read: nothing is written then. */
+    private val snapshot: suspend () -> DebugSnapshot,
     /** Writes the link-metrics JSONL into the stream (`LinkMetricsFile.exportTo`), not closing it. */
     private val linkMetrics: suspend (OutputStream) -> Unit,
     private val today: () -> LocalDate = LocalDate::now,
@@ -55,9 +62,11 @@ internal class DebugBundle(
         return try {
             write(target, snapshot())
             Outcome.Ok(
-                "Saved to $target: versions, log, link metrics and unknown frames. No keys, passwords, config or " +
-                    "device addresses; unknown frames can contain text that was shown on the glasses.",
+                "Saved to $target: versions, log, link metrics and unknown frames. Keys, passwords and tokens are " +
+                    "masked; no config or device addresses. Unknown frames can contain text that was shown on the glasses.",
             )
+        } catch (e: SecretStoreUnavailableException) {
+            Outcome.Failed("Debug bundle not made: the secret store cannot be read, so the secrets could not be masked (${e.message})")
         } catch (e: IOException) {
             Outcome.Failed("Debug bundle not saved: ${e.message ?: e::class.simpleName}")
         }
@@ -67,15 +76,15 @@ internal class DebugBundle(
     suspend fun write(target: Path, s: DebugSnapshot): Unit = withContext(Dispatchers.IO) {
         val tmp = Files.createTempFile(target.toAbsolutePath().parent, ".${target.fileName}", ".tmp")
         try {
+            val redact = Redaction(s.secrets)
+            val metrics = ByteArrayOutputStream().also { linkMetrics(it) }.toByteArray().decodeToString()
             ZipOutputStream(Files.newOutputStream(tmp)).use { zip ->
                 zip.text(README, readme())
-                zip.text(VERSIONS, versionsText(s))
-                zip.text(LOG, logText(s.log))
-                zip.putNextEntry(ZipEntry(LINK_METRICS))
-                linkMetrics(zip)
-                zip.closeEntry()
-                zip.text(METRIC_COUNTS, countsText(s.metricCounts))
-                zip.text(UNKNOWN_FRAMES, s.unknownFrames.joinToString("") { unknownFrameLine(it) + "\n" })
+                zip.text(VERSIONS, redact.text(versionsText(s)))
+                zip.text(LOG, redact.text(logText(s.log)))
+                zip.text(LINK_METRICS, redact.text(metrics))
+                zip.text(METRIC_COUNTS, redact.text(countsText(s.metricCounts)))
+                zip.text(UNKNOWN_FRAMES, redact.text(s.unknownFrames.joinToString("") { unknownFrameLine(it) + "\n" }))
             }
             Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
             Unit
@@ -108,7 +117,8 @@ internal class DebugBundle(
             |$METRIC_COUNTS   link metric counts since start-up
             |$UNKNOWN_FRAMES  frames nobody decodes yet, raw bytes in hex; they can contain text shown on the glasses
             |
-            |Not included: API keys, passwords and tokens, config.toml, device addresses.
+            |Masked (<redacted>): the stored API keys, passwords and tokens, and credentials in URLs.
+            |Not included: config.toml, device addresses.
             |""".trimMargin()
 
         fun versionsText(s: DebugSnapshot): String = buildString {

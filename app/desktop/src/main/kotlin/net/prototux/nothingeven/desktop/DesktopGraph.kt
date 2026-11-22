@@ -72,6 +72,7 @@ import net.prototux.nothingeven.ui.graph.live.SettingsProviders
 import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.ui.graph.live.netSettings
+import net.prototux.nothingeven.ui.graph.live.debugSecretValues
 
 /**
  * The desktop's hand-wired graph (PLAN §2: constructor injection, no DI framework): the G2 driver and the
@@ -199,7 +200,7 @@ internal class DesktopGraph private constructor(
             )
             val debugBundle = DebugBundle(
                 picker = picker,
-                snapshot = { debugSnapshot(devices, diagnostics) },
+                snapshot = { debugSnapshot(devices, diagnostics).copy(secrets = debugSecretValues(secrets.store, settings.config.value, registry)) },
                 linkMetrics = { out -> metricsFile.exportTo(out) },
             )
             return DesktopGraph(
