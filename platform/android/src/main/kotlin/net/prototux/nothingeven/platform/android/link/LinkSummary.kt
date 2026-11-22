@@ -8,8 +8,6 @@ enum class LinkPhase { Starting, NotPaired, Connecting, Connected, PartlyConnect
 
 data class LinkSummary(val phase: LinkPhase, val detail: String? = null) {
     companion object {
-        private val UP = setOf(LinkState.Ready, LinkState.Probing)
-
         /** One phase for both lenses; an [LinkState.Error] lens wins because only the user can clear it. */
         fun of(links: Map<Lens, LinkState>): LinkSummary {
             val states = links.values
@@ -28,11 +26,32 @@ data class LinkSummary(val phase: LinkPhase, val detail: String? = null) {
     }
 }
 
+/** How long the CPU must stay awake for the link's timers (g2cc fix 11; decision I32). */
+enum class WakeNeed {
+    /** Idle or Error everywhere: nothing is scheduled. */
+    None,
+
+    /** A lens is up (heartbeats, watchdog) or in a setup step (Negotiating, Reviving): until that ends. */
+    Held,
+
+    /**
+     * Every active lens is Connecting or Recovering: only for [LinkSupervisor.RECONNECT_AWAKE]. The engine retries
+     * forever, so glasses that are off or out of range would otherwise keep the CPU awake all night.
+     */
+    Bounded,
+}
+
 /**
- * Whether the CPU must stay awake (g2cc fix 11: under Doze, coroutine delays of a bare foreground service
- * stretched a 10 s cadence to 13-28 s). Held in every state whose timers matter: heartbeats and the
- * watchdog (Ready, Probing), setup steps (Connecting..Reviving) and the recovery rate limit (Recovering).
- * Not in Idle or Error, where nothing is scheduled.
+ * Under Doze, coroutine delays of a bare foreground service stretched a 10 s cadence to 13-28 s (g2cc fix 11),
+ * so the lock is held while those timers matter. Outside [WakeNeed.Held] retries run when the phone wakes.
  */
-fun needsWakeLock(links: Map<Lens, LinkState>): Boolean =
-    links.values.any { it != LinkState.Idle && it != LinkState.Error }
+fun wakeNeed(links: Map<Lens, LinkState>): WakeNeed {
+    val states = links.values
+    return when {
+        states.any { it in UP || it == LinkState.Negotiating || it == LinkState.Reviving } -> WakeNeed.Held
+        states.any { it == LinkState.Connecting || it == LinkState.Recovering } -> WakeNeed.Bounded
+        else -> WakeNeed.None
+    }
+}
+
+private val UP = setOf(LinkState.Ready, LinkState.Probing)

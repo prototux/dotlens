@@ -19,7 +19,8 @@ class PartialWakeLock(context: Context, tag: String = "NothingEven:link") : CpuW
 
     override val held: Boolean get() = lock.isHeld
 
-    // No timeout on purpose: the link supervisor releases it when the link goes Idle or Error (fix 11).
+    // No platform timeout: the link supervisor releases it when no lens is up for RECONNECT_AWAKE, or the link
+    // goes Idle or Error (fix 11, decision I32).
     @SuppressLint("WakelockTimeout")
     override fun acquire() = lock.acquire()
 

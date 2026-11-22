@@ -49,6 +49,37 @@ class LinkSupervisorTest {
     }
 
     @Test
+    fun unreachableGlassesKeepTheCpuAwakeOnlyForTheReconnectBudget() = runTest {
+        // Glasses off or out of range: the engine retries forever, the wake lock must not (decision I32).
+        val driver = FakeDriver(Step.Hang)
+        val job = launch { supervisor(driver).run() }
+        runCurrent()
+        driver.links(LinkState.Connecting, LinkState.Connecting)
+        runCurrent()
+        advanceTimeBy(LinkSupervisor.RECONNECT_AWAKE - 1.seconds)
+        driver.links(LinkState.Recovering, LinkState.Connecting)
+        runCurrent()
+        assertTrue(lock.held, "a retry does not restart the budget")
+        advanceTimeBy(2.seconds)
+        assertFalse(lock.held, "budget spent")
+        driver.links(LinkState.Connecting, LinkState.Recovering)
+        runCurrent()
+        assertFalse(lock.held, "still spent while no lens comes up")
+
+        driver.links(LinkState.Negotiating, LinkState.Recovering)
+        runCurrent()
+        assertTrue(lock.held, "setup holds it again")
+        driver.links(LinkState.Ready, LinkState.Ready)
+        runCurrent()
+        driver.links(LinkState.Recovering, LinkState.Recovering)
+        runCurrent()
+        assertTrue(lock.held, "a new loss gets a new budget")
+        advanceTimeBy(LinkSupervisor.RECONNECT_AWAKE + 1.seconds)
+        assertFalse(lock.held)
+        job.cancel()
+    }
+
+    @Test
     fun summariesAreReportedOnChangeOnly() = runTest {
         val driver = FakeDriver(Step.Hang)
         val job = launch { supervisor(driver).run() }
