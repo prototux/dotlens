@@ -362,6 +362,53 @@ Pending the architect
 - `offline(true)` is the only error the notes port has; the glasses' wording for it ("speech service unreachable")
   does not match a failed save.
 
+## P6: phone UI, three themes, desktop parity (integrated, 2026-11-22)
+
+Tests (JVM, one module at a time through heavy.sh, all green): :core:data 79, :core:providers 154, :core:features
+202, :ui 243 (jvmTest), :platform:android 93 (testDebugUnitTest), :platform:desktop 74, :app:desktop 29 (with the
+screenshot test). server/stocks-proxy: pytest 14 passed (scratchpad venv). Built: `:app:desktop:compileKotlin`,
+`:app:android:assembleDebug`, `:tools:cli:installDist`; `ne sim-apps` exits 0. Screens rendered offscreen on the
+simulator (I79): 288 PNGs, the 5 first-run steps and 19 routes x three themes x light/dark x phone/desktop. Not
+run: the GUIs on a display, Android on a device (D37), the D-Bus portal and notifications against a real bus.
+
+Done
+- Shell: bottom bar on phones (Home, Apps, Glasses, Settings), rail from 600 dp, two panes from 1000 dp, a stack per
+  tab, links across tabs return where they came from; Escape (desktop) and the system back (Android) go back.
+- Home (battery, worn state, running sessions, start buttons, Even AI question, dashboard preview), Apps hub (11
+  apps), first-run flow (theme with live previews, permissions with reasons, pairing, ring, Even cloud off,
+  Providers), "Run setup again" in Settings; D41 provider links on the app screens.
+- Themes: Nothing (Doto display type, Hanken Grotesk text, one red, dot grid, dot-matrix figures and glyph icons),
+  Even-style (guideline tokens, Hanken Grotesk), Material 3 (dynamic colour on Android 12+); themed cards, switches,
+  buttons and bars; WCAG AA contrast tests on every surface (I81).
+- Notes (D40): "Not synced" list with Send again / the three choices, conflicts side by side, note editor; live on
+  both apps (`LiveNotes`, I76) with the queue retried on Android's connectivity. Running sessions live
+  (`LiveSessions`). `[ui] first_run_done` and the default theme `nothing` in config.toml (I75).
+- Debug bundle (D43) from the Console on both apps (I77); Android permission gate and back handling (I78).
+- Desktop: menu bar (import/export config, debug bundle, theme, About, Licences), tray, desktop notifications for
+  Even AI answers and notes conflicts, portal/AWT file pickers, remembered window geometry (I82), Notes folder picker.
+- Core: unsynced-notes queue (schema 3), debug bundle with redaction, the eleven P5 review minors (I83).
+- Found by the screenshots and fixed (I84): every Even-dark card and some Nothing surfaces had red text (a surface
+  grey shared with the error container).
+
+Stubbed / not done
+- Translate, Transcribe and Conversate have no live caption view on the phone (no backend stream); Teleprompt
+  "Import" and Conversate "Add files" still say "not available" (the desktop `FilePicker` exists but is not
+  injected into `LiveTeleprompt`); Android has no SAF folder picker (Notes folder typed), so
+  `SafNoteFolder.persist()` is still never called; Notes "Test account" says "save, then Refresh".
+- Conversate, Transcribe history, Navigate, QuickList and Terminal screens still use the not-wired backends (I65).
+- No About/licences page on the phone; `docs/licences.md` (named in NOTICE) does not exist.
+- No StatusNotifierItem tray (GNOME without AppIndicator shows none); no on/off setting for desktop notifications;
+  Android has no "Even AI answer" or "notes conflict" notification.
+- `AppGraph.endpoints` is unused by the UI; `[even_ai] search_engine_url` still overrides the Search provider.
+- Glyph icons beyond the shell's are not mapped per screen; the H6 checklist (theme switch mid-session without a
+  reconnect) is manual.
+
+Pending the architect
+- I77 (one debug bundle or two), I81 (theme colour choices), I82 (window.properties; close to tray), I83 (schema 3,
+  new interface members, constants, pin behaviour), the desktop tray's disconnect not surviving suspend/resume
+  (`SleepGuard` reconnects).
+- Navigate's router, tiles and geocoder stay on its screen: none of them is a provider kind yet (D41).
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
