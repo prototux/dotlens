@@ -11,4 +11,10 @@ android {
 dependencies {
     api(projects.core.features)
     api(projects.device.g2)
+    // JVM unit tests of the pure adapter logic (no Android runtime). kotlin-test-junit is named explicitly
+    // because Android unit tests run on JUnit 4 and the test-framework inference is a KMP/JVM plugin feature.
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.kotlinx.coroutines.test)
 }
+
+tasks.withType<Test>().configureEach { maxHeapSize = "1g" }

@@ -1,0 +1,73 @@
+package net.prototux.nothingeven.platform.android.link
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import net.prototux.nothingeven.core.device.GlassesDriver
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Runs the glasses driver for the foreground service: keeps the CPU awake while the link needs its timers
+ * ([needsWakeLock], fix 11), reports a [LinkSummary] on every change, and restarts the driver after an
+ * unexpected failure. The driver's own loop (G2Host) sleeps until `LinkEngine.nextDeadline()`.
+ */
+class LinkSupervisor(
+    private val driver: GlassesDriver,
+    private val wakeLock: CpuWakeLock,
+    private val onSummary: (LinkSummary) -> Unit,
+    private val log: (String) -> Unit = {},
+    private val restartDelay: Duration = RESTART_DELAY,
+    private val sleep: suspend (Duration) -> Unit = { delay(it) },
+) {
+    /**
+     * Returns when the driver has nothing to connect to (reported as [LinkPhase.NotPaired]); runs until
+     * cancelled otherwise. The wake lock is released on every exit.
+     */
+    suspend fun run() {
+        try {
+            coroutineScope {
+                val watcher = launch(start = CoroutineStart.UNDISPATCHED) { watch() }
+                runDriver()
+                watcher.cancel()
+            }
+            onSummary(LinkSummary(LinkPhase.NotPaired))
+        } finally {
+            wakeLock.release()
+        }
+    }
+
+    private suspend fun runDriver() {
+        while (true) {
+            try {
+                driver.run()
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log("glasses driver failed, restarting in $restartDelay: $e")
+                onSummary(LinkSummary(LinkPhase.Failed, e.message ?: e::class.simpleName))
+                sleep(restartDelay)
+            }
+        }
+    }
+
+    private suspend fun watch() {
+        var last: LinkSummary? = null
+        driver.status.map { it.links }.distinctUntilChanged().collect { links ->
+            if (needsWakeLock(links)) wakeLock.acquire() else wakeLock.release()
+            val summary = LinkSummary.of(links)
+            if (summary != last) onSummary(summary)
+            last = summary
+        }
+    }
+
+    companion object {
+        /** Ours: long enough not to spin on a persistent bug, short enough to be invisible after a glitch. */
+        val RESTART_DELAY: Duration = 10.seconds
+    }
+}
