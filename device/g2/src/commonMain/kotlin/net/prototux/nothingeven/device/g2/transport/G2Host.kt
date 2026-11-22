@@ -296,6 +296,8 @@ internal class G2Host(
             is FrameOutcome.Failed -> G2Reply.Failed(outcome.status.toPortResult())
             FrameOutcome.Cancelled -> if (p.expired) G2Reply.TimedOut else G2Reply.Failed(PortResult.Cancelled)
             FrameOutcome.LinkLost -> G2Reply.Failed(PortResult.NotConnected)
+            // The glasses never answered although the link is alive: the same as a request timeout for callers.
+            FrameOutcome.AckLost -> G2Reply.TimedOut
         }
         if (reply is G2Reply.Failed && p.request.purpose != FramePurpose.Content) {
             delegate.log("${p.request} failed: ${reply.result}")

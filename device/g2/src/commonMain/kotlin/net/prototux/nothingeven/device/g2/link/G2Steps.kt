@@ -18,6 +18,7 @@ object G2Steps {
     val RING_REGISTER = ReviveStep("ring_register")
     val NOTIFICATION_WHITELIST = ReviveStep("notification_whitelist")
     val DASHBOARD = ReviveStep("dashboard")
+    val MENU = ReviveStep("menu")
     val HUB_RELAYOUT = ReviveStep("hub_relayout")
 
     /**
@@ -30,10 +31,11 @@ object G2Steps {
 
     /**
      * After a reconnect: the prelude again, then the state the firmware may have lost (PLAN §2.2 fix 15). Each
-     * re-send stays until a capture shows the firmware keeps it; the menu list is missing until a menu port exists.
+     * re-send stays until a capture shows the firmware keeps it (the menu is said to persist, `PROTOCOL_NATIVE.md`
+     * §3.1, from a firmware log string only).
      */
     private val REVIVE_NATIVE: List<ReviveStep> =
-        listOf(AUTH, PIPE_ROLE, TIME_SYNC, SYNC_INFO, RING_REGISTER, NOTIFICATION_WHITELIST, DASHBOARD, DEVICE_INFO)
+        listOf(AUTH, PIPE_ROLE, TIME_SYNC, SYNC_INFO, RING_REGISTER, NOTIFICATION_WHITELIST, MENU, DASHBOARD, DEVICE_INFO)
 
     val REVIVE: Map<LinkMode, List<ReviveStep>> = mapOf(
         LinkMode.Native to REVIVE_NATIVE,

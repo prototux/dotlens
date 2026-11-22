@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.device.g2
 
 import g2.dashboard.DashboardDataPackage
+import g2.dashboard.WeatherType
 import g2.evenhub.EvenHub_Cmd_List
 import g2.evenhub.evenhub_main_msg_ctx
 import g2.g2_setting.Device_Respond_Flag
@@ -156,12 +157,20 @@ class PortsTest {
     }
 
     @Test
-    fun widgetsWithoutAnEncoderAreUnsupportedAndSendNothing() = runTest {
+    fun weatherGoesOutBeforeTheCalendarWithAFloatTemperature() = runTest {
         val t = FakeTransport()
         val port = G2DashboardPort(t, clock, utc, timeout)
-        val widgets = listOf(DashboardWidget.Calendar(emptyList()), DashboardWidget.Weather(21.5, "sunny"))
-        assertEquals(PortResult.Unsupported, port.push(widgets))
-        assertTrue(t.sent.isEmpty())
+        val widgets = listOf(DashboardWidget.Calendar(emptyList()), DashboardWidget.Weather(21.5, "Heavy rain"))
+        assertEquals(PortResult.Ok, port.push(widgets))
+        val weather = DashboardDataPackage.ADAPTER.decode(t.sent[0].payload)
+            .dashboardReceive!!.bashboardConfig!!.statusComponents!!.weather!!
+        assertEquals(21.5f, weather.temperature)
+        assertEquals(WeatherType.WEATHER_HEAVY_RAIN, weather.type)
+        assertEquals(now.toEpochMilliseconds(), weather.updateTime, "epoch ms")
+        assertEquals("Heavy rain", weather.weatherStatusString)
+        assertEquals(2, t.sent.size)
+        val schedule = DashboardDataPackage.ADAPTER.decode(t.sent[1].payload).dashboardReceive!!.bashboardConfig!!.widgetComponents!!.schedule!!
+        assertEquals(0, schedule.scheduleTotal, "then the schedule clear")
     }
 
     @Test
@@ -210,13 +219,6 @@ class PortsTest {
         val port = G2SettingsPort(t, timeout)
         assertIs<PortResult.Rejected>(port.apply(SettingChange.SilentMode(true)))
         assertNull(port.settings.value)
-    }
-
-    @Test
-    fun shortcutsAreNotSentUntilTheirNumberingIsKnown() = runTest {
-        val t = FakeTransport()
-        assertEquals(PortResult.Unsupported, G2SettingsPort(t, timeout).apply(SettingChange.Shortcuts(emptyList())))
-        assertTrue(t.sent.isEmpty())
     }
 
     // --- text --------------------------------------------------------------------------------------

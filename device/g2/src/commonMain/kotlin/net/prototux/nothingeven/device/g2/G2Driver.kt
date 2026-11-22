@@ -4,6 +4,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,8 +12,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.device.Capabilities
 import net.prototux.nothingeven.core.device.DashboardPort
+import net.prototux.nothingeven.core.device.MenuPort
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.GlassesEvent
 import net.prototux.nothingeven.core.device.GlassesModel
@@ -39,6 +42,7 @@ import net.prototux.nothingeven.device.g2.link.G2Steps
 import net.prototux.nothingeven.device.g2.link.InitSequence
 import net.prototux.nothingeven.device.g2.link.StepRunner
 import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
+import net.prototux.nothingeven.device.g2.ports.G2MenuPort
 import net.prototux.nothingeven.device.g2.ports.G2NotificationPort
 import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
 import net.prototux.nothingeven.device.g2.ports.G2TextPort
@@ -61,8 +65,8 @@ class G2DriverConfig(
 
 /**
  * [GlassesDriver] for the Even G2: two lenses on one [LinkEngine], right lens primary. Ports so far: text
- * (one EvenHub page), notifications, dashboard (calendar) and settings; the others return null and
- * [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
+ * (one EvenHub page), notifications, dashboard, settings and the menu; the others return null
+ * and [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
  */
 class G2Driver(
     private val central: BleCentral,
@@ -93,9 +97,10 @@ class G2Driver(
             host?.send(request) ?: G2Reply.Failed(PortResult.NotConnected)
     }
 
-    private val settingsPort = G2SettingsPort(transport, config.portTimeout)
+    private val settingsPort = G2SettingsPort(transport, config.portTimeout) { ring }
     private val notificationPort = G2NotificationPort(transport, config.utcOffset, config.portTimeout)
-    private val dashboardPort = G2DashboardPort(transport, config.wallClock, config.utcOffset, config.portTimeout)
+    private val dashboardPort = G2DashboardPort(transport, config.wallClock, config.utcOffset, config.portTimeout, config.log)
+    private val menuPort = G2MenuPort(transport, config.portTimeout)
     private val textPort = G2TextPort(transport, config.portTimeout) { mode -> host?.setMode(mode) }
 
     private val ports: Map<PortKey<*>, Port> = mapOf(
@@ -103,6 +108,7 @@ class G2Driver(
         NotificationPort to notificationPort,
         DashboardPort to dashboardPort,
         SettingsPort to settingsPort,
+        MenuPort to menuPort,
     )
 
     private val init = InitSequence(transport, config.wallClock, config.utcOffset) { ring }
@@ -111,6 +117,7 @@ class G2Driver(
         init.actions() + mapOf(
             G2Steps.NOTIFICATION_WHITELIST to notificationPort.reviveWhitelist,
             G2Steps.DASHBOARD to dashboardPort.reviveDashboard,
+            G2Steps.MENU to menuPort.reviveMenu,
             G2Steps.HUB_RELAYOUT to textPort.reviveLayout,
         ),
         config.log,
@@ -143,7 +150,14 @@ class G2Driver(
         val h = G2Host(central, config.engineClock, engine, G2HostDelegate(statusState, router, steps, textPort, init::timeSyncProbe, config.log))
         host = h
         try {
-            h.run(mapOf(Lens.Left to left, Lens.Right to right))
+            coroutineScope {
+                val glassesRequests = launch { dashboardPort.serveGlassesRequests() }
+                try {
+                    h.run(mapOf(Lens.Left to left, Lens.Right to right))
+                } finally {
+                    glassesRequests.cancel()
+                }
+            }
         } finally {
             host = null
             statusState.update { it.copy(links = emptyMap()) }
@@ -156,7 +170,7 @@ class G2Driver(
     override suspend fun openSurface(spec: SurfaceSpec): OpenResult = OpenResult.Failed(PortResult.Unsupported)
 
     private companion object {
-        val PORT_KEYS: Set<PortKey<*>> = setOf(TextPort, NotificationPort, DashboardPort, SettingsPort)
+        val PORT_KEYS: Set<PortKey<*>> = setOf(TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort)
 
         /** Events beyond this wait for a slow collector (emit suspends; nothing is dropped). */
         const val EVENT_BUFFER = 64

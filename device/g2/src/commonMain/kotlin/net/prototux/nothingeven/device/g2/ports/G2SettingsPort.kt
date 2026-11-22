@@ -6,29 +6,51 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import net.prototux.nothingeven.core.device.GlassesSettings
+import net.prototux.nothingeven.core.device.Hand
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.core.device.SettingsPort
+import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
 import net.prototux.nothingeven.device.g2.protocol.SettingMessages
+import net.prototux.nothingeven.device.g2.protocol.ShortcutPlan
 import net.prototux.nothingeven.device.g2.transport.G2Request
 import net.prototux.nothingeven.device.g2.transport.G2Transport
 import net.prototux.nothingeven.device.g2.transport.toPortResult
 
-/** [SettingsPort] over g2_setting (SID 9). [settings] follows the glasses' device-info replies. */
-class G2SettingsPort(private val transport: G2Transport, private val timeout: Duration) : SettingsPort {
+/**
+ * [SettingsPort] over g2_setting (SID 9). [settings] follows the glasses' device-info replies and their silent-mode
+ * reports. [ring] is the paired R1, whose MAC goes with the dominant hand.
+ */
+class G2SettingsPort(
+    private val transport: G2Transport,
+    private val timeout: Duration,
+    private val ring: () -> BdAddr? = { null },
+) : SettingsPort {
     private val state = MutableStateFlow<GlassesSettings?>(null)
     override val settings: StateFlow<GlassesSettings?> = state.asStateFlow()
 
+    /**
+     * [SettingChange.Shortcuts] is [PortResult.Unsupported] when the firmware cannot express the list (see
+     * [ShortcutPlan.of]); a non-empty list also sends its dominant hand first.
+     */
     override suspend fun apply(change: SettingChange): PortResult {
         val messages = messagesFor(change) ?: return PortResult.Unsupported
+        val result = sendAll(messages)
+        // A partly applied change leaves the state alone; the next device-info reply corrects it.
+        if (result == PortResult.Ok) state.update { (it ?: GlassesSettings()).with(change) }
+        return result
+    }
+
+    /** The hand the ring is worn on. G2-only until [SettingChange] has a dominant-hand kind. */
+    suspend fun setDominantHand(hand: Hand): PortResult = sendAll(listOf { id -> SettingMessages.dominantHand(id, hand, ring()) })
+
+    private suspend fun sendAll(messages: List<(Int) -> ByteArray>): PortResult {
         for (build in messages) {
             val result = transport.send(G2Request(ServiceTable.G2_SETTING, timeout = timeout, build = build)).toPortResult()
-            // A partly applied change leaves the state alone; the next device-info reply corrects it.
             if (result != PortResult.Ok) return result
         }
-        state.update { (it ?: GlassesSettings()).with(change) }
         return PortResult.Ok
     }
 
@@ -47,9 +69,20 @@ class G2SettingsPort(private val transport: G2Transport, private val timeout: Du
         )
         is SettingChange.WearDetection -> listOf { id -> SettingMessages.wearDetection(id, change.on) }
         is SettingChange.SilentMode -> listOf { id -> SettingMessages.silentMode(id, change.on) }
-        // APP_Send_Gesture_Control's operationType/screenOn numbering and the 2.4.1 ShortcutApplicationType
-        // values are not decoded yet; sending guesses could rebind the user's gestures.
-        is SettingChange.Shortcuts -> null
+        is SettingChange.Shortcuts -> ShortcutPlan.of(change.shortcuts)?.let { plan ->
+            buildList<(Int) -> ByteArray> {
+                plan.dominantHand?.let { hand -> add { id -> SettingMessages.dominantHand(id, hand, ring()) } }
+                add { id -> SettingMessages.shortcuts(id, plan.setting) }
+            }
+        }
+    }
+
+    /**
+     * The glasses report silent mode (`DeviceSendInfoToAPP.silentModeSwitch`, `09-01` cmd 3 f5), e.g. after the
+     * wearer toggled the menu's silent-mode entry (266). That this report follows the toggle is unverified on hardware.
+     */
+    fun onSilentModeReport(on: Boolean) {
+        state.update { (it ?: GlassesSettings()).copy(silentMode = on) }
     }
 
     /** Called by the driver for every device-info reply or notify. */

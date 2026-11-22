@@ -65,7 +65,10 @@ class InboundRouter(
     private suspend fun decoded(lens: Lens, inbound: Inbound.Decoded) {
         when (val body = inbound.body) {
             is evenhub_main_msg_ctx -> hub(body)
-            is G2SettingPackage -> DeviceInfoReply.parse(inbound.message.payload)?.let { deviceInfo(lens, it) }
+            is G2SettingPackage -> {
+                DeviceInfoReply.parse(inbound.message.payload)?.let { deviceInfo(lens, it) }
+                body.deviceSendInfoToApp?.silentModeSwitch?.let { settings.onSilentModeReport(it != 0) }
+            }
             is OnboardingDataPackage -> body.event?.takeIf { it.event == eOnboardingEvent.GLS_WEAR_STATUS }?.let {
                 // eventParam != 0 meaning "worn" is inferred from the name, unverified on hardware.
                 val on = it.eventParam != 0
@@ -84,9 +87,24 @@ class InboundRouter(
                     setMode(LinkMode.Native)
                 }
             }
-            is DashboardDataPackage -> if (inbound.message.isNotify && body.commandId == eDashboardCommandId.APP_Respond) {
+            is DashboardDataPackage -> dashboardFrame(inbound, body)
+            else -> {}
+        }
+    }
+
+    /** Glasses-side dashboard traffic (`PROTOCOL_NATIVE.md` §2.1-§2.3); replies to our pushes are matched by the host. */
+    private suspend fun dashboardFrame(inbound: Inbound.Decoded, body: DashboardDataPackage) {
+        when (body.commandId) {
+            eDashboardCommandId.APP_Respond -> if (inbound.message.isNotify) {
                 val reply = dashboard.answer(inbound.msgId ?: 0, body.appReceive?.packageId ?: 0)
                 if (reply is G2Reply.Failed) log("dashboard answer failed: ${reply.result}")
+                if (body.appReceive?.widgetComponents?.news?.applyEvent != null) dashboard.onNewsWanted()
+            }
+            // The reader scrolled past the last article: the only way the news widget is refilled (v1).
+            eDashboardCommandId.DEV_REQUEST_NEWS_UPGRADE -> dashboard.onNewsWanted()
+            eDashboardCommandId.DEV_RESPONSE_CLEAR_ALL_DATA -> dashboard.onClearAllDone()
+            eDashboardCommandId.Dashboard_Respond -> if (inbound.message.isNotify) {
+                body.dashboardRespond?.flag?.let { log("dashboard: unsolicited respond, flag $it") }
             }
             else -> {}
         }

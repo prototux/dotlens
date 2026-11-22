@@ -1,6 +1,8 @@
 package net.prototux.nothingeven.device.g2.protocol
 
 import g2.g2_setting.APPRequestSettingType
+import g2.g2_setting.APP_Send_Dominant_Hand
+import g2.g2_setting.APP_Send_Shortcut_Setting
 import g2.g2_setting.DeviceReceiveInfoFromAPP
 import g2.g2_setting.DeviceReceiveRequestFromAPP
 import g2.g2_setting.DeviceReceive_Brightness
@@ -10,7 +12,11 @@ import g2.g2_setting.DeviceReceive_Y_Coordinate
 import g2.g2_setting.G2SettingPackage
 import g2.g2_setting.Wear_Detection_Setting
 import g2.g2_setting.g2_settingCommandId
+import net.prototux.nothingeven.core.device.Hand
+import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.device.g2.frame.ProtoPeek
+import okio.ByteString
+import okio.ByteString.Companion.toByteString
 
 /** Settings and device info on SID 9 (`G2SettingPackage`). */
 object SettingMessages {
@@ -71,6 +77,36 @@ object SettingMessages {
         msgId,
         DeviceReceiveInfoFromAPP(deviceReceiveSilentMode = DeviceReceive_Silent_Mode_Setting(silentModeSwitch = on.toInt())),
     )
+
+    /** The 2.4.1 long-press shortcuts (f13, `APP_Send_Shortcut_Setting`); see [ShortcutPlan]. */
+    fun shortcuts(msgId: Int, setting: APP_Send_Shortcut_Setting): ByteArray =
+        setting(msgId, DeviceReceiveInfoFromAPP(appSendShortcutSetting = setting))
+
+    /**
+     * The hand the ring is worn on (f11, `APP_Send_Dominant_Hand`; the app says it is for "a more stable
+     * Bluetooth connection"). The ring MAC goes little-endian, as in RING_CONNECT_INFO (I20).
+     */
+    fun dominantHand(msgId: Int, hand: Hand, ring: BdAddr?): ByteArray = setting(
+        msgId,
+        DeviceReceiveInfoFromAPP(
+            appSendDominantHand = APP_Send_Dominant_Hand(
+                dominantHand = handValue(hand),
+                ringMac = ring?.bytes()?.reversedArray()?.toByteString() ?: ByteString.EMPTY,
+            ),
+        ),
+    )
+
+    /**
+     * `dominantHand` is a plain uint32 with no enum in the 2.4.1 schema. Left 0 / right 1 assumes the app sends
+     * its Dart enum index (as `BleConnectionTraceEndpointSide` left=0, right=1). Unverified on hardware.
+     */
+    private fun handValue(hand: Hand): Int = when (hand) {
+        Hand.Left -> HAND_LEFT
+        Hand.Right -> HAND_RIGHT
+    }
+
+    const val HAND_LEFT = 0
+    const val HAND_RIGHT = 1
 
     private fun setting(msgId: Int, info: DeviceReceiveInfoFromAPP): ByteArray =
         G2SettingPackage(
