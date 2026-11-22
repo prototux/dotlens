@@ -66,6 +66,16 @@ class FakeTerminalServer(var sessions: List<AgentSession>) : TerminalServer {
     /** Sessions whose `/status` the server does not know: a prompt to them is refused as read-only. */
     var notStarted = emptySet<String>()
 
+    /** What `/prompt` to an existing session and the answers fail with (agentd's 409s); null: they succeed. */
+    var promptFailure: ProviderError? = null
+    var answerFailure: ProviderError? = null
+
+    /** The state `/status` reports. */
+    var live = AgentState.Idle
+
+    /** The `toolUseId` of every permission and question answer, in order. */
+    val toolUseIds = mutableListOf<String?>()
+
     fun stream(id: String) = streams.getOrPut(id) { MutableSharedFlow(extraBufferCapacity = 64) }
 
     override suspend fun info(provider: String?) = ProviderResult.Ok(ServerInfo("claude", "0.10.4", "opus"))
@@ -73,22 +83,30 @@ class FakeTerminalServer(var sessions: List<AgentSession>) : TerminalServer {
     override suspend fun sessions(limit: Int): ProviderResult<List<AgentSession>> =
         if (down) ProviderResult.Failed(ProviderError.Network("refused")) else ProviderResult.Ok(sessions)
 
-    override suspend fun status(sessionId: String, provider: String?) = ProviderResult.Ok(AgentState.Idle)
+    override suspend fun status(sessionId: String, provider: String?): ProviderResult<AgentState> {
+        calls += "status $sessionId"
+        return ProviderResult.Ok(live)
+    }
 
     override suspend fun prompt(text: String, sessionId: String?, provider: String?): ProviderResult<PromptAccepted> {
         if (sessionId in notStarted) return ProviderResult.Failed(ProviderError.Http(404, "read-only session"))
         calls += "prompt $sessionId $provider: $text"
+        promptFailure?.takeIf { sessionId != null }?.let { return ProviderResult.Failed(it) }
         return ProviderResult.Ok(PromptAccepted(sessionId ?: "new-1", provider ?: "claude"))
     }
 
-    override suspend fun permission(sessionId: String, decision: String, provider: String?): ProviderResult<Unit> {
+    override suspend fun permission(sessionId: String, decision: String, provider: String?, toolUseId: String?): ProviderResult<Unit> {
         calls += "permission $sessionId $decision"
+        toolUseIds += toolUseId
+        answerFailure?.let { return ProviderResult.Failed(it) }
         if (refuseAnswers > 0) return ProviderResult.Failed(ProviderError.Network("refused")).also { refuseAnswers-- }
         return ProviderResult.Ok(Unit)
     }
 
-    override suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?): ProviderResult<Unit> {
+    override suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?, toolUseId: String?): ProviderResult<Unit> {
         calls += "answer $sessionId $answers"
+        toolUseIds += toolUseId
+        answerFailure?.let { return ProviderResult.Failed(it) }
         return ProviderResult.Ok(Unit)
     }
 
@@ -182,6 +200,7 @@ class TerminalFeatureTest {
         assertEquals(listOf("Allow", "Deny"), query.options)
         wearer(r, TerminalRequest.QueryReply(query.query, 1))
         assertTrue("permission uuid-a deny" in r.server.calls)
+        assertEquals(listOf<String?>("tu"), r.server.toolUseIds, "the request's id goes with the answer")
         wearer(r, TerminalRequest.Interrupt(1))
         assertTrue("interrupt uuid-a claude" in r.server.calls)
     }

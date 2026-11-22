@@ -5,16 +5,20 @@ import net.prototux.nothingeven.core.device.terminal.TerminalError
 import net.prototux.nothingeven.core.device.terminal.TerminalSessionState
 import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
 import net.prototux.nothingeven.core.providers.terminal.AgentQuestion
+import net.prototux.nothingeven.core.providers.terminal.AgentState
 import net.prototux.nothingeven.core.providers.terminal.PermissionOption
 import net.prototux.nothingeven.core.providers.terminal.Phase
 import net.prototux.nothingeven.core.providers.terminal.TerminalEvent
 
-/** What the wearer's pick on a query overlay means for the server. */
+/**
+ * What the wearer's pick on a query overlay means for the server. [Permission.toolUseId] and [Questions.toolUseId]
+ * are the request's when the event carried one (agentd then answers only that request), else null.
+ */
 internal sealed interface QueryAnswer {
-    data class Permission(val decision: String) : QueryAnswer
+    data class Permission(val decision: String, val toolUseId: String? = null) : QueryAnswer
 
     /** Every question of one `user_question` answered: question text -> chosen label. */
-    data class Questions(val answers: Map<String, String>) : QueryAnswer
+    data class Questions(val answers: Map<String, String>, val toolUseId: String? = null) : QueryAnswer
 
     /** More questions of the same `user_question` to show first. */
     data class Next(val updates: List<TerminalUpdate>) : QueryAnswer
@@ -35,7 +39,8 @@ internal class QueryIds {
  *   content sync BEGIN and END, split into further items at [MAX_CONTENT_BYTES];
  * - `tool_start`/`tool_end` -> TOOL state + one TOOL_ACTIVITY item per tool call (`task_progress` and
  *   `notification` become TOOL_ACTIVITY too: there is no dedicated message, "weak" in §6);
- * - `permission_request`/`user_question` -> AWAIT_USER, a QUERY item and a query overlay; the results -> ANSWER;
+ * - `permission_request`/`user_question` -> AWAIT_USER, a QUERY item and a query overlay; the results -> ANSWER
+ *   (agentd's `expired` decision and an empty `question_answer`: the request expired unanswered);
  * - `result` -> its text when nothing streamed (or the failure reason), then IDLE; `error` -> an error message.
  */
 internal class TerminalMapper(private val session: Int, private val queryIds: QueryIds) {
@@ -50,9 +55,9 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
     private class TextRun(var content: Int, var text: String)
 
     private sealed interface Pending {
-        class Permission(val options: List<PermissionOption>) : Pending
+        class Permission(val options: List<PermissionOption>, val toolUseId: String?) : Pending
 
-        class Questions(val questions: List<AgentQuestion>, val index: Int, val answers: Map<String, String>) : Pending
+        class Questions(val questions: List<AgentQuestion>, val index: Int, val answers: Map<String, String>, val toolUseId: String?) : Pending
     }
 
     fun map(e: TerminalEvent): List<TerminalUpdate> = when (e) {
@@ -79,7 +84,8 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
         }
         is TerminalEvent.QuestionAnswer -> {
             pending.values.removeAll { it is Pending.Questions }
-            item(TerminalContentKind.Answer, e.answers.values.joinToString(", "))
+            // agentd sends one without answers when the question ended unanswered.
+            item(TerminalContentKind.Answer, if (e.answers.isEmpty()) QUESTION_EXPIRED else e.answers.values.joinToString(", "))
         }
         is TerminalEvent.Result -> result(e)
         is TerminalEvent.Error -> endText() + TerminalUpdate.Error(TerminalError.Fail) + item(TerminalContentKind.AgentResult, "Error: ${e.message}")
@@ -94,7 +100,7 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
      */
     fun reply(query: Int, option: Int): QueryAnswer? = when (val p = pending[query]) {
         null -> null
-        is Pending.Permission -> p.options.getOrNull(option)?.let { QueryAnswer.Permission(it.key) }
+        is Pending.Permission -> p.options.getOrNull(option)?.let { QueryAnswer.Permission(it.key, p.toolUseId) }
         is Pending.Questions -> {
             val q = p.questions[p.index]
             val label = q.options.getOrNull(option)
@@ -105,9 +111,9 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
                 val answers = p.answers + (q.question to label)
                 if (p.index + 1 < p.questions.size) {
                     pending.remove(query)
-                    QueryAnswer.Next(ask(p.questions, p.index + 1, answers))
+                    QueryAnswer.Next(ask(p.questions, p.index + 1, answers, p.toolUseId))
                 } else {
-                    QueryAnswer.Questions(answers)
+                    QueryAnswer.Questions(answers, p.toolUseId)
                 }
             }
         }
@@ -117,6 +123,26 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
     fun accepted(query: Int) {
         pending.remove(query)
     }
+
+    /**
+     * The server says [query]'s request is no longer pending (agentd's `request_not_pending`: expired, or answered
+     * in the terminal): it is dropped, and the session leaves AWAIT_USER (which closes the overlay, inferred as for
+     * the `permission_result` mapping) unless another query still waits. [live] is the session's state from a
+     * fresh `/status`, null when it could not be read; "awaiting" without a query of ours shows as idle.
+     */
+    fun stale(query: Int, live: AgentState?): List<TerminalUpdate> {
+        pending.remove(query)
+        val next = when {
+            pending.isNotEmpty() -> TerminalSessionState.AwaitUser
+            live == AgentState.Busy -> TerminalSessionState.Thinking
+            else -> TerminalSessionState.Idle
+        }
+        return endText() + item(TerminalContentKind.Answer, NOT_PENDING) + state(next)
+    }
+
+    /** The live session could not take the wearer's prompt (agentd's `session_live`): [text] is kept, marked unsent. */
+    fun undelivered(text: String, why: String): List<TerminalUpdate> =
+        endText() + item(TerminalContentKind.UserInput, "Not sent ($why): $text")
 
     private fun status(phase: Phase): List<TerminalUpdate> = when (phase) {
         Phase.Busy -> state(TerminalSessionState.Thinking)
@@ -130,7 +156,7 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
 
     private fun permission(e: TerminalEvent.PermissionRequest): List<TerminalUpdate> {
         val id = queryIds.next()
-        pending[id] = Pending.Permission(e.options)
+        pending[id] = Pending.Permission(e.options, e.toolUseId.ifBlank { null })
         val question = listOf("${e.toolName}: ${e.description}", e.detail.takeIf { it.isNotBlank() && it != e.description })
             .filterNotNull().joinToString("\n")
         return endText() + state(TerminalSessionState.AwaitUser) + item(TerminalContentKind.Query, question) +
@@ -140,13 +166,13 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
     /** One question at a time: the glasses' query has one question and one pick (multiSelect gets one pick too). */
     private fun questions(e: TerminalEvent.UserQuestion): List<TerminalUpdate> {
         if (e.questions.isEmpty()) return emptyList()
-        return endText() + state(TerminalSessionState.AwaitUser) + ask(e.questions, 0, emptyMap())
+        return endText() + state(TerminalSessionState.AwaitUser) + ask(e.questions, 0, emptyMap(), e.toolUseId.ifBlank { null })
     }
 
-    private fun ask(questions: List<AgentQuestion>, index: Int, answers: Map<String, String>): List<TerminalUpdate> {
+    private fun ask(questions: List<AgentQuestion>, index: Int, answers: Map<String, String>, toolUseId: String?): List<TerminalUpdate> {
         val q = questions[index]
         val id = queryIds.next()
-        pending[id] = Pending.Questions(questions, index, answers)
+        pending[id] = Pending.Questions(questions, index, answers, toolUseId)
         val text = listOf(q.header, q.question).filter { it.isNotBlank() }.joinToString(": ")
         return item(TerminalContentKind.Query, text) + TerminalUpdate.Query(session, id, text, q.options)
     }
@@ -212,6 +238,7 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
         "allowed" -> "allowed"
         "always" -> "always allowed"
         "denied" -> "denied"
+        EXPIRED -> "request expired"
         else -> d
     }
 
@@ -225,6 +252,11 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
         /** Ours: what the glasses animate while the agent thinks (even-terminal sends no words). */
         val THINKING_WORDS = listOf("Thinking", "Pondering", "Working", "Reasoning")
 
+        /** agentd's `permission_result` decision for a hosted request denied after 30 min unanswered. */
+        const val EXPIRED = "expired"
+
+        private const val QUESTION_EXPIRED = "Question expired"
+        private const val NOT_PENDING = "Request no longer pending"
         private const val ELLIPSIS = "…"
     }
 }

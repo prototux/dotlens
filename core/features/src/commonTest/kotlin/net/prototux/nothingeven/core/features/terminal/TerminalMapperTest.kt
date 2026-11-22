@@ -7,6 +7,7 @@ import net.prototux.nothingeven.core.device.terminal.TerminalContentKind
 import net.prototux.nothingeven.core.device.terminal.TerminalSessionState
 import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
 import net.prototux.nothingeven.core.providers.terminal.AgentQuestion
+import net.prototux.nothingeven.core.providers.terminal.AgentState
 import net.prototux.nothingeven.core.providers.terminal.PermissionOption
 import net.prototux.nothingeven.core.providers.terminal.Phase
 import net.prototux.nothingeven.core.providers.terminal.TerminalEvent
@@ -102,14 +103,52 @@ class TerminalMapperTest {
         assertTrue(TerminalUpdate.State(s, TerminalSessionState.AwaitUser) in out)
         assertTrue(out.any { it is TerminalUpdate.Upsert && it.kind == TerminalContentKind.Query })
         assertNull(m.reply(q.query, 7), "no such option")
-        assertEquals(QueryAnswer.Permission("allowAlways"), m.reply(q.query, 1))
+        assertEquals(QueryAnswer.Permission("allowAlways", "tu1"), m.reply(q.query, 1))
         // Not sent yet (the server refused or was unreachable): the wearer can pick again.
-        assertEquals(QueryAnswer.Permission("deny"), m.reply(q.query, 2))
+        assertEquals(QueryAnswer.Permission("deny", "tu1"), m.reply(q.query, 2))
         m.accepted(q.query)
         // Answered once only.
         assertNull(m.reply(q.query, 1))
         val answer = m.map(TerminalEvent.PermissionResult("Bash", "rm", "always")).single()
         assertEquals(TerminalUpdate.Upsert(s, 2, TerminalContentKind.Answer, "Bash: always allowed"), answer)
+    }
+
+    @Test
+    fun anExpiredRequestIsShownAsSuch() {
+        val m = mapper()
+        m.map(TerminalEvent.PermissionRequest("Bash", "make", "", "tu1", listOf(PermissionOption("Allow", "allow"))))
+        val q = m.map(TerminalEvent.PermissionRequest("Edit", "a.kt", "", "", listOf(PermissionOption("Allow", "allow")))).filterIsInstance<TerminalUpdate.Query>().single()
+        assertEquals(QueryAnswer.Permission("allow", null), m.reply(q.query, 0), "no toolUseId in the event: none sent")
+        val expired = m.map(TerminalEvent.PermissionResult("Bash", "make", "expired")).single()
+        assertEquals(TerminalContentKind.Answer, (expired as TerminalUpdate.Upsert).kind)
+        assertEquals("Bash: request expired", expired.text)
+        assertNull(m.reply(q.query, 0), "the result ends the pending requests")
+        // agentd's question_answer without answers: the question ended unanswered.
+        assertEquals("Question expired", (m.map(TerminalEvent.QuestionAnswer(emptyMap())).single() as TerminalUpdate.Upsert).text)
+    }
+
+    @Test
+    fun aRequestNoLongerPendingIsDroppedAndTheSessionLeavesAwaitUser() {
+        val m = mapper()
+        val allow = listOf(PermissionOption("Allow", "allow"))
+        val first = m.map(TerminalEvent.PermissionRequest("Bash", "make", "", "tu1", allow)).filterIsInstance<TerminalUpdate.Query>().single()
+        val second = m.map(TerminalEvent.PermissionRequest("Bash", "make test", "", "tu2", allow)).filterIsInstance<TerminalUpdate.Query>().single()
+        val out = m.stale(first.query, AgentState.Awaiting)
+        assertTrue(out.any { it is TerminalUpdate.Upsert && it.kind == TerminalContentKind.Answer && it.text == "Request no longer pending" })
+        assertEquals(TerminalUpdate.State(s, TerminalSessionState.AwaitUser), out.last(), "the other request still waits")
+        assertNull(m.reply(first.query, 0))
+        assertEquals(QueryAnswer.Permission("allow", "tu2"), m.reply(second.query, 0))
+        assertEquals(TerminalUpdate.State(s, TerminalSessionState.Thinking), m.stale(second.query, AgentState.Busy).last())
+        assertNull(m.reply(second.query, 0))
+    }
+
+    @Test
+    fun aPromptTheLiveSessionRefusedStaysMarkedUnsent() {
+        val out = mapper().undelivered("run the tests", "Session is waiting for an answer in the terminal")
+        assertEquals(
+            listOf(TerminalUpdate.Upsert(s, 1, TerminalContentKind.UserInput, "Not sent (Session is waiting for an answer in the terminal): run the tests")),
+            out,
+        )
     }
 
     @Test
@@ -121,9 +160,9 @@ class TerminalMapperTest {
         val next = assertIs<QueryAnswer.Next>(m.reply(first.query, 1))
         val second = next.updates.filterIsInstance<TerminalUpdate.Query>().single()
         assertEquals(listOf("Yes", "No"), second.options)
-        assertEquals(QueryAnswer.Questions(mapOf("Which DB?" to "SQLite", "Migrate now?" to "Yes")), m.reply(second.query, 0))
+        assertEquals(QueryAnswer.Questions(mapOf("Which DB?" to "SQLite", "Migrate now?" to "Yes"), "tu2"), m.reply(second.query, 0))
         assertNull(m.reply(first.query, 0))
-        assertEquals(QueryAnswer.Questions(mapOf("Which DB?" to "SQLite", "Migrate now?" to "No")), m.reply(second.query, 1), "pending until accepted")
+        assertEquals(QueryAnswer.Questions(mapOf("Which DB?" to "SQLite", "Migrate now?" to "No"), "tu2"), m.reply(second.query, 1), "pending until accepted")
         m.accepted(second.query)
         assertNull(m.reply(second.query, 0))
     }

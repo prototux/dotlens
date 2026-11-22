@@ -18,6 +18,7 @@ import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.terminal.AgentSession
 import net.prototux.nothingeven.core.providers.terminal.AgentState
 import net.prototux.nothingeven.core.providers.terminal.StreamItem
+import net.prototux.nothingeven.core.providers.terminal.TerminalEvent
 import net.prototux.nothingeven.core.providers.terminal.TerminalServer
 
 /**
@@ -138,13 +139,25 @@ internal class TerminalEngine(
     private suspend fun streamed(item: StreamItem) {
         val w = watched ?: return
         when (item) {
-            is StreamItem.Event -> queue.offer(w.mapper.map(item.event))
+            is StreamItem.Event -> {
+                expired(item.event)
+                queue.offer(w.mapper.map(item.event))
+            }
             StreamItem.Connected -> offline = false
             is StreamItem.Down -> if (!offline) {
                 offline = true
                 log("terminal: event stream down (${item.why}), retrying")
                 send(TerminalUpdate.Error(TerminalError.HostOffline))
             }
+        }
+    }
+
+    /** The phone's log says so when a request ended unanswered (agentd); the glasses get it as the answer. */
+    private fun expired(e: TerminalEvent) {
+        when {
+            e is TerminalEvent.PermissionResult && e.decision == TerminalMapper.EXPIRED ->
+                log("terminal: ${e.toolName} permission request expired unanswered; the server denied it")
+            e is TerminalEvent.QuestionAnswer && e.answers.isEmpty() -> log("terminal: the agent's question expired unanswered")
         }
     }
 
@@ -176,7 +189,9 @@ internal class TerminalEngine(
 
     /**
      * To the watched session, or a new one when the wearer asked for one or watches none. A read-only session (the
-     * server lists it but did not start it) is never prompted: that would resume a costly copy of it.
+     * server lists it but did not start it, or agentd cannot drive it: [TerminalServer.promptable]) is never
+     * prompted: that would resume a costly copy of it. When agentd's live session cannot take the prompt
+     * ([TerminalServer.isSessionLive]) the wearer is told and the text stays in the session, marked unsent.
      */
     private suspend fun prompt(text: String, scope: CoroutineScope) {
         val s = server ?: return send(TerminalUpdate.Error(TerminalError.NoHost))
@@ -188,6 +203,11 @@ internal class TerminalEngine(
             if (r is ProviderResult.Failed && TerminalServer.isReadOnly(r.error)) {
                 sessions = sessions.map { if (it.id == w.serverId) it.copy(readOnly = true) else it }
                 return readOnly(w.serverId)
+            }
+            if (r is ProviderResult.Failed && TerminalServer.isSessionLive(r.error)) {
+                log("terminal: the live session ${w.serverId} could not take the prompt: ${r.error.message}")
+                send(TerminalUpdate.Error(TerminalError.Fail))
+                return queue.offer(w.mapper.undelivered(text, r.error.message))
             }
             if (r is ProviderResult.Failed) fail("prompt", r.error)
             return
@@ -222,15 +242,26 @@ internal class TerminalEngine(
         val w = watched ?: return
         val answer = w.mapper.reply(query, option) ?: return log("terminal: reply to unknown query $query")
         val r = when (answer) {
-            is QueryAnswer.Permission -> s.permission(w.serverId, answer.decision, w.provider)
-            is QueryAnswer.Questions -> s.answer(w.serverId, answer.answers, w.provider)
+            is QueryAnswer.Permission -> s.permission(w.serverId, answer.decision, w.provider, answer.toolUseId)
+            is QueryAnswer.Questions -> s.answer(w.serverId, answer.answers, w.provider, answer.toolUseId)
             is QueryAnswer.Next -> ProviderResult.Ok(Unit).also { queue.offer(answer.updates) }
         }
         when (r) {
             is ProviderResult.Ok -> if (answer !is QueryAnswer.Next) w.mapper.accepted(query)
-            // Still pending: the wearer can answer again once the server is back.
-            is ProviderResult.Failed -> fail("reply", r.error)
+            is ProviderResult.Failed -> if (TerminalServer.isNotPending(r.error)) {
+                stale(s, w, query, r.error)
+            } else {
+                // Still pending: the wearer can answer again once the server is back.
+                fail("reply", r.error)
+            }
         }
+    }
+
+    /** agentd no longer holds the request [query] answered: refresh the session's state and drop the overlay. */
+    private suspend fun stale(s: TerminalServer, w: Watched, query: Int, e: ProviderError) {
+        log("terminal: the request was no longer pending (${e.message}); overlay dropped")
+        val live = (s.status(w.serverId, w.provider) as? ProviderResult.Ok)?.value
+        queue.offer(w.mapper.stale(query, live))
     }
 
     private suspend fun interrupt(glassesId: Int) {
@@ -254,16 +285,18 @@ internal class TerminalEngine(
 
     private fun agents(s: TerminalServer): List<TerminalAgent> = s.agents.mapIndexed { i, p -> TerminalAgent(i + 1, agentName(p)) }
 
+    /**
+     * A session of a provider that is not one of the agents (agentd's `pi`) is named in its title: the glasses
+     * only know the agents offered, and its agent id is the first one's.
+     */
     private fun items(): List<TerminalSessionItem> = sessions.map {
-        TerminalSessionItem(ids.glasses(it.id), it.title.ifBlank { UNTITLED }, agentId(it.provider), stateOf(it.state))
+        val title = it.title.ifBlank { UNTITLED }
+        val i = agentIndex(it.provider)
+        TerminalSessionItem(ids.glasses(it.id), if (i < 0) "${agentName(it.provider)}: $title" else title, if (i < 0) 1 else i + 1, stateOf(it.state))
     }
 
-    private fun agentId(provider: String): Int {
-        val agents = server?.agents.orEmpty()
-        // claude-sync is the claude agent driven through a real CLI (api doc §5).
-        val i = agents.indexOf(if (provider == "claude-sync") "claude" else provider)
-        return if (i < 0) 1 else i + 1
-    }
+    /** -1 when [provider] is none of the agents. claude-sync is the claude agent driven through a real CLI (api doc §5). */
+    private fun agentIndex(provider: String): Int = server?.agents.orEmpty().indexOf(if (provider == "claude-sync") "claude" else provider)
 
     private fun providerOf(serverId: String, s: TerminalServer): String =
         sessions.firstOrNull { it.id == serverId }?.provider ?: watched?.takeIf { it.serverId == serverId }?.provider ?: s.agents.first()
