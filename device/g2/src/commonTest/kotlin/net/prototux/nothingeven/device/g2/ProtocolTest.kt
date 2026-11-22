@@ -11,6 +11,9 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
+import net.prototux.nothingeven.device.g2.frame.toHex
 import net.prototux.nothingeven.device.g2.frame.AaFrame
 import net.prototux.nothingeven.device.g2.frame.AaMessage
 import net.prototux.nothingeven.device.g2.frame.hexToBytes
@@ -118,5 +121,12 @@ class ProtocolTest {
         fragments[0][1] = (fragments[0][1] + 1).toByte()
         val done = assertIs<RingAssembly.Complete>(RingAssembler().feed(fragments[0]))
         assertFalse(done.batchOk, "batch id no longer the CRC-32C of the frame")
+    }
+
+    @Test
+    fun ringMacGoesOnTheWireLittleEndian() {
+        // PROTOCOL_NOTES.md §0x91-00: the ring C2:00:00:C3:F0:B8 (connection table) is carried as b8 f0 c3 00 00 c2.
+        val bytes = DevCfgMessages.ringConnectInfo(0x18, BdAddr.of("C2:00:00:C3:F0:B8"))
+        assertEquals("080610182a0a08011206b8f0c30000c2", bytes.toHex())
     }
 }

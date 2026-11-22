@@ -171,10 +171,10 @@ internal object GoldenVectors {
             file = "payloads.json", name = "dev_config.ring_connect_info",
             source = "evenapp-v1 python/tests/test_protocol.py::test_ring_connect_info",
             dir = "tx", lens = "R", hex = "080610182a0a08011206c20000c3f0b8",
-            kind = "payload", reencode = "exact",
+            kind = "payload", reencode = "decode",
             sid = 128, flags = null, type = null, seq = null, command = 6, msgId = 24,
             payload = null, schemaMismatch = false,
-            extra = mapOf("fields" to "RING_CONNECT_INFO ringInfo{connectRing=true, ringMac=C2:00:00:C3:F0:B8}"),
+            extra = mapOf("fields" to "RING_CONNECT_INFO ringInfo{connectRing=true, ringMac=C2:00:00:C3:F0:B8}: v1 put the MAC in display order; every captured ring MAC from the glasses is little-endian, which we send (ProtocolTest)"),
         ),
         GoldenVector(
             file = "payloads.json", name = "g2_setting.brightness",

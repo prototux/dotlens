@@ -55,15 +55,19 @@ object DevCfgMessages {
 
     /**
      * RING_CONNECT_INFO `{1:6, 2:id, 5:{1:connect, 2:mac}}`: tells the glasses which R1 is theirs; a ring they
-     * were never told about does nothing (`RING.md`). MAC in display order (v1 `test_ring_connect_info`).
-     * The official prelude sends a ring registration on SID 0x91 instead (§4 step 11); which one current
-     * firmware needs is unverified on hardware.
+     * were never told about does nothing (`RING.md`). The official prelude sends a ring registration on SID
+     * 0x91 instead (§4 step 11); which one current firmware needs is unverified on hardware.
+     *
+     * The MAC goes little-endian, as in every capture of a ring MAC from the glasses: the ring C2:00:00:C3:F0:B8
+     * (`PROTOCOL_NOTES.md` connection table) appears as `b8 f0 c3 00 00 c2` in `91-00` (§`0x91-00`) and in the
+     * official `91-20` (`G2_BLE_PROTOCOL.md` §4 step 11). v1 sent display order here; byte order for this message
+     * is unverified on hardware.
      */
     fun ringConnectInfo(msgId: Int, ring: BdAddr, connect: Boolean = true): ByteArray =
         DevCfgDataPackage(
             commandId = eDevCfgCommandId.RING_CONNECT_INFO,
             magicRandom = msgId,
-            ringInfo = RingInfo(connectRing = connect, ringMac = ring.bytes().toByteString()),
+            ringInfo = RingInfo(connectRing = connect, ringMac = ring.bytes().reversedArray().toByteString()),
         ).encode()
 }
 

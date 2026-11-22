@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.device.g2.frame.AaFrame
 import net.prototux.nothingeven.device.g2.frame.AaMessage
 import net.prototux.nothingeven.device.g2.frame.Crc
@@ -40,7 +39,6 @@ class GoldenVectorTest {
         "dev_config.pipe_role.right" to { DevCfgMessages.pipeRole(0x0E) },
         "dev_config.time_sync" to { DevCfgMessages.timeSync(0x0F, 1_700_000_000, -24) },
         "dev_config.heartbeat" to { DevCfgMessages.heartbeat(0x10) },
-        "dev_config.ring_connect_info" to { DevCfgMessages.ringConnectInfo(0x18, BdAddr.of("C2:00:00:C3:F0:B8")) },
         "g2_setting.head_up_off" to { SettingMessages.headUpSwitch(1, enabled = false) },
         "g2_setting.head_up_angle" to { SettingMessages.headUpAngle(1, angle = 30) },
         "g2_setting.hud_height" to { SettingMessages.hudHeight(1, 99) },

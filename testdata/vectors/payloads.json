@@ -85,8 +85,8 @@
       "sid": 128,
       "command": 6,
       "msg_id": 24,
-      "reencode": "exact",
-      "fields": "RING_CONNECT_INFO ringInfo{connectRing=true, ringMac=C2:00:00:C3:F0:B8}"
+      "reencode": "decode",
+      "fields": "RING_CONNECT_INFO ringInfo{connectRing=true, ringMac=C2:00:00:C3:F0:B8}: v1 put the MAC in display order; every captured ring MAC from the glasses is little-endian, which we send (ProtocolTest)"
     }
   },
   {
