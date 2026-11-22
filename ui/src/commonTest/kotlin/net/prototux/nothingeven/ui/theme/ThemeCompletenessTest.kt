@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.ui.theme
 
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
@@ -33,6 +34,22 @@ class ThemeCompletenessTest {
         val accents = with(EvenSpec.Tokens) { setOf(TC_RED, TC_GREEN, BC_ACCENT) } +
             with(EvenSpec.Aa) { setOf(TC_RED, TC_GREEN) }
         assertRolesWithin(ThemeId.Even, accents)
+    }
+
+    /**
+     * Material picks the text on a container by matching its colour against the roles in a fixed order, error
+     * container before the surfaces: a surface sharing the error container's colour got red text everywhere.
+     */
+    @Test
+    fun noSurfaceTakesTheErrorText() {
+        val bad = allSpecs().flatMap { spec ->
+            val c = spec.colors
+            listOf(
+                c.background, c.surface, c.surfaceVariant, c.surfaceBright, c.surfaceDim, c.surfaceContainerLowest,
+                c.surfaceContainerLow, c.surfaceContainer, c.surfaceContainerHigh, c.surfaceContainerHighest,
+            ).filter { c.contentColorFor(it) == c.onErrorContainer }.map { "${spec.label} $it" }
+        }
+        assertTrue(bad.isEmpty(), "surfaces with the error text colour: $bad")
     }
 
     @Test

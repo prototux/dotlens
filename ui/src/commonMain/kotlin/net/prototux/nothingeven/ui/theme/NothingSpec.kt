@@ -88,7 +88,8 @@ internal object NothingSpec {
         surfaceTint = Color.Black,
         inverseSurface = grey(0x1B), inverseOnSurface = grey(0xF2),
         error = RED, onError = Color.White,
-        errorContainer = grey(0xF2), onErrorContainer = RED,
+        // A grey no surface uses: Material picks a surface's text by its colour, and a shared one turned it red.
+        errorContainer = grey(0xF0), onErrorContainer = RED,
         outline = grey(0x80), outlineVariant = grey(0xD0),
         scrim = Color.Black,
         surfaceBright = Color.White, surfaceDim = grey(0xDE),
@@ -115,7 +116,8 @@ internal object NothingSpec {
         surfaceTint = Color.White,
         inverseSurface = grey(0xF2), inverseOnSurface = grey(0x1B),
         error = RED_ON_DARK, onError = Color.Black,
-        errorContainer = grey(0x1C), onErrorContainer = RED_ON_DARK,
+        // A grey no surface uses (see the light scheme).
+        errorContainer = grey(0x1A), onErrorContainer = RED_ON_DARK,
         outline = grey(0x75), outlineVariant = grey(0x33),
         scrim = Color.Black,
         surfaceBright = grey(0x2A), surfaceDim = Color.Black,

@@ -55,7 +55,11 @@ internal object EvenSpec {
         val VARIANT = Color(0xFF262626)
         val TEXT = Tokens.BC_3RD
         val TEXT_2ND = Color(0xFF9A9A9A)
+        val ERROR_CONTAINER = Color(0xFF1A1A1A)
     }
+
+    /** The guidelines have no error container; a grey between BC-2nd and BC-3rd that no surface uses. */
+    private val ERROR_CONTAINER = Color(0xFFF2F2F2)
 
     fun build(dark: Boolean, fonts: ThemeFonts): ThemeSpec {
         val colors = if (dark) darkColors() else lightColors()
@@ -128,7 +132,8 @@ internal object EvenSpec {
             surfaceTint = TC_1ST,
             inverseSurface = TC_1ST, inverseOnSurface = BC_3RD,
             error = Aa.TC_RED, onError = BC_1ST,
-            errorContainer = BC_2ND, onErrorContainer = Aa.TC_RED,
+            // Not a surface colour: Material picks a surface's text by its colour, and a shared one turned it red.
+            errorContainer = ERROR_CONTAINER, onErrorContainer = Aa.TC_RED,
             outline = TC_2ND, outlineVariant = BC_4TH,
             scrim = Color.Black,
             // Cards are BC-1st (white) on the BC-3rd page.
@@ -161,7 +166,8 @@ internal object EvenSpec {
             inverseSurface = Dark.TEXT, inverseOnSurface = TC_1ST,
             // White on TC-Red is 3.4:1; TC-1st on it is 4.6:1.
             error = TC_RED, onError = TC_1ST,
-            errorContainer = Dark.CARD, onErrorContainer = TC_RED,
+            // Not a surface colour (see the light scheme).
+            errorContainer = Dark.ERROR_CONTAINER, onErrorContainer = TC_RED,
             outline = Dark.TEXT_2ND, outlineVariant = Dark.RAISED,
             scrim = Color.Black,
             surfaceBright = Dark.RAISED, surfaceDim = Dark.PAGE,
