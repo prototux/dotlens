@@ -1,7 +1,10 @@
 package net.prototux.nothingeven.core.data.db
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteRecursively
@@ -185,5 +188,51 @@ class AppDatabaseTest {
         val file = dir.resolve("sub").resolve(JvmDatabase.FILE_NAME)
         JvmDatabase.open(file, EmptyCoroutineContext).use { it.suggestions.learn("persisted", t0) }
         JvmDatabase.open(file, EmptyCoroutineContext).use { assertEquals("persisted", it.suggestions.top(1).first().single().text) }
+    }
+
+    @Test
+    fun aSchemaOneDatabaseIsMigratedAndKeepsItsRows() = runTest {
+        val file = dir.resolve(JvmDatabase.FILE_NAME)
+        val schema1 = javaClass.getResource("/schema1.sql")!!.readText()
+        JdbcSqliteDriver("jdbc:sqlite:$file").use { driver ->
+            DatabaseDump.split(schema1).forEach { driver.execute(null, it, 0) }
+            driver.execute(null, "INSERT INTO ai_session(backend, title, started_at_ms) VALUES ('pipeline', 'kept', 0)", 0)
+        }
+        JvmDatabase.open(file, EmptyCoroutineContext).use { db ->
+            assertEquals(AppDatabase.SCHEMA_VERSION, AppDatabase.userVersion(db.driver))
+            assertEquals("kept", db.history.session(1)!!.title)
+            val tables = names(db, "table")
+            assertTrue(tables.containsAll(listOf("conversate_session", "cue", "kb_doc", "kb_chunk", "note", "quicklist", "script")), "$tables")
+            assertTrue("ai_turn_turn" in names(db, "index"))
+        }
+        // The migration and a fresh schema agree.
+        JvmDatabase.open(dir.resolve("fresh.db"), EmptyCoroutineContext).use { fresh ->
+            JvmDatabase.open(file, EmptyCoroutineContext).use { migrated ->
+                assertEquals(columns(fresh), columns(migrated))
+            }
+        }
+    }
+
+    @Test
+    fun theDatabaseFileAndItsDirectoryAreOwnerOnly() {
+        val file = dir.resolve("private").resolve(JvmDatabase.FILE_NAME)
+        JvmDatabase.open(file, EmptyCoroutineContext).close()
+        assertEquals("rwx------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file.parent)))
+        assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)))
+    }
+
+    private fun names(db: AppDatabase, type: String): Set<String> =
+        db.driver.executeQuery(null, "SELECT name FROM sqlite_master WHERE type = '$type'", { c ->
+            val out = mutableSetOf<String>()
+            while (c.next().value) out += c.getString(0)!!
+            QueryResult.Value(out)
+        }, 0).value
+
+    private fun columns(db: AppDatabase): Map<String, List<String>> = names(db, "table").filterNot { it.startsWith("sqlite_") }.associateWith { t ->
+        db.driver.executeQuery(null, "PRAGMA table_info($t)", { c ->
+            val out = mutableListOf<String>()
+            while (c.next().value) out += "${c.getString(1)} ${c.getString(2)} ${c.getLong(3)} ${c.getString(4)}"
+            QueryResult.Value(out)
+        }, 0).value
     }
 }

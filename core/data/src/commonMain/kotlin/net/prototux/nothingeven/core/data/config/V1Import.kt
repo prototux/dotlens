@@ -43,11 +43,17 @@ data class V1Import(
                 ui = current.ui, features = current.features, input = current.input, tts = current.tts,
                 search = current.search, navigation = current.navigation, evenCloud = current.evenCloud,
                 network = current.network, providers = current.providers,
-                // v1 had three [even_ai] keys; the others are NothingEven's own and stay as they are.
+                // Not imported from v1 (P5 sections: NothingEven's own, or v1's keys left behind, see [notes]).
+                terminal = current.terminal, conversate = current.conversate, quicklist = current.quicklist,
+                notes = current.notes, translation = current.translation, transcribe = current.transcribe,
+                teleprompter = current.teleprompter,
+                stocks = config.stocks.copy(proxyUrl = current.stocks.proxyUrl),
+                // v1 had four [even_ai] keys we read; the others are NothingEven's own and stay as they are.
                 evenAi = current.evenAi.copy(
                     backend = config.evenAi.backend,
                     lapinFallback = config.evenAi.lapinFallback,
                     saveHistory = config.evenAi.saveHistory,
+                    heyEven = config.evenAi.heyEven,
                 ),
             )
         }
@@ -143,6 +149,7 @@ private fun V1Config.toAppConfig(): AppConfig {
             backend = evenAi.backend.fromV1Backend(),
             lapinFallback = if (evenAi.lapinFallback == "fail") "fail" else "pipeline",
             saveHistory = evenAi.saveHistory,
+            heyEven = evenAi.heyEven,
         ),
     )
 }

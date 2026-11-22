@@ -42,6 +42,13 @@ fun AppConfig.problems(): List<String> = buildList {
     optionalUrl(translate.baseUrl, "translate.base_url")
     optionalUrl(search.baseUrl, "search.base_url")
     optionalUrl(navigation.geocoderUrl, "navigation.geocoder_url")
+    navigationProblems(navigation).forEach { add(it) }
+    oneOf(quicklist.backend, QuickListConfig.BACKENDS, "quicklist.backend")
+    oneOf(quicklist.androidProvider, QuickListConfig.ANDROID_PROVIDERS, "quicklist.android_provider")
+    optionalUrl(quicklist.caldavUrl, "quicklist.caldav_url")
+    rule(quicklist.pollS >= 30, "quicklist.poll_s") { "must be at least 30" }
+    oneOf(notes.backend, NotesConfig.BACKENDS, "notes.backend")
+    optionalUrl(notes.caldavUrl, "notes.caldav_url")
     oneOf(evenAi.backend, EvenAiConfig.BACKENDS, "even_ai.backend")
     oneOf(evenAi.lapinFallback, EvenAiConfig.FALLBACKS, "even_ai.lapin_fallback")
     inRange(evenAi.autoExitS, 5..600, "even_ai.auto_exit_s")
@@ -91,10 +98,13 @@ fun AppConfig.problems(): List<String> = buildList {
     rule(evenCloud.features.none { it.isBlank() }, "even_cloud.features") { "blank feature id" }
     val badHosts = network.cleartextHosts.filterNot { HOST_NAME.matches(it) || IPV6_LITERAL.matches(it) }
     rule(badHosts.isEmpty(), "network.cleartext_hosts") { "$badHosts: host names only, no scheme, port or path" }
+
+    addAll(conversate.problems())
+    addAll(serverProblems(this@problems))
 }
 
 private val WEATHER_UNITS = setOf("metric", "imperial", "standard")
-private val STOCK_PROVIDERS = setOf("yahoo", "stooq", "custom", "even")
+private val STOCK_PROVIDERS = setOf("yahoo", "stooq", "custom", "even", "proxy")
 private val WEATHER_PROVIDERS = setOf("open-meteo", "openweathermap", "even")
 private val NEWS_PROVIDERS = setOf("rss", "even")
 private val CALENDAR_PROVIDERS = setOf("ics", "caldav", "device")

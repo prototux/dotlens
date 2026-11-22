@@ -1,0 +1,37 @@
+-- Searchable pieces of a kb_doc (D7 kb_chunk). The full-text index over them, kb_chunk_fts (FTS5 where SQLite has
+-- it, else FTS4), is created at run time by core.data.db.conversate.KbIndex: Android's framework SQLite is not
+-- guaranteed to ship FTS5, and a virtual table in this schema would fail the whole database there.
+CREATE TABLE kb_chunk (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_id INTEGER NOT NULL REFERENCES kb_doc(id) ON DELETE CASCADE,
+    -- Position in the document, from 0: the citation's "§n".
+    ord INTEGER NOT NULL,
+    heading TEXT NOT NULL DEFAULT '',
+    text TEXT NOT NULL
+);
+
+CREATE INDEX kb_chunk_doc ON kb_chunk(doc_id, ord);
+
+insert:
+INSERT INTO kb_chunk(doc_id, ord, heading, text) VALUES (?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+idsByDoc:
+SELECT id FROM kb_chunk WHERE doc_id = ?;
+
+deleteByDoc:
+DELETE FROM kb_chunk WHERE doc_id = ?;
+
+-- The chunks behind search hits, with their document.
+kbChunkWithDoc:
+SELECT c.id, c.doc_id, c.ord, c.heading, c.text, d.kind, d.title, d.source
+FROM kb_chunk c JOIN kb_doc d ON d.id = c.doc_id
+WHERE c.id IN :ids;
+
+-- Every chunk of the given kinds, for the scan when SQLite has no full-text module.
+kbChunksOfKinds:
+SELECT c.id, c.doc_id, c.ord, c.heading, c.text, d.kind, d.title, d.source
+FROM kb_chunk c JOIN kb_doc d ON d.id = c.doc_id
+WHERE d.kind IN :kinds;

@@ -1,0 +1,39 @@
+-- One Conversate session (D7 conversate_session): what was said, its summary and insights. Never leaves the device.
+CREATE TABLE conversate_session (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_at_ms INTEGER NOT NULL,
+    ended_at_ms INTEGER,
+    title TEXT NOT NULL DEFAULT '',
+    -- The kb_doc of the prep note the session started with; no foreign key: deleting the note keeps the session.
+    note_doc_id INTEGER,
+    -- rules | laya | jev (the decision model the session ran with)
+    decision_model TEXT NOT NULL,
+    -- One "[mm:ss] speaker: text" line per final segment.
+    transcript TEXT NOT NULL DEFAULT '',
+    summary TEXT NOT NULL DEFAULT '',
+    -- JSON: topics, questions, action items, talk ratio, mid-session summaries.
+    insights_json TEXT,
+    -- JSON: the decision engine's counters (segments, words, cues, stale drops, skips).
+    stats_json TEXT
+);
+
+insert:
+INSERT INTO conversate_session(started_at_ms, title, note_doc_id, decision_model) VALUES (?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+finish:
+UPDATE conversate_session
+SET ended_at_ms = :endedAtMs, title = :title, transcript = :transcript, summary = :summary,
+    insights_json = :insightsJson, stats_json = :statsJson
+WHERE id = :id;
+
+byId:
+SELECT * FROM conversate_session WHERE id = ?;
+
+recent:
+SELECT * FROM conversate_session ORDER BY started_at_ms DESC, id DESC LIMIT :limit;
+
+delete:
+DELETE FROM conversate_session WHERE id = ?;

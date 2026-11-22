@@ -4,13 +4,18 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.withContext
+import net.prototux.nothingeven.core.data.db.conversate.ConversateRepository
+import net.prototux.nothingeven.core.data.db.conversate.KnowledgeBase
+import net.prototux.nothingeven.core.data.db.teleprompt.ScriptRepository
+import net.prototux.nothingeven.core.data.notes.NoteRepository
+import net.prototux.nothingeven.core.data.quicklist.QuickListRepository
 
 /**
  * The app's SQLite database (decision D7) and its repositories. Opened by the platform
  * (`JvmDatabase.open`, `AndroidDatabase.open`), which creates the schema or migrates it (`<n>.sqm` files,
  * versioned from 1). Every repository call runs on [io].
  */
-class AppDatabase(private val driver: SqlDriver, private val io: CoroutineContext) : AutoCloseable {
+class AppDatabase(internal val driver: SqlDriver, private val io: CoroutineContext) : AutoCloseable {
     init {
         val found = userVersion(driver)
         if (found > SCHEMA_VERSION) {
@@ -25,12 +30,20 @@ class AppDatabase(private val driver: SqlDriver, private val io: CoroutineContex
     val suggestions = SuggestionRepository(db, io)
     val health = HealthRepository(db, io)
     val unknownFrames = DbUnknownLog(db, io)
+    val conversate = ConversateRepository(db, io)
+    val knowledge = KnowledgeBase(db, driver, io)
+    val notes = NoteRepository(db, io)
+    val quickList = QuickListRepository(db, io)
+    val scripts = ScriptRepository(db, io)
 
     /** The tables a config export carries, as SQL ([DatabaseDump]). */
     suspend fun dump(out: Appendable) = withContext(io) { DatabaseDump.write(driver, out) }
 
     /** Replaces those tables with a dump made by [dump]; all or nothing. */
-    suspend fun restore(dump: String) = withContext(io) { DatabaseDump.restore(driver, db, dump) }
+    suspend fun restore(dump: String) {
+        withContext(io) { DatabaseDump.restore(driver, db, dump) }
+        knowledge.reindex()
+    }
 
     override fun close() = driver.close()
 

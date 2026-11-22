@@ -2,6 +2,7 @@ package net.prototux.nothingeven.core.data.config
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import net.prototux.nothingeven.core.data.config.conversate.ConversateConfig
 
 /**
  * The user's `config.toml` (decision D5): the v1 keys (evenapp v1 `python/eveng2/config.py`, same names and
@@ -25,7 +26,7 @@ data class AppConfig(
     val stt: EndpointConfig = EndpointConfig(),
     val tts: EndpointConfig = EndpointConfig(),
     val translate: EndpointConfig = EndpointConfig(),
-    val search: EndpointConfig = EndpointConfig(),
+    val search: SearchConfig = SearchConfig(),
     @SerialName("even_ai") val evenAi: EvenAiConfig = EvenAiConfig(),
     val lapin: LapinConfig = LapinConfig(),
     val navigation: NavigationConfig = NavigationConfig(),
@@ -38,6 +39,15 @@ data class AppConfig(
     @SerialName("even_cloud") val evenCloud: EvenCloudConfig = EvenCloudConfig(),
     val network: NetworkConfig = NetworkConfig(),
     val providers: ProvidersConfig = ProvidersConfig(),
+    val conversate: ConversateConfig = ConversateConfig(),
+    val quicklist: QuickListConfig = QuickListConfig(),
+    val notes: NotesConfig = NotesConfig(),
+    // Translate, Transcribe, Teleprompt screens (AppsConfig.kt).
+    val translation: TranslationConfig = TranslationConfig(),
+    val transcribe: TranscribeConfig = TranscribeConfig(),
+    val teleprompter: TeleprompterConfig = TeleprompterConfig(),
+    // Search, Terminal (ServersConfig.kt).
+    val terminal: TerminalConfig = TerminalConfig(),
 ) {
     companion object {
         /** 2: `[ui]`, `[features]`, `[input]`, the provider sections, `[even_ai]`, `[lapin]` (P4). */
@@ -101,6 +111,8 @@ data class EvenAiConfig(
     @SerialName("lapin_fallback") val lapinFallback: String = "pipeline",
     /** Keep sessions in the local database for the glasses' history pages. */
     @SerialName("save_history") val saveHistory: Boolean = true,
+    /** The firmware's "Hey Even" wake word (v1 `hey_even`, sent as 2.4.1 `EvenAIConfig`). */
+    @SerialName("hey_even") val heyEven: Boolean = true,
     /** 2.4.1 `EvenAIConfig.autoExitTimeoutS`; 30 s is ours (unverified on hardware). */
     @SerialName("auto_exit_s") val autoExitS: Int = 30,
     /** The home screen's local suggestion sources; notifications off by default (their text shows on the glasses). */
@@ -143,11 +155,67 @@ data class LapinConfig(
     val tools: Boolean = true,
 )
 
-/** Navigate's servers (v1 `NavigationCfg`, the keys P4 shows). */
+/**
+ * Navigate (v1 `NavigationCfg`: same names and defaults unless noted; decision D28). Empty server URLs use the
+ * public instances (Nominatim, the OSRM demo server, FOSSGIS Valhalla, OSM tiles with a rate cap). [favorites]
+ * and [recent] are `name=destination` entries, the destination an address or `lat,lon` (v1 kept favourites as
+ * pairs and recents in `nav_recent.json`). Ours: [app], [tileUrl], [tileAttribution], [osmFallback],
+ * [osmTilesPerMinute], [overviewMap], [miniMapRotation], [mapZoom], [recent].
+ */
 @Serializable
 data class NavigationConfig(
     @SerialName("geocoder_url") val geocoderUrl: String = "",
-)
+    /** `osrm` or `valhalla`. */
+    val router: String = "osrm",
+    @SerialName("router_url") val routerUrl: String = "",
+    /** `foot`, `bike` or `car` (v1 used the router's own names: `foot`, `driving`, `pedestrian`...). */
+    val profile: String = "foot",
+    /** Empty: NothingEven's own. The OSM servers' policies ask for one that names a contact. */
+    @SerialName("user_agent") val userAgent: String = "",
+    /** Who routes and guides: `own` (the servers above), `osmand` or `comaps` (Android hand-off). */
+    val app: String = "own",
+    /** `auto` (phone GPS on Android, gpsd on the desktop), `phone`, `gpsd`, `fixed` or `simulate`. */
+    @SerialName("location_source") val locationSource: String = "auto",
+    @SerialName("gpsd_host") val gpsdHost: String = "127.0.0.1",
+    @SerialName("gpsd_port") val gpsdPort: Int = 2947,
+    @SerialName("fix_timeout_s") val fixTimeoutS: Int = 30,
+    /** Start address used when no position is known. */
+    @SerialName("origin_default") val originDefault: String = "",
+    @SerialName("fixed_lat") val fixedLat: Double? = null,
+    @SerialName("fixed_lon") val fixedLon: Double? = null,
+    @SerialName("simulate_speed_mps") val simulateSpeedMps: Double = 1.4,
+    /** `metric` or `imperial`. */
+    val units: String = "metric",
+    @SerialName("off_route_m") val offRouteM: Double = 45.0,
+    /** Shifts the turn-icon table; 0 is the firmware numbering as v1 read it. */
+    @SerialName("sign_offset") val signOffset: Int = 0,
+    /** Clockwise roundabout and U-turn icons. */
+    @SerialName("left_hand_traffic") val leftHandTraffic: Boolean = false,
+    /** The glasses' travel-mode code (`navigateWorkMethod`, values unknown; 1 in the only capture). */
+    @SerialName("method_code") val methodCode: Int = 1,
+    val favorites: List<String> = emptyList(),
+    val recent: List<String> = emptyList(),
+    val minimap: Boolean = true,
+    @SerialName("overview_map") val overviewMap: Boolean = true,
+    /** `glasses` (send north-up, the glasses rotate it) or `phone` (drawn heading-up). */
+    @SerialName("mini_map_rotation") val miniMapRotation: String = "glasses",
+    @SerialName("map_zoom") val mapZoom: Int = 17,
+    /** `https://.../{z}/{x}/{y}.png`; empty: OSM's public tiles. */
+    @SerialName("tile_url") val tileUrl: String = "",
+    @SerialName("tile_attribution") val tileAttribution: String = "",
+    /** Use OSM's public tiles when the own tile server fails. */
+    @SerialName("osm_fallback") val osmFallback: Boolean = true,
+    @SerialName("osm_tiles_per_minute") val osmTilesPerMinute: Int = 30,
+) {
+    companion object {
+        val ROUTERS = setOf("osrm", "valhalla")
+        val PROFILES = setOf("foot", "bike", "car")
+        val APPS = setOf("own", "osmand", "comaps")
+        val LOCATION_SOURCES = setOf("auto", "phone", "gpsd", "fixed", "simulate")
+        val UNITS = setOf("metric", "imperial")
+        val ROTATIONS = setOf("glasses", "phone")
+    }
+}
 
 /** Applied to the glasses at every connection when [applyOnConnect]; null leaves the glasses' value. */
 @Serializable
@@ -190,8 +258,8 @@ data class NewsConfig(
 )
 
 /**
- * [provider]: `custom` (the screens' "JSON endpoint", the default since schema 2), `even`, or v1's `yahoo` and
- * `stooq` (kept from an imported v1 file; no provider implements them yet).
+ * [provider]: `custom` (the screens' "JSON endpoint", the default since schema 2), `proxy` (our stocks proxy,
+ * [proxyUrl]), `even`, or v1's `yahoo` and `stooq` (kept from an imported v1 file; no provider implements them).
  */
 @Serializable
 data class StocksConfig(
@@ -201,6 +269,8 @@ data class StocksConfig(
     @SerialName("custom_url") val customUrl: String = "",
     @SerialName("custom_price_path") val customPricePath: String = "price",
     @SerialName("custom_change_path") val customChangePath: String = "change_percent",
+    /** `proxy` provider: our stocks proxy (`server/stocks-proxy`, decision D33), e.g. `http://stocks.lan:8765`. */
+    @SerialName("proxy_url") val proxyUrl: String = "",
 )
 
 @Serializable

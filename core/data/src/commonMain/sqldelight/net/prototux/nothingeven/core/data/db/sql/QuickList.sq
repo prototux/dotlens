@@ -1,0 +1,31 @@
+-- QuickList tasks kept in this app (D7 `quicklist`, D30 back-end `local`); `revision` as in note.
+CREATE TABLE quicklist (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    created_at_ms INTEGER NOT NULL,
+    modified_at_ms INTEGER NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 1
+);
+
+insert:
+INSERT INTO quicklist(title, created_at_ms, modified_at_ms) VALUES (?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+all:
+SELECT * FROM quicklist ORDER BY id ASC;
+
+byId:
+SELECT * FROM quicklist WHERE id = ?;
+
+updateIfRevision:
+UPDATE quicklist SET title = :title, done = :done, modified_at_ms = :atMs, revision = revision + 1
+WHERE id = :id AND revision = :revision;
+
+deleteIfRevision:
+DELETE FROM quicklist WHERE id = :id AND revision = :revision;
+
+changes:
+SELECT changes();

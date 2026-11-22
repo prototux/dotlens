@@ -11,8 +11,15 @@ CREATE TABLE ai_session (
 insert:
 INSERT INTO ai_session(backend, title, started_at_ms) VALUES (?, ?, ?);
 
+-- A session id reserved while its popup was open, written with its first saved turn (DbHistoryStore).
+insertWithId:
+INSERT INTO ai_session(id, backend, title, started_at_ms) VALUES (?, ?, ?, ?);
+
 lastInsertedId:
 SELECT last_insert_rowid();
+
+lastSessionId:
+SELECT COALESCE(MAX(id), 0) FROM ai_session;
 
 finish:
 UPDATE ai_session SET ended_at_ms = :endedAtMs WHERE id = :id;

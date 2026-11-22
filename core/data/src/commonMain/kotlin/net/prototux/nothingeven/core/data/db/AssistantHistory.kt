@@ -55,6 +55,13 @@ class AssistantHistory internal constructor(private val db: NeDatabase, private 
         }
     }
 
+    /** Writes a session under an id reserved earlier (above [lastSessionId]). */
+    suspend fun startSession(id: Long, backend: String, at: Instant, title: String = "") {
+        withContext(io) { db.aiSessionQueries.insertWithId(id, backend, title, at.toEpochMilliseconds()) }
+    }
+
+    suspend fun lastSessionId(): Long = withContext(io) { db.aiSessionQueries.lastSessionId().executeAsOne() }
+
     suspend fun finishSession(id: Long, at: Instant) {
         withContext(io) { db.aiSessionQueries.finish(at.toEpochMilliseconds(), id) }
     }

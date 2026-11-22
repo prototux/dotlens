@@ -1,0 +1,34 @@
+-- A cue card shown during a Conversate session (D7 cue), with how long the wearer kept it open (2.4.1
+-- ConversateTagTrackingData.durationTimeMs). Cards dropped as stale are counted in the session's stats, not here.
+CREATE TABLE cue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER NOT NULL REFERENCES conversate_session(id) ON DELETE CASCADE,
+    -- The tagId the glasses report the dwell time with; unique within a session.
+    tag_id INTEGER NOT NULL,
+    -- knowledge | question | suggest | people | fact_check | summary
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    text TEXT NOT NULL,
+    -- Why the engine asked (logged and shown in the app).
+    reason TEXT NOT NULL DEFAULT '',
+    -- rules | laya | jev, or "rules (laya down)" when the model fell back.
+    decided_by TEXT NOT NULL,
+    -- JSON array of {"doc": id, "title": "...", "chunk": n} for knowledge-base citations.
+    citations TEXT,
+    asked_at_ms INTEGER NOT NULL,
+    shown_at_ms INTEGER NOT NULL,
+    dwell_ms INTEGER
+);
+
+CREATE INDEX cue_session ON cue(session_id, tag_id);
+
+insert:
+INSERT INTO cue(session_id, tag_id, kind, title, text, reason, decided_by, citations, asked_at_ms, shown_at_ms)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+setDwell:
+UPDATE cue SET dwell_ms = :dwellMs WHERE session_id = :sessionId AND tag_id = :tagId;
+
+bySession:
+SELECT * FROM cue WHERE session_id = ? ORDER BY shown_at_ms, id;
+

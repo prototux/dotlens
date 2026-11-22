@@ -1,0 +1,36 @@
+-- The local knowledge base (D7 kb_doc): prep notes, past Conversate sessions and the user's text or Markdown
+-- files. Searched through kb_chunk; never synced anywhere.
+CREATE TABLE kb_doc (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    -- prep_note | session | file
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    -- Where it came from: a file name or URI, "conversate_session:<id>", or '' for a note typed in the app.
+    source TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX kb_doc_kind ON kb_doc(kind, updated_at_ms);
+
+insert:
+INSERT INTO kb_doc(kind, title, source, body, created_at_ms, updated_at_ms) VALUES (?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+update:
+UPDATE kb_doc SET title = :title, source = :source, body = :body, updated_at_ms = :updatedAtMs WHERE id = :id;
+
+byId:
+SELECT * FROM kb_doc WHERE id = ?;
+
+byKind:
+SELECT * FROM kb_doc WHERE kind = :kind ORDER BY updated_at_ms DESC, id DESC LIMIT :limit;
+
+bySource:
+SELECT * FROM kb_doc WHERE kind = :kind AND source = :source LIMIT 1;
+
+delete:
+DELETE FROM kb_doc WHERE id = ?;

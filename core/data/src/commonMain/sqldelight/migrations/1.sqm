@@ -1,0 +1,89 @@
+-- Schema 1 (P4) to 2 (P5): the native apps' tables and an index the history's per-turn lookups need.
+
+-- AiTurn.sq: byTurn, lastTurnId and deleteTurnRecords look rows up by turn_id (P4 review: they scanned).
+CREATE INDEX ai_turn_turn ON ai_turn(turn_id);
+
+-- ConversateSession.sq
+CREATE TABLE conversate_session (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_at_ms INTEGER NOT NULL,
+    ended_at_ms INTEGER,
+    title TEXT NOT NULL DEFAULT '',
+    note_doc_id INTEGER,
+    decision_model TEXT NOT NULL,
+    transcript TEXT NOT NULL DEFAULT '',
+    summary TEXT NOT NULL DEFAULT '',
+    insights_json TEXT,
+    stats_json TEXT
+);
+
+-- KbDoc.sq
+CREATE TABLE kb_doc (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+CREATE INDEX kb_doc_kind ON kb_doc(kind, updated_at_ms);
+
+-- KbChunk.sq
+CREATE TABLE kb_chunk (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_id INTEGER NOT NULL REFERENCES kb_doc(id) ON DELETE CASCADE,
+    ord INTEGER NOT NULL,
+    heading TEXT NOT NULL DEFAULT '',
+    text TEXT NOT NULL
+);
+CREATE INDEX kb_chunk_doc ON kb_chunk(doc_id, ord);
+
+-- Cue.sq
+CREATE TABLE cue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER NOT NULL REFERENCES conversate_session(id) ON DELETE CASCADE,
+    tag_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    text TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    decided_by TEXT NOT NULL,
+    citations TEXT,
+    asked_at_ms INTEGER NOT NULL,
+    shown_at_ms INTEGER NOT NULL,
+    dwell_ms INTEGER
+);
+CREATE INDEX cue_session ON cue(session_id, tag_id);
+
+-- Note.sq
+CREATE TABLE note (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    created_at_ms INTEGER NOT NULL,
+    modified_at_ms INTEGER NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 1
+);
+
+-- QuickList.sq
+CREATE TABLE quicklist (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    created_at_ms INTEGER NOT NULL,
+    modified_at_ms INTEGER NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 1
+);
+
+-- Script.sq
+CREATE TABLE script (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    source_name TEXT,
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    last_used_ms INTEGER
+);

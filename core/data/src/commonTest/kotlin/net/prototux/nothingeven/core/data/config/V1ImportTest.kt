@@ -179,6 +179,23 @@ class V1ImportTest {
     }
 
     @Test
+    fun applyingKeepsTheP5Sections() = runTest {
+        val current = AppConfig(
+            terminal = TerminalConfig(url = "http://term.lan:3456"),
+            quicklist = QuickListConfig(backend = "caldav", caldavUrl = "https://dav.lan/tasks/"),
+            notes = NotesConfig(backend = "caldav_journal", caldavUrl = "https://dav.lan/notes/"),
+            teleprompter = TeleprompterConfig(wpm = 150),
+        )
+        val configs = MemoryConfigStore(current)
+        assertIs<ConfigUpdate.Saved>(parsed().applyTo(configs, MemorySecretStore(), MemoryPairingStore(), Instant.DISTANT_PAST))
+        val after = configs.config.value
+        assertEquals(current.terminal, after.terminal)
+        assertEquals(current.quicklist, after.quicklist)
+        assertEquals(current.notes, after.notes)
+        assertEquals(current.teleprompter, after.teleprompter)
+    }
+
+    @Test
     fun anInvalidImportWritesNothing() = runTest {
         val configs = MemoryConfigStore(AppConfig())
         val secrets = MemorySecretStore()

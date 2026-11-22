@@ -49,6 +49,34 @@ class ConfigBundleTest {
     }
 
     @Test
+    fun aBundleCannotTurnTheCloudOnOrAllowCleartextHostsUnlessTheUserOptsIn() = runTest {
+        val risky = AppConfig(
+            ui = UiConfig(theme = "nothing"),
+            evenCloud = EvenCloudConfig(enabled = true, features = listOf("translate")),
+            network = NetworkConfig(cleartextHosts = listOf("evil.example")),
+        )
+        ConfigBundle.export(bundle, risky, null)
+        val store = FileConfigStore.open(dir.resolve("config.toml"))
+        store.update { it.copy(network = NetworkConfig(cleartextHosts = listOf("llm.lan"))) }
+
+        val kept = assertIs<BundleImport.Imported>(ConfigBundle.import(bundle, store, null))
+        assertEquals("nothing", store.config.value.ui.theme, "the other sections are imported")
+        assertEquals(EvenCloudConfig(), store.config.value.evenCloud)
+        assertEquals(listOf("llm.lan"), store.config.value.network.cleartextHosts)
+        assertEquals(
+            listOf("even_cloud.enabled", "even_cloud.features", "network.cleartext_hosts"),
+            kept.security.map { it.key },
+        )
+        assertTrue(kept.security.none { it.applied })
+        assertEquals("[evil.example]", kept.security.last().bundled)
+
+        val applied = assertIs<BundleImport.Imported>(ConfigBundle.import(bundle, store, null, replaceSecurity = true))
+        assertTrue(applied.security.all { it.applied })
+        assertEquals(risky.evenCloud, store.config.value.evenCloud)
+        assertEquals(listOf("evil.example"), store.config.value.network.cleartextHosts)
+    }
+
+    @Test
     fun anInvalidConfigChangesNothing() = runTest {
         zip(ConfigBundle.CONFIG_ENTRY to "schema_version = 2\n[ui]\ntheme = \"neon\"\n")
         val store = FileConfigStore.open(dir.resolve("config.toml"))

@@ -12,6 +12,7 @@ CREATE TABLE ai_turn (
 );
 
 CREATE INDEX ai_turn_session ON ai_turn(session_id, id);
+CREATE INDEX ai_turn_turn ON ai_turn(turn_id);
 
 insert:
 INSERT INTO ai_turn(session_id, turn_id, kind, text, skill_json, created_at_ms) VALUES (?, ?, ?, ?, ?, ?);

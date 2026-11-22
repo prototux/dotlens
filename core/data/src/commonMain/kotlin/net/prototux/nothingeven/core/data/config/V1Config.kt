@@ -49,6 +49,7 @@ internal class V1EvenAi(
     val backend: String = "local",
     @SerialName("lapin_fallback") val lapinFallback: String = "local",
     @SerialName("save_history") val saveHistory: Boolean = true,
+    @SerialName("hey_even") val heyEven: Boolean = true,
 )
 
 /** v1 `StocksCfg`: its provider defaulted to `yahoo`. */

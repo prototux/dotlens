@@ -1,0 +1,36 @@
+-- Teleprompter scripts, typed on the phone or imported from .txt/.md files. The row id is the fileId the
+-- glasses' Teleprompt app selects (as decimal text). body is plain text: Markdown is flattened on import.
+CREATE TABLE script (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    -- the imported file's name; NULL for a script typed in the app
+    source_name TEXT,
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    last_used_ms INTEGER
+);
+
+insert:
+INSERT INTO script(title, body, source_name, created_at_ms, updated_at_ms) VALUES (?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+update:
+UPDATE script SET title = :title, body = :body, updated_at_ms = :atMs WHERE id = :id;
+
+markUsed:
+UPDATE script SET last_used_ms = :atMs WHERE id = :id;
+
+byId:
+SELECT * FROM script WHERE id = ?;
+
+-- Most recently used or edited first: the order the glasses' list shows.
+recent:
+SELECT * FROM script
+ORDER BY CASE WHEN last_used_ms > updated_at_ms THEN last_used_ms ELSE updated_at_ms END DESC, id DESC
+LIMIT :limit;
+
+delete:
+DELETE FROM script WHERE id = ?;

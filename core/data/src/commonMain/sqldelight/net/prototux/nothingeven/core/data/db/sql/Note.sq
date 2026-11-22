@@ -1,0 +1,34 @@
+-- Notes kept in this app (D7 `note`, D29 back-end `local`). `revision` grows with every write: an update names
+-- the revision it read and changes nothing when another write came first (conflict, never a silent merge).
+-- D7's `note_page` is not made: the glasses' pages are cut from `body` on each request.
+CREATE TABLE note (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    created_at_ms INTEGER NOT NULL,
+    modified_at_ms INTEGER NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 1
+);
+
+insert:
+INSERT INTO note(title, body, pinned, created_at_ms, modified_at_ms) VALUES (?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+all:
+SELECT * FROM note ORDER BY pinned DESC, modified_at_ms DESC, id DESC;
+
+byId:
+SELECT * FROM note WHERE id = ?;
+
+updateIfRevision:
+UPDATE note SET title = :title, body = :body, pinned = :pinned, modified_at_ms = :atMs, revision = revision + 1
+WHERE id = :id AND revision = :revision;
+
+deleteIfRevision:
+DELETE FROM note WHERE id = :id AND revision = :revision;
+
+changes:
+SELECT changes();

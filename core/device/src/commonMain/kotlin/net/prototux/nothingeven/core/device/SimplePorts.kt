@@ -32,18 +32,6 @@ interface NotificationPort : Port {
     companion object Key : PortKey<NotificationPort>("notification")
 }
 
-enum class TeleprompterMode { Manual, Auto, Ai }
-
-interface TeleprompterPort : Port {
-    /** Current position in characters, as reported by the glasses while a script is up. */
-    val position: Flow<Int>
-
-    suspend fun start(script: String, mode: TeleprompterMode): PortResult
-    suspend fun stop(): PortResult
-
-    companion object Key : PortKey<TeleprompterPort>("teleprompter")
-}
-
 /** Raw frames for debugging and the `ne` CLI; never used by features. */
 class RawFrame(val channel: Int, val payload: ByteArray, val lens: Lens?) {
     override fun equals(other: Any?): Boolean =

@@ -20,7 +20,10 @@ internal object DatabaseDump {
     private const val VERSION_PREFIX = "-- schema_version "
 
     /** Parents before children: the delete order is the reverse. */
-    val TABLES = listOf("ai_session", "ai_turn", "suggestion", "health_sample")
+    val TABLES = listOf(
+        "ai_session", "ai_turn", "suggestion", "health_sample", "note", "quicklist", "script",
+        "conversate_session", "cue", "kb_doc", "kb_chunk",
+    )
 
     fun write(driver: SqlDriver, out: Appendable) {
         out.append(HEADER).append('\n').append(VERSION_PREFIX).append(AppDatabase.userVersion(driver).toString()).append('\n')
