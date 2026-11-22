@@ -19,5 +19,11 @@ interface DashboardPort : Port {
     /** Replaces what the dashboard shows for each widget type present in [widgets]. */
     suspend fun push(widgets: List<DashboardWidget>): PortResult
 
+    /**
+     * Wipes every widget's data on the glasses, including what another app left there (G2:
+     * `APP_REQUEST_CLEAR_ALL_DATA`, `PROTOCOL_NATIVE.md` §2.4).
+     */
+    suspend fun clearAll(): PortResult
+
     companion object Key : PortKey<DashboardPort>("dashboard")
 }
