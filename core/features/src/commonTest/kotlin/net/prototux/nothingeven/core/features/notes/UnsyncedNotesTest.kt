@@ -141,6 +141,26 @@ class UnsyncedNotesTest {
     }
 
     @Test
+    fun aRecoveryReachesANoteTriedMomentsBeforeIt() = runTest {
+        val online = MutableStateFlow(true)
+        val q = queue()
+        backgroundScope.launch { q.run(online) }
+        testScheduler.runCurrent()
+        q.keep("a", "1", "x", "offline")
+        repeat(5) { advance(UnsyncedNotes.backoff(it)) } // five failed retries: the next wait is 16 min
+        assertEquals(5, q.entries.value.single().attempts)
+        advance(30.seconds)
+        online.value = false
+        testScheduler.runCurrent()
+        server.up = true
+        online.value = true // the network is back 30 s after the last try: too soon for the forced pass
+        testScheduler.runCurrent()
+        assertEquals(1, q.entries.value.size)
+        advance(UnsyncedNotes.RECOVERY_GAP - 30.seconds)
+        assertTrue(q.entries.value.isEmpty(), "sent within the recovery gap of its last try, not after 16 min")
+    }
+
+    @Test
     fun aRecoverySignalDoesNotHammerANoteTheBackEndKeepsRefusing() = runTest {
         val refusing = object : NotesBackend by MemoryNotes() {
             override val name = "picky"
@@ -206,7 +226,7 @@ class UnsyncedNotesTest {
         }
         val probing = UnsyncedNotes(outbox, { listOk }, clock())
         advance(UnsyncedNotes.BACKOFF_BASE)
-        probing.retryDue(forced = false)
+        probing.retryDue()
         assertEquals(1, server.creates, "one create, then the rest wait")
         assertEquals(listOf(1, 1, 1), outbox.rows.map { it.attempts }, "every note backs off")
     }

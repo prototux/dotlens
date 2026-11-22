@@ -104,8 +104,12 @@ class UnsyncedNotes(
     /** Wakes [run]: a note was kept, or (with [recovered]) the back-end is back. */
     private val wake = Channel<Unit>(Channel.CONFLATED)
 
+    /**
+     * When the back-end last showed it is back. Every note last tried before then waits at most [RECOVERY_GAP];
+     * cleared once each of them has had a try after it, so the signal is not lost to a note tried a moment ago.
+     */
     @Volatile
-    private var recovered = false
+    private var recoveredAt: Instant? = null
 
     suspend fun refresh() {
         lock.withLock { publish() }
@@ -143,7 +147,7 @@ class UnsyncedNotes(
 
     /** A call to the user's back-end succeeded: it is back, so waiting notes go sooner. */
     fun backendAnswered() {
-        recovered = true
+        recoveredAt = clock.now()
         wake.trySend(Unit)
     }
 
@@ -179,9 +183,7 @@ class UnsyncedNotes(
                     lock.withLock { publish() }
                     val wait = lock.withLock { nextDue(clock.now()) }
                     if (wait == null) wake.receive() else withTimeoutOrNull(wait.coerceAtLeast(Duration.ZERO)) { wake.receive() }
-                    val forced = recovered
-                    recovered = false
-                    retryDue(forced)
+                    retryDue()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -193,17 +195,19 @@ class UnsyncedNotes(
         }
     }
 
-    /** One pass over the notes due now; [forced]: the back-end was seen answering. */
-    internal suspend fun retryDue(forced: Boolean) {
+    /** One pass over the notes due now. */
+    internal suspend fun retryDue() {
         lock.withLock {
             val now = clock.now()
-            val due = store.all().filter { it.conflict == null && isDue(it, now, forced) }
+            val due = store.all().filter { it.conflict == null && isDue(it, now) }
             if (due.isNotEmpty()) {
                 val outcomes = send(due, checkClash = true)
                 val sent = outcomes.values.count { it == SendOutcome.Sent || it == SendOutcome.AlreadyThere }
                 if (sent > 0) log("notes: $sent unsynced note(s) reached the notes back-end")
                 publish()
             }
+            val since = recoveredAt
+            if (since != null && store.all().none { it.conflict == null && it.triedAt < since }) recoveredAt = null
         }
     }
 
@@ -265,14 +269,19 @@ class UnsyncedNotes(
         return SendOutcome.Failed(reason, unreachable)
     }
 
-    private fun isDue(e: OutboxEntry, now: Instant, forced: Boolean): Boolean {
-        val wait = backoff(e.attempts).let { if (forced) minOf(it, RECOVERY_GAP) else it }
-        return now - (e.lastAttempt ?: e.queuedAt) >= wait
+    private fun isDue(e: OutboxEntry, now: Instant): Boolean = now - e.triedAt >= waitFor(e)
+
+    /** The back-off, cut to [RECOVERY_GAP] for a note last tried before the back-end showed it is back. */
+    private fun waitFor(e: OutboxEntry): Duration {
+        val since = recoveredAt
+        return backoff(e.attempts).let { if (since != null && e.triedAt < since) minOf(it, RECOVERY_GAP) else it }
     }
 
     /** Until the earliest automatic attempt; null when nothing waits for one (empty, or only conflicts). */
     private suspend fun nextDue(now: Instant): Duration? = store.all().filter { it.conflict == null }
-        .minOfOrNull { (it.lastAttempt ?: it.queuedAt) + backoff(it.attempts) - now }
+        .minOfOrNull { it.triedAt + waitFor(it) - now }
+
+    private val OutboxEntry.triedAt: Instant get() = lastAttempt ?: queuedAt
 
     /** Called with [lock] held. */
     private suspend fun publish() {
