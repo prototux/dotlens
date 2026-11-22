@@ -29,7 +29,8 @@ internal class LinkNotification(private val context: Context) {
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openApp())
-            .addAction(Notification.Action.Builder(null, "Disconnect", stopService()).build())
+            .addAction(Notification.Action.Builder(null, "Disconnect", serviceAction(LinkService.ACTION_STOP)).build())
+            .addAction(Notification.Action.Builder(null, "Export link metrics", serviceAction(LinkService.ACTION_EXPORT_METRICS)).build())
             .build()
 
     fun show(summary: LinkSummary) = manager.notify(ID, build(summary))
@@ -39,10 +40,11 @@ internal class LinkNotification(private val context: Context) {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
         }
 
-    private fun stopService(): PendingIntent = PendingIntent.getService(
+    /** Intents that differ by action are distinct PendingIntents, so one request code serves every action. */
+    private fun serviceAction(action: String): PendingIntent = PendingIntent.getService(
         context,
         0,
-        Intent(context, LinkService::class.java).setAction(LinkService.ACTION_STOP),
+        Intent(context, LinkService::class.java).setAction(action),
         PendingIntent.FLAG_IMMUTABLE,
     )
 

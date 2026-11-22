@@ -9,7 +9,17 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import net.prototux.nothingeven.core.data.FilePairingStore
+import net.prototux.nothingeven.core.data.config.FileConfigStore
+import net.prototux.nothingeven.core.data.db.AndroidDatabase
+import net.prototux.nothingeven.platform.android.audio.AndroidAudioOut
+import net.prototux.nothingeven.platform.android.audio.AndroidMic
+import net.prototux.nothingeven.platform.android.audio.ForegroundMic
+import net.prototux.nothingeven.platform.android.audio.Lc3Jni
+import net.prototux.nothingeven.platform.android.secret.androidSecretStore
+import net.prototux.nothingeven.ui.graph.Assistant
+import net.prototux.nothingeven.ui.graph.ProviderConfig
 import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.device.RingDriver
 import net.prototux.nothingeven.core.link.metrics.LinkMetricRecorder
@@ -17,14 +27,14 @@ import net.prototux.nothingeven.core.net.NetPolicy
 import net.prototux.nothingeven.core.net.OkHttpFactory
 import net.prototux.nothingeven.core.net.systemReverseLookup
 import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.core.sim.ring.simGattRead
 import net.prototux.nothingeven.device.g2.G2Driver
 import net.prototux.nothingeven.device.g2.G2DriverConfig
-import net.prototux.nothingeven.device.g2.ring.NO_GATT_READ
 import net.prototux.nothingeven.device.g2.ring.R1Driver
 import net.prototux.nothingeven.device.g2.ring.R1DriverConfig
 import net.prototux.nothingeven.device.g2.ring.RingHealthStore
-import net.prototux.nothingeven.platform.android.link.BoundedWakePolicy
+import net.prototux.nothingeven.platform.android.calendar.CalendarContractSource
+import net.prototux.nothingeven.platform.android.link.LinkedWakePolicy
+import net.prototux.nothingeven.platform.android.link.MicForeground
 import net.prototux.nothingeven.platform.android.link.WakePolicy
 import net.prototux.nothingeven.platform.android.metrics.DownloadsExport
 import net.prototux.nothingeven.platform.android.metrics.LinkMetricsFile
@@ -36,13 +46,16 @@ import net.prototux.nothingeven.ui.graph.live.Backend
 import net.prototux.nothingeven.ui.graph.live.GlassesSession
 import net.prototux.nothingeven.ui.graph.live.LiveDevices
 import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
-import net.prototux.nothingeven.ui.graph.live.MemorySettingsStore
+import net.prototux.nothingeven.ui.graph.live.AssistantGraph
+import net.prototux.nothingeven.ui.graph.live.ConfigSettingsStore
 import net.prototux.nothingeven.ui.graph.live.NetEndpointTester
 import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.SettingsProviders
 import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.ui.graph.live.netSettings
+import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.WidgetKind
 import java.io.IOException
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -54,17 +67,23 @@ import kotlin.time.Instant
 /**
  * The phone's hand-wired graph (PLAN §2): the G2 driver and the P2 features on the phone's Bluetooth or the
  * simulator. The sessions run in [net.prototux.nothingeven.service.LinkService], not here, so the link keeps
- * its wake lock and outlives the Activity. Settings are in memory (decision I24), the pairing in files.
+ * its wake lock and outlives the Activity. Settings in config.toml (D25), the pairing in files, Even AI history
+ * in the database (D7), secrets in the Keystore-backed store (D9).
  */
 internal class AndroidGraph(context: Context) : AppGraph {
     private val app = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val diagnostics = LogDiagnostics(echo = { Log.i(TAG, it) })
-    override val settings = MemorySettingsStore()
+    // A small file read at start; a broken file is reported and kept aside on the first save (D25).
+    private val configStore = runBlocking(Dispatchers.IO) { FileConfigStore.open(app.filesDir.toPath().resolve("config.toml")) }
+    override val settings = ConfigSettingsStore(configStore, scope)
 
-    private val http = OkHttpFactory(NetPolicy({ settings.settings.value.netSettings() }, ::systemReverseLookup))
-    private val providers = SettingsProviders(settings.settings, builtinProviders(), SharedClients(http), diagnostics::append)
+    private val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings() }, ::systemReverseLookup))
+    private val phoneCalendar = CalendarContractSource(app)
+    private val secrets = androidSecretStore(app)
+    private val registry = builtinProviders(phoneCalendar, secrets)
+    private val featureProviders = SettingsProviders(settings.config, registry, SharedClients(http), diagnostics::append)
     override val endpoints = NetEndpointTester(http)
 
     /** Fed by the system's notification listener; the Notifications feature filters it again. */
@@ -81,37 +100,62 @@ internal class AndroidGraph(context: Context) : AppGraph {
     /** Every session's link metrics, kept capped in the app's files until the user exports them. */
     private val metrics = LinkMetricRecorder()
     private val metricsFile = LinkMetricsFile(app.filesDir.toPath().resolve("metrics"), log = diagnostics::append)
-    private val driverConfig = G2DriverConfig(utcOffset = ::systemOffset, log = diagnostics::append, metrics = metrics.sink("g2"))
+    private val driverConfig = G2DriverConfig(
+        utcOffset = ::systemOffset,
+        log = diagnostics::append,
+        metrics = metrics.sink("g2"),
+        lc3 = Lc3Jni.decoders().also { if (it == null) diagnostics.append("audio: no LC3 decoder; the glasses' microphone is off") },
+    )
 
-    /** The reconnect strategy while the phone sleeps (decision I32, pending the architect): swap it here only. */
-    val wakePolicy: WakePolicy = BoundedWakePolicy(log = diagnostics::append)
+    /** Wake lock only while a link is linked; the Bluetooth stack holds the pending reconnects (decision D26). */
+    val wakePolicy: WakePolicy = LinkedWakePolicy(log = diagnostics::append)
+
+    /** For the Even AI phone-mic capture: switches the link service's `microphone` foreground type. */
+    val micForeground = MicForeground()
+
+    private val database = AndroidDatabase.open(app)
+
+    private val ai: AssistantGraph = AssistantGraph(
+        config = settings.config,
+        registry = registry,
+        secrets = secrets,
+        http = http,
+        history = database.history,
+        scope = scope,
+        audioIn = ForegroundMic(AndroidMic(app), micForeground),
+        audioOut = AndroidAudioOut(),
+        utcOffset = ::systemOffset,
+        currentFeature = { devices.session.value?.evenAi },
+        log = diagnostics::append,
+    )
+    override val assistant: Assistant get() = ai.assistant
+    override val providers: ProviderConfig get() = ai.providerConfig
 
     /**
      * The ring driver for a backend: its pairing and central, the ring link a second GattLink on that central.
-     * Battery and DIS need GATT reads, which only the sim's link has until `GattLink` gets a read (P1 interface
-     * request); health stays in the UI's memory ([RingHealthStore.NONE], D7 pending).
+     * Battery and DIS are `GattLink.read`s; health stays in the UI's memory ([RingHealthStore.NONE]).
      */
-    private fun newRing(b: Backend): RingDriver {
-        val read = if (b.mode == BackendMode.Simulator) simGattRead else NO_GATT_READ
-        return R1Driver(b.central(), b.pairing, RingHealthStore.NONE, R1DriverConfig(read = read, log = diagnostics::append))
-    }
+    private fun newRing(b: Backend): RingDriver =
+        R1Driver(b.central(), b.pairing, RingHealthStore.NONE, R1DriverConfig(log = diagnostics::append))
 
-    override val devices = LiveDevices(
+    override val devices: LiveDevices = LiveDevices(
         scope = scope,
         backends = backends.associateBy(Backend::mode),
         initial = BackendMode.Bluetooth,
         newSession = { b ->
             featureSession(
                 G2Driver(b.central(), b.pairing, diagnostics, driverConfig),
-                providers,
-                SettingsFeatureConfig(settings.settings),
+                featureProviders,
+                SettingsFeatureConfig(settings.config),
                 notificationFeed.events,
                 diagnostics::append,
                 ring = newRing(b),
+                evenAi = ai.deps,
             )
         },
         log = diagnostics::append,
         runSessions = false,
+        memory = settings,
     )
 
     val sessions: StateFlow<GlassesSession?> get() = devices.session
@@ -122,6 +166,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
     init {
         scope.launch(Dispatchers.IO) { launcherApps.value = loadLauncherApps() }
         scope.launch { metrics.drainTo(metricsFile::append) }
+        scope.launch { ai.providerConfig.refresh() }
     }
 
     /** The export action for the Console screen: a copy of the kept link metrics in Downloads. */
@@ -147,11 +192,20 @@ internal class AndroidGraph(context: Context) : AppGraph {
             .map { (pkg, label) -> NotificationApp(pkg, label, enabled = false) }
     }
 
-    private companion object {
-        const val TAG = "NothingEven"
-        val EXPORT_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC)
+    companion object {
+        private const val TAG = "NothingEven"
 
-        fun systemOffset(at: Instant): Duration =
+        /** Whether the dashboard reads the phone's calendars, so READ_CALENDAR must be asked for. */
+        fun usesPhoneCalendar(s: AppSettings): Boolean {
+            val w = s.dashboard.widget(WidgetKind.Calendar)
+            return w.enabled && WidgetKind.Calendar.provider(w.provider)?.factoryId == PHONE_CALENDAR_ID
+        }
+
+        /** `PhoneCalendarFactory.id`. */
+        private const val PHONE_CALENDAR_ID = "phone"
+        private val EXPORT_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC)
+
+        private fun systemOffset(at: Instant): Duration =
             ZoneId.systemDefault().rules.getOffset(java.time.Instant.ofEpochSecond(at.epochSeconds)).totalSeconds.seconds
     }
 }

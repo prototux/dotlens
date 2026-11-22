@@ -7,32 +7,47 @@ import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import net.prototux.nothingeven.platform.android.permissions.Permission
 import net.prototux.nothingeven.platform.android.permissions.canStartLinkService
+import net.prototux.nothingeven.platform.android.permissions.granted
 import net.prototux.nothingeven.platform.android.permissions.missingRuntimePermissions
 import net.prototux.nothingeven.service.LinkService
 import net.prototux.nothingeven.ui.NothingEvenApp
 
 /**
  * The shared UI on the phone. While visible it starts the link service whenever glasses are paired: only a
- * foreground Activity may start it (Android 12+), and only with BLUETOOTH_CONNECT granted (Android 14+).
+ * foreground Activity may start it (Android 12+), and only with BLUETOOTH_CONNECT granted (Android 14+). It asks
+ * for READ_CALENDAR when the dashboard's calendar is switched to the phone's calendars.
  */
 class MainActivity : ComponentActivity() {
     private val graph get() = (application as NothingEvenApplication).graph
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { startLinkIfPaired() }
+    private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) graph.diagnostics.append("phone calendar: READ_CALENDAR denied; the calendar widget stays empty")
+    }
     private var watch: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { NothingEvenApp(graph) }
-        val missing = missingRuntimePermissions(this)
+        val missing = missingRuntimePermissions(this, phoneCalendar = AndroidGraph.usesPhoneCalendar(graph.settings.settings.value))
         if (missing.isNotEmpty()) permissions.launch(missing.toTypedArray())
     }
 
     override fun onStart() {
         super.onStart()
         watch = CoroutineScope(Dispatchers.Default).launch {
-            graph.devices.pairing.collect { startLinkIfPaired() }
+            launch { graph.devices.pairing.collect { startLinkIfPaired() } }
+            // Changes only: the value at start was part of onCreate's request.
+            graph.settings.settings.map { AndroidGraph.usesPhoneCalendar(it) }.distinctUntilChanged().drop(1).collect { phone ->
+                if (phone && !granted(this@MainActivity, Permission.READ_CALENDAR)) {
+                    runOnUiThread { calendarPermission.launch(Permission.READ_CALENDAR) }
+                }
+            }
         }
     }
 

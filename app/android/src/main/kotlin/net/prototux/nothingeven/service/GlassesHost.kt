@@ -1,7 +1,9 @@
 package net.prototux.nothingeven.service
 
 import kotlinx.coroutines.flow.StateFlow
+import net.prototux.nothingeven.platform.android.link.MicForeground
 import net.prototux.nothingeven.platform.android.link.WakePolicy
+import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.live.GlassesSession
 
 /**
@@ -11,6 +13,12 @@ import net.prototux.nothingeven.ui.graph.live.GlassesSession
 interface GlassesHost {
     val sessions: StateFlow<GlassesSession?>
 
-    /** The reconnect strategy while the phone sleeps (decision I32). */
+    /** The CPU wake lock policy of the links (decision D26). */
     val wakePolicy: WakePolicy
+
+    /** The phone-mic capture switches the service's `microphone` foreground type through this. */
+    val micForeground: MicForeground
+
+    /** A copy of the kept link metrics in Downloads (decision I38). */
+    suspend fun exportLinkMetrics(): Outcome
 }
