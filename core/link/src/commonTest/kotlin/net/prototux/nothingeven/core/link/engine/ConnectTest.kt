@@ -124,13 +124,16 @@ class ConnectTest {
     }
 
     @Test
-    fun anUnavailableAdapterIsAnErrorUntilStartedAgain() {
+    fun anUnavailableAdapterIsRetriedRateLimitedUntilItIsBack() {
+        // Bluetooth toggled off and on (rfkill, suspend, airplane mode) must not need a driver restart.
         val sim = Sim()
-        sim.connectResults[L] = ArrayDeque(listOf(ConnectResult.AdapterUnavailable("bluetooth off")))
+        val off = ConnectResult.AdapterUnavailable("bluetooth off")
+        sim.connectResults[L] = ArrayDeque(listOf(off, off))
         sim.start()
-        assertEquals(LinkState.Error, sim.state())
-        assertTrue(sim.outputs<LinkOutput.Disconnect>().isEmpty())
-        sim.start()
+        assertEquals(Recovering, sim.state())
+        sim.advance(25.seconds)
+        assertEquals(secs(10, 20), sim.timesOf<LinkOutput.Reconnect>())
+        assertTrue(sim.outputs<LinkOutput.Disconnect>().isEmpty(), "there was no link to release")
         assertEquals(Ready, sim.state())
     }
 

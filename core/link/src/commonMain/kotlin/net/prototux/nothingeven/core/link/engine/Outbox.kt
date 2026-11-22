@@ -28,6 +28,13 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
     private var nextWriteAt: Instant? = null
     private var nextFrameAt: Instant? = null
 
+    /**
+     * Issue time of the oldest frame cancelled while waiting for its ack, until any ack arrives. On the G2 every
+     * acked request has a timeout whose expiry cancels it, so without this a dead slot never looks wedged
+     * (fix 12). A cancel by the feature itself counts too; it costs at most one answered probe.
+     */
+    private var unansweredSince: Instant? = null
+
     private class Writer(val frame: OutFrame, startedAt: Instant) {
         var next = 0
         var busy = false
@@ -106,6 +113,7 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
     fun onAck(key: Int, now: Instant, out: MutableList<LinkOutput>): OutFrame? {
         val i = awaiting.indexOfFirst { it.frame.ackKey == key }
         if (i >= 0) {
+            unansweredSince = null
             val a = awaiting.removeAt(i)
             acked(a.frame, now - a.issuedAt, out)
             if (a.frame.gates) nextFrameAt = now + policy.frameGap
@@ -113,6 +121,7 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
         }
         val w = writer
         if (w != null && !w.cancelled && w.issuedAll && w.earlyAckAt == null && w.frame.ackKey == key) {
+            unansweredSince = null
             w.earlyAckAt = now
             return w.frame
         }
@@ -121,7 +130,10 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
     }
 
     fun cancel(group: String, out: MutableList<LinkOutput>) {
-        awaiting.extract { it.frame.group == group }.forEach { out += done(it.frame, FrameOutcome.Cancelled) }
+        for (a in awaiting.extract { it.frame.group == group }) {
+            unansweredSince = listOfNotNull(unansweredSince, a.issuedAt).minOrNull()
+            out += done(a.frame, FrameOutcome.Cancelled)
+        }
         val w = writer
         if (w != null && !w.cancelled && w.frame.group == group) {
             out += done(w.frame, FrameOutcome.Cancelled)
@@ -141,17 +153,19 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
         writer = null
         nextWriteAt = null
         nextFrameAt = null
+        unansweredSince = null
     }
 
     /** After a probe proved the link alive, acks still missing from before it are lost: release them. */
     fun abandonAcksIssuedBefore(t: Instant, out: MutableList<LinkOutput>) {
         awaiting.extract { it.issuedAt < t }.forEach { out += done(it.frame, ACK_ABANDONED_OUTCOME) }
+        if (unansweredSince?.let { it < t } == true) unansweredSince = null
     }
 
-    /** Issue time of the oldest write or ack still outstanding: what the watchdog measures. */
+    /** Issue time of the oldest write or ack still outstanding or given up unanswered: what the watchdog measures. */
     fun oldestOutstandingAt(): Instant? {
         val writing = writer?.takeIf { it.busy && !it.cancelled }?.lastIssuedAt
-        return listOfNotNull(writing, awaiting.minOfOrNull { it.issuedAt }).minOrNull()
+        return listOfNotNull(writing, awaiting.minOfOrNull { it.issuedAt }, unansweredSince).minOrNull()
     }
 
     /** When [pump] can make progress by time alone; null when it waits on an input. */

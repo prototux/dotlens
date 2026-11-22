@@ -21,6 +21,9 @@ internal class Slot(val id: LinkId, val addr: BdAddr, policy: LinkPolicy, var st
     /** The init steps ran once since [net.prototux.nothingeven.core.link.LinkInput.Start]; later connects revive. */
     var initDone = false
 
+    /** Failed init runs since Start; at [LinkPolicy.initRetries] + 1 the link is Error. */
+    var initFailures = 0
+
     /** Non-null while the current connect is a recovery (it is emitted as Reconnect). */
     var reconnectCause: RecoveryCause? = null
     var connectAttempts = 0

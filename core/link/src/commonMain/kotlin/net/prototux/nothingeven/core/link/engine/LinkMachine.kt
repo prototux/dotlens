@@ -32,8 +32,8 @@ import kotlin.time.Instant
 
 /**
  * The implementation behind [LinkEngine]. Each link has one [LinkState], changed only by [moveTo] (fix 16).
- * Recovery starts only on link loss, a failed probe, a failed revive or an exhausted connect loop; a failed
- * write ends its frame and nothing else (fix 5).
+ * Recovery starts only on link loss, a failed probe, a failed revive or init, an exhausted connect loop or an
+ * unavailable adapter; a failed write ends its frame and nothing else (fix 5).
  */
 internal class LinkMachine(
     private val policy: LinkPolicy,
@@ -158,7 +158,9 @@ internal class LinkMachine(
             is ConnectResult.Failed -> connectFailed(s, result, now)
             is ConnectResult.MissingCharacteristics ->
                 fail(s, "missing characteristics: ${result.missing}", linkUp = true)
-            is ConnectResult.AdapterUnavailable -> fail(s, "adapter unavailable: ${result.detail}", linkUp = false)
+            // Bluetooth off, rfkill, suspend: transient. Retried at the recovery rate until the adapter is back.
+            is ConnectResult.AdapterUnavailable ->
+                recover(s, RecoveryCause.ConnectFailed, now, linkUp = false, reason = "adapter unavailable: ${result.detail}")
         }
     }
 
@@ -209,14 +211,21 @@ internal class LinkMachine(
         }
     }
 
-    /** A failed init is the handshake failing (fix 10): Error. A failed revive is a dead slot: recover. */
+    /**
+     * A failed revive is a dead slot: recover. A failed init (fix 10) may be one lost reply, so it is retried
+     * through the same rate-limited recovery [LinkPolicy.initRetries] times; only then is it Error.
+     */
     private fun onReviveDone(s: Slot, failed: ReviveStep?, now: Instant) {
         if (s.state != Reviving) return
         when {
             failed == null -> ready(s, now, if (s.initDone) "revived" else "initialised")
             s.initDone ->
                 recover(s, RecoveryCause.ReviveFailed, now, linkUp = true, reason = "revive step ${failed.name} failed")
-            else -> fail(s, "init step ${failed.name} failed", linkUp = true)
+            s.initFailures++ < policy.initRetries -> {
+                val why = "init step ${failed.name} failed (attempt ${s.initFailures} of ${policy.initRetries + 1})"
+                recover(s, RecoveryCause.ReviveFailed, now, linkUp = true, reason = why)
+            }
+            else -> fail(s, "init step ${failed.name} failed ${s.initFailures} times", linkUp = true)
         }
     }
 

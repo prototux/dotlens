@@ -148,14 +148,63 @@ class RecoveryTest {
     }
 
     @Test
-    fun aFailedInitIsAnError() {
+    fun aFailedInitIsRetriedThroughRateLimitedRecovery() {
+        // One lost reply (a body block, fix 4) must not park the lens for good.
         val sim = Sim(revivePolicy)
         sim.reviveFailures[L] = ArrayDeque(listOf(auth))
         sim.start()
-        assertEquals(LinkState.Error, sim.state())
-        assertEquals(1, sim.outputs<LinkOutput.Disconnect>().size)
+        assertEquals(Recovering, sim.state())
+        sim.advance(10.seconds)
+        assertEquals(secs(10), sim.timesOf<LinkOutput.Reconnect>())
+        assertEquals(RecoveryCause.ReviveFailed, sim.outputs<LinkOutput.Reconnect>().single().cause)
+        assertEquals(listOf(listOf(auth), listOf(auth)), sim.outputs<LinkOutput.Revive>().map { it.steps }, "init again, not revive")
+        assertEquals(Ready, sim.state())
+    }
+
+    @Test
+    fun anInitThatKeepsFailingEndsInError() {
+        val sim = Sim(revivePolicy)
+        // The first attempt and LinkPolicy's default of 2 retries.
+        sim.reviveFailures[L] = ArrayDeque(List(3) { auth })
+        sim.start()
         sim.advance(60.seconds)
-        assertTrue(sim.outputs<LinkOutput.Reconnect>().isEmpty())
+        assertEquals(LinkState.Error, sim.state())
+        assertEquals(secs(10, 20), sim.timesOf<LinkOutput.Reconnect>())
+        assertEquals(3, sim.outputs<LinkOutput.Disconnect>().size)
+    }
+
+    @Test
+    fun timedOutRequestsMakeBadTicksSoADeadSlotIsProbed() {
+        // The G2 native case: every acked frame is a request with a 5 s timeout whose expiry cancels it, so
+        // no ack is ever outstanding for long. Unanswered cancels must still count (fix 12).
+        val sim = Sim()
+        sim.start()
+        sim.autoAck = { false }
+        repeat(6) { i ->
+            sim.send(ackKey = 10 + i, group = "timeout-$i")
+            sim.advance(5.seconds)
+            sim.feed(LinkInput.Cancel("timeout-$i"))
+        }
+        assertEquals(secs(21), sim.timesOf<LinkOutput.Probe>())
+        sim.advance(5.seconds)
+        assertEquals(secs(24), sim.timesOf<LinkOutput.Reconnect>())
+        assertEquals(RecoveryCause.ProbeFailed, sim.outputs<LinkOutput.Reconnect>().single().cause)
+    }
+
+    @Test
+    fun anAckAfterATimeoutClearsIt() {
+        val sim = Sim()
+        sim.start()
+        sim.autoAck = { false }
+        sim.send(ackKey = 10, group = "timeout-0")
+        sim.advance(5.seconds)
+        sim.feed(LinkInput.Cancel("timeout-0"))
+        sim.send(ackKey = 11)
+        sim.advance(1.seconds)
+        sim.feed(LinkInput.Ack(L, 11))
+        sim.advance(30.seconds)
+        assertEquals(listOf(1), sim.metrics<LinkMetric.BadTick>().map { it.consecutive }, "only the tick at 6 s")
+        assertTrue(sim.outputs<LinkOutput.Probe>().isEmpty())
     }
 
     @Test

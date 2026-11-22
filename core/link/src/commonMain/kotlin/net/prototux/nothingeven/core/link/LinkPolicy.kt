@@ -21,12 +21,15 @@ data class LinkPolicy(
     val recoveryMinInterval: Duration = DEFAULT_RECOVERY_MIN_INTERVAL,
     /** Run after the first successful negotiation (the device's handshake, fix 10). */
     val initSteps: List<ReviveStep> = emptyList(),
+    /** A failed init is retried through rate-limited recovery this often before [LinkState.Error]. Our value. */
+    val initRetries: Int = 2,
     /** Run after every reconnect instead of a teardown (fix 15). */
     val reviveSteps: Map<LinkMode, List<ReviveStep>> = emptyMap(),
 ) {
     init {
         require(minMtu in MIN_ATT_MTU..requestMtu) { "need $MIN_ATT_MTU <= minMtu <= requestMtu, was $minMtu/$requestMtu" }
         require(mtuRetries >= 0) { "mtuRetries must be >= 0" }
+        require(initRetries >= 0) { "initRetries must be >= 0" }
         require(!packetGap.isNegative() && !frameGap.isNegative()) { "gaps must not be negative" }
     }
 

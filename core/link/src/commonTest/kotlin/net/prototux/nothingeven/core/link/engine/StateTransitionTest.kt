@@ -57,6 +57,7 @@ class StateTransitionTest {
         { stop(Sim().apply { start() }) },
         { stop(Sim(withSteps).apply { start() }) },
         { stop(Sim(withSteps).apply { reviveFailures[L] = ArrayDeque(listOf(ReviveStep("auth"))); start() }) },
+        { stop(Sim(withSteps.copy(initRetries = 0)).apply { reviveFailures[L] = ArrayDeque(listOf(ReviveStep("auth"))); start() }) },
         {
             Sim(withSteps).apply {
                 start()

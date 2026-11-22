@@ -12,8 +12,11 @@ enum class LinkState {
     Ready,
     /** Watchdog saw too many bad ticks; a probe is outstanding. Writes still flow. */
     Probing,
-    /** Link lost or probe failed; waiting for the rate limit, then reconnecting to the cached address. */
+    /** Link lost, probe or init failed, adapter off; waiting for the rate limit, then reconnecting to the cached address. */
     Recovering,
-    /** Unrecoverable without user action (e.g. MTU below the policy minimum after retries). */
+    /**
+     * Unrecoverable without user action: MTU below the policy minimum after retries, missing characteristics,
+     * or an init that failed every retry. A new Start leaves it.
+     */
     Error,
 }
