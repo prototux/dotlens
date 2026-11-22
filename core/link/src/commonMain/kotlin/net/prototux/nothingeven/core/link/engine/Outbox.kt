@@ -71,23 +71,24 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
         }
     }
 
-    fun onWriteDone(token: FrameToken, packet: Int, status: WriteStatus, now: Instant, out: MutableList<LinkOutput>) {
-        val w = writer ?: return
-        if (!w.busy || w.frame.token != token || packet != w.next - 1) return
+    /** Returns the frame when this write failed (it is then done), else null. */
+    fun onWriteDone(token: FrameToken, packet: Int, status: WriteStatus, now: Instant, out: MutableList<LinkOutput>): OutFrame? {
+        val w = writer ?: return null
+        if (!w.busy || w.frame.token != token || packet != w.next - 1) return null
         w.busy = false
         if (w.cancelled) {
             writer = null
-            return
+            return null
         }
         if (status != WriteStatus.Ok) {
-            // Reported on the frame only; the link state is not touched (fix 5).
+            // Reported on the frame; the link state is the machine's business (fix 5).
             writer = null
             out += LinkOutput.Metric(LinkMetric.WriteFailed(link, status))
             out += LinkOutput.FrameDone(w.frame.token, FrameOutcome.Failed(status))
             nextFrameAt = now + policy.frameGap
-            return
+            return w.frame
         }
-        if (!w.issuedAll) return
+        if (!w.issuedAll) return null
         writer = null
         val early = w.earlyAckAt
         when {
@@ -104,6 +105,7 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
                 if (!w.frame.gates) nextFrameAt = now + policy.frameGap
             }
         }
+        return null
     }
 
     /**

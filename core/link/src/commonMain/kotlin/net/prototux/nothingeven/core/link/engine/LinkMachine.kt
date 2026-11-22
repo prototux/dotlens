@@ -71,13 +71,13 @@ internal class LinkMachine(
             is LinkInput.Gatt -> slots[input.link]?.let { onGatt(it, input.event, now) }
             is LinkInput.ConnectDone -> slots[input.link]?.let { onConnectDone(it, input.result, now) }
             is LinkInput.MtuDone -> slots[input.link]?.let { onMtu(it, input.mtu, now) }
-            is LinkInput.WriteDone ->
-                slots[input.link]?.outbox?.onWriteDone(input.token, input.packet, input.status, now, out)
-            is LinkInput.Send -> send(input.frame)
+            is LinkInput.WriteDone -> slots[input.link]?.let { onWriteDone(it, input, now) }
+            is LinkInput.Send -> send(input.frame, now)
             is LinkInput.Ack -> onAck(input.link, input.key, now)
             is LinkInput.Cancel -> slots.values.forEach { it.outbox.cancel(input.group, out) }
             is LinkInput.ModeChanged -> changeMode(input.mode, now)
             is LinkInput.ReviveDone -> slots[input.link]?.let { onReviveDone(it, input.failed, now) }
+            is LinkInput.ProbeUnavailable -> slots[input.link]?.let { probeUnavailable(it) }
         }
     }
 
@@ -234,7 +234,7 @@ internal class LinkMachine(
         s.initDone = true
         s.reconnectCause = null
         s.badTicks = 0
-        s.watchdogAt = now + probe.tick
+        s.watchdogAt = watchdogFrom(s, now)
         beats.arm(s.id, mode, anchorOr(now), now)
         s.lostAt?.let { out += LinkOutput.Metric(LinkMetric.Reconnected(s.id, now - it)) }
         s.lostAt = null
@@ -256,16 +256,32 @@ internal class LinkMachine(
     }
 
     /** Frames are queued from Connecting on and flow once Ready; with no link to come they fail at once. */
-    private fun send(frame: OutFrame) {
+    private fun send(frame: OutFrame, now: Instant) {
         val s = slots[frame.link]
         if (s == null || s.state == Idle || s.state == Error) {
             out += LinkOutput.FrameDone(frame.token, FrameOutcome.Failed(WriteStatus.NotConnected))
             return
         }
         s.outbox.enqueue(frame)
-        // The first probe frame after a Probe request is the one whose ack answers it.
-        if (frame.purpose == FramePurpose.Probe && s.state == Probing && s.probeToken == null) {
+        // The first probe frame after a Probe request is the one whose ack answers it: only now is the link
+        // Probing, so a driver with no probe frame never leaves it in a probe that cannot be answered.
+        if (frame.purpose == FramePurpose.Probe && s.state == Ready && s.probeRequested) {
+            s.probeRequested = false
+            moveTo(s, Probing, "${s.badTicks} bad ticks")
+            s.probeStartedAt = now
+            s.probeDeadline = now + probe.timeout
             s.probeToken = frame.token
+        }
+    }
+
+    /**
+     * A failed write ends its frame and nothing else (fix 5), except a heartbeat on an [ProbePlan.unwatched]
+     * link: there the heartbeat write is the only liveness signal, so its failure recovers the link.
+     */
+    private fun onWriteDone(s: Slot, input: LinkInput.WriteDone, now: Instant) {
+        val failed = s.outbox.onWriteDone(input.token, input.packet, input.status, now, out) ?: return
+        if (failed.purpose == FramePurpose.Heartbeat && s.id in probe.unwatched && s.state in LINK_UP) {
+            recover(s, RecoveryCause.ProbeFailed, now, linkUp = true, reason = "heartbeat write failed: ${input.status}")
         }
     }
 
@@ -287,9 +303,14 @@ internal class LinkMachine(
 
     // --- watchdog (fix 12) ---
 
+    /** Null for an unwatched link: the watchdog never runs there. */
+    private fun watchdogFrom(s: Slot, now: Instant): Instant? = if (s.id in probe.unwatched) null else now + probe.tick
+
     /** One evaluation per due tick, however late: a host stall counts as one bad tick, not as many. */
     private fun watchdogTick(s: Slot, now: Instant) {
         s.watchdogAt = now + probe.tick
+        // A probe asked for a tick ago never came: the driver has none, which is no evidence against the link.
+        if (s.probeRequested) return probeUnavailable(s)
         val oldest = s.outbox.oldestOutstandingAt()
         if (oldest == null || now - oldest <= probe.tick) {
             s.badTicks = 0
@@ -306,11 +327,15 @@ internal class LinkMachine(
      */
     private fun startProbe(s: Slot, now: Instant) {
         val kind = probe.kinds[mode] ?: return
-        moveTo(s, Probing, "${s.badTicks} bad ticks")
-        s.probeStartedAt = now
-        s.probeDeadline = now + probe.timeout
-        s.probeToken = null
+        s.probeRequested = true
         out += LinkOutput.Probe(s.id, kind)
+    }
+
+    /** No probe frame for this link: stay Ready and count bad ticks from zero again (P1 review minor). */
+    private fun probeUnavailable(s: Slot) {
+        if (!s.probeRequested) return
+        s.probeRequested = false
+        s.badTicks = 0
     }
 
     private fun probeAnswered(s: Slot, now: Instant) {
@@ -318,7 +343,7 @@ internal class LinkMachine(
         moveTo(s, Ready, "probe acked")
         s.outbox.abandonAcksIssuedBefore(since, out)
         s.badTicks = 0
-        s.watchdogAt = now + probe.tick
+        s.watchdogAt = watchdogFrom(s, now)
         s.probeStartedAt = null
         s.probeDeadline = null
         s.probeToken = null

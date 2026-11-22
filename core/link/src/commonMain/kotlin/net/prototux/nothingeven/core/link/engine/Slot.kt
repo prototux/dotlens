@@ -42,6 +42,9 @@ internal class Slot(val id: LinkId, val addr: BdAddr, policy: LinkPolicy, var st
     var probeDeadline: Instant? = null
     var probeToken: FrameToken? = null
 
+    /** A [net.prototux.nothingeven.core.link.LinkOutput.Probe] went out and its frame has not come yet. */
+    var probeRequested = false
+
     val active: Boolean get() = state == LinkState.Ready || state == LinkState.Probing
 
     /** Ready and Probing send everything; Reviving only the driver's init/revive frames. */
@@ -59,5 +62,6 @@ internal class Slot(val id: LinkId, val addr: BdAddr, policy: LinkPolicy, var st
         probeStartedAt = null
         probeDeadline = null
         probeToken = null
+        probeRequested = false
     }
 }

@@ -80,6 +80,10 @@ class Sim(
     var answerMtu = true
     var answerRevive = true
     var holdWrites = false
+
+    /** Whether the driver has a probe frame for a link; without one it answers ProbeUnavailable if [reportNoProbe]. */
+    var probeFrames: (LinkId) -> Boolean = { true }
+    var reportNoProbe = true
     val heldWrites = mutableListOf<LinkOutput.WriteFrame>()
 
     val now: Instant get() = clock.now()
@@ -177,7 +181,10 @@ class Sim(
             }
             is LinkOutput.WriteFrame -> if (holdWrites) heldWrites += o else completeWrite(o, writeStatus(o))
             is LinkOutput.Heartbeat -> pending += LinkInput.Send(frame(o.link, FramePurpose.Heartbeat, key()))
-            is LinkOutput.Probe -> pending += LinkInput.Send(frame(o.link, FramePurpose.Probe, key()))
+            is LinkOutput.Probe -> when {
+                probeFrames(o.link) -> pending += LinkInput.Send(frame(o.link, FramePurpose.Probe, key()))
+                reportNoProbe -> pending += LinkInput.ProbeUnavailable(o.link)
+            }
             is LinkOutput.Revive -> if (answerRevive) {
                 pending += LinkInput.ReviveDone(o.link, reviveFailures[o.link]?.removeFirstOrNull())
             }

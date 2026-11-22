@@ -29,6 +29,12 @@ sealed interface LinkInput {
 
     data class ModeChanged(val mode: LinkMode) : LinkInput
 
+    /**
+     * The driver has no probe frame for [link] in the current mode (e.g. that link answers nothing). The engine
+     * stays Ready and starts counting bad ticks again: it never fails a probe it never sent.
+     */
+    data class ProbeUnavailable(val link: LinkId) : LinkInput
+
     /** The driver ran a [LinkOutput.Revive] list; [failed] is the first step that failed, null if all passed. */
     data class ReviveDone(val link: LinkId, val failed: ReviveStep?) : LinkInput
 }

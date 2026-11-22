@@ -38,7 +38,10 @@ sealed interface LinkOutput {
     /** Build a heartbeat frame of [kind] and [LinkInput.Send] it. */
     data class Heartbeat(val link: LinkId, val kind: HeartbeatKind) : LinkOutput
 
-    /** Build an acked, side-effect-free probe frame (purpose [FramePurpose.Probe]) and send it (fix 12). */
+    /**
+     * Build an acked, side-effect-free probe frame (purpose [FramePurpose.Probe]) and send it (fix 12), or answer
+     * [LinkInput.ProbeUnavailable]. The link enters Probing when the frame arrives, not before.
+     */
     data class Probe(val link: LinkId, val kind: ProbeKind) : LinkOutput
 
     /** Run [steps] in order, stop at the first failure, answer with [LinkInput.ReviveDone] (fixes 10, 15). */
