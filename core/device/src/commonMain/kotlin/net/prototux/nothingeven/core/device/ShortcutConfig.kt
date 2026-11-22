@@ -1,7 +1,11 @@
 package net.prototux.nothingeven.core.device
 
-/** Gesture patterns as named in the 2.4.1 app strings (single_tap, double_tap, long_press, tap_then_long_press). */
-enum class ShortcutPattern { SingleTap, DoubleTap, LongPress, TapThenLongPress }
+/**
+ * Gesture patterns as named in the 2.4.1 app strings (single_tap, double_tap, triple_tap, long_press,
+ * tap_then_long_press, press_hold_left, press_hold_right). Which of them stock firmware forwards or lets the app
+ * configure is in :device:g2 (`G2Gestures`).
+ */
+enum class ShortcutPattern { SingleTap, DoubleTap, TripleTap, LongPress, TapThenLongPress, PressHoldLeft, PressHoldRight }
 
 /** Mirrors 2.4.1 `ShortcutApplicationType` without its wire numbers (those live in :device:g2). */
 enum class ShortcutAction {

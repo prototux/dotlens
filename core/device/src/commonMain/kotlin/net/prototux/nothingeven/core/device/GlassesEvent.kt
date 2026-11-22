@@ -34,9 +34,9 @@ sealed interface ForwardedInput : GlassesEvent {
 }
 
 /**
- * The user asked for the assistant. Kinds follow 2.4.1 `EvenAiInputMode` (wakeUp, longPress, suggestion);
- * the wire mapping is unverified on hardware.
+ * The user asked for the assistant. Kinds follow 2.4.1 `EvenAiInputMode` (wakeUp, longPress, menu, suggestion)
+ * plus the short/long release of `LongPressInfo`; the wire mapping is unverified on hardware.
  */
 data class AiTrigger(val kind: Kind, val source: InputSource? = null) : GlassesEvent {
-    enum class Kind { WakeUp, LongPress, Suggestion }
+    enum class Kind { WakeUp, LongPress, ShortLongPress, LongLongPress, Menu, Suggestion }
 }

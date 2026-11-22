@@ -34,6 +34,17 @@ class SeamTypesTest {
     }
 
     @Test
+    fun theRingFilterMatchesR1AnywhereInTheNameAndNeverAG2Lens() {
+        val ring = Advert(BdAddr.of("02:00:00:B2:CD:51"), "Even R1_6A2F", -70)
+        assertTrue(R1Scan.FILTER.matches(ring))
+        assertTrue(R1Scan.FILTER.matches(ring.copy(name = "R1 ring")), "v1 matched a substring, not a prefix")
+        assertTrue(R1Scan.FILTER.matches(ring.copy(services = setOf(svc))), "services are not required")
+        assertFalse(R1Scan.FILTER.matches(ring.copy(name = null)), "a nameless sighting does not match yet")
+        assertFalse(R1Scan.FILTER.matches(ring.copy(name = "Even G2_32_R_D4DE80")))
+        assertFalse(R1Scan.FILTER.copy(namePrefixes = setOf("Even G2")).matches(ring), "criteria still combine with AND")
+    }
+
+    @Test
     fun byteCarryingTypesCompareByContent() {
         assertEquals(GattEvent.Notify(write, byteArrayOf(1, 2)), GattEvent.Notify(write, byteArrayOf(1, 2)))
         val w = { b: Byte -> LinkOutput.WriteFrame(LinkId("R"), FrameToken(1), 0, write, byteArrayOf(b), WriteMode.WithoutResponse) }

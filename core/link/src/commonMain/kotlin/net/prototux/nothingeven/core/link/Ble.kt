@@ -5,14 +5,20 @@ import kotlin.uuid.Uuid
 
 data class Advert(val addr: BdAddr, val name: String?, val rssi: Int, val services: Set<Uuid> = emptySet())
 
-/** Every non-empty criterion must match; an empty filter matches everything. */
+/**
+ * Every non-empty criterion must match; an empty filter matches everything. Within one criterion any
+ * element may match. Names are matched here only, never by the radio (Android filters exact names only).
+ */
 data class ScanFilter(
     val namePrefixes: Set<String> = emptySet(),
     val services: Set<Uuid> = emptySet(),
     val addresses: Set<BdAddr> = emptySet(),
+    /** Substrings of the advertised name, case-sensitive (the R1's name rule, see [R1Scan]). */
+    val nameContains: Set<String> = emptySet(),
 ) {
     fun matches(a: Advert): Boolean =
         (namePrefixes.isEmpty() || namePrefixes.any { a.name?.startsWith(it) == true }) &&
+            (nameContains.isEmpty() || nameContains.any { a.name?.contains(it) == true }) &&
             (services.isEmpty() || services.any { it in a.services }) &&
             (addresses.isEmpty() || a.addr in addresses)
 }
