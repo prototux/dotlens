@@ -16,7 +16,6 @@ import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.ConnectOpts
 import net.prototux.nothingeven.core.link.FrameOutcome
 import net.prototux.nothingeven.core.link.FramePurpose
 import net.prototux.nothingeven.core.link.FrameToken
@@ -90,11 +89,15 @@ internal class G2Host(
     private val inbound = Channel<Pair<Lens, Inbound>>(Channel.UNLIMITED)
     private val links = HashMap<LinkId, GattLink>()
     private val writers = HashMap<LinkId, Channel<LinkOutput.WriteFrame>>()
+    private val controls = HashMap<LinkId, Channel<LinkOutput>>()
     private val pending = HashMap<FrameToken, Pending>()
     private val awaiting = HashMap<Match, FrameToken>()
 
-    /** Starts at 1: a msgId of 0 is omitted by proto3 encoding. Wraps 255 -> 0 like the official app. */
-    private val msgIds = ByteCounter(start = 1)
+    /**
+     * 1..255, wrapping 255 -> 1. A msgId of 0 is omitted by proto3 encoding, so its reply carries no f2 and
+     * could never be matched. (The official app wraps 255 -> 0, §3; skipping 0 keeps the one-byte rule.)
+     */
+    private val msgIds = ByteCounter(start = 1, min = 1)
     private val seq = ByteCounter()
     private var nextToken = 1L
     private var timer: Job? = null
@@ -128,6 +131,11 @@ internal class G2Host(
             writers[id] = writes
             // One writer per lens keeps ATT writes in the order the engine emitted them.
             launch { for (w in writes) post(Cmd.Input(LinkInput.WriteDone(id, w.token, w.packet, link.write(w.ch, w.bytes, w.mode)))) }
+            // Connect, MTU and disconnect run one at a time per lens, in engine order: a recovery emits Disconnect
+            // and Reconnect together, and the reconnect must not start on a link still being torn down.
+            val control = Channel<LinkOutput>(Channel.UNLIMITED)
+            controls[id] = control
+            launch { for (o in control) control(id, link, o) }
             // Subscribe before Start so no Connected event is missed.
             launch(start = CoroutineStart.UNDISPATCHED) { collect(lens, id, link) }
         }
@@ -224,24 +232,29 @@ internal class G2Host(
             m.isNotify -> null
             else -> frame.msgId?.let { Match(lens, m.sid, it) }
         } ?: return emptyList()
-        awaiting.remove(match)?.let { token -> pending[token]?.reply = frame }
-        // Unmatched keys go to the engine too: it counts them (LinkMetric.UnmatchedAck).
-        return engine.handle(LinkInput.Ack(G2Links.id(lens), ackKey(match)), clock.now())
+        val id = G2Links.id(lens)
+        val token = awaiting.remove(match)
+        if (token == null) {
+            // Unsolicited frames (ring pokes, 09-00 device info) carry f2 from the glasses' own counter (§10, §11):
+            // acking the engine with it could release an unrelated frame or answer the probe.
+            delegate.onMetric(LinkMetric.UnmatchedAck(id, ackKey(match)))
+            return emptyList()
+        }
+        pending[token]?.reply = frame
+        return engine.handle(LinkInput.Ack(id, ackKey(match)), clock.now())
     }
 
     private fun execute(scope: CoroutineScope, outputs: List<LinkOutput>) {
         for (o in outputs) {
             when (o) {
-                is LinkOutput.Connect -> connect(scope, o.link, o.opts)
-                is LinkOutput.Reconnect -> connect(scope, o.link, o.opts)
-                is LinkOutput.RequestMtu -> withLink(o.link) { link ->
-                    scope.launch { post(Cmd.Input(LinkInput.MtuDone(o.link, link.requestMtu(o.mtu)))) }
-                }
+                is LinkOutput.Connect -> control(o.link, o)
+                is LinkOutput.Reconnect -> control(o.link, o)
+                is LinkOutput.RequestMtu -> control(o.link, o)
+                is LinkOutput.Disconnect -> control(o.link, o)
                 is LinkOutput.Tune -> withLink(o.link) { link ->
                     val status = link.tune(o.priority, o.phy)
                     if (status != TuneStatus.Applied) delegate.log("[${o.link}] tune ${o.priority}/${o.phy}: $status")
                 }
-                is LinkOutput.Disconnect -> withLink(o.link) { link -> scope.launch { link.disconnect() } }
                 is LinkOutput.WriteFrame -> writers[o.link]?.trySend(o) ?: delegate.log("write for unknown link ${o.link}")
                 is LinkOutput.Heartbeat -> withLens(o.link) { lens ->
                     delegate.heartbeat(lens, o.kind)?.let { execute(scope, submit(it, CompletableDeferred())) }
@@ -261,8 +274,18 @@ internal class G2Host(
         }
     }
 
-    private fun connect(scope: CoroutineScope, id: LinkId, opts: ConnectOpts) =
-        withLink(id) { link -> scope.launch { post(Cmd.Input(LinkInput.ConnectDone(id, link.connect(opts)))) } }
+    private fun control(id: LinkId, o: LinkOutput) =
+        controls[id]?.trySend(o) ?: delegate.log("output for unknown link $id")
+
+    private suspend fun control(id: LinkId, link: GattLink, o: LinkOutput) {
+        when (o) {
+            is LinkOutput.Connect -> post(Cmd.Input(LinkInput.ConnectDone(id, link.connect(o.opts))))
+            is LinkOutput.Reconnect -> post(Cmd.Input(LinkInput.ConnectDone(id, link.connect(o.opts))))
+            is LinkOutput.RequestMtu -> post(Cmd.Input(LinkInput.MtuDone(id, link.requestMtu(o.mtu))))
+            is LinkOutput.Disconnect -> link.disconnect()
+            else -> delegate.log("not a link control output: $o")
+        }
+    }
 
     private fun finish(token: FrameToken, outcome: FrameOutcome) {
         val p = pending.remove(token) ?: return
@@ -315,14 +338,15 @@ internal class G2Host(
         return emptyList()
     }
 
-    private fun ackKey(m: Match): Int = if (m.channel == FILE_CHANNEL) FILE_ACK_BASE + m.key else m.key
+    /** The engine matches acks per link by this key alone, so it carries the service id too. */
+    private fun ackKey(m: Match): Int = if (m.channel == FILE_CHANNEL) FILE_ACK_BASE + m.key else (m.channel shl 8) or m.key
 
     private companion object {
         /** Pseudo service id for file-service reply matching (acks come on c4 or c5). */
         const val FILE_CHANNEL = -1
 
-        /** File acks are keyed apart from msgIds (0..255) in the engine's per-link ack space. */
-        const val FILE_ACK_BASE = 0x1000
+        /** File acks are keyed apart from (sid shl 8) or msgId (0..0xFFFF) in the engine's per-link ack space. */
+        const val FILE_ACK_BASE = 0x10000
 
         /** §1.3 lists the file characteristic as "Write" (with response), the main one as "Write, no-response". */
         val FILE_WRITE_MODE = WriteMode.WithResponse

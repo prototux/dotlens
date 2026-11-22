@@ -1,0 +1,156 @@
+package net.prototux.nothingeven.device.g2.transport
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.link.BleCentral
+import net.prototux.nothingeven.core.link.FramePurpose
+import net.prototux.nothingeven.core.link.HeartbeatKind
+import net.prototux.nothingeven.core.link.HeartbeatPlan
+import net.prototux.nothingeven.core.link.LinkEngine
+import net.prototux.nothingeven.core.link.LinkMetric
+import net.prototux.nothingeven.core.link.LinkMode
+import net.prototux.nothingeven.core.link.LinkPolicy
+import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.nothingeven.core.link.ProbeKind
+import net.prototux.nothingeven.core.link.ProbePlan
+import net.prototux.nothingeven.core.link.ReviveStep
+import net.prototux.nothingeven.core.link.ScanFilter
+import net.prototux.nothingeven.device.g2.frame.AaFrame
+import net.prototux.nothingeven.device.g2.frame.AaMessage
+import net.prototux.nothingeven.device.g2.frame.ProtoPeek
+import net.prototux.nothingeven.device.g2.link.G2LinkConfig
+import net.prototux.nothingeven.device.g2.protocol.Inbound
+import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+
+/** The link host against one scripted lens, on virtual time: reply matching, msgIds and link control order. */
+class G2HostTest {
+    private class Recorder : G2Host.Delegate {
+        val states = mutableListOf<LinkState>()
+        val metrics = mutableListOf<LinkMetric>()
+        var revive: suspend (List<ReviveStep>) -> ReviveStep? = { null }
+        var probe: () -> G2Request? = { null }
+
+        override suspend fun onInbound(lens: Lens, inbound: Inbound) = Unit
+        override fun onState(lens: Lens, from: LinkState, to: LinkState, reason: String?) {
+            states += to
+        }
+
+        override fun onMetric(metric: LinkMetric) {
+            metrics += metric
+        }
+
+        override suspend fun revive(lens: Lens, steps: List<ReviveStep>): ReviveStep? = revive(steps)
+        override fun heartbeat(lens: Lens, kind: HeartbeatKind): G2Request? = null
+        override fun probe(lens: Lens, kind: ProbeKind): G2Request? = probe()
+        override fun log(message: String) = Unit
+    }
+
+    private class Rig(val host: G2Host, val link: FakeG2Link, val recorder: Recorder)
+
+    private val basePolicy: LinkPolicy = G2LinkConfig.policy.copy(initSteps = emptyList(), reviveSteps = emptyMap())
+
+    private fun TestScope.rig(policy: LinkPolicy = basePolicy, probe: ProbePlan = ProbePlan(emptyMap())): Rig {
+        val link = FakeG2Link(ADDR)
+        val central = object : BleCentral {
+            override fun scan(filter: ScanFilter) = emptyFlow<Nothing>()
+            override fun link(addr: BdAddr) = link
+        }
+        val clock = object : Clock {
+            override fun now() = Instant.fromEpochMilliseconds(testScheduler.currentTime)
+        }
+        val recorder = Recorder()
+        val host = G2Host(central, clock, LinkEngine(policy, HeartbeatPlan.NONE, probe), recorder)
+        backgroundScope.launch { host.run(mapOf(Lens.Right to ADDR)) }
+        runCurrent()
+        assertEquals(LinkState.Ready, recorder.states.last())
+        return Rig(host, link, recorder)
+    }
+
+    private fun hub(timeout: Duration? = null, purpose: FramePurpose = FramePurpose.Content) =
+        G2Request(ServiceTable.EVENHUB, Lens.Right, timeout = timeout, purpose = purpose) { id -> FakeG2Link.head(KEEPALIVE, id) }
+
+    @Test
+    fun aStrayFrameWithTheSameMsgIdDoesNotAnswerARequest() = runTest {
+        val r = rig()
+        val reply = async { r.host.send(hub()) }
+        runCurrent()
+        val req = r.link.requests.single()
+        val id = ProtoPeek.head(req.payload)!!.msgId!!
+        // A 09-00 frame (flags 0x00) whose f2 is the glasses' own counter (G2_BLE_PROTOCOL.md §10), equal by chance.
+        r.link.notify(AaMessage(AaFrame.TYPE_RSP, 0, ServiceTable.G2_SETTING, 0, FakeG2Link.head(2, id)))
+        runCurrent()
+        assertFalse(reply.isCompleted, "a frame of another service must not complete the request")
+        assertTrue(r.recorder.metrics.any { it is LinkMetric.UnmatchedAck }, "the stray key is still counted")
+
+        r.link.notify(FakeG2Link.echo(req))
+        runCurrent()
+        val replied = assertIs<G2Reply.Replied>(reply.await())
+        assertEquals(ServiceTable.EVENHUB, replied.inbound.message.sid)
+    }
+
+    @Test
+    fun everyRequestIsAnsweredAcrossTheMsgIdWrap() = runTest {
+        val r = rig()
+        r.link.respond = { listOf(FakeG2Link.echo(it)) }
+        val replies = List(300) { r.host.send(hub(timeout = 1.seconds)) }
+        val ids = r.link.requests.map { ProtoPeek.head(it.payload)?.msgId }
+        assertTrue(ids.all { it != null && it in 1..255 }, "a msgId of 0 is not on the wire (proto3), so it cannot be matched")
+        assertEquals(300, replies.count { it is G2Reply.Replied }, "replies: ${replies.groupingBy { it }.eachCount()}")
+    }
+
+    @Test
+    fun aRecoveryDisconnectFinishesBeforeTheReconnect() = runTest {
+        val step = ReviveStep("revive")
+        val r = rig(policy = basePolicy.copy(reviveSteps = mapOf(LinkMode.Native to listOf(step))))
+        var revives = 0
+        // The first revive fails after 11 s: Disconnect and Reconnect then come in one engine output.
+        r.recorder.revive = {
+            delay(11.seconds)
+            if (revives++ == 0) step else null
+        }
+        r.link.disconnectTakes = 100.milliseconds
+        r.link.calls.clear()
+        advanceTimeBy(30.seconds)
+        r.link.drop()
+        advanceTimeBy(25.seconds)
+        runCurrent()
+        assertEquals(listOf("connect", "disconnect", "disconnected", "connect"), r.link.calls)
+        assertEquals(LinkState.Ready, r.recorder.states.last())
+    }
+
+    @Test
+    fun aDeadSlotIsProbedWhileOnlyTimedRequestsFlow() = runTest {
+        // The G2 native case: port requests time out after 5 s and the glasses answer nothing (fix 12).
+        val r = rig(probe = ProbePlan(mapOf(LinkMode.Native to ProbeKind("test"))))
+        r.recorder.probe = { hub(purpose = FramePurpose.Probe) }
+        val replies = List(6) { r.host.send(hub(timeout = 5.seconds)) }
+        assertTrue(replies.all { it is G2Reply.TimedOut || it is G2Reply.Failed }, "$replies")
+        assertTrue(LinkState.Probing in r.recorder.states, "states: ${r.recorder.states}")
+        assertTrue(LinkState.Recovering in r.recorder.states, "an unanswered probe recovers the link")
+    }
+
+    private companion object {
+        val ADDR = BdAddr.of("02:00:00:B2:CD:50")
+
+        /** `e0-20 f1=12`, the Hub keepalive command. */
+        const val KEEPALIVE = 12
+    }
+}

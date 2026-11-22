@@ -87,6 +87,13 @@ class FrameTest {
     }
 
     @Test
+    fun msgIdsSkipZeroWhenWrapping() {
+        // proto3 omits a zero field 2, so a reply to msgId 0 could never be matched.
+        val c = ByteCounter(start = 254, min = 1)
+        assertEquals(listOf(254, 255, 1, 2), List(4) { c.next() })
+    }
+
+    @Test
     fun msgId255EncodesAsOneByteValue() {
         val head = ProtoPeek.head(DevCfgMessages.heartbeat(255))!!
         assertEquals(255, head.msgId)
