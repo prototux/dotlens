@@ -35,12 +35,15 @@ say() { printf '== %s\n' "$*"; }
 die() { printf 'build-test-kit: %s\n' "$*" >&2; exit 1; }
 
 # One Gradle task per queued job; the timeout sits inside the queue (heavy.sh waits for memory first).
+# The daemon is stopped after each task: an idle Gradle daemon (and its Kotlin daemon) holds ~2.5 GB, and
+# heavy.sh would wait for that memory before the next task.
 gradle_task() {
     say "gradle $* (queued, memory-capped)"
+    local run='./gradlew "$@"; rc=$?; ./gradlew --stop >/dev/null 2>&1; exit $rc'
     if [ -x "$HEAVY" ]; then
-        (cd "$ROOT" && MEM=5 "$HEAVY" timeout 3600 ./gradlew "$@")
+        (cd "$ROOT" && MEM=5 "$HEAVY" timeout 3600 sh -c "$run" gradle "$@")
     else
-        (cd "$ROOT" && systemd-run --user --scope -p MemoryMax=5G -p MemorySwapMax=0 timeout 3600 ./gradlew "$@")
+        (cd "$ROOT" && systemd-run --user --scope -p MemoryMax=5G -p MemorySwapMax=0 timeout 3600 sh -c "$run" gradle "$@")
     fi
 }
 
