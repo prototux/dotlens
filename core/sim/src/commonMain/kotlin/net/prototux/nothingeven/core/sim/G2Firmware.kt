@@ -29,6 +29,9 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     var keepaliveWedged = false
     var battery = config.battery
 
+    /** What the news FIFO offers on the next slot request (`PROTOCOL_NATIVE.md` §2.2 step 2). */
+    var newsSlots = config.newsSlots
+
     private var deviceMagic = 0
     private var hubWatchdog: Job? = null
     private val prelude = PreludeService(this)
@@ -36,6 +39,7 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     private val hub = HubService(this)
     private val dashboard = DashboardService(this)
     private val notification = NotificationService(this)
+    private val menu = MenuService(this)
 
     fun handle(lens: Lens, peer: BdAddr, msg: AaMessage): List<Reply> {
         val fields = PbReader.read(msg.payload) ?: return drop(peer, msg.service, DropReason.Malformed)
@@ -58,6 +62,7 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
             G2Svc.EVENHUB -> hub.handle(req).also { armHubWatchdog() }
             G2Svc.DASHBOARD -> dashboard.handle(req)
             G2Svc.NOTIFICATION -> notification.handle(req)
+            G2Svc.MENU -> menu.handle(req)
             else -> unmodelled(req)
         }
     }

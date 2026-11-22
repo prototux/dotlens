@@ -1,0 +1,130 @@
+package net.prototux.nothingeven.core.sim
+
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
+import net.prototux.nothingeven.core.device.NativeApp
+import net.prototux.nothingeven.core.device.MenuPort
+import net.prototux.nothingeven.core.device.CalendarItem
+import net.prototux.nothingeven.core.device.DashboardPort
+import net.prototux.nothingeven.core.device.DashboardWidget
+import net.prototux.nothingeven.core.device.GlassesEvent
+import net.prototux.nothingeven.core.device.GlassesModel
+import net.prototux.nothingeven.core.device.Hand
+import net.prototux.nothingeven.core.device.Headline
+import net.prototux.nothingeven.core.device.InputSource
+import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.Pairing
+import net.prototux.nothingeven.core.device.PairingStore
+import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.SettingChange
+import net.prototux.nothingeven.core.device.SettingsPort
+import net.prototux.nothingeven.core.device.ShortcutAction
+import net.prototux.nothingeven.core.device.ShortcutConfig
+import net.prototux.nothingeven.core.device.ShortcutPattern
+import net.prototux.nothingeven.core.device.StockQuote
+import net.prototux.nothingeven.core.device.UnknownFrame
+import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.nothingeven.core.link.MonotonicClock
+import net.prototux.nothingeven.device.g2.G2Driver
+import net.prototux.nothingeven.device.g2.G2DriverConfig
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+/** The real G2 driver and link engine against the sim, in virtual time: P2's native apps end to end. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class DriverOnSimTest {
+    private class Rig(val glasses: GlassesSim, val driver: G2Driver, val clock: MonotonicClock)
+
+    private suspend fun TestScope.connected(): Rig {
+        val world = SimWorld(backgroundScope, testScheduler.timeSource)
+        val glasses = GlassesSim(world)
+        val clock = MonotonicClock(Instant.fromEpochSeconds(1_700_000_000), testScheduler.timeSource)
+        val driver = G2Driver(world.central(), pairing(glasses), NO_UNKNOWN_LOG, G2DriverConfig({ Duration.ZERO }, clock, clock))
+        backgroundScope.launch { driver.run() }
+        withTimeout(STEP) { driver.status.first { s -> Lens.entries.all { s.links[it] == LinkState.Ready } } }
+        return Rig(glasses, driver, clock)
+    }
+
+    @Test
+    fun menuDashboardAndSettingsReachTheGlasses() = runTest {
+        val r = connected()
+        val menu = assertNotNull(r.driver.port(MenuPort))
+        assertEquals(PortResult.Ok, menu.setMenu(listOf(NativeApp.Dashboard, NativeApp.SilentMode)))
+        assertEquals(listOf(1, 266, 4, 5, 6), r.glasses.view.value.menu.appIds)
+
+        val now = r.clock.now()
+        val widgets = listOf(
+            DashboardWidget.Weather(21.5, "rain"),
+            DashboardWidget.Calendar(listOf(CalendarItem("Standup", now + 1.hours, now + 2.hours))),
+            DashboardWidget.Stocks(listOf(StockQuote("AAPL", 203.0, 1.5))),
+            DashboardWidget.News(listOf(Headline("One", "Src"), Headline("Two", "Src", "Body"))),
+        )
+        assertEquals(PortResult.Ok, assertNotNull(r.driver.port(DashboardPort)).push(widgets))
+        val d = r.glasses.view.value.dashboard
+        assertEquals(21.5f, d.weather?.temperature)
+        assertEquals("Standup", d.schedule[0]?.title)
+        assertEquals(203f, d.stocks[0]?.price)
+        assertEquals(listOf("One", "Two"), d.news.values.map { it.title })
+        assertEquals(0, d.rejected)
+
+        val shortcut = ShortcutConfig(InputSource.Ring, ShortcutPattern.LongPress, ShortcutAction.EvenAi, Hand.Right)
+        assertEquals(PortResult.Ok, assertNotNull(r.driver.port(SettingsPort)).apply(SettingChange.Shortcuts(listOf(shortcut))))
+        assertEquals(1, r.glasses.view.value.longPress?.ringApp)
+        assertEquals(1, r.glasses.view.value.dominantHand?.hand)
+    }
+
+    @Test
+    fun whatTheGlassesReportReachesTheDriver() = runTest {
+        val r = connected()
+        assertEquals(PortResult.Ok, assertNotNull(r.driver.port(MenuPort)).setMenu(listOf(NativeApp.SilentMode)))
+        assertTrue(r.glasses.selectSilentMode())
+        val settings = assertNotNull(r.driver.port(SettingsPort)).settings
+        withTimeout(STEP) { settings.first { it?.silentMode == true } }
+
+        // Subscribed before the glasses send: the event flow does not replay.
+        val wear = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) { r.driver.events.first { it is GlassesEvent.Wear } }
+        assertTrue(r.glasses.setWorn(false))
+        assertEquals(GlassesEvent.Wear(false), withTimeout(STEP) { wear.await() })
+        assertEquals(false, r.driver.status.value.wearing)
+
+        val news = listOf(DashboardWidget.News(listOf(Headline("One", "Src"))))
+        assertEquals(PortResult.Ok, assertNotNull(r.driver.port(DashboardPort)).push(news))
+        val asked = r.glasses.view.value.dashboard.newsSlotRequests
+        assertTrue(r.glasses.requestMoreNews())
+        withTimeout(STEP) { r.glasses.view.first { it.dashboard.newsSlotRequests > asked } }
+    }
+
+    private fun pairing(glasses: GlassesSim) = object : PairingStore {
+        private val p = Pairing(
+            GlassesModel.G2,
+            mapOf(Lens.Left to glasses.left.addr, Lens.Right to glasses.right.addr),
+            pairedAt = Instant.fromEpochSeconds(1_700_000_000),
+        )
+
+        override suspend fun load(): Pairing = p
+        override suspend fun save(pairing: Pairing) = Unit
+        override suspend fun clear() = Unit
+    }
+
+    private companion object {
+        /** Virtual time; generous because the engine paces init and ack-gated frames. */
+        val STEP = 60.seconds
+
+        val NO_UNKNOWN_LOG = object : UnknownLog {
+            override suspend fun record(frame: UnknownFrame) = Unit
+        }
+    }
+}

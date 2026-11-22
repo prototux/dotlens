@@ -31,6 +31,13 @@ internal class PbWriter {
         repeat(4) { out += (bits ushr (8 * it)).toByte() }
     }
 
+    /** A protobuf `double` (fixed64, little-endian): what the firmware rejects where it wants a float. */
+    fun double(field: Int, value: Double): PbWriter = apply {
+        tag(field, WIRE_FIXED64)
+        val bits = value.toRawBits()
+        repeat(8) { out += (bits ushr (8 * it)).toByte() }
+    }
+
     fun toByteArray(): ByteArray = out.toByteArray()
 
     private fun tag(field: Int, wireType: Int) = raw(((field shl 3) or wireType).toLong())
@@ -109,11 +116,33 @@ internal fun List<PbField>.has(number: Int): Boolean = any { it.number == number
 
 /** A `float` field; null when absent or not encoded as fixed32 (e.g. sent as a double). */
 internal fun List<PbField>.float(number: Int): Float? =
-    lastOrNull { it.number == number && it.wireType == WIRE_FIXED32 }?.bytes?.let { b ->
-        Float.fromBits((0 until 4).fold(0) { acc, i -> acc or ((b[i].toInt() and 0xFF) shl (8 * i)) })
+    lastOrNull { it.number == number && it.wireType == WIRE_FIXED32 }?.bytes?.let { floatAt(it, 0) }
+
+/**
+ * A `repeated float` field, packed (one length-delimited run, the proto3 default) or not; null when a packed run
+ * is not a whole number of floats.
+ */
+internal fun List<PbField>.floats(number: Int): List<Float>? = buildList {
+    for (f in this@floats) {
+        if (f.number != number) continue
+        val b = f.bytes ?: continue
+        when (f.wireType) {
+            WIRE_FIXED32 -> add(floatAt(b, 0))
+            WIRE_LEN -> {
+                if (b.size % 4 != 0) return null
+                for (pos in b.indices step 4) add(floatAt(b, pos))
+            }
+        }
     }
+}
+
+/** True when field [number] is present with a wire type other than [wireType]. */
+internal fun List<PbField>.hasOtherWireType(number: Int, wireType: Int): Boolean = any { it.number == number && it.wireType != wireType }
+
+private fun floatAt(b: ByteArray, pos: Int): Float =
+    Float.fromBits((0 until 4).fold(0) { acc, i -> acc or ((b[pos + i].toInt() and 0xFF) shl (8 * i)) })
 
 private const val WIRE_VARINT = 0
 private const val WIRE_FIXED64 = 1
 private const val WIRE_LEN = 2
-private const val WIRE_FIXED32 = 5
+internal const val WIRE_FIXED32 = 5

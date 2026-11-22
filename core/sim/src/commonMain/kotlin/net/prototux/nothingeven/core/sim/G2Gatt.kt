@@ -31,8 +31,10 @@ object G2Gatt {
 /** AA service ids (header bytes 6-7): SID in the high byte, `0x20` request / `0x00` reply / `0x01` notify. */
 internal object G2Svc {
     const val DASHBOARD = 0x01 // service_id_def.proto SID 1
+    const val MENU = 0x03
     const val NOTIFICATION = 0x04
     const val SETTINGS = 0x09 // g2_setting; §4 calls it "device info"
+    const val ONBOARDING = 0x10
     const val RING_RELAY = 0x91 // §4 step 11, R1 registration
     const val DEV_SETTINGS = 0x80 // auth, time sync, sync_trigger keepalive
     const val DISPLAY_TRIGGER = 0x81

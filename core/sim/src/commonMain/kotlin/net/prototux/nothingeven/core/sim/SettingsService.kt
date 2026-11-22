@@ -14,16 +14,34 @@ internal class SettingsService(private val fw: G2Firmware) {
         else -> fw.unmodelled(req)
     }
 
-    /** Gesture shortcuts (f10) are not modelled: their wire mapping to `ShortcutConfig` is unknown. */
+    /**
+     * Brightness and head-up are oneofs in 2.4.1: one message carries one member, so only the members present
+     * change anything (a oneof member is on the wire even when 0).
+     */
     private fun applySettings(info: List<PbField>) = fw.update { v ->
         var s = v.settings
-        info.message(1)?.let { s = s.copy(autoBrightness = (it.int(1) ?: 0) != 0, brightness = it.int(2) ?: 0) }
+        info.message(1)?.let { b ->
+            b.int(1)?.let { s = s.copy(autoBrightness = it != 0) }
+            b.int(2)?.let { s = s.copy(brightness = it) }
+        }
         info.message(4)?.let { h ->
-            s = s.copy(headUpEnabled = (h.int(1) ?: 0) != 0, headUpAngle = h.int(2) ?: s.headUpAngle)
+            h.int(1)?.let { s = s.copy(headUpEnabled = it != 0) }
+            h.int(2)?.let { s = s.copy(headUpAngle = it) }
         }
         info.message(5)?.let { s = s.copy(wearDetection = (it.int(1) ?: 0) != 0) }
         info.message(6)?.let { s = s.copy(silentMode = (it.int(1) ?: 0) != 0) }
-        v.copy(settings = s)
+        if (info.has(GESTURE_CONTROL_LIST)) fw.note(null, "gesture control list (f10) ignored: its numbering is unknown")
+        var out = v.copy(settings = s)
+        info.message(DOMINANT_HAND)?.let { out = out.copy(dominantHand = DominantHandView(it.int(1) ?: 0, it.bytes(2) ?: ByteArray(0))) }
+        info.message(SHORTCUTS)?.let { out = out.copy(longPress = longPress(it)) }
+        out
+    }
+
+    /** `APP_Send_Shortcut_Setting{1 glasses{1 target, 2 application}, 2 ring{1 application, 2 displayOffEnable}}`. */
+    private fun longPress(m: List<PbField>): LongPressView {
+        val glasses = m.message(1).orEmpty()
+        val ring = m.message(2).orEmpty()
+        return LongPressView(glasses.int(1) ?: 0, glasses.int(2) ?: 0, ring.int(1) ?: 0, (ring.int(2) ?: 0) != 0)
     }
 
     /**
@@ -42,5 +60,8 @@ internal class SettingsService(private val fw: G2Firmware) {
     private companion object {
         const val RECEIVE_INFO = 1
         const val RECEIVE_REQUEST = 2
+        const val GESTURE_CONTROL_LIST = 10
+        const val DOMINANT_HAND = 11
+        const val SHORTCUTS = 13
     }
 }

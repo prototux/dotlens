@@ -18,6 +18,8 @@ data class GlassesSimConfig(
     val firmwareLeft: String = "2.2.2.202",
     val firmwareRight: String = "2.2.2.208",
     val battery: Int = 90,
+    /** News FIFO slots offered (`PROTOCOL_NATIVE.md` §2.2 step 2: "usually 5"). */
+    val newsSlots: Int = 5,
     /** Requests other than `80` auth/sync before `80 type 4` on that lens are ignored. Unverified on hardware. */
     val requireAuth: Boolean = true,
     val timings: SimTimings = SimTimings(),
@@ -56,17 +58,62 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
     }
 
     /**
-     * Battery changes; pushed as an unsolicited `09-01` (§10, "roughly every 30-100 s"). The body is the
-     * `09-00` layout under `DeviceSendToAPP` (cmd 3, f5), which is unverified on hardware.
+     * Battery changes; pushed as an unsolicited `09-01` (§10, "roughly every 30-100 s") in the `09-00` layout
+     * (cmd 2, f4). In 2.4.1 f5 is `DeviceSendInfoToAPP`, which has no battery field. Unverified on hardware.
      */
     suspend fun setBattery(level: Int): Boolean = world.env.locked {
         firmware.battery = level
         val body = PbWriter().varint(12, level)
-        val frame = PbWriter().varint(1, DEVICE_SEND_TO_APP).varint(2, firmware.nextDeviceMagic()).msg(5, body)
+        val frame = PbWriter().varint(1, DEVICE_INFO).varint(2, firmware.nextDeviceMagic()).msg(4, body)
         right.push(G2Svc.notify(G2Svc.SETTINGS), frame.toByteArray())
     }
 
+    /**
+     * The wearer picks the launcher's silent-mode entry (266): the firmware toggles silent mode and reports it as
+     * `09-01 {f1=3, f5={f2=on}}` (`DeviceSendInfoToAPP.silentModeSwitch`, explicit even when 0: a oneof member).
+     * False when the menu has no working silent-mode entry or nobody is connected to the right lens. That the
+     * glasses report the toggle this way is unverified on hardware.
+     */
+    suspend fun selectSilentMode(): Boolean = world.env.locked {
+        val v = firmware.view.value
+        val entry = v.menu.entries.firstOrNull { it.appId == MenuService.SILENT_MODE_ID }
+        if (entry == null || entry.label == MenuService.BROKEN) return@locked false
+        val on = v.settings.silentMode != true
+        firmware.update { it.copy(settings = it.settings.copy(silentMode = on)) }
+        val report = PbWriter().varint(SILENT_MODE_SWITCH, if (on) 1 else 0)
+        val frame = PbWriter().varint(1, DEVICE_SEND_TO_APP).varint(2, firmware.nextDeviceMagic()).msg(5, report)
+        right.push(G2Svc.notify(G2Svc.SETTINGS), frame.toByteArray())
+    }
+
+    /**
+     * The wearer puts the glasses on or takes them off: `10-01` onboarding EVENT `{f1=3, f5={f1=1 GLS_WEAR_STATUS,
+     * f2=worn}}` (`onboarding.proto`). That the firmware reports wear outside onboarding is unverified on hardware.
+     */
+    suspend fun setWorn(worn: Boolean): Boolean = world.env.locked {
+        firmware.update { it.copy(worn = worn) }
+        val event = PbWriter().varint(1, GLS_WEAR_STATUS).apply { if (worn) varint(2, 1) }
+        val frame = PbWriter().varint(1, ONBOARDING_EVENT).varint(2, firmware.nextDeviceMagic()).msg(5, event)
+        right.push(G2Svc.notify(G2Svc.ONBOARDING), frame.toByteArray())
+    }
+
+    /**
+     * The reader scrolled past the last news article: DEV_REQUEST_NEWS_UPGRADE `01-01 {f1=11, f13={f1=1}}`
+     * (`PROTOCOL_NATIVE.md` §2.2 step 5). The value of its `cmd` is unknown; 1 is a guess.
+     */
+    suspend fun requestMoreNews(): Boolean = world.env.locked {
+        val frame = PbWriter().varint(1, NEWS_UPGRADE).varint(2, firmware.nextDeviceMagic()).msg(13, PbWriter().varint(1, 1))
+        right.push(G2Svc.notify(G2Svc.DASHBOARD), frame.toByteArray())
+    }
+
+    /** How many news slots the FIFO offers from now on; a clear-all restores [GlassesSimConfig.newsSlots]. */
+    suspend fun setNewsSlots(slots: Int) = world.env.locked { firmware.newsSlots = slots }
+
     private companion object {
+        const val DEVICE_INFO = 2
         const val DEVICE_SEND_TO_APP = 3
+        const val SILENT_MODE_SWITCH = 2
+        const val ONBOARDING_EVENT = 3
+        const val GLS_WEAR_STATUS = 1
+        const val NEWS_UPGRADE = 11
     }
 }
