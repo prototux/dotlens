@@ -13,7 +13,7 @@ import net.prototux.nothingeven.core.providers.ProviderResult
 import kotlin.coroutines.cancellation.CancellationException
 
 /** How much of an error body ends up in [ProviderError.Http.message]. */
-private const val ERROR_BODY_CHARS = 200
+internal const val ERROR_BODY_CHARS = 200
 
 /** GET [url] as text. Every failure becomes a [ProviderResult.Failed]; cancellation still propagates. */
 internal suspend fun HttpClient.fetchText(url: String): ProviderResult<String> = try {

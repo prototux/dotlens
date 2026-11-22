@@ -4,6 +4,14 @@ package net.prototux.nothingeven.core.providers
 interface Provider
 
 /**
+ * The settings screen's "test connection" button. [testConnection] makes one small real request with the
+ * provider's settings (a list of models, half a second of silence, one search) and says in a line what it saw.
+ */
+interface ConnectionTest {
+    suspend fun testConnection(): ProviderResult<String>
+}
+
+/**
  * Typed key of a provider SPI, like `PortKey` for ports: each SPI's companion object is its kind, so callers
  * write `providers.all(WeatherProvider)`. Kinds compare by identity.
  */

@@ -14,16 +14,18 @@ import io.ktor.http.headersOf
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.HttpFactory
 
-/** An [HttpFactory] over a Ktor MockEngine; records who asked for a client and every request. */
+/**
+ * An [HttpFactory] over a Ktor MockEngine; records who asked for a client and every request. Each client applies
+ * the caller's [configure] block (plugins such as HttpTimeout), like the real factory; all share the engine.
+ */
 class MockHttp(handler: MockRequestHandler) : HttpFactory {
     private val engine = MockEngine(handler)
-    private val client = HttpClient(engine)
     val callers = mutableListOf<String>()
     val requests: List<HttpRequestData> get() = engine.requestHistory
 
     override fun client(feature: FeatureId, configure: HttpClientConfig<*>.() -> Unit): HttpClient {
         callers += feature.value
-        return client
+        return HttpClient(engine) { configure() }
     }
 
     fun client(caller: String): HttpClient = client(FeatureId(caller))

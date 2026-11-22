@@ -1,6 +1,13 @@
 package net.prototux.nothingeven.core.providers
 
+import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.providers.assistant.AssistantBackend
 import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
+import net.prototux.nothingeven.core.providers.llm.LlmProvider
+import net.prototux.nothingeven.core.providers.search.SearchProvider
+import net.prototux.nothingeven.core.providers.stt.SttProvider
+import net.prototux.nothingeven.core.providers.translate.TranslateProvider
+import net.prototux.nothingeven.core.providers.tts.TtsProvider
 import net.prototux.nothingeven.core.providers.calendar.PhoneCalendarSource
 import net.prototux.nothingeven.core.net.HttpFactory
 import net.prototux.nothingeven.core.providers.settings.SettingValue
@@ -39,8 +46,25 @@ class ProviderRegistryTest {
     fun builtinsTalkToNoEvenServerAndHaveUniqueIds() {
         val registry = builtinProviders(phoneCalendar = PhoneCalendarSource { _, _ -> emptyList() })
         assertTrue(registry.factories.none { it.evenCloud })
-        assertEquals(listOf("ics", "phone"), registry.available(CalendarProvider, false).map { it.id })
+        assertEquals(listOf("ics", "caldav", "phone"), registry.available(CalendarProvider, false).map { it.id })
         assertTrue(builtinProviders().available(CalendarProvider, false).none { it.id == "phone" })
+    }
+
+    @Test
+    fun theAssistantProvidersAreRegisteredAndLapinNeedsASecretStore() {
+        val registry = builtinProviders()
+        assertEquals(listOf("openai"), registry.available(SttProvider, false).map { it.id })
+        assertEquals(listOf("openai"), registry.available(LlmProvider, false).map { it.id })
+        assertEquals(listOf("openai"), registry.available(TtsProvider, false).map { it.id })
+        assertEquals(listOf("llm", "libretranslate"), registry.available(TranslateProvider, false).map { it.id })
+        assertEquals(listOf("searxng"), registry.available(SearchProvider, false).map { it.id })
+        assertEquals(emptyList(), registry.available(AssistantBackend, false).map { it.id })
+        val secrets = object : SecretStore {
+            override suspend fun get(key: String): String? = null
+            override suspend fun put(key: String, value: String) = Unit
+            override suspend fun delete(key: String) = Unit
+        }
+        assertEquals(listOf("lapin"), builtinProviders(secrets = secrets).available(AssistantBackend, false).map { it.id })
     }
 
     @Test
