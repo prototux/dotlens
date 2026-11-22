@@ -17,7 +17,7 @@ data class SettingsStatus(val results: Map<String, PortResult> = emptyMap(), val
 
 /**
  * Applies the user's glasses settings (brightness, auto-brightness, head-up angle, wear detection, silent
- * mode, the shortcut matrix with the dominant hand) through [SettingsPort]: on every connect, and whenever
+ * mode) through [SettingsPort]: on every connect, and whenever
  * the config changes. The UI changes settings by writing the config, so this is the one path to the glasses.
  * A value the glasses already report is not sent again.
  */
@@ -57,5 +57,6 @@ private fun SettingChange.slot(): String = when (this) {
     is SettingChange.HeadUp -> GlassesSettingsConfig.HEAD_UP
     is SettingChange.WearDetection -> GlassesSettingsConfig.WEAR_DETECTION
     is SettingChange.SilentMode -> GlassesSettingsConfig.SILENT_MODE
-    is SettingChange.Shortcuts -> GlassesSettingsConfig.SHORTCUTS
+    // Sent by the input feature only; never in this feature's plan.
+    is SettingChange.Shortcuts -> "shortcuts"
 }

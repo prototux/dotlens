@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.core.features
 
 import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
+import net.prototux.nothingeven.core.features.input.InputFeature
 import net.prototux.nothingeven.core.features.menu.MenuFeature
 import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
 import net.prototux.nothingeven.core.features.settings.SettingsFeature
@@ -18,9 +19,9 @@ class FeatureRegistry(val features: List<Feature>) {
     inline fun <reified F : Feature> get(): F? = features.filterIsInstance<F>().firstOrNull()
 
     companion object {
-        /** P2 daily-driver apps. Each instance keeps its UI state, so the app graph builds this once. */
+        /** P2 daily-driver apps and P3 input. Each instance keeps its UI state, so the app graph builds this once. */
         fun builtIn(): FeatureRegistry = FeatureRegistry(
-            listOf(SettingsFeature(), MenuFeature(), NotificationsFeature(), DashboardFeature()),
+            listOf(SettingsFeature(), InputFeature(), MenuFeature(), NotificationsFeature(), DashboardFeature()),
         )
     }
 }

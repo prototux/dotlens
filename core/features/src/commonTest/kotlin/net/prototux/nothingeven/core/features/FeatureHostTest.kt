@@ -125,6 +125,6 @@ class FeatureHostTest {
             override suspend fun run(ctx: FeatureContext) = Unit
         }
         assertFailsWith<IllegalArgumentException> { FeatureRegistry(listOf(noFlag)) }
-        assertEquals(4, FeatureRegistry.builtIn().features.size)
+        assertEquals(5, FeatureRegistry.builtIn().features.size)
     }
 }

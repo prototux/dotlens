@@ -3,14 +3,9 @@ package net.prototux.nothingeven.core.features
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutConfig
-import net.prototux.nothingeven.core.device.ShortcutPattern
 import net.prototux.nothingeven.core.features.settings.GlassesSettingsConfig
 import net.prototux.nothingeven.core.features.settings.SettingsFeature
 import net.prototux.nothingeven.core.providers.settings.SchemaResult
@@ -70,27 +65,10 @@ class SettingsFeatureTest {
     }
 
     @Test
-    fun theShortcutMatrixCarriesTapThenLongPressAndTheDominantHand() = runTest {
-        val port = FakeSettings()
-        port.answer = { if (it is SettingChange.Shortcuts) PortResult.Unsupported else PortResult.Ok }
-        val key = GlassesSettingsConfig.shortcutKey(InputSource.RightTouchpad, ShortcutPattern.TapThenLongPress)
-        assertEquals("right_touchpad.tap_then_long_press", key)
-        started(
-            port,
-            mapOf(
-                "dominant_hand" to SettingValue.Text("left"),
-                "shortcuts" to SettingValue.Pairs(listOf(key to "even_ai", "ring.double_tap" to "menu")),
-            ),
-        )
-        val sent = assertIs<SettingChange.Shortcuts>(port.applied.single())
-        assertEquals(
-            listOf(
-                ShortcutConfig(InputSource.RightTouchpad, ShortcutPattern.TapThenLongPress, ShortcutAction.EvenAi, Hand.Left),
-                ShortcutConfig(InputSource.Ring, ShortcutPattern.DoubleTap, ShortcutAction.Menu, Hand.Left),
-            ),
-            sent.shortcuts,
-        )
-        assertEquals(PortResult.Unsupported, feature.status.value.results["shortcuts"])
+    fun theShortcutMatrixIsLeftToTheInputFeature() {
+        // Both features sending the matrix would race; InputFeatureTest covers the matrix keys.
+        val keys = GlassesSettingsConfig.schema.fields.map { it.key }
+        assertTrue("shortcuts" !in keys && "dominant_hand" !in keys, "settings keys: $keys")
     }
 
     @Test
@@ -99,22 +77,7 @@ class SettingsFeatureTest {
         assertEquals(emptyList(), manualWithoutLevel.changes)
         assertTrue(manualWithoutLevel.notes.single().startsWith("brightness"))
 
-        val badKey = plan(
-            mapOf("dominant_hand" to SettingValue.Text("right"), "shortcuts" to SettingValue.Pairs(listOf("nose.tap" to "menu"))),
-        )
-        assertEquals(emptyList(), badKey.changes)
-        assertTrue(badKey.notes.single().contains("nose.tap"))
-
-        val noHand = plan(mapOf("shortcuts" to SettingValue.Pairs(listOf("ring.single_tap" to "menu"))))
-        assertTrue(noHand.notes.single().contains("dominant hand"))
-
         val autoOn = plan(mapOf("auto_brightness" to SettingValue.Flag(true)), GlassesSettings(brightness = 70))
         assertEquals(listOf<SettingChange>(SettingChange.Brightness(70, auto = true)), autoOn.changes)
-    }
-
-    @Test
-    fun unknownActionsAreRejectedByTheSchema() {
-        val raw = mapOf("shortcuts" to SettingValue.Pairs(listOf("ring.single_tap" to "self_destruct")))
-        assertIs<SchemaResult.Invalid>(GlassesSettingsConfig.schema.resolve(raw))
     }
 }
