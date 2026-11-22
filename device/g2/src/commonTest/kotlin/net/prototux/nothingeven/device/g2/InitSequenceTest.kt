@@ -1,6 +1,10 @@
 package net.prototux.nothingeven.device.g2
 
 import kotlin.test.Test
+import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.nothingeven.device.g2.frame.ProtoPeek
+import net.prototux.nothingeven.core.link.FramePurpose
+import kotlin.test.assertNotNull
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Clock
@@ -9,6 +13,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.link.LinkMode
 import net.prototux.nothingeven.device.g2.frame.toHex
 import net.prototux.nothingeven.device.g2.link.G2Steps
 import net.prototux.nothingeven.device.g2.link.InitSequence
@@ -86,6 +91,28 @@ class InitSequenceTest {
         val t = FakeTransport(silentOnboarding)
         assertNull(runner(t).run(Lens.Right, G2Steps.INIT))
         assertEquals(ServiceTable.G2_SETTING, t.sent.last().request.sid)
+    }
+
+    @Test
+    fun deviceInfoIsBestEffort() = runTest {
+        // G2_BLE_PROTOCOL.md §10: the reply's f2 is a glasses-side counter, so it may never match our msgId.
+        val silentInfo = { s: FakeTransport.Sent ->
+            if (s.request.sid == ServiceTable.G2_SETTING) G2Reply.TimedOut else FakeTransport.ack(s)
+        }
+        assertNull(runner(FakeTransport(silentInfo)).run(Lens.Right, G2Steps.INIT))
+        assertNull(runner(FakeTransport(silentInfo)).run(Lens.Right, G2Steps.REVIVE.getValue(LinkMode.Native).take(5)))
+    }
+
+    @Test
+    fun theNativeProbeIsAnAckedTimeSyncOnTheRightLens() {
+        val probe = InitSequence(FakeTransport(), clock, { (-5).hours }) { null }.timeSyncProbe()
+        assertEquals(ServiceTable.DEV_CONFIG, probe.sid)
+        assertEquals(Lens.Right, probe.lens)
+        assertEquals(ReplyKey.MsgId, probe.reply)
+        assertEquals(FramePurpose.Probe, probe.purpose)
+        val head = assertNotNull(ProtoPeek.head(probe.build(42)))
+        assertEquals(128, head.command)
+        assertEquals(42, head.msgId)
     }
 
     @Test

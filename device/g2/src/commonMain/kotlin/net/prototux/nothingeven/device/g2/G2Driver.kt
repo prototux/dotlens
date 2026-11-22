@@ -105,8 +105,10 @@ class G2Driver(
         SettingsPort to settingsPort,
     )
 
+    private val init = InitSequence(transport, config.wallClock, config.utcOffset) { ring }
+
     private val steps = StepRunner(
-        InitSequence(transport, config.wallClock, config.utcOffset) { ring }.actions() + mapOf(
+        init.actions() + mapOf(
             G2Steps.NOTIFICATION_WHITELIST to notificationPort.reviveWhitelist,
             G2Steps.DASHBOARD to dashboardPort.reviveDashboard,
             G2Steps.HUB_RELAYOUT to textPort.reviveLayout,
@@ -138,7 +140,7 @@ class G2Driver(
         }
         ring = p.ring
         val engine = LinkEngine(G2LinkConfig.policy, G2LinkConfig.heartbeat, G2LinkConfig.probe)
-        val h = G2Host(central, config.engineClock, engine, G2HostDelegate(statusState, router, steps, textPort, config.log))
+        val h = G2Host(central, config.engineClock, engine, G2HostDelegate(statusState, router, steps, textPort, init::timeSyncProbe, config.log))
         host = h
         try {
             h.run(mapOf(Lens.Left to left, Lens.Right to right))

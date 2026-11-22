@@ -37,7 +37,7 @@ class G2LinkConfigTest {
     @Test
     fun probeDependsOnTheMode() {
         assertEquals(G2Probes.HUB_TEXT, G2LinkConfig.probe.kinds[LinkMode.Hub])
-        assertEquals(G2Probes.DEVICE_INFO, G2LinkConfig.probe.kinds[LinkMode.Native])
+        assertEquals(G2Probes.TIME_SYNC, G2LinkConfig.probe.kinds[LinkMode.Native])
         assertEquals(6, G2LinkConfig.probe.badThreshold)
     }
 

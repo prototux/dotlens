@@ -44,11 +44,12 @@ object G2Probes {
     val HUB_TEXT = ProbeKind("evenhub.text_repush")
 
     /**
-     * Native mode: an acked, side-effect-free native request. The basic-info request is answered on every
-     * firmware seen so far (`G2_BLE_PROTOCOL.md` §10, LIVE-CONFIRMED). PLAN fix 12 wants the probe chosen from
-     * the acked requests in capture C1; until then this is the candidate, unverified as a liveness signal.
+     * Native mode: a time sync (`80-20` type 0x80), acked on `80-00` in the official prelude (`G2_BLE_PROTOCOL.md`
+     * §4 step 3) with the msgId echoed (§3). Not the basic-info request: §10 reads its reply's f2 as a glasses
+     * counter, so its answer may never match. PLAN fix 12 wants the probe chosen from the acked requests in
+     * capture C1; until then this is the candidate, unverified on hardware as a liveness signal.
      */
-    val DEVICE_INFO = ProbeKind("g2_setting.basic_info")
+    val TIME_SYNC = ProbeKind("dev_config.time_sync")
 }
 
 /** The G2 values for the generic link engine (PLAN §2.2 fixes 1-4, 6, 12, 13, 15, 17). */
@@ -95,5 +96,5 @@ object G2LinkConfig {
     )
 
     /** g2cc's 6 bad ticks of 3 s before probing (the ProbePlan defaults). */
-    val probe = ProbePlan(mapOf(LinkMode.Hub to G2Probes.HUB_TEXT, LinkMode.Native to G2Probes.DEVICE_INFO))
+    val probe = ProbePlan(mapOf(LinkMode.Hub to G2Probes.HUB_TEXT, LinkMode.Native to G2Probes.TIME_SYNC))
 }

@@ -19,7 +19,6 @@ import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
 import net.prototux.nothingeven.device.g2.protocol.HubMessages
 import net.prototux.nothingeven.device.g2.protocol.Inbound
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.SettingMessages
 import net.prototux.nothingeven.device.g2.transport.G2Host
 import net.prototux.nothingeven.device.g2.transport.G2Request
 import net.prototux.nothingeven.device.g2.transport.ReplyKey
@@ -30,6 +29,7 @@ internal class G2HostDelegate(
     private val router: InboundRouter,
     private val steps: StepRunner,
     private val text: G2TextPort,
+    private val timeSyncProbe: () -> G2Request,
     private val logger: (String) -> Unit,
 ) : G2Host.Delegate {
     override fun log(message: String) = logger(message)
@@ -61,9 +61,7 @@ internal class G2HostDelegate(
         return when (kind) {
             // No live text container (page just closed): the acked keepalive still exercises the Hub slot.
             G2Probes.HUB_TEXT -> text.probe() ?: keepalive(lens, FramePurpose.Probe)
-            G2Probes.DEVICE_INFO -> G2Request(ServiceTable.G2_SETTING, lens, purpose = FramePurpose.Probe) {
-                SettingMessages.basicInfoRequest(it)
-            }
+            G2Probes.TIME_SYNC -> timeSyncProbe()
             else -> null
         }
     }

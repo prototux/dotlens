@@ -37,9 +37,18 @@ class InitSequence(
             SystemMessages.onboardingFinish(it)
         },
         G2Steps.SYNC_INFO to step(ServiceTable.SYNC_INFO, RIGHT, Reply.BestEffort) { SystemMessages.syncInfoRequest(it) },
-        G2Steps.DEVICE_INFO to step(ServiceTable.G2_SETTING, RIGHT, Reply.Required) { SettingMessages.basicInfoRequest(it) },
+        // G2_BLE_PROTOCOL.md §10 reads the reply's f2 as a glasses-side counter, not our msgId, so the reply may
+        // never match; v1 also went on without it (800 ms). Required again once capture C1 shows the echo.
+        G2Steps.DEVICE_INFO to step(ServiceTable.G2_SETTING, RIGHT, Reply.BestEffort) { SettingMessages.basicInfoRequest(it) },
         G2Steps.RING_REGISTER to ringStep(),
     )
+
+    /**
+     * The native-mode watchdog probe ([G2Probes.TIME_SYNC]): a time sync, answered on `80-00` (§4 step 3). Its
+     * only side effect is setting the glasses' clock to the current time again.
+     */
+    fun timeSyncProbe(): G2Request =
+        G2Request(ServiceTable.DEV_CONFIG, Lens.Right, purpose = FramePurpose.Probe, build = ::timeSync)
 
     private fun timeSync(msgId: Int): ByteArray {
         val now = wallClock.now()
