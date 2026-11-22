@@ -168,3 +168,14 @@ recommendations (PLAN.md §8) until the phase that needs them.
 | I72 | The architecture test lets a Ktor client be built on `MockEngine` (`ne sim-ai`, `ne sim-apps`): it opens no connection. It had been failing since P4 | The rule is about network access | Moving the fakes into :core:net |
 | I73 | Test expectations fixed, not weakened: the navigation test now keeps one GPS track for the whole trip (a new track per route restarted the walk forever); a sim test's `port` extension was shadowed by the rig's member; the lapin voice test sends a whole 20 ms frame (I70); two ui tests state their list type | Each failure was the fixture, not the code | Dropping the tests |
 | I74 | Android: `ACCESS_FINE_LOCATION`, the OpenTasks/Tasks.org permissions and `<queries>` for OsmAnd, CoMaps and the two task providers in the manifest; the Application is CoMaps' notification host. The runtime requests are not in the UI yet. Desktop: no gpsd (sockets live only in :core:net, which has no line API) | D28/D30 | — |
+
+## 2026-11-22 Architect review of crew decisions (P4, P5) and new choices
+
+| # | Decision | Why | Rejected |
+|---|---|---|---|
+| D38 | Accepted: I44 (assistant tools at connect time), I45 (MicPort), I47 ([providers] section), I57 (15 s hand-off wake lock after the last link drops; 60 s timed wake lock when a pending autoConnect completes; nothing while waiting), I58 (SecretStore.read distinguishes absent from unavailable), removing the Endpoints card | Small, tested, consistent with D25/D26 | — |
+| D39 | Accepted: I61 (one port per glasses app), I62 (config stays schema 2; database schema 2 by migration), I63 (FTS index created at start-up, FTS5 then FTS4 then plain scan); stocks proxy deps flask, yfinance, gunicorn, pytest (tests); terminal protocol constants stay until a capture or the even-terminal Android client session confirms them | Reversible, documented | — |
+| D40 | Notes the back-end refused stay on the device in a "Not synced" list with "Send again" and an automatic retry when the back-end answers; conflicts are shown, never merged silently | No silent data loss | Manual only; silent retry only |
+| D41 | Settings ownership: servers, models and keys live only in Providers; each app screen holds its own behaviour (languages, modes) and links to the provider it uses | Remove duplicated settings | Providers own everything |
+| D42 | Even Hub app compatibility postponed (D36 on hold) until the built-in features work fully on hardware; P8 keeps proto-sync and our own render surface/plugin basics only | User priority: built-in features first | Hub bridge in P8 |
+| D43 | After P8 the user tests on real hardware with a test kit: APK + desktop build, docs/hw-test.md checklist, an in-app "export debug bundle" (link metrics, unknown frames, logs, versions; no secrets) | First real-hardware validation of V1 | — |
