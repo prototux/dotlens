@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.platform.android.ble
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
@@ -29,7 +30,8 @@ class ScanFailedException(val code: Int) : Exception("BLE scan failed (code $cod
 
 /**
  * [BleCentral] over `android.bluetooth`. Never bonds (g2cc fix 9): the G2 authenticates at the application
- * level and the PairingStore remembers its addresses, so [link] reconnects without a scan (fix 14).
+ * level and the PairingStore remembers its addresses, so [link] reconnects without a scan (fix 14). A link dials
+ * the handle a scan of this process saw when there is one ([ScannedDevices]: it keeps the address type).
  *
  * [scan] fails with [BluetoothUnavailableException] or [ScanFailedException].
  */
@@ -40,6 +42,7 @@ class AndroidBleCentral(
     private val app = context.applicationContext
     private val manager: BluetoothManager? = app.getSystemService(BluetoothManager::class.java)
     private val links = ConcurrentHashMap<BdAddr, GattLink>()
+    private val scanned = ScannedDevices<BluetoothDevice>()
 
     @SuppressLint("MissingPermission")
     override fun scan(filter: ScanFilter): Flow<Advert> = callbackFlow {
@@ -58,7 +61,9 @@ class AndroidBleCentral(
 
             private fun offer(result: ScanResult) {
                 val advert = advertOf(result) ?: return
-                if (gate.admit(advert)) trySend(advert)
+                if (!gate.admit(advert)) return
+                scanned.saw(advert.addr, result.device)
+                trySend(advert)
             }
         }
         try {
@@ -81,8 +86,8 @@ class AndroidBleCentral(
      * has its own short wake lock for connects the stack completes while the phone sleeps (D26); the tag
      * carries no address, since wake-lock tags show up in the system's battery statistics.
      */
-    override fun link(addr: BdAddr): GattLink = links.computeIfAbsent(addr) {
-        AndroidGattLink(it, BluetoothGattDialer(app, manager, it, log), stackWake = PartialStackWake(app, STACK_WAKE_TAG), log = log)
+    override fun link(addr: BdAddr): GattLink = links.computeIfAbsent(addr) { a ->
+        AndroidGattLink(a, BluetoothGattDialer(app, manager, a, log) { scanned[a] }, stackWake = PartialStackWake(app, STACK_WAKE_TAG), log = log)
     }
 
     @SuppressLint("MissingPermission")

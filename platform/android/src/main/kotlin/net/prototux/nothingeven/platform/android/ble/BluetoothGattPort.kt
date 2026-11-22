@@ -20,7 +20,9 @@ import kotlin.uuid.Uuid
 
 /**
  * [GattDialer] over `BluetoothDevice.connectGatt` (LE transport). A missing BLUETOOTH_CONNECT grant
- * surfaces as a SecurityException on every call; it is caught here and mapped to a status.
+ * surfaces as a SecurityException on every call; it is caught here and mapped to a status. [scanned] is the
+ * handle a scan of this process saw for [addr] (it carries the address type), else null: then the device is
+ * looked up by address, which the stack takes for a public address.
  */
 @SuppressLint("MissingPermission")
 internal class BluetoothGattDialer(
@@ -28,12 +30,19 @@ internal class BluetoothGattDialer(
     private val manager: BluetoothManager?,
     private val addr: BdAddr,
     private val log: (String) -> Unit,
+    private val scanned: () -> BluetoothDevice? = { null },
 ) : GattDialer {
+    @Volatile
+    private var toldAddressOnly = false
+
     override fun dial(autoConnect: Boolean, callbacks: GattCallbacks): Dial {
         val adapter = manager?.adapter ?: return Dial.Unavailable("no Bluetooth adapter")
         if (!adapter.isEnabled) return Dial.Unavailable("Bluetooth is off")
         return try {
-            val device = adapter.getRemoteDevice(addr.value)
+            val device = scanned() ?: adapter.getRemoteDevice(addr.value).also {
+                if (!toldAddressOnly) log("$addr: dialling by address only (no scan saw it since the app started)")
+                toldAddressOnly = true
+            }
             device.connectGatt(context, autoConnect, CallbackBridge(callbacks), BluetoothDevice.TRANSPORT_LE)
                 ?.let { Dial.Started(BluetoothGattPort(it, log)) }
                 ?: Dial.Failed("connectGatt returned null")
