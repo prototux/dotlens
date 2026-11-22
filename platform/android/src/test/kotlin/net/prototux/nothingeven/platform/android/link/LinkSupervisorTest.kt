@@ -33,12 +33,15 @@ class LinkSupervisorTest {
 
         driver.links(LinkState.Connecting, LinkState.Connecting)
         runCurrent()
-        assertTrue(lock.held)
+        assertFalse(lock.held, "D26: the first connect waits in the Bluetooth stack, not on the CPU")
+        driver.links(LinkState.Negotiating, LinkState.Connecting)
+        runCurrent()
+        assertTrue(lock.held, "setup runs engine timers")
         driver.links(LinkState.Ready, LinkState.Ready)
         runCurrent()
         driver.links(LinkState.Recovering, LinkState.Ready)
         runCurrent()
-        assertTrue(lock.held, "the recovery rate limit is a timer too")
+        assertTrue(lock.held, "one lens still linked")
         assertEquals(1, lock.acquisitions)
         driver.links(LinkState.Error, LinkState.Error)
         runCurrent()
@@ -52,33 +55,53 @@ class LinkSupervisorTest {
     }
 
     @Test
-    fun unreachableGlassesKeepTheCpuAwakeOnlyForTheReconnectBudget() = runTest {
-        // Glasses off or out of range: the engine retries forever, the wake lock must not (decision I32).
+    fun unreachableGlassesNeverHoldTheCpuWhileTheStackWaits() = runTest {
+        // Glasses off or out of range: the engine retries forever, the Bluetooth stack holds the pending
+        // autoConnect, the CPU sleeps (decision D26).
         val driver = FakeDriver(Step.Hang)
         val job = launch { supervisor(driver).run() }
         runCurrent()
         driver.links(LinkState.Connecting, LinkState.Connecting)
         runCurrent()
-        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE - 1.seconds)
         driver.links(LinkState.Recovering, LinkState.Connecting)
         runCurrent()
-        assertTrue(lock.held, "a retry does not restart the budget")
-        advanceTimeBy(2.seconds)
-        assertFalse(lock.held, "budget spent")
         driver.links(LinkState.Connecting, LinkState.Recovering)
-        runCurrent()
-        assertFalse(lock.held, "still spent while no lens comes up")
+        advanceTimeBy(10.seconds)
+        assertFalse(lock.held, "cycling between Connecting and Recovering")
+        assertEquals(0, lock.acquisitions)
 
         driver.links(LinkState.Negotiating, LinkState.Recovering)
         runCurrent()
-        assertTrue(lock.held, "setup holds it again")
+        assertTrue(lock.held, "linked again")
+        driver.links(LinkState.Ready, LinkState.Ready)
+        runCurrent()
+        job.cancel()
+    }
+
+    @Test
+    fun aLostLinkKeepsTheCpuOnlyUntilTheReconnectIsHandedToTheStack() = runTest {
+        val driver = FakeDriver(Step.Hang)
+        val job = launch { supervisor(driver).run() }
         driver.links(LinkState.Ready, LinkState.Ready)
         runCurrent()
         driver.links(LinkState.Recovering, LinkState.Recovering)
+        advanceTimeBy(LinkedWakePolicy.RECONNECT_HANDOFF - 1.seconds)
+        driver.links(LinkState.Connecting, LinkState.Recovering)
         runCurrent()
-        assertTrue(lock.held, "a new loss gets a new budget")
-        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE + 1.seconds)
-        assertFalse(lock.held)
+        assertTrue(lock.held, "the engine's rate-limited reconnect still has to dial")
+        advanceTimeBy(2.seconds)
+        assertFalse(lock.held, "handoff over: the stack holds the pending connections")
+
+        driver.links(LinkState.Recovering, LinkState.Connecting)
+        advanceTimeBy(LinkedWakePolicy.RECONNECT_HANDOFF * 2)
+        assertFalse(lock.held, "no new handoff without a link coming up first")
+        assertEquals(1, lock.acquisitions)
+
+        driver.links(LinkState.Ready, LinkState.Connecting)
+        runCurrent()
+        driver.links(LinkState.Error, LinkState.Error)
+        runCurrent()
+        assertFalse(lock.held, "nothing scheduled: released at once, no handoff")
         job.cancel()
     }
 
@@ -116,8 +139,9 @@ class LinkSupervisorTest {
 
         ring.link(LinkState.Recovering)
         runCurrent()
-        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE + 1.seconds)
-        assertFalse(lock.held, "a lost ring gets the same bounded budget as the lenses")
+        assertTrue(lock.held, "a lost ring gets the same handoff as the lenses")
+        advanceTimeBy(LinkedWakePolicy.RECONNECT_HANDOFF + 1.seconds)
+        assertFalse(lock.held)
 
         job.cancel()
         runCurrent()
@@ -127,7 +151,7 @@ class LinkSupervisorTest {
     @Test
     fun aRingHeldByAnotherAppDoesNotKeepTheCpuAwake() = runTest {
         // The official app holding the ring is the usual case (RING.md): the driver retries pairAuth forever,
-        // which must get the bounded budget, not an all-night wake lock with the glasses off.
+        // which must not hold an all-night wake lock with the glasses off.
         val ring = R1Driver(SilentRingCentral(), RingPairing(), RingHealthStore.NONE)
         val driver = FakeDriver(Step.Hang)
         val job = launch { LinkSupervisor(driver, lock, { summaries += it }, ring = ring).run() }
@@ -135,8 +159,8 @@ class LinkSupervisorTest {
         advanceTimeBy(R1Driver.SESSION_TIMEOUT + 1.seconds)
         assertEquals(RingDiagnosis.HeldByAnotherApp, ring.details.value.diagnosis)
 
-        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE + R1Driver.HELD_RETRY * 3)
-        assertFalse(lock.held, "a held ring gets the same bounded budget as unreachable glasses")
+        advanceTimeBy(LinkedWakePolicy.RECONNECT_HANDOFF + R1Driver.HELD_RETRY * 3)
+        assertFalse(lock.held, "a held ring waits like unreachable glasses")
         assertEquals(RingDiagnosis.HeldByAnotherApp, ring.details.value.diagnosis, "and is still retried")
         job.cancel()
     }
@@ -165,7 +189,7 @@ class LinkSupervisorTest {
 
     @Test
     fun theWakePolicyIsSwappable() = runTest {
-        // The architect's I32 choice plugs in here; a policy that never holds the lock must be obeyed.
+        // A policy that never holds the lock must be obeyed.
         val never = WakePolicy { links, wakeLock -> links.collect { wakeLock.release() } }
         val driver = FakeDriver(Step.Hang)
         val job = launch { LinkSupervisor(driver, lock, { summaries += it }, wakePolicy = never).run() }

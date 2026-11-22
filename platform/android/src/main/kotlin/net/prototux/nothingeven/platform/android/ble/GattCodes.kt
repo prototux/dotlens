@@ -17,6 +17,7 @@ internal object GattCodes {
 
     // BluetoothGatt.GATT_*: callback status.
     const val GATT_SUCCESS = 0
+    const val GATT_READ_NOT_PERMITTED = 2
     const val GATT_WRITE_NOT_PERMITTED = 3
     const val GATT_INSUFFICIENT_AUTHENTICATION = 5
     const val GATT_REQUEST_NOT_SUPPORTED = 6
@@ -81,6 +82,9 @@ internal fun writeStatusOf(status: Int, size: Int, max: Int): WriteStatus = when
     else -> WriteStatus.Failed(status, gattStatusName(status))
 }
 
+/** Maps the status of a failed `onCharacteristicRead`; reads share the write statuses (`ReadResult.Failed`). */
+internal fun readStatusOf(status: Int): WriteStatus = WriteStatus.Failed(status, gattStatusName(status))
+
 internal fun startCodeName(code: Int): String = when (code) {
     GattCodes.START_REJECTED -> "rejected by the Android stack (busy or not connected)"
     GattCodes.ERROR_BLUETOOTH_NOT_ENABLED -> "Bluetooth not enabled"
@@ -94,6 +98,7 @@ internal fun startCodeName(code: Int): String = when (code) {
 
 internal fun gattStatusName(status: Int): String = when (status) {
     GattCodes.GATT_SUCCESS -> "success"
+    GattCodes.GATT_READ_NOT_PERMITTED -> "read not permitted"
     GattCodes.GATT_WRITE_NOT_PERMITTED -> "write not permitted"
     GattCodes.GATT_INSUFFICIENT_AUTHENTICATION -> "insufficient authentication"
     GattCodes.GATT_REQUEST_NOT_SUPPORTED -> "request not supported"

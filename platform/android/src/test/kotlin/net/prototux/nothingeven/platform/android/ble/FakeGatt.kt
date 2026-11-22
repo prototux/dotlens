@@ -31,6 +31,10 @@ internal class FakePort(private val chars: Set<CharId>, private val callbacks: G
     var mtuReply: Pair<Int, Int>? = 247 to GattCodes.GATT_SUCCESS
     var priorityAccepted = true
 
+    /** Read answers by characteristic: value and status; a missing entry never calls back. */
+    val reads = HashMap<CharId, Pair<ByteArray, Int>>()
+    var readStart = GattCodes.STARTED
+
     override fun discoverServices(): Int {
         calls += "discover"
         discoverStatus?.let(callbacks::onServicesDiscovered)
@@ -50,6 +54,13 @@ internal class FakePort(private val chars: Set<CharId>, private val callbacks: G
         if (writeStart != GattCodes.STARTED) return writeStart
         writes += data
         writeStatus?.let { callbacks.onCharacteristicWrite(ch, it) }
+        return GattCodes.STARTED
+    }
+
+    override fun read(ch: CharId): Int {
+        calls += "read $ch"
+        if (readStart != GattCodes.STARTED) return readStart
+        reads[ch]?.let { (value, status) -> callbacks.onCharacteristicRead(ch, value, status) }
         return GattCodes.STARTED
     }
 

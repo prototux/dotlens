@@ -15,6 +15,7 @@ import net.prototux.nothingeven.core.link.GattEvent
 import net.prototux.nothingeven.core.link.GattLink
 import net.prototux.nothingeven.core.link.Phy
 import net.prototux.nothingeven.core.link.PhyPref
+import net.prototux.nothingeven.core.link.ReadResult
 import net.prototux.nothingeven.core.link.TuneStatus
 import net.prototux.nothingeven.core.link.WriteMode
 import net.prototux.nothingeven.core.link.WriteStatus
@@ -80,15 +81,131 @@ class AndroidGattLinkTest {
     }
 
     @Test
-    fun aSilentAttemptEndsAtTheAttemptTimeout() = runTest {
+    fun aSilentDirectAttemptEndsAtTheAttemptTimeoutAndIsClosed() = runTest {
         val dialer = FakeDialer(DialScript.Silent)
-        val r = link(dialer).connect(opts.copy(attempts = 2, attemptTimeout = 1.seconds))
+        val r = link(dialer).connect(opts.copy(autoConnect = false, attempts = 2, attemptTimeout = 1.seconds))
 
         assertIs<ConnectResult.Failed>(r)
         assertEquals(2, r.attempts)
         assertTrue("no connection" in r.detail)
         assertEquals(2_500L, currentTime)
+        assertEquals(2, dialer.ports.size)
         assertTrue(dialer.ports.all { it.closed && "disconnect" in it.calls })
+    }
+
+    @Test
+    fun aSilentAutoConnectStaysPendingWithTheStackAcrossConnects() = runTest {
+        // D26: the stack keeps the autoConnect client and reconnects while the CPU sleeps; nobody redials.
+        val dialer = FakeDialer(DialScript.Silent)
+        val wake = FakeStackWake()
+        val l = AndroidGattLink(G2Chars.ADDR, dialer, stackWake = wake)
+        val quick = opts.copy(attempts = 2, attemptTimeout = 1.seconds)
+
+        val r = l.connect(quick)
+        assertIs<ConnectResult.Failed>(r)
+        assertEquals(2, r.attempts)
+        assertTrue("no connection" in r.detail && "pending" in r.detail)
+        assertIs<ConnectResult.Failed>(l.connect(quick), "a later connect waits on the same client")
+        assertEquals(1, dialer.ports.size)
+        assertTrue(!dialer.port.closed && "disconnect" !in dialer.port.calls)
+        assertEquals(0, wake.holds)
+
+        // The glasses come back while the caller sleeps between connects.
+        dialer.callbacks.onConnectionState(GattCodes.GATT_SUCCESS, connected = true)
+        assertEquals(1, wake.holds, "the CPU stays up until the caller adopts the link")
+        assertEquals(ConnectResult.Connected(ATT_DEFAULT_MTU), l.connect(quick))
+        assertEquals(1, dialer.ports.size, "adopted, not redialled")
+        assertEquals(listOf("discover", "notify ${G2Chars.NOTIFY}"), dialer.port.calls)
+    }
+
+    @Test
+    fun aConnectWhileTheAttemptWaitsNeedsNoStackWake() = runTest {
+        val dialer = FakeDialer(DialScript.Silent)
+        val wake = FakeStackWake()
+        val l = AndroidGattLink(G2Chars.ADDR, dialer, stackWake = wake)
+        val pending = async(start = CoroutineStart.UNDISPATCHED) { l.connect(opts) }
+        dialer.callbacks.onConnectionState(GattCodes.GATT_SUCCESS, connected = true)
+        assertEquals(ConnectResult.Connected(ATT_DEFAULT_MTU), pending.await())
+        assertEquals(0, wake.holds)
+    }
+
+    @Test
+    fun aPendingClientTheStackDropsIsReplacedOnTheNextAttempt() = runTest {
+        val dialer = FakeDialer(DialScript.Silent, DialScript.Connect)
+        val wake = FakeStackWake()
+        val l = AndroidGattLink(G2Chars.ADDR, dialer, stackWake = wake)
+        assertIs<ConnectResult.Failed>(l.connect(opts.copy(attempts = 1, attemptTimeout = 1.seconds)))
+        val first = dialer.port
+        dialer.callbacks.onConnectionState(GattCodes.GATT_ERROR, connected = false)
+        assertEquals(0, wake.holds, "a refusal loop must not keep the CPU awake")
+
+        assertEquals(ConnectResult.Connected(ATT_DEFAULT_MTU), l.connect(opts))
+        assertTrue(first.closed)
+        assertEquals(2, dialer.ports.size)
+    }
+
+    @Test
+    fun aDirectConnectReleasesAPendingClient() = runTest {
+        val dialer = FakeDialer(DialScript.Silent, DialScript.Connect)
+        val l = link(dialer)
+        assertIs<ConnectResult.Failed>(l.connect(opts.copy(attempts = 1, attemptTimeout = 1.seconds)))
+        assertEquals(ConnectResult.Connected(ATT_DEFAULT_MTU), l.connect(opts.copy(autoConnect = false)))
+        assertTrue(dialer.ports.first().closed)
+        assertEquals(listOf(true, false), dialer.autoConnect)
+    }
+
+    @Test
+    fun disconnectClosesAPendingClient() = runTest {
+        val dialer = FakeDialer(DialScript.Silent)
+        val wake = FakeStackWake()
+        val l = AndroidGattLink(G2Chars.ADDR, dialer, stackWake = wake)
+        val events = record(l)
+        assertIs<ConnectResult.Failed>(l.connect(opts.copy(attempts = 1, attemptTimeout = 1.seconds)))
+        dialer.callbacks.onConnectionState(GattCodes.GATT_SUCCESS, connected = true)
+
+        l.disconnect()
+        runCurrent()
+        assertTrue(dialer.port.closed, "after a stop nothing may reconnect behind the engine's back")
+        assertTrue(!wake.held)
+        assertEquals(emptyList(), events, "the pending client was never a session")
+    }
+
+    @Test
+    fun readsReturnTheValueOrAStatusNeverThrow() = runTest {
+        val battery = G2Chars.WRITE // any characteristic the fake knows
+        val (l, dialer) = connected()
+        dialer.port.reads[battery] = byteArrayOf(87) to GattCodes.GATT_SUCCESS
+        assertEquals(ReadResult.Value(byteArrayOf(87)), l.read(battery))
+        assertEquals("read $battery", dialer.port.calls.last())
+
+        dialer.port.reads[battery] = ByteArray(0) to GattCodes.GATT_READ_NOT_PERMITTED
+        val denied = assertIs<WriteStatus.Failed>(assertIs<ReadResult.Failed>(l.read(battery)).status)
+        assertEquals(GattCodes.GATT_READ_NOT_PERMITTED, denied.code)
+
+        assertEquals(ReadResult.Failed(WriteStatus.UnknownCharacteristic(G2Chars.FILE_NOTIFY)), l.read(G2Chars.FILE_NOTIFY))
+
+        dialer.port.reads.clear()
+        val silent = assertIs<ReadResult.Failed>(l.read(battery))
+        assertTrue("no read callback" in (silent.status as WriteStatus.Failed).detail)
+
+        dialer.port.readStart = GattCodes.ERROR_DEVICE_NOT_CONNECTED
+        assertEquals(ReadResult.Failed(WriteStatus.NotConnected), l.read(battery))
+        assertEquals(ReadResult.Failed(WriteStatus.NotConnected), link(FakeDialer()).read(battery), "never connected")
+    }
+
+    @Test
+    fun aReadWaitsForTheRunningWrite() = runTest {
+        val (l, dialer) = connected()
+        dialer.port.writeStatus = null
+        dialer.port.reads[G2Chars.WRITE] = byteArrayOf(1) to GattCodes.GATT_SUCCESS
+        val write = async(start = CoroutineStart.UNDISPATCHED) { l.write(G2Chars.WRITE, ByteArray(4), WriteMode.WithResponse) }
+        val read = async(start = CoroutineStart.UNDISPATCHED) { l.read(G2Chars.WRITE) }
+        runCurrent()
+        assertTrue(dialer.port.calls.none { it.startsWith("read") }, "one GATT operation at a time")
+
+        dialer.callbacks.onCharacteristicWrite(G2Chars.WRITE, GattCodes.GATT_SUCCESS)
+        assertEquals(WriteStatus.Ok, write.await())
+        assertEquals(ReadResult.Value(byteArrayOf(1)), read.await())
     }
 
     @Test
@@ -269,5 +386,21 @@ class AndroidGattLinkTest {
         assertTrue(sources.isDirectory, "run from the module directory (Gradle's default)")
         val offenders = sources.walk().filter { it.extension == "kt" && "createBond" in it.readText() }.toList()
         assertEquals(emptyList(), offenders)
+    }
+}
+
+private class FakeStackWake : StackWake {
+    var holds = 0
+        private set
+    var held = false
+        private set
+
+    override fun hold() {
+        holds++
+        held = true
+    }
+
+    override fun release() {
+        held = false
     }
 }

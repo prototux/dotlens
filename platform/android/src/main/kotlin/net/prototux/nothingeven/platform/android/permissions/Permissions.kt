@@ -18,6 +18,12 @@ object Permission {
     const val BLUETOOTH_CONNECT = "android.permission.BLUETOOTH_CONNECT"
     const val POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
 
+    /** Asked when the phone calendar feeds the dashboard ([featurePermissions]). */
+    const val READ_CALENDAR = "android.permission.READ_CALENDAR"
+
+    /** Asked by the Even AI phone-mic capture before it records. */
+    const val RECORD_AUDIO = "android.permission.RECORD_AUDIO"
+
     /** `Build.VERSION_CODES.TIRAMISU`, the first release with a POST_NOTIFICATIONS runtime prompt. */
     const val POST_NOTIFICATIONS_SINCE = 33
 }
@@ -32,12 +38,17 @@ fun runtimePermissions(sdkInt: Int = Build.VERSION.SDK_INT): List<String> = buil
     if (sdkInt >= Permission.POST_NOTIFICATIONS_SINCE) add(Permission.POST_NOTIFICATIONS)
 }
 
-fun missingRuntimePermissions(context: Context): List<String> =
-    runtimePermissions().filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+/** The permissions the chosen features need on top of [runtimePermissions], asked only once a feature is chosen. */
+fun featurePermissions(phoneCalendar: Boolean): List<String> = if (phoneCalendar) listOf(Permission.READ_CALENDAR) else emptyList()
+
+fun missingRuntimePermissions(context: Context, phoneCalendar: Boolean = false): List<String> =
+    (runtimePermissions() + featurePermissions(phoneCalendar)).filterNot { granted(context, it) }
+
+fun granted(context: Context, permission: String): Boolean =
+    context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
 /** BLUETOOTH_CONNECT is the one the foreground service of type `connectedDevice` needs before it starts. */
-fun canStartLinkService(context: Context): Boolean =
-    context.checkSelfPermission(Permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+fun canStartLinkService(context: Context): Boolean = granted(context, Permission.BLUETOOTH_CONNECT)
 
 fun bluetoothEnabled(context: Context): Boolean =
     context.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true

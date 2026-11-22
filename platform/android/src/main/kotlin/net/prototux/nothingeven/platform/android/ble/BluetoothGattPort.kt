@@ -79,6 +79,11 @@ private class BluetoothGattPort(private val gatt: BluetoothGatt, private val log
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) gatt.writeCharacteristic(c, data, type) else legacyWrite(c, data, type)
     }
 
+    override fun read(ch: CharId): Int = guarded {
+        val c = characteristic(ch) ?: return@guarded GattCodes.START_REJECTED
+        gatt.readCharacteristic(c).toStart()
+    }
+
     /** API 31-32: the value travels in the shared attribute object; only a boolean comes back. */
     @Suppress("DEPRECATION")
     private fun legacyWrite(d: BluetoothGattDescriptor, value: ByteArray): Int {
@@ -158,6 +163,19 @@ private class CallbackBridge(private val to: GattCallbacks) : BluetoothGattCallb
 
     override fun onCharacteristicWrite(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
         characteristic.charId()?.let { to.onCharacteristicWrite(it, status) }
+    }
+
+    override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+        characteristic.charId()?.let { to.onCharacteristicRead(it, value, status) }
+    }
+
+    /** API 31-32 only, like the legacy [onCharacteristicChanged] below. */
+    @Deprecated("Deprecated in API 33")
+    override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+        @Suppress("DEPRECATION")
+        val value = characteristic.value?.copyOf() ?: ByteArray(0)
+        characteristic.charId()?.let { to.onCharacteristicRead(it, value, status) }
     }
 
     override fun onCharacteristicChanged(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {

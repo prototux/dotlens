@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.link.LinkState
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** Every link the link service keeps: both lenses and, while one is paired and running, the ring. */
 data class KeptLinks(val glasses: Map<Lens, LinkState> = emptyMap(), val ring: LinkState? = null) {
@@ -18,18 +18,15 @@ data class KeptLinks(val glasses: Map<Lens, LinkState> = emptyMap(), val ring: L
 }
 
 /**
- * How the link service keeps the CPU awake for the links' timers and reconnects while the phone may sleep
- * (g2cc fix 11). This is the one place the architect's decision on I32 is applied: [BoundedWakePolicy] today; a
- * long-lived autoConnect or an alarm-driven retry would be another implementation handed to [LinkSupervisor].
- * (A long-lived autoConnect also needs the GATT adapter to keep its client open while down, which today it
- * closes on loss; that part cannot live here.)
+ * How the link service keeps the CPU awake for the links' timers while the phone may sleep (g2cc fix 11).
+ * [LinkedWakePolicy] applies decision D26; the supervisor takes another implementation for tests or experiments.
  */
 fun interface WakePolicy {
     /** Drives [wakeLock] from the kept links' states until cancelled. The supervisor releases it afterwards. */
     suspend fun govern(links: Flow<KeptLinks>, wakeLock: CpuWakeLock)
 }
 
-/** How long the CPU must stay awake for the link's timers (g2cc fix 11; decision I32). */
+/** What the kept links need from the CPU (decision D26). */
 enum class WakeNeed {
     /** Idle or Error everywhere: nothing is scheduled. */
     None,
@@ -38,62 +35,70 @@ enum class WakeNeed {
     Held,
 
     /**
-     * Every active link is Connecting or Recovering: only for a bounded time. The engine retries forever, so
-     * glasses that are off or out of range would otherwise keep the CPU awake all night.
+     * Every active link is Connecting or Recovering: the Android adapter has handed a pending autoConnect
+     * connection to the Bluetooth stack, which reconnects while the CPU sleeps, so no lock.
      */
-    Bounded,
+    Waiting,
 }
 
 /**
  * Under Doze, coroutine delays of a bare foreground service stretched a 10 s cadence to 13-28 s (g2cc fix 11),
- * so the lock is held while those timers matter. Outside [WakeNeed.Held] retries run when the phone wakes.
- * The ring counts like a lens: its link has the same engine timers (a choice for the architect, see I32).
+ * so the lock is held while those timers matter. The ring counts like a lens: its link has the same timers.
  */
 fun wakeNeed(states: Collection<LinkState>): WakeNeed = when {
-    states.any { it in UP || it == LinkState.Negotiating || it == LinkState.Reviving } -> WakeNeed.Held
-    states.any { it == LinkState.Connecting || it == LinkState.Recovering } -> WakeNeed.Bounded
+    states.any { it in LINKED } -> WakeNeed.Held
+    states.any { it == LinkState.Connecting || it == LinkState.Recovering } -> WakeNeed.Waiting
     else -> WakeNeed.None
 }
 
 /**
- * Decision I32 as written: the lock is held while a link is up or in setup; when every kept link is down it is
- * held for [reconnectAwake] per down stretch, then released until a link comes up or the links stop.
+ * Decision D26: the lock is held only while a link is linked ([WakeNeed.Held]); while every link waits for the
+ * Bluetooth stack ([WakeNeed.Waiting]) it is not. Replaces I32's 2-minute reconnect budget.
+ *
+ * One exception, ours: when the last linked link goes down, the lock stays for [handoff] so the engine's
+ * rate-limited reconnect (10 s) or the ring's first back-off (5 s) can hand the pending connection to the stack
+ * before the CPU sleeps. Otherwise a recovery that disconnects first (failed probe or revive) would wait for the
+ * phone's next wake-up with no connection pending. The handoff is granted once per loss, never while links only
+ * cycle between Connecting and Recovering.
  */
-class BoundedWakePolicy(
-    private val reconnectAwake: Duration = RECONNECT_AWAKE,
+class LinkedWakePolicy(
+    private val handoff: Duration = RECONNECT_HANDOFF,
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
     private val log: (String) -> Unit = {},
 ) : WakePolicy {
     override suspend fun govern(links: Flow<KeptLinks>, wakeLock: CpuWakeLock): Unit = coroutineScope {
-        // The budget of the current all-down stretch; it stays spent until a link comes up or the links stop.
-        var budget: Job? = null
+        var handing: Job? = null
+        var last = WakeNeed.None
         links.map { wakeNeed(it.states) }.distinctUntilChanged().collect { need ->
-            if (need != WakeNeed.Bounded) {
-                budget?.cancel()
-                budget = null
-            }
+            handing?.cancel()
+            handing = null
             when (need) {
                 WakeNeed.Held -> wakeLock.acquire()
                 WakeNeed.None -> wakeLock.release()
-                WakeNeed.Bounded -> if (budget == null) {
-                    wakeLock.acquire()
-                    budget = launch {
-                        sleep(reconnectAwake)
-                        log("no link up for $reconnectAwake: wake lock released until one is")
+                WakeNeed.Waiting -> if (last == WakeNeed.Held) {
+                    handing = launch {
+                        sleep(handoff)
+                        log("no link up: wake lock released; the Bluetooth stack holds the pending connections")
                         wakeLock.release()
                     }
+                } else {
+                    wakeLock.release()
                 }
             }
+            last = need
         }
     }
 
     companion object {
         /**
-         * Ours, unverified on hardware: about four reconnect cycles (10 s rate limit + 20 s attempt), enough for
-         * a short dropout. After it, retries run when the phone wakes for another reason (decision I32).
+         * Ours, unverified on hardware: the engine's 10 s recovery interval (fix 13) plus the dial, and above the
+         * ring's 5 s first back-off.
          */
-        val RECONNECT_AWAKE: Duration = 2.minutes
+        val RECONNECT_HANDOFF: Duration = 15.seconds
     }
 }
+
+/** Connected, or in a setup step: the states whose engine timers need the CPU. */
+internal val LINKED = setOf(LinkState.Negotiating, LinkState.Reviving, LinkState.Ready, LinkState.Probing)
 
 internal val UP = setOf(LinkState.Ready, LinkState.Probing)

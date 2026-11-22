@@ -1,10 +1,23 @@
-// Plain Android library (not KMP): it will host the liblc3 JNI build, which the KMP Android plugin can't.
+// Plain Android library (not KMP): it hosts the liblc3 JNI build, which the KMP Android plugin can't.
 plugins { id("ne.android.library") }
 
 android {
     namespace = "net.prototux.nothingeven.platform.android"
     compileSdk = 37
-    defaultConfig { minSdk = 31 }
+    // The NDK installed on the build machine; CI must install the same one.
+    ndkVersion = "28.2.13676358"
+    defaultConfig {
+        minSdk = 31
+        // Phones and the x86_64 emulator. 32-bit ABIs are left out (few Android 12+ devices need them).
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+    }
+    // liblc3 + the JNI shim, shared with :platform:desktop (which builds it with build_host.sh).
+    externalNativeBuild {
+        cmake {
+            path = file("../native/lc3/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 

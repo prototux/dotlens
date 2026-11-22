@@ -15,6 +15,7 @@ internal sealed interface OpKey {
     data object Mtu : OpKey
     data class Descriptor(val ch: CharId) : OpKey
     data class Write(val ch: CharId) : OpKey
+    data class Read(val ch: CharId) : OpKey
 }
 
 internal sealed interface OpOutcome {

@@ -76,9 +76,13 @@ class AndroidBleCentral(
         }
     }.buffer(Channel.UNLIMITED) // An admitted advert is never offered again, so none may be dropped.
 
-    /** The same handle for the same address, so its event flow stays continuous across reconnects. */
+    /**
+     * The same handle for the same address, so its event flow stays continuous across reconnects. Each link
+     * has its own short wake lock for connects the stack completes while the phone sleeps (D26); the tag
+     * carries no address, since wake-lock tags show up in the system's battery statistics.
+     */
     override fun link(addr: BdAddr): GattLink = links.computeIfAbsent(addr) {
-        AndroidGattLink(it, BluetoothGattDialer(app, manager, it, log), log = log)
+        AndroidGattLink(it, BluetoothGattDialer(app, manager, it, log), stackWake = PartialStackWake(app, STACK_WAKE_TAG), log = log)
     }
 
     @SuppressLint("MissingPermission")
@@ -101,6 +105,7 @@ class AndroidBleCentral(
 
     private companion object {
         const val TAG = "NothingEven.ble"
+        const val STACK_WAKE_TAG = "NothingEven:reconnect"
         val SETTINGS: ScanSettings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
     }
 }

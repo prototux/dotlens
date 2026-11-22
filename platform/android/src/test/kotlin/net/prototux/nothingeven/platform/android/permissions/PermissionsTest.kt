@@ -11,4 +11,10 @@ class PermissionsTest {
         assertEquals(ble, runtimePermissions(32))
         assertEquals(ble + Permission.POST_NOTIFICATIONS, runtimePermissions(33))
     }
+
+    @Test
+    fun theCalendarIsAskedOnlyOnceThePhoneCalendarIsChosen() {
+        assertEquals(emptyList(), featurePermissions(phoneCalendar = false))
+        assertEquals(listOf(Permission.READ_CALENDAR), featurePermissions(phoneCalendar = true))
+    }
 }

@@ -16,6 +16,7 @@ import net.prototux.nothingeven.core.link.GattEvent
 import net.prototux.nothingeven.core.link.GattLink
 import net.prototux.nothingeven.core.link.Phy
 import net.prototux.nothingeven.core.link.PhyPref
+import net.prototux.nothingeven.core.link.ReadResult
 import net.prototux.nothingeven.core.link.TuneStatus
 import net.prototux.nothingeven.core.link.WriteMode
 import net.prototux.nothingeven.core.link.WriteStatus
@@ -35,14 +36,19 @@ internal data class GattTiming(
 /**
  * One address as a [GattLink] over Android's GATT client, written against [GattDialer]/[GattPort] so it
  * runs on the JVM in tests. Ported from evenapp v1 `ble/GattDevice.kt` (op queue, CCCD choice), with:
- * - autoConnect + [ConnectOpts.attempts] x [ConnectOpts.retryDelay] (g2cc fix 4);
+ * - autoConnect + [ConnectOpts.attempts] x [ConnectOpts.retryDelay] (g2cc fix 4). An autoConnect attempt that
+ *   times out is not closed: the client stays pending with the Bluetooth stack, which connects it while the CPU
+ *   sleeps, and the next attempt (of this or a later [connect]) adopts it instead of dialling again (decision
+ *   D26). A pending client the stack connects while nobody waits holds [StackWake] until the caller comes back.
+ *   A direct connect (autoConnect off) is still closed on timeout;
  * - every write's callback status checked and returned as [WriteStatus], never thrown (fixes 5, 10); a failed
  *   write never drops the link (v1 `G2Session.kt:317` force-reconnect is not ported);
  * - the MTU taken only from a successful `onMtuChanged`, never assumed (v1 assumed 247; fix 1). The minimum
  *   check and the retry are the engine's (`LinkPolicy.minMtu`, `mtuRetries`);
  * - BALANCED priority and a 2M PHY hint in [tune], the PHY in effect reported as [GattEvent.PhyChanged]
  *   (fixes 2, 3);
- * - no bonding (fix 9): [GattPort] has no such call.
+ * - no bonding (fix 9): [GattPort] has no such call;
+ * - [read] queued with the writes (one GATT operation at a time).
  *
  * [GattEvent.Connected] is emitted once a connect has fully succeeded, [GattEvent.Disconnected] exactly once
  * when that link ends. A link that drops in the instant between the last setup step and [connect] returning
@@ -54,6 +60,7 @@ internal class AndroidGattLink(
     private val dialer: GattDialer,
     private val timing: GattTiming = GattTiming(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    private val stackWake: StackWake = StackWake.NONE,
     private val log: (String) -> Unit = {},
 ) : GattLink {
 
@@ -63,10 +70,16 @@ internal class AndroidGattLink(
     }
 
     /** One `connectGatt` call. Callbacks of a client that is no longer [current] are ignored. */
-    private class Client {
+    private class Client(val autoConnect: Boolean) {
         @Volatile var port: GattPort? = null
         val state = CompletableDeferred<ConnState>()
         val lost = AtomicBoolean(false)
+
+        /** An attempt is waiting for [state] (from the dial on); a connect while nobody waits needs [StackWake]. */
+        @Volatile var awaited = true
+
+        /** Left with the stack by a timed-out autoConnect attempt, for the next attempt to adopt (D26). */
+        @Volatile var pending = false
     }
 
     private val _events = MutableSharedFlow<GattEvent>(extraBufferCapacity = EVENT_BUFFER)
@@ -80,6 +93,9 @@ internal class AndroidGattLink(
     private val mtu = AtomicInteger(ATT_DEFAULT_MTU)
     private val localDisconnect = AtomicBoolean(false)
 
+    /** The value of the read in flight; reads run one at a time on [queue]. */
+    private val readValue = AtomicReference<ByteArray?>(null)
+
     @Volatile private var notifying: Set<CharId> = emptySet()
 
     override suspend fun connect(opts: ConnectOpts): ConnectResult {
@@ -90,19 +106,53 @@ internal class AndroidGattLink(
     private suspend fun attempt(opts: ConnectOpts): Attempt {
         localDisconnect.set(false)
         mtu.set(ATT_DEFAULT_MTU)
-        val c = Client()
-        current.set(c)
-        c.port = when (val d = dialer.dial(opts.autoConnect, Callbacks(c))) {
-            is Dial.Started -> d.port
-            is Dial.Unavailable -> return Attempt.Done(ConnectResult.AdapterUnavailable(d.detail))
-            is Dial.Failed -> return Attempt.Retry(null, d.detail)
+        // An adopted client already has its port; a fresh one is dialled.
+        val c = adoptPending(opts) ?: Client(opts.autoConnect)
+        if (c.port == null) {
+            current.set(c)
+            c.port = when (val d = dialer.dial(opts.autoConnect, Callbacks(c))) {
+                is Dial.Started -> d.port
+                is Dial.Unavailable -> {
+                    current.compareAndSet(c, null)
+                    return Attempt.Done(ConnectResult.AdapterUnavailable(d.detail))
+                }
+                is Dial.Failed -> {
+                    current.compareAndSet(c, null)
+                    return Attempt.Retry(null, d.detail)
+                }
+            }
         }
-        when (val up = withTimeoutOrNull(opts.attemptTimeout) { c.state.await() }) {
-            ConnState.Up -> Unit
+        when (val up = awaitState(c, opts.attemptTimeout)) {
+            ConnState.Up -> c.pending = false
             is ConnState.Dropped -> return abandon(c, Attempt.Retry(up.status, "connect failed: ${disconnectName(up.status)}"))
-            null -> return abandon(c, Attempt.Retry(null, "no connection within ${opts.attemptTimeout}"))
+            null -> return if (c.autoConnect) leavePending(c, opts) else abandon(c, Attempt.Retry(null, "no connection within ${opts.attemptTimeout}"))
         }
         return setUp(c, c.port ?: return abandon(c, Attempt.Retry(null, "no GATT client")), opts)
+    }
+
+    /**
+     * Waits for [c]'s connection state. [Client.awaited] and the state are checked crosswise with the callback,
+     * so a connect landing at the timeout is either seen here or holds [StackWake], never neither.
+     */
+    private suspend fun awaitState(c: Client, timeout: Duration): ConnState? {
+        c.awaited = true
+        val state = withTimeoutOrNull(timeout) { c.state.await() }
+        c.awaited = false
+        return state ?: if (c.state.isCompleted) c.state.await() else null
+    }
+
+    /** The client a timed-out attempt left with the stack, if this attempt may wait on it; else it is released. */
+    private fun adoptPending(opts: ConnectOpts): Client? {
+        val c = current.get()?.takeIf { it.pending } ?: return null
+        if (opts.autoConnect && !c.lost.get()) return c
+        release(c)
+        return null
+    }
+
+    private fun leavePending(c: Client, opts: ConnectOpts): Attempt {
+        if (!c.pending) log("$addr: not reachable within ${opts.attemptTimeout}; the connection stays pending with the Bluetooth stack")
+        c.pending = true
+        return Attempt.Retry(null, "no connection within ${opts.attemptTimeout}, left pending with the Bluetooth stack")
     }
 
     private suspend fun setUp(c: Client, port: GattPort, opts: ConnectOpts): Attempt {
@@ -132,11 +182,17 @@ internal class AndroidGattLink(
 
     /** Releases a failed attempt's client so Android neither leaks it nor auto-reconnects it behind our back. */
     private fun abandon(c: Client, result: Attempt): Attempt {
+        release(c)
+        return result
+    }
+
+    private fun release(c: Client) {
         current.compareAndSet(c, null)
         queue.abortAll()
         notifying = emptySet()
+        if (c.pending) stackWake.release()
+        c.pending = false
         c.port?.let { it.disconnect(); it.close() }
-        return result
     }
 
     override suspend fun write(ch: CharId, data: ByteArray, mode: WriteMode): WriteStatus {
@@ -152,6 +208,28 @@ internal class AndroidGattLink(
         }
         if (status != WriteStatus.Ok) log("$addr: write to $ch: $status")
         return status
+    }
+
+    override suspend fun read(ch: CharId): ReadResult {
+        val port = session.get()?.port ?: return ReadResult.Failed(WriteStatus.NotConnected)
+        if (!port.has(ch)) return ReadResult.Failed(WriteStatus.UnknownCharacteristic(ch))
+        val r = queue.run(OpKey.Read(ch), timing.op) {
+            readValue.set(null)
+            port.read(ch)
+        }
+        val value = readValue.getAndSet(null)
+        val result = when (r) {
+            is OpOutcome.Done -> when {
+                r.status != GattCodes.GATT_SUCCESS -> ReadResult.Failed(readStatusOf(r.status))
+                value == null -> ReadResult.Failed(WriteStatus.Failed(null, "read callback without a value"))
+                else -> ReadResult.Value(value)
+            }
+            is OpOutcome.NotStarted -> ReadResult.Failed(startStatusOf(r.code))
+            OpOutcome.TimedOut -> ReadResult.Failed(WriteStatus.Failed(null, "no read callback within ${timing.op}"))
+            OpOutcome.Aborted -> ReadResult.Failed(WriteStatus.NotConnected)
+        }
+        if (result is ReadResult.Failed) log("$addr: read of $ch: ${result.status}")
+        return result
     }
 
     override suspend fun requestMtu(mtu: Int): Int {
@@ -174,10 +252,15 @@ internal class AndroidGattLink(
         return if (prio && phyOk) TuneStatus.Applied else TuneStatus.Failed
     }
 
-    /** Ends the session before releasing the client, so a later [connect] never reuses a dying link. */
+    /**
+     * Ends the session before releasing the client, so a later [connect] never reuses a dying link. A client
+     * pending with the stack is closed too: after this nothing reconnects until the next [connect].
+     */
     override suspend fun disconnect() {
         localDisconnect.set(true)
         val c = current.getAndSet(null) ?: return
+        if (c.pending) stackWake.release()
+        c.pending = false
         queue.abortAll()
         notifying = emptySet()
         c.state.complete(ConnState.Dropped(GattCodes.GATT_SUCCESS))
@@ -197,11 +280,17 @@ internal class AndroidGattLink(
         override fun onConnectionState(status: Int, connected: Boolean) {
             if (connected) {
                 c.state.complete(ConnState.Up)
+                if (live() && c.autoConnect && !c.awaited) {
+                    log("$addr: the Bluetooth stack connected the pending link; waiting for the next connect")
+                    stackWake.hold()
+                }
                 return
             }
             c.lost.set(true)
             c.state.complete(ConnState.Dropped(status))
             if (!live()) return
+            // No wake for a pending client the stack gave up on: a refusal loop must not keep the CPU awake.
+            if (c.pending) log("$addr: the pending connection ended (${disconnectName(status)}); the next attempt dials again")
             queue.abortAll()
             if (!session.compareAndSet(c, null)) return
             current.compareAndSet(c, null)
@@ -230,6 +319,13 @@ internal class AndroidGattLink(
 
         override fun onCharacteristicWrite(ch: CharId, status: Int) {
             if (live()) queue.complete(OpKey.Write(ch), status)
+        }
+
+        override fun onCharacteristicRead(ch: CharId, value: ByteArray, status: Int) {
+            if (!live()) return
+            // Set before completing: the reader takes it as soon as the queue lets go.
+            readValue.set(value)
+            if (!queue.complete(OpKey.Read(ch), status)) readValue.set(null)
         }
 
         override fun onCharacteristicChanged(ch: CharId, value: ByteArray) {

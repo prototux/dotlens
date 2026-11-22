@@ -24,6 +24,8 @@ internal interface GattPort {
 
     fun write(ch: CharId, data: ByteArray, mode: WriteMode): Int
 
+    fun read(ch: CharId): Int
+
     fun requestMtu(mtu: Int): Int
 
     fun requestPriority(priority: ConnPriority): Boolean
@@ -44,6 +46,9 @@ internal interface GattCallbacks {
     fun onMtuChanged(mtu: Int, status: Int)
     fun onDescriptorWrite(ch: CharId, status: Int)
     fun onCharacteristicWrite(ch: CharId, status: Int)
+
+    /** [value] is empty when the read failed. */
+    fun onCharacteristicRead(ch: CharId, value: ByteArray, status: Int)
     fun onCharacteristicChanged(ch: CharId, value: ByteArray)
 
     /** [tx]/[rx] are null for a PHY this code does not know. */

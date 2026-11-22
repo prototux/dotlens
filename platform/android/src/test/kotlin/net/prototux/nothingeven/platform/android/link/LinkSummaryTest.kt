@@ -29,8 +29,8 @@ class LinkSummaryTest {
             assertEquals(WakeNeed.Held, wakeNeed(listOf(LinkState.Recovering, s)), "$s")
         }
         for (s in listOf(LinkState.Connecting, LinkState.Recovering)) {
-            assertEquals(WakeNeed.Bounded, wakeNeed(all(s)), "$s")
-            assertEquals(WakeNeed.Bounded, wakeNeed(listOf(LinkState.Error, s)), "$s")
+            assertEquals(WakeNeed.Waiting, wakeNeed(all(s)), "$s")
+            assertEquals(WakeNeed.Waiting, wakeNeed(listOf(LinkState.Error, s)), "$s")
         }
     }
 

@@ -29,7 +29,7 @@ class LinkSupervisor(
     private val onSummary: (LinkSummary) -> Unit,
     private val log: (String) -> Unit = {},
     private val restartDelay: Duration = RESTART_DELAY,
-    private val wakePolicy: WakePolicy = BoundedWakePolicy(log = log),
+    private val wakePolicy: WakePolicy = LinkedWakePolicy(log = log),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
     /** The paired ring's driver; its link is a second GattLink on the same central, owned by that driver. */
     private val ring: RingDriver? = null,
