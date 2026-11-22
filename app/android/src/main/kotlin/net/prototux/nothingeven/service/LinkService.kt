@@ -27,7 +27,8 @@ import net.prototux.nothingeven.ui.graph.Outcome
 
 /**
  * Foreground service (type `connectedDevice`, plus `microphone` while the Even AI capture uses the phone mic through
- * [GlassesHost.micForeground]) that runs the current glasses session (driver + features) and the paired ring's
+ * [GlassesHost.micForeground] and `location` while a Navigate trip follows the phone's GPS through
+ * [GlassesHost.locationForeground]) that runs the current glasses session (driver + features) and the paired ring's
  * driver through a [LinkSupervisor]: the host's [GlassesHost.wakePolicy] decides the PARTIAL_WAKE_LOCK for the
  * links' timers (g2cc fix 11, D26), and a persistent notification shows the link state and offers the link
  * metrics export (I38). A new session from [GlassesHost] replaces the running one (and its ring)
@@ -46,7 +47,10 @@ class LinkService : Service() {
     /** What the notification shows; re-used when the foreground types change. */
     @Volatile private var summary = LinkSummary(LinkPhase.Starting)
 
+    /** The while-in-use types held now; written under the [setMicrophone]/[setLocation] lock. */
     @Volatile private var micInUse = false
+
+    @Volatile private var locationInUse = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -54,7 +58,10 @@ class LinkService : Service() {
         super.onCreate()
         notification = LinkNotification(this).also { it.createChannel() }
         wakeLock = PartialWakeLock(this)
-        (application as? GlassesHost)?.micForeground?.attach(::setMicrophone)
+        (application as? GlassesHost)?.let { host ->
+            host.micForeground.attach(::setMicrophone)
+            host.locationForeground.attach(::setLocation)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -79,7 +86,7 @@ class LinkService : Service() {
 
     /** False when Android refuses: BLUETOOTH_CONNECT missing, or a start from the background. */
     private fun enterForeground(): Boolean = try {
-        startForeground(LinkNotification.ID, notification.build(summary), foregroundTypes(micInUse))
+        startForeground(LinkNotification.ID, notification.build(summary), foregroundTypes(micInUse, locationInUse))
         true
     } catch (e: SecurityException) {
         Log.w(TAG, "cannot run in the foreground without BLUETOOTH_CONNECT", e)
@@ -94,23 +101,39 @@ class LinkService : Service() {
      * Refused without RECORD_AUDIO, and (documented for while-in-use types, unverified here) when the service was
      * started from the background, e.g. restarted by the system; the capture must not record then.
      */
+    @Synchronized
     private fun setMicrophone(on: Boolean): Boolean {
         if (on && !granted(this, Permission.RECORD_AUDIO)) {
             Log.w(TAG, "phone microphone refused: RECORD_AUDIO not granted")
             return false
         }
-        return try {
-            startForeground(LinkNotification.ID, notification.build(summary), foregroundTypes(on))
-            micInUse = on
-            true
-        } catch (e: SecurityException) {
-            Log.w(TAG, "foreground type microphone refused", e)
-            false
-        } catch (e: IllegalStateException) {
-            // ForegroundServiceStartNotAllowedException and its relatives: not allowed from the background now.
-            Log.w(TAG, "foreground type microphone not allowed now", e)
-            false
+        return applyTypes("microphone", mic = on, location = locationInUse).also { if (it) micInUse = on }
+    }
+
+    /**
+     * Adds or drops the `location` foreground type, without which Android 10+ stops while-in-use GPS fixes once
+     * the app leaves the screen. Refused without ACCESS_FINE_LOCATION, and like the microphone for background starts.
+     */
+    @Synchronized
+    private fun setLocation(on: Boolean): Boolean {
+        if (on && !granted(this, Permission.ACCESS_FINE_LOCATION)) {
+            Log.w(TAG, "location type refused: ACCESS_FINE_LOCATION not granted")
+            return false
         }
+        return applyTypes("location", mic = micInUse, location = on).also { if (it) locationInUse = on }
+    }
+
+    /** Re-enters the foreground with these while-in-use types; false (logged for [type]) when Android refuses. */
+    private fun applyTypes(type: String, mic: Boolean, location: Boolean): Boolean = try {
+        startForeground(LinkNotification.ID, notification.build(summary), foregroundTypes(mic, location))
+        true
+    } catch (e: SecurityException) {
+        Log.w(TAG, "foreground type $type refused", e)
+        false
+    } catch (e: IllegalStateException) {
+        // ForegroundServiceStartNotAllowedException and its relatives: not allowed from the background now.
+        Log.w(TAG, "foreground type $type not allowed now", e)
+        false
     }
 
     /** Saves the link metrics to Downloads and says where; a service started only for this stops again. */
@@ -159,7 +182,10 @@ class LinkService : Service() {
     }
 
     override fun onDestroy() {
-        (application as? GlassesHost)?.micForeground?.detach()
+        (application as? GlassesHost)?.let { host ->
+            host.micForeground.detach()
+            host.locationForeground.detach()
+        }
         scope.cancel()
         wakeLock.release()
         super.onDestroy()
@@ -170,8 +196,9 @@ class LinkService : Service() {
         const val ACTION_EXPORT_METRICS = "net.prototux.nothingeven.action.EXPORT_LINK_METRICS"
         private const val TAG = "NothingEven.link"
 
-        private fun foregroundTypes(mic: Boolean): Int =
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or (if (mic) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
+        private fun foregroundTypes(mic: Boolean, location: Boolean): Int = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
+            (if (mic) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0) or
+            (if (location) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0)
 
         /**
          * Call from the foreground (an Activity) after [net.prototux.nothingeven.platform.android.permissions.canStartLinkService]:

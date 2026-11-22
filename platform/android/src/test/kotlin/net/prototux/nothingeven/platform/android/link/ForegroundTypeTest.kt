@@ -5,17 +5,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class MicForegroundTest {
+class ForegroundTypeTest {
     private val applied = mutableListOf<Boolean>()
 
     @Test
     fun withoutARunningServiceTheMicIsRefused() {
-        assertFalse(MicForeground().begin())
+        assertFalse(ForegroundType().begin())
     }
 
     @Test
     fun overlappingCapturesShareOneSwitch() {
-        val mic = MicForeground().apply { attach { applied += it; true } }
+        val mic = ForegroundType().apply { attach { applied += it; true } }
         assertTrue(mic.begin())
         assertTrue(mic.begin())
         mic.end()
@@ -28,7 +28,7 @@ class MicForegroundTest {
     @Test
     fun aRefusedTypeIsReportedAndNotCounted() {
         var accept = false
-        val mic = MicForeground().apply { attach { applied += it; accept } }
+        val mic = ForegroundType().apply { attach { applied += it; accept } }
         assertFalse(mic.begin(), "e.g. a background start on Android 14+")
         mic.end()
         assertEquals(listOf(true), applied, "nothing to take back")
@@ -38,7 +38,7 @@ class MicForegroundTest {
 
     @Test
     fun aDetachedServiceForgetsItsCaptures() {
-        val mic = MicForeground().apply { attach { applied += it; true } }
+        val mic = ForegroundType().apply { attach { applied += it; true } }
         assertTrue(mic.begin())
         mic.detach()
         mic.end()

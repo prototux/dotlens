@@ -40,11 +40,12 @@ import net.prototux.nothingeven.platform.android.audio.ForegroundMic
 import net.prototux.nothingeven.platform.android.audio.Lc3Jni
 import net.prototux.nothingeven.platform.android.calendar.CalendarContractSource
 import net.prototux.nothingeven.platform.android.link.LinkedWakePolicy
-import net.prototux.nothingeven.platform.android.link.MicForeground
+import net.prototux.nothingeven.platform.android.link.ForegroundType
 import net.prototux.nothingeven.platform.android.link.WakePolicy
 import net.prototux.nothingeven.platform.android.metrics.DownloadsExport
 import net.prototux.nothingeven.platform.android.metrics.LinkMetricsFile
 import net.prototux.nothingeven.platform.android.nav.AndroidPositions
+import net.prototux.nothingeven.platform.android.nav.ForegroundPositions
 import net.prototux.nothingeven.platform.android.nav.CoMapsNavigation
 import net.prototux.nothingeven.platform.android.nav.OsmAndNavigation
 import net.prototux.nothingeven.platform.android.notify.PhoneNotificationFeed
@@ -124,7 +125,10 @@ internal class AndroidGraph(context: Context) : AppGraph {
     val wakePolicy: WakePolicy = LinkedWakePolicy(log = diagnostics::append)
 
     /** For the Even AI phone-mic capture: switches the link service's `microphone` foreground type. */
-    val micForeground = MicForeground()
+    val micForeground = ForegroundType()
+
+    /** For Navigate on the phone's GPS: switches the link service's `location` foreground type. */
+    val locationForeground = ForegroundType()
 
     private val database = AndroidDatabase.open(app)
 
@@ -146,6 +150,9 @@ internal class AndroidGraph(context: Context) : AppGraph {
     )
     private val positions = AndroidPositions(app, diagnostics::append)
 
+    /** What a trip follows: the GPS, held in the background by the `location` foreground type. */
+    private val tripPositions = ForegroundPositions(positions, locationForeground, diagnostics::append)
+
     /** Navigate's CoMaps hand-off, also fed by the notification listener (through [NothingEvenApplication]). */
     val coMaps = CoMapsNavigation(app, positions::lastKnown, diagnostics::append)
 
@@ -158,7 +165,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
         platform = NativePlatform(
             audioIn = phoneMic,
             tileDecoder = BitmapTileDecoder,
-            positions = { source -> positions.takeIf { source == "auto" || source == "phone" } },
+            positions = { source -> tripPositions.takeIf { source == "auto" || source == "phone" } },
             handoff = listOf(OsmAndNavigation(app, diagnostics::append), coMaps),
             androidTasks = AndroidTaskProviders(app)::backend,
             noteFolder = { uri -> SafNoteFolder(app, Uri.parse(uri)) },

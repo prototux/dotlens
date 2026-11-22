@@ -7,7 +7,7 @@ import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.device.audio.AudioException
 import net.prototux.nothingeven.core.device.audio.AudioIn
 import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.platform.android.link.MicForeground
+import net.prototux.nothingeven.platform.android.link.ForegroundType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -20,7 +20,7 @@ class ForegroundMicTest {
 
     @Test
     fun recordsOnlyWithTheMicrophoneTypeAndDropsItAfterwards() = runTest {
-        val fg = MicForeground()
+        val fg = ForegroundType()
         assertFailsWith<AudioException> { ForegroundMic(phone, fg).capture().toList() }
 
         val applied = mutableListOf<Boolean>()

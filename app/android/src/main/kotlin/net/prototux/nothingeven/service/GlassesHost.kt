@@ -1,7 +1,7 @@
 package net.prototux.nothingeven.service
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.platform.android.link.MicForeground
+import net.prototux.nothingeven.platform.android.link.ForegroundType
 import net.prototux.nothingeven.platform.android.link.WakePolicy
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.live.GlassesSession
@@ -17,7 +17,10 @@ interface GlassesHost {
     val wakePolicy: WakePolicy
 
     /** The phone-mic capture switches the service's `microphone` foreground type through this. */
-    val micForeground: MicForeground
+    val micForeground: ForegroundType
+
+    /** A Navigate trip on the phone's GPS switches the service's `location` foreground type through this. */
+    val locationForeground: ForegroundType
 
     /** A copy of the kept link metrics in Downloads (decision I38). */
     suspend fun exportLinkMetrics(): Outcome

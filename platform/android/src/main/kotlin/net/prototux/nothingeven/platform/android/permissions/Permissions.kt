@@ -24,6 +24,9 @@ object Permission {
     /** Asked by the Even AI phone-mic capture before it records. */
     const val RECORD_AUDIO = "android.permission.RECORD_AUDIO"
 
+    /** Asked by Navigate before a trip on the phone's GPS; the link service's `location` type needs it too. */
+    const val ACCESS_FINE_LOCATION = "android.permission.ACCESS_FINE_LOCATION"
+
     /** `Build.VERSION_CODES.TIRAMISU`, the first release with a POST_NOTIFICATIONS runtime prompt. */
     const val POST_NOTIFICATIONS_SINCE = 33
 }

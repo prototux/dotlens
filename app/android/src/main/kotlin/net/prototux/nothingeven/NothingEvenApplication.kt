@@ -2,7 +2,7 @@ package net.prototux.nothingeven
 
 import android.app.Application
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.platform.android.link.MicForeground
+import net.prototux.nothingeven.platform.android.link.ForegroundType
 import net.prototux.nothingeven.platform.android.link.WakePolicy
 import net.prototux.nothingeven.platform.android.nav.CoMapsNavigation
 import net.prototux.nothingeven.platform.android.notify.PhoneNotificationFeed
@@ -16,7 +16,8 @@ class NothingEvenApplication : Application(), GlassesHost, PhoneNotificationFeed
 
     override val sessions: StateFlow<GlassesSession?> get() = graph.sessions
     override val wakePolicy: WakePolicy get() = graph.wakePolicy
-    override val micForeground: MicForeground get() = graph.micForeground
+    override val micForeground: ForegroundType get() = graph.micForeground
+    override val locationForeground: ForegroundType get() = graph.locationForeground
     override val notificationFeed: PhoneNotificationFeed get() = graph.notificationFeed
     override val coMaps: CoMapsNavigation get() = graph.coMaps
 
