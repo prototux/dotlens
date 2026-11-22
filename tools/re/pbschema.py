@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract protobuf message schemas (names, numbers and types) from blutter .pb.dart disassembly.
 
-Usage: pbschema.py [--no-types] <file.pb.dart>...
+Usage: pbschema.py [--no-types] [--lenient] <file.pb.dart>...
 
 Prints a ``# file: <name>.pb.dart`` header per input file, then one line per message (messages without
 fields too):
@@ -10,7 +10,9 @@ fields too):
 
 Type token grammar: ``[repeated:]TYPE[@oN]``. TYPE is a proto scalar type (uint32, string, bytes, ...)
 or the Dart class name of a message or enum (no package: Dart drops it). ``@oN`` marks membership of the
-N-th oneof of the message, in declaration order. ``--no-types`` prints the legacy ``name=num`` form.
+N-th oneof of the message, in declaration order. ``--no-types`` prints the legacy ``name=num`` form. ``--lenient`` keeps going when a field's type cannot be
+decoded (a new PbFieldType bit, an unexpected helper): that field is printed without a type (``name=num`` or
+``name=num:@oN``) and a warning goes to stderr, so one odd field does not cost the whole snapshot.
 
 How it works: each generated message has a ``static BuilderInfo _i()`` that calls one BuilderInfo helper
 per field (``a``, ``aOS``, ``aOB``, ``aOM``, ``aInt64``, ``e``, ``p``, ``pc``, ``pPS``, ``oo``). blutter
@@ -106,8 +108,11 @@ def field(helper, args):
     return num, name, ('repeated:' if repeated else '') + typ
 
 
-def parse(body):
-    """Decode one BuilderInfo _i() body into (message name, [(num, name, type)])."""
+def parse(body, lenient=False):
+    """Decode one BuilderInfo _i() body into (message name, [(num, name, type)]).
+
+    With ``lenient``, a field whose type cannot be decoded gets type None instead of raising ValueError.
+    """
     msg, items, oneofs = None, [], []
     args = Args()
     for line in body:
@@ -129,7 +134,13 @@ def parse(body):
                 # Tags are stored as tagged Smis (value << 1); the last int is the list length.
                 oneofs.append({v >> 1 for v in args.ints[:-1]})
             else:
-                f = field(helper, args)
+                try:
+                    f = field(helper, args)
+                except ValueError as err:
+                    if not lenient:
+                        raise
+                    print(f'pbschema: {msg or "?"}: {err}; field kept without a type', file=sys.stderr)
+                    f = (args.ints[0], args.strings[-1], None)
                 if f:
                     items.append(f)
             args = Args()
@@ -140,28 +151,29 @@ def parse(body):
     tagged = []
     for num, name, typ in items:
         idx = next((i for i, tags in enumerate(oneofs) if num in tags), None)
-        tagged.append((num, name, typ if idx is None else f'{typ}@o{idx}'))
+        tagged.append((num, name, typ if idx is None else f'{typ or ""}@o{idx}'))
     return msg, tagged
 
 
-def schemas(path):
+def schemas(path, lenient=False):
     lines = open(path, errors='replace').read().splitlines()
     for sig, body in functions(lines):
         if sig.startswith('static BuilderInfo _i()'):
-            msg, items = parse(body)
+            msg, items = parse(body, lenient)
             if msg:
                 yield msg, items
 
 
 def main(argv):
     with_types = '--no-types' not in argv
-    paths = [a for a in argv if a != '--no-types']
+    lenient = '--lenient' in argv
+    paths = [a for a in argv if a not in ('--no-types', '--lenient')]
     if not paths:
         sys.exit(__doc__)
     for path in paths:
         print(f'# file: {path.rsplit("/", 1)[-1]}')
-        for msg, items in schemas(path):
-            fields = (f'{n}={i}:{t}' if with_types else f'{n}={i}' for i, n, t in items)
+        for msg, items in schemas(path, lenient):
+            fields = (f'{n}={i}:{t}' if with_types and t else f'{n}={i}' for i, n, t in items)
             print(f'{msg}: ' + ', '.join(fields))
 
 
