@@ -31,3 +31,22 @@ recommendations (PLAN.md §8) until the phase that needs them.
   `ne.jvm`. Shared modules use the `com.android.kotlin.multiplatform.library` plugin required by AGP 9;
   :platform:android stays a plain Android library because it will build liblc3 through CMake.
 - Package root `net.prototux.nothingeven` (codename; a neutral product name comes before any release).
+
+## 2026-11-22 P1 integration (crew decisions inside the agreed design; the user may overrule any)
+
+| # | Decision | Why | Rejected |
+|---|---|---|---|
+| I1 | Connect retries: the adapter runs `ConnectOpts.attempts` and reports all of them in `ConnectResult.Failed.attempts`; the engine only tops up to `attempts`, then recovery retries every 10 s forever | No retries multiply; a one-shot adapter reports 1 and the engine loops | Retry loop only in the engine (BlueZ adapter already had one) |
+| I2 | Heartbeat and probe frames skip the ack gate (wait only for the writer); Content and Init frames wait for the previous ack; a queued probe goes first | A wedged content ack must not starve the watchdog | One gate for all frames |
+| I3 | An acked probe abandons older missing acks as `Failed(WriteStatus.Failed(null, ACK_ABANDONED))` | No interface change; `FrameOutcome.AckLost` is the cleaner option, left to the user | Keeping them outstanding |
+| I4 | No probe for the current mode: bad ticks are reported, never torn down | A teardown without a probe would be a guess | Teardown on bad ticks alone |
+| I5 | Failed init step -> Error (fix 10); failed revive step -> rate-limited recovery; 10 s limit counts from the start of the previous connect cycle | Init failure means wrong device/state; revive failure is transient | Same handling for both |
+| I6 | Link loss / Error / Stop end queued frames with `LinkLost` / `Failed(NotConnected)` / `Cancelled`; frames before Ready are queued; during revive only Init frames go out | Callers always get an outcome | Dropping queued frames silently |
+| I7 | Heartbeats on one grid anchored at the first Start (`anchor + offset + k*period`) | Keeps the L->R 2 s stagger when lenses become ready at different times | Per-link timers from Ready |
+| I8 | An input > 2 s past the last deadline is a host stall and extends the probe window (2 s is ours, unverified) | Phone Doze must not fail our own probe | Ignoring stalls |
+| I9 | Packets larger than MTU - 3 fail as `TooLong` before any write | Fails loudly instead of a truncated ATT write | Letting the adapter truncate |
+| I10 | 2.4.1 oneofs: brightness and head-up are sent as one member per message (auto switch, then level if manual; head-up switch, then angle) | A decoder keeps only the last oneof member, so v1's combined frame set the level only | v1's combined frame |
+| I11 | Golden vectors that contradict the 2.4.1 types are kept and marked: weather/stock doc examples (double) are `schema_mismatch`, v1's brightness frame is decode-only; auth/ring are plain Wire messages now (bool) | Vectors stay sourced data; the test states what the decoder must do with them | Editing the bytes to match |
+| I12 | SID 48 is `UI_TERMINAL_APP_ID` (2.4.1), so the prelude's `30-20` init is on the terminal service; four 2.4.1 services added to the manifest | 2.4.1 SID enum | Keeping "svc30" |
+| I13 | The sim takes the GATT UUIDs and AA codec from :device:g2 and decodes payloads by hand | UUIDs/framing have no independent truth to check; the payload schema does | A copied UUID table (it had drifted: file chars were under 5450, the driver uses 7450) |
+| I14 | `ne sim-demo` runs in real time, not virtual time | No test library on the CLI classpath; shows real coroutine timing | kotlinx-coroutines-test in main |
