@@ -60,8 +60,8 @@ notification port waits out late acks instead of blocking until a reconnect. Ver
 ## P2: Android link, daily-driver features, shared UI (integrated, 2026-11-22)
 
 Tests (JVM, all green, run one module at a time through heavy.sh): :core:link 55, :core:device 3, :core:net 23,
-:core:data 26, :core:providers 34, :core:features 26, :device:g2 102, :core:sim 28, :ui 63,
-:platform:android 44 (testDebugUnitTest), :platform:desktop 31, :app:desktop 5 (435 total).
+:core:data 26, :core:providers 34, :core:features 26, :device:g2 102, :core:sim 29, :ui 63,
+:platform:android 45 (testDebugUnitTest), :platform:desktop 31, :app:desktop 5 (437 total).
 Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `:tools:cli:installDist`.
 Headless smoke: `ne sim-features` (FeatureHost + real driver against the sim, demo providers) and `ne sim-demo`
 both exit 0; the GUI (`:app:desktop:run --args=--sim`) was not started (no display in this session).
@@ -105,6 +105,22 @@ Unverified on hardware (named constants or KDoc in code)
 - G2: dominant hand 0/1, darkPrice as previous close, clear-all cmd value and its cmd 14 answer, silent-mode and
   wear reports, stock clear, total news slot count, news re-request answer, menu re-send on revive.
 - UI: lens pairing by the shared `XX` of `Even G2_XX_L_…`, ring name match, 0-100 brightness, 0-60° head-up.
+
+## P2 review fixes (2026-11-22)
+
+Three review findings, all confirmed and fixed with a test that failed before (decisions I31, I32):
+- Native mode now sends the EvenHub keepalive every 5 s, unacked (I31, changes PLAN fix 17). Test
+  `DriverOnSimTest.nativeModeKeepsTheEvenHubSessionAliveWithoutWaitingForAcks` (before: "got 0"; an acked mutant
+  fails "no probe").
+- The architecture test also flags `HttpClient { }`, `HttpClient{}` and a lambda on the next line (the engine from
+  ServiceLoader would be OkHttp without PolicyInterceptor/PolicyDns); imports and `: HttpClient` types pass.
+- Android wake lock: bounded to `RECONNECT_AWAKE` (2 min) while no lens is up (I32, **architect review pending**:
+  long-lived autoConnect or alarm-driven retry instead). The new tests use new API (`WakeNeed`), so before the fix
+  they did not compile rather than fail.
+Verified: `:core:sim:jvmTest` 29, `:device:g2:jvmTest` 102, `:core:link:jvmTest` 55, `:core:net:jvmTest` 23,
+`:platform:android:testDebugUnitTest --tests '*.link.*'` 7, `:app:desktop:compileKotlin`, `:app:android:assembleDebug`.
+Not verified: on hardware (Native keepalive need, whether the BT stack reconnects while the CPU sleeps); the
+sim does not model "no keepalive -> SID 0x01 refused".
 
 ## P1 interface requests
 
