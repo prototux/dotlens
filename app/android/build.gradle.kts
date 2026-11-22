@@ -19,5 +19,7 @@ android {
 dependencies {
     implementation(projects.ui)
     implementation(projects.platform.android)
+    // The Devices screen's simulator toggle.
+    implementation(projects.core.sim)
     implementation(libs.androidx.activity.compose)
 }

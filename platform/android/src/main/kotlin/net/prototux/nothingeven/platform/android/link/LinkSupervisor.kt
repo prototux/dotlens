@@ -23,6 +23,8 @@ class LinkSupervisor(
     private val log: (String) -> Unit = {},
     private val restartDelay: Duration = RESTART_DELAY,
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    /** What runs the link: the driver alone, or the driver with the features that feed it. */
+    private val body: suspend () -> Unit = { driver.run() },
 ) {
     /**
      * Returns when the driver has nothing to connect to (reported as [LinkPhase.NotPaired]); runs until
@@ -44,7 +46,7 @@ class LinkSupervisor(
     private suspend fun runDriver() {
         while (true) {
             try {
-                driver.run()
+                body()
                 return
             } catch (e: CancellationException) {
                 throw e
