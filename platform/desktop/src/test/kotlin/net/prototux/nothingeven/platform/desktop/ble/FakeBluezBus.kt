@@ -84,6 +84,14 @@ internal class FakeBluezBus : BluezBus {
     override fun writeValue(characteristic: String, data: ByteArray, withResponse: Boolean) =
         record("writeValue $characteristic ${data.size} ${if (withResponse) "request" else "command"}")
 
+    /** `ReadValue` answers by characteristic path; a missing one fails like bluetoothd for an unreadable value. */
+    val values = HashMap<String, ByteArray>()
+
+    override fun readValue(characteristic: String): ByteArray {
+        record("readValue $characteristic")
+        return values[characteristic] ?: throw BluezError(Bluez.ERR_NOT_PERMITTED, "Read not permitted")
+    }
+
     override fun subscribe(listener: BusListener): AutoCloseable {
         listeners += listener
         return AutoCloseable { listeners -= listener }

@@ -15,6 +15,7 @@ import net.prototux.nothingeven.core.link.ConnectResult
 import net.prototux.nothingeven.core.link.GattEvent
 import net.prototux.nothingeven.core.link.GattLink
 import net.prototux.nothingeven.core.link.R1Scan
+import net.prototux.nothingeven.core.link.ReadResult
 import net.prototux.nothingeven.core.link.WriteMode
 import net.prototux.nothingeven.core.link.WriteStatus
 import kotlin.coroutines.EmptyCoroutineContext
@@ -67,6 +68,25 @@ class BluezRingTest {
     }
 
     @Test
+    fun theRingsBatteryIsAGattReadAndFailuresAreStatuses() = runBlocking<Unit> {
+        val bus = G2Tree.full().also(RingTree::add).also(RingTree::addBattery)
+        val ring = BluezCentral(bus, io = EmptyCoroutineContext).link(RingTree.ADDR)
+        assertEquals(ReadResult.Failed(WriteStatus.NotConnected), ring.read(RingTree.BATTERY), "not connected yet")
+
+        assertEquals(ConnectResult.Connected(247), ring.connect(ringOpts))
+        bus.values[RingTree.BATTERY_PATH] = byteArrayOf(87)
+        assertEquals(ReadResult.Value(byteArrayOf(87)), ring.read(RingTree.BATTERY))
+        assertTrue("readValue ${RingTree.BATTERY_PATH}" in bus.calls)
+
+        bus.values.clear()
+        val denied = assertIs<WriteStatus.Failed>(assertIs<ReadResult.Failed>(ring.read(RingTree.BATTERY)).status)
+        assertTrue(Bluez.ERR_NOT_PERMITTED in denied.detail)
+        bus.fail("readValue", BluezError(Bluez.ERR_FAILED, "Not connected"))
+        assertEquals(ReadResult.Failed(WriteStatus.NotConnected), ring.read(RingTree.BATTERY))
+        assertEquals(ReadResult.Failed(WriteStatus.UnknownCharacteristic(G2Tree.WRITE)), ring.read(G2Tree.WRITE))
+    }
+
+    @Test
     fun anR1ScanFindsTheRingAndNotTheLenses() = runBlocking<Unit> {
         val bus = G2Tree.full().also(RingTree::add)
         val found = withTimeout(1.seconds) { BluezCentral(bus, io = EmptyCoroutineContext).scan(R1Scan.FILTER).first() }
@@ -85,6 +105,17 @@ internal object RingTree {
     private val SVC: Uuid = Uuid.parse("bae80001-4f05-4503-8e65-3af1f7329d1f")
     val WRITE = CharId(SVC, Uuid.parse("bae80012-4f05-4503-8e65-3af1f7329d1f"))
     val NOTIFY = CharId(SVC, Uuid.parse("bae80013-4f05-4503-8e65-3af1f7329d1f"))
+
+    private val BATTERY_SVC: Uuid = Uuid.parse("0000180f-0000-1000-8000-00805f9b34fb")
+    val BATTERY = CharId(BATTERY_SVC, Uuid.parse("00002a19-0000-1000-8000-00805f9b34fb"))
+    const val BATTERY_SERVICE = "$DEVICE/service0020"
+    const val BATTERY_PATH = "$BATTERY_SERVICE/char0021"
+
+    /** The standard Battery service (`RING.md`), read rather than notified. */
+    fun addBattery(bus: FakeBluezBus) {
+        bus.put(BATTERY_SERVICE, Bluez.GATT_SERVICE, mapOf("UUID" to BATTERY_SVC.toString(), "Device" to DEVICE))
+        bus.put(BATTERY_PATH, Bluez.GATT_CHAR, mapOf("UUID" to BATTERY.characteristic.toString(), "Service" to BATTERY_SERVICE, "MTU" to 247))
+    }
 
     fun add(bus: FakeBluezBus) {
         bus.put(

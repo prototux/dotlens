@@ -18,6 +18,7 @@ import net.prototux.nothingeven.core.link.DisconnectReason
 import net.prototux.nothingeven.core.link.GattEvent
 import net.prototux.nothingeven.core.link.GattLink
 import net.prototux.nothingeven.core.link.PhyPref
+import net.prototux.nothingeven.core.link.ReadResult
 import net.prototux.nothingeven.core.link.TuneStatus
 import net.prototux.nothingeven.core.link.WriteMode
 import net.prototux.nothingeven.core.link.WriteStatus
@@ -191,6 +192,17 @@ internal class BluezLink(
             WriteStatus.Ok
         } catch (e: BluezError) {
             writeStatusOf(e, data.size, max).also { log.log(Level.DEBUG, "$addr: write to $ch: $it") }
+        }
+    }
+
+    /** bluetoothd queues GATT requests per device itself, so a read needs no queue here. */
+    override suspend fun read(ch: CharId): ReadResult {
+        val s = session.get() ?: return ReadResult.Failed(WriteStatus.NotConnected)
+        val path = s.chars[ch] ?: return ReadResult.Failed(WriteStatus.UnknownCharacteristic(ch))
+        return try {
+            ReadResult.Value(blocking { bus.readValue(path) })
+        } catch (e: BluezError) {
+            ReadResult.Failed(readStatusOf(e)).also { log.log(Level.DEBUG, "$addr: read of $ch: ${it.status}") }
         }
     }
 

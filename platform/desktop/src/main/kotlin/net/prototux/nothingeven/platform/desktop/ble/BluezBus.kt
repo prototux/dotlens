@@ -18,6 +18,7 @@ internal object Bluez {
     const val ERR_ALREADY_CONNECTED = "org.bluez.Error.AlreadyConnected"
     const val ERR_NOT_CONNECTED = "org.bluez.Error.NotConnected"
     const val ERR_INVALID_LENGTH = "org.bluez.Error.InvalidValueLength"
+    const val ERR_NOT_PERMITTED = "org.bluez.Error.NotPermitted"
     const val ERR_UNKNOWN_OBJECT = "org.freedesktop.DBus.Error.UnknownObject"
 }
 
@@ -55,6 +56,9 @@ internal interface BluezBus {
 
     /** `WriteValue` with option `type` = `request` (acknowledged) or `command` (without response). */
     fun writeValue(characteristic: String, data: ByteArray, withResponse: Boolean)
+
+    /** `ReadValue` with no options (offset 0; BlueZ does the long read). */
+    fun readValue(characteristic: String): ByteArray
 
     /** Adds [listener] until the returned handle is closed. */
     fun subscribe(listener: BusListener): AutoCloseable

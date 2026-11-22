@@ -52,6 +52,10 @@ internal class DbusBluezBus private constructor(private val conn: DBusConnection
         remote(characteristic, GattCharacteristic1::class.java).WriteValue(data, mapOf("type" to Variant(type)))
     }
 
+    override fun readValue(characteristic: String): ByteArray = dbusCall {
+        remote(characteristic, GattCharacteristic1::class.java).ReadValue(emptyMap())
+    }
+
     override fun subscribe(listener: BusListener): AutoCloseable {
         listeners += listener
         return AutoCloseable { listeners -= listener }

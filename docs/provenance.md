@@ -18,6 +18,11 @@ licence; anything not listed was written for this project.
 | core/data/…/config/V1Config.kt, V1Import.kt | evenapp v1 `python/eveng2/config.py` (same author) | MIT | Keys, aliases and defaults ported |
 | platform/android notification ids, GATT op rules | evenapp v1 Android app (same author), see the file comments | MIT | Behaviour ported |
 | core/providers ICS/RSS/weather codes | evenapp v1 Python providers (same author), see the file comments | MIT | Behaviour and mappings ported |
+| platform/native/lc3/liblc3 | google/liblc3 (as vendored in evenapp v1) | Apache-2.0 (LICENSE beside it) | Vendored unmodified |
+| platform/native/lc3/{lc3_jni.c,build_host.sh,CMakeLists.txt} | evenapp v1 `android/app/src/main/cpp/` (same author) | MIT | Ported, bounds checks added |
+| device/g2 audio `MicPacketFilter`, `G2Mic`; core/device `FallbackAudioIn`; platform/android `AndroidMic` | evenapp v1 `android/…/audio/`, `native/NativeAudioSource.kt`, `host/AppHost.kt` (same author) | MIT | Behaviour ported |
+| core/providers lapin client, OpenAI endpoint rule, chat/STT/TTS | evenapp v1 `python/eveng2/lapin/{client,assistant}.py`, `backends/` (same author) | MIT | Protocol and behaviour ported |
+| core/features Even AI pipeline and voice intents | evenapp v1 `python/eveng2/native/even_ai.py` (same author) | MIT | Turn flow ported |
 
 Never copied: v1 `assets/reference/` (copyrighted screenshots), Even's bundled ASR model, FK Grotesk,
 Nothing's NDot font, code from Gadgetbridge (AGPL).

@@ -32,3 +32,10 @@ internal fun writeStatusOf(error: BluezError, size: Int, max: Int): WriteStatus 
     error.name == Bluez.ERR_FAILED && error.detail.contains("not connected", ignoreCase = true) -> WriteStatus.NotConnected
     else -> WriteStatus.Failed(code = null, detail = "${error.name}: ${error.detail}")
 }
+
+/** Maps a failed `ReadValue`; reads share the write statuses (`ReadResult.Failed`). */
+internal fun readStatusOf(error: BluezError): WriteStatus = when {
+    error.name == Bluez.ERR_NOT_CONNECTED || error.name == Bluez.ERR_UNKNOWN_OBJECT -> WriteStatus.NotConnected
+    error.name == Bluez.ERR_FAILED && error.detail.contains("not connected", ignoreCase = true) -> WriteStatus.NotConnected
+    else -> WriteStatus.Failed(code = null, detail = "${error.name}: ${error.detail}")
+}
