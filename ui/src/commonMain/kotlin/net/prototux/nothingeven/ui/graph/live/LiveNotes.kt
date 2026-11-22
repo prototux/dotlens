@@ -93,9 +93,10 @@ class LiveNotes(
         if (id == null) {
             return when (val w = b.create(note.title, note.text, note.pinned)) {
                 is NoteWrite.Failed -> {
-                    // D40: a note the back-end refuses is never dropped; it waits under "Not synced".
+                    // D40: a note the back-end refuses is never dropped; it waits under "Not synced". That is
+                    // the note saved (Ok, so the editor closes): a second Save would queue a second copy.
                     queue.keep(note.title, note.text, b.name, w.error.message)
-                    Outcome.Failed("${b.name} refused the note (${w.error.message}); it is kept on this device under Not synced")
+                    Outcome.Ok("${b.name} refused the note (${w.error.message}); it is kept on this device under Not synced")
                 }
                 else -> written(w, note)
             }
@@ -165,6 +166,6 @@ class LiveNotes(
 
     private companion object {
         const val NOT_SET_UP = "No notes back-end is set up, or it cannot be opened; see the settings below"
-        const val NO_PICKER = "No folder picker on this platform yet; type the folder in the settings"
+        const val NO_PICKER = "No folder picker on this platform yet; set `[notes] folder` in config.toml"
     }
 }

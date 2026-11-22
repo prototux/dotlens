@@ -12,9 +12,14 @@ import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.notes.Note
 import net.prototux.nothingeven.core.providers.notes.NoteWrite
 import net.prototux.nothingeven.core.providers.notes.NotesBackend
+import net.prototux.nothingeven.ui.FakeGraph
+import net.prototux.nothingeven.ui.apps.notes.NotesModel
+import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.graph.ConflictChoice
+import net.prototux.nothingeven.ui.graph.NativeApps
 import net.prototux.nothingeven.ui.graph.NoteDraft
 import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.nothingeven.ui.graph.NotesBackend as NotesBackendApi
 import net.prototux.nothingeven.ui.model.NotesBackendId
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
@@ -22,6 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.time.Instant
 
 class LiveNotesTest {
@@ -54,7 +60,7 @@ class LiveNotesTest {
     fun aNewNoteTheBackEndRefusesWaitsUnderNotSyncedUntilItIsSentAgain() = runTest {
         val notes = notes()
         server.refuse = true
-        assertIs<Outcome.Failed>(notes.save(NoteDraft(null, "Groceries", "milk")))
+        assertIs<Outcome.Ok>(notes.save(NoteDraft(null, "Groceries", "milk")), "kept on this device counts as saved")
         runCurrent()
         val kept = notes.unsynced.value.single()
         assertEquals("Groceries", kept.title)
@@ -64,6 +70,24 @@ class LiveNotesTest {
         runCurrent()
         assertEquals(emptyList(), notes.unsynced.value)
         assertEquals(listOf("milk"), server.all().map { it.body })
+    }
+
+    @Test
+    fun aRefusedNewNoteClosesTheEditorSoASecondSaveCannotQueueACopy() = runTest {
+        val live = notes()
+        val graph = object : AppGraph by FakeGraph() {
+            override val apps: NativeApps = object : NativeApps {
+                override val notes: NotesBackendApi = live
+            }
+        }
+        val model = NotesModel(graph, backgroundScope)
+        server.refuse = true
+        model.newNote()
+        model.saveNote(NoteDraft(null, "Groceries", "milk"))
+        runCurrent()
+        assertNull(model.state.value.editor, "the editor closed: the note is kept under Not synced")
+        assertIs<Outcome.Ok>(model.state.value.actions.last?.outcome)
+        assertEquals(listOf("Groceries"), live.unsynced.value.map { it.title })
     }
 
     @Test

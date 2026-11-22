@@ -68,7 +68,10 @@ interface NotesBackend {
 
     suspend fun note(id: String): Loaded<NoteDraft>
 
-    /** Creates the note when [NoteDraft.id] is null. */
+    /**
+     * Creates the note when [NoteDraft.id] is null. A new note the back-end refuses is kept in [unsynced] and
+     * counts as saved: [Outcome.Ok] with a notice saying so.
+     */
     suspend fun save(note: NoteDraft): Outcome
 
     suspend fun delete(id: String): Outcome
