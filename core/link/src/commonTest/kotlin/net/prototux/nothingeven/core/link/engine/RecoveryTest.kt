@@ -16,7 +16,6 @@ import net.prototux.nothingeven.core.link.LinkState.Reviving
 import net.prototux.nothingeven.core.link.ProbePlan
 import net.prototux.nothingeven.core.link.RecoveryCause
 import net.prototux.nothingeven.core.link.ReviveStep
-import net.prototux.nothingeven.core.link.WriteStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -52,8 +51,20 @@ class RecoveryTest {
         assertEquals(listOf(Ready to Probing, Probing to Ready), sim.transitions().drop(3))
         assertTrue(sim.outputs<LinkOutput.Reconnect>().isEmpty())
         assertTrue(sim.outputs<LinkOutput.Disconnect>().isEmpty())
-        val abandoned = FrameOutcome.Failed(WriteStatus.Failed(null, Outbox.ACK_ABANDONED))
-        assertEquals(abandoned, sim.outcome(content), "the wedged ack no longer holds the queue")
+        assertEquals(FrameOutcome.AckLost, sim.outcome(content), "the wedged ack no longer holds the queue")
+    }
+
+    @Test
+    fun anAckedProbeEndsOnlyOlderAcksAsAckLost() {
+        val sim = wedged()
+        val old = sim.sent.single().token
+        sim.advance(22.seconds)
+        val fresh = sim.send(ackKey = 10)
+        sim.advance(1.seconds)
+        assertEquals(FrameOutcome.AckLost, sim.outcome(old))
+        assertEquals(null, sim.outcome(fresh), "a frame issued after the probe still waits for its own ack")
+        sim.feed(LinkInput.Ack(L, 10))
+        assertTrue(sim.outcome(fresh) is FrameOutcome.Acked)
     }
 
     @Test

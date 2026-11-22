@@ -33,6 +33,11 @@ sealed interface FrameOutcome {
     data class Acked(val latency: Duration) : FrameOutcome
     data class Failed(val status: WriteStatus) : FrameOutcome
     data object Cancelled : FrameOutcome
+    /**
+     * Every packet was written but the ack never came, and a probe issued later was acked: the link is alive, so
+     * this ack is taken as lost rather than late (a probe proves liveness, not delivery of older frames).
+     */
+    data object AckLost : FrameOutcome
     /** The link dropped before the frame completed; the driver decides whether to resend after revive. */
     data object LinkLost : FrameOutcome
 }

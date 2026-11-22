@@ -158,7 +158,7 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
 
     /** After a probe proved the link alive, acks still missing from before it are lost: release them. */
     fun abandonAcksIssuedBefore(t: Instant, out: MutableList<LinkOutput>) {
-        awaiting.extract { it.issuedAt < t }.forEach { out += done(it.frame, ACK_ABANDONED_OUTCOME) }
+        awaiting.extract { it.issuedAt < t }.forEach { out += done(it.frame, FrameOutcome.AckLost) }
         if (unansweredSince?.let { it < t } == true) unansweredSince = null
     }
 
@@ -205,11 +205,6 @@ internal class Outbox(private val link: LinkId, private val policy: LinkPolicy) 
     companion object {
         /** ATT write opcode (1 B) + handle (2 B): a single write carries at most MTU - 3 bytes. */
         const val ATT_WRITE_OVERHEAD = 3
-
-        /** [WriteStatus.Failed.detail] of a frame whose ack never came although a later probe was acked. */
-        const val ACK_ABANDONED = "no ack; a later probe was acked"
-
-        private val ACK_ABANDONED_OUTCOME = FrameOutcome.Failed(WriteStatus.Failed(null, ACK_ABANDONED))
     }
 }
 
