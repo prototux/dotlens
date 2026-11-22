@@ -603,6 +603,43 @@ Pending the architect
   default hold 10 min where H1 asks 60); D9 cleartext on Android (network-security config or https only);
   `pull-debug.sh` deleting the bugreport by default.
 
+## Release review fixes (2026-11-22, before the first hardware test)
+
+Seven findings, all real (I103-I107 in decisions.md). Tests through heavy.sh, targeted: :core:data
+ConfigBundleTest 6 and DebugBundleTest 6 (the two new cases failed before the fix: "offline mode stays on",
+"leaks private-0123abcd"), :app:desktop DesktopConfigTransferTest 5, :platform:android ScannedDevicesTest 2 and
+AndroidGattLinkTest 23; `:app:desktop:compileKotlin`; APK: `scripts/build-test-kit.sh --apk` from f9e0daf gave `dist/nothingeven-0.1.0-f9e0dafff7-dirty-debug.apk`
+(50 MB; "dirty" only from this docs commit, edited during the build); `aapt2 dump xmltree` shows allowBackup=false,
+dataExtractionRules (18 excludes), the theme and adjustResize.
+
+Done
+- Android backup and device transfer off for all app data (I103).
+- Config bundle import keeps `network.offline` and `firmware.real_flash_enabled`, never imports
+  `[providers] secret_moves`, and lists the server hosts and cleartext hosts the file adds (I104). The desktop
+  export message says private calendar and feed links are in the file.
+- Debug bundle: ICS and feed links cut to `scheme://host/<redacted>` (I105).
+- Android edge to edge with a NoActionBar theme, `adjustResize` and `safeDrawing` padding on the shell (I106).
+- Android dials the scan's device handle when it has one (address type kept; I107); hw-test.md appendix says
+  what a failure from the address type looks like.
+- Notification access: falls back to the general list; the hint, INSTALL.md and hw-test.md phase 3 explain
+  "Allow restricted settings" for an APK installed from the Files app.
+- hw-test.md phase 6: one temple long-press at a time, reset by picking Default (there is no reset button).
+
+Not verified
+- Insets, bar icons, backup rules and the notification-access fallback on a phone (no emulator, D37): check on a
+  phone with three-button navigation and the keyboard open on Providers before the test. Desktop screenshots
+  were not re-rendered (the desktop insets are zero).
+- Whether the G2/R1 use random addresses and whether the scanned handle fixes a reconnect after a Bluetooth
+  restart (hardware only).
+
+Pending the architect
+- I103: allow a device-transfer copy of config.toml only?
+- I104: on import, keep this device's server URLs, or drop/quarantine a provider's stored secrets when its host
+  changes (today: applied and listed).
+- I105: store ICS links in the SecretStore (then the export can leave them out too).
+- I107: persist the address type with the pairing (pairing.json format) or scan before reconnecting after a
+  Bluetooth restart.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
