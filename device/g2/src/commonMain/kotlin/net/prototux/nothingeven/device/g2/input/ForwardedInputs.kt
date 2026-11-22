@@ -70,6 +70,9 @@ object ForwardedInputs {
         else -> null
     }
 
+    /** `OsEventTypeList.ABNORMAL_EXIT_EVENT`: the page ended abnormally; like SYSTEM_EXIT it ends the page. */
+    const val ABNORMAL_EXIT = 6
+
     private const val CLICK = 0
     private const val SYS_EVENT_TYPE = 1
     private const val TEXT_EVENT_TYPE = 3

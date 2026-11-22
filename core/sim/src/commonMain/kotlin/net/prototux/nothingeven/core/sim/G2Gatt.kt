@@ -37,6 +37,7 @@ internal object G2Svc {
     const val MENU = 0x03
     const val NOTIFICATION = 0x04
     const val SETTINGS = 0x09 // g2_setting; §4 calls it "device info"
+    const val SYNC_INFO = 0x0D // foreground/background app announcements (`PROTOCOL_NATIVE.md` §11)
     const val ONBOARDING = 0x10
     const val RING_RELAY = 0x91 // §4 step 11, R1 registration
     const val DEV_SETTINGS = 0x80 // auth, time sync, sync_trigger keepalive

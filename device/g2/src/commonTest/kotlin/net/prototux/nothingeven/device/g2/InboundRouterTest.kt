@@ -8,6 +8,7 @@ import g2.evenhub.evenhub_main_msg_ctx
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -46,6 +47,7 @@ class InboundRouterTest {
     private val text = G2TextPort(transport, Duration.INFINITE) {}
     private val events = mutableListOf<GlassesEvent>()
     private val unknown = mutableListOf<UnknownFrame>()
+    private val logs = mutableListOf<String>()
     private val router = InboundRouter(
         status = status,
         settings = settings,
@@ -60,7 +62,7 @@ class InboundRouterTest {
         setMode = { modes += it },
         wallClock = clock,
         monotonic = clock,
-        log = {},
+        log = { logs += it },
     )
 
     private suspend fun feed(sid: Int, payload: ByteArray, flags: Int = AaFrame.FLAG_NOTIFY) =
@@ -101,6 +103,42 @@ class InboundRouterTest {
         feed(ServiceTable.EVENHUB, sysEvent(OsEventTypeList.DOUBLE_CLICK_EVENT))
         assertEquals(listOf<GlassesEvent>(ForwardedInput.DoubleClick, ForwardedInput.DoubleClick), events)
     }
+
+    @Test
+    fun syncInfoAnnouncementsNeverCloseThePage() = runTest {
+        // Hardware test 1: Pong froze after its first frame because each 0d-01 closed the page (I112). These are
+        // the payloads seen on stock firmware (G2CC PROBE_V2_LOG_EXCERPT; PROTOCOL_NATIVE.md §11).
+        text.show("hi")
+        for (hex in listOf("08011a00", "08011a020801", "08011a0408011003", "08011a0308fe1f")) {
+            feed(ServiceTable.SYNC_INFO, hex.hexToBytes())
+        }
+        assertEquals(true, text.pageUp)
+        assertTrue(LinkMode.Native !in modes)
+        val lines = logs.filter { "sync_info" in it }
+        assertEquals(4, lines.size)
+        assertTrue("08011a00 (bg absent, fg absent)" in lines[0], lines[0])
+        assertTrue("08011a020801 (bg 1, fg absent)" in lines[1], lines[1])
+        assertTrue("(bg 1, fg 3)" in lines[2], lines[2])
+        assertTrue("(bg 4094, fg absent)" in lines[3], lines[3])
+    }
+
+    @Test
+    fun abnormalExitEndsThePageLikeSystemExitAndBothSayWhy() = runTest {
+        text.show("hi")
+        feed(ServiceTable.EVENHUB, sysEventCode(6))
+        assertEquals(false, text.pageUp)
+        assertEquals(listOf(LinkMode.Native), modes)
+        assertTrue(logs.any { "page closed by the glasses (ABNORMAL_EXIT)" in it }, "$logs")
+        text.show("again")
+        feed(ServiceTable.EVENHUB, sysEvent(OsEventTypeList.SYSTEM_EXIT_EVENT))
+        assertTrue(logs.any { "page closed by the glasses (SYSTEM_EXIT)" in it }, "$logs")
+    }
+
+    /** A system event with a raw OsEventTypeList code. */
+    private fun sysEventCode(code: Int) = evenhub_main_msg_ctx(
+        Cmd = EvenHub_Cmd_List.OS_NOITY_EVENT_TO_APP_PACKET,
+        DevEvent = SendDeviceEvent(SysEvent = Sys_ItemEvent(EventType = OsEventTypeList.fromValue(code)!!)),
+    ).encode()
 
     @Test
     fun systemExitClosesThePage() = runTest {

@@ -107,14 +107,11 @@ class InboundRouter(
                 AiTriggers.decode(body)?.let { emit(it) }
                 evenAi(lens, inbound.message.isNotify, body)
             }
+            // Logged, never acted on (I112): on hardware every 0d-01 seen had foregroundAppID absent, 3 or 4094, never
+            // 224, around Hub launches, head-up, wear and dashboard toggles, and closing the page on it froze Pong
+            // after its first frame. G2CC ignores 0d-01 and its Hub pages keep updating.
             is sync_info_main_msg_ctx -> if (body.cmdList == Sync_Info_Cmd_list.OS_NOTIFY_SYNC_INFO) {
-                val foreground = body.dataMsg?.foregroundAppID ?: 0
-                if (foreground != ServiceTable.EVENHUB && (text.pageUp || surfacePage.pageUp)) {
-                    // A native app or the dashboard took the display from our page (v1 G2Session.onPacket).
-                    text.pageClosed()
-                    surfacePage.pageClosed()
-                    setMode(LinkMode.Native)
-                }
+                log("[$lens] sync_info ${SyncInfoPeek.describe(inbound.message.payload)}; page up: ${text.pageUp || surfacePage.pageUp}")
             }
             is DashboardDataPackage -> dashboardFrame(inbound, body)
             is navigation_main_msg_ctx -> navigation(lens, inbound.message.isNotify, body)
@@ -154,10 +151,11 @@ class InboundRouter(
         }
         if (body.Cmd != EvenHub_Cmd_List.OS_NOITY_EVENT_TO_APP_PACKET) return
         val input = body.DevEvent?.let(ForwardedInputs::decode) ?: return
-        if (input == ForwardedInput.SystemExit) {
-            text.pageClosed()
-            surfacePage.pageClosed()
-            setMode(LinkMode.Native)
+        // The official lifecycle ends a page on SYSTEM_EXIT and on ABNORMAL_EXIT (everything-evenhub handle-input).
+        when (input) {
+            ForwardedInput.SystemExit -> pageEnded("SYSTEM_EXIT")
+            ForwardedInput.Other(ForwardedInputs.ABNORMAL_EXIT) -> pageEnded("ABNORMAL_EXIT")
+            else -> {}
         }
         // Both lenses can report one gesture; drop the copy (v1 G2Session.onPacket, 250 ms window).
         val now = monotonic.now()
@@ -165,6 +163,15 @@ class InboundRouter(
         if (last != null && last.first == input && now - last.second < DUPLICATE_WINDOW) return
         lastInput = input to now
         emit(input)
+    }
+
+    /** The glasses ended the Hub page: every page end is logged with its reason. */
+    private fun pageEnded(reason: String) {
+        val up = text.pageUp || surfacePage.pageUp
+        log("evenhub: page closed by the glasses ($reason)${if (up) "" else ", no page was up"}")
+        text.pageClosed()
+        surfacePage.pageClosed()
+        setMode(LinkMode.Native)
     }
 
     private fun deviceInfo(lens: Lens, info: DeviceInfoReply) {

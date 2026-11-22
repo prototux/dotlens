@@ -45,7 +45,10 @@ internal class HubService(private val fw: G2Firmware) {
         val page = HubPage(token, containers.associateBy { it.id }, HubRules.check(containers, body.int(1)))
         images.clear()
         fw.update { it.copy(hub = page) }
-        return listOf(fw.ack(req, latency, req.command?.plus(1) ?: 1))
+        val ack = fw.ack(req, latency, req.command?.plus(1) ?: 1)
+        // Stock firmware announces the app switch on 0d-01 ~150 ms after a Hub launch, foregroundAppID absent
+        // (G2CC PROBE_V2_LOG_EXCERPT: e0-01 at .325, 0d-01 at .478). The driver must not take it as a page close.
+        return if (newPage) listOf(ack, SyncInfo.reply(SyncInfo.HUB_LAUNCH, latency + SyncInfo.AFTER_LAUNCH)) else listOf(ack)
     }
 
     /** §5 ordering: f2 lists, f3 texts, f4 images. */

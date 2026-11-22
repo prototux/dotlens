@@ -170,8 +170,17 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
         firmware.update { it.copy(worn = worn) }
         val event = PbWriter().varint(1, GLS_WEAR_STATUS).apply { if (worn) varint(2, 1) }
         val frame = PbWriter().varint(1, ONBOARDING_EVENT).varint(2, firmware.nextDeviceMagic()).msg(5, event)
-        right.push(G2Svc.notify(G2Svc.ONBOARDING), frame.toByteArray())
+        // Wear changes are announced on 0d-01 too (g2-kit events.md "State change - sid=0x0d").
+        right.push(G2Svc.notify(G2Svc.ONBOARDING), frame.toByteArray()) &&
+            right.push(G2Svc.notify(G2Svc.SYNC_INFO), SyncInfo.WEAR)
     }
+
+    /**
+     * The wearer tilts the head up: the firmware announces it on 0d-01 (g2-kit events.md "State change"), in the
+     * captured `{bg 1, fg 3}` shape. A Hub page stays up (G2CC's pages keep updating through head-up). False when
+     * nobody is connected to the right lens.
+     */
+    suspend fun headUp(): Boolean = world.env.locked { right.push(G2Svc.notify(G2Svc.SYNC_INFO), SyncInfo.HEAD_UP) }
 
     /**
      * The reader scrolled past the last news article: DEV_REQUEST_NEWS_UPGRADE `01-01 {f1=11, f13={f1=1}}`

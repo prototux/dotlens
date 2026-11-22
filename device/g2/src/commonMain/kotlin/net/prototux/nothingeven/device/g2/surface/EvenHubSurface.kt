@@ -80,9 +80,15 @@ class EvenHubSurface internal constructor(
         if (end == State.ClosedByGlasses) send(ForwardedInput.SystemExit)
     }
 
-    /** `createStartUpPageContainer`; the surface is usable once this answers [PortResult.Ok]. */
+    /**
+     * `createStartUpPageContainer`; the surface is usable once this answers [PortResult.Ok]. The raw create ack is
+     * logged (evenhub diagnosis H2: g2-kit saw a repeated create go unacked, and ack statuses do not always mean
+     * what their names say), so the next hardware run shows what the firmware answered.
+     */
     internal suspend fun launch(): PortResult = lock.withLock {
-        val r = send { HubPageMessages.launch(it, page.containers, token) }
+        val reply = transport.send(request(FramePurpose.Content) { HubPageMessages.launch(it, page.containers, token) })
+        log("surface: create page (token $token): ${HubAcks.describe(reply)}")
+        val r = reply.toPortResult()
         if (r == PortResult.Ok) state.value = State.Open
         r
     }
@@ -178,7 +184,10 @@ class EvenHubSurface internal constructor(
     }
 
     private suspend fun send(purpose: FramePurpose = FramePurpose.Content, build: (Int) -> ByteArray): PortResult =
-        transport.send(G2Request(ServiceTable.EVENHUB, Lens.Right, timeout = timeout, purpose = purpose, build = build)).toPortResult()
+        transport.send(request(purpose, build)).toPortResult()
+
+    private fun request(purpose: FramePurpose, build: (Int) -> ByteArray) =
+        G2Request(ServiceTable.EVENHUB, Lens.Right, timeout = timeout, purpose = purpose, build = build)
 
     private fun rejected(why: String) = PortResult.Rejected(null, why)
 
