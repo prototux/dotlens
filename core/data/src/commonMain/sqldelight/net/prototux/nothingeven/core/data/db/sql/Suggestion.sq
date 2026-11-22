@@ -1,0 +1,32 @@
+-- Generated row classes live in core.data.db.sql so they never clash with the domain types in core.data.db.
+-- Questions offered on the Even AI home page (2.4.1 EvenAIHomeInfo.suggestions); the row id is the
+-- suggestionId the glasses confirm with. Learned locally from what the user asks, never from a cloud.
+CREATE TABLE suggestion (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    text TEXT NOT NULL UNIQUE,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    use_count INTEGER NOT NULL DEFAULT 0,
+    last_used_ms INTEGER,
+    created_at_ms INTEGER NOT NULL
+);
+
+insertIfNew:
+INSERT OR IGNORE INTO suggestion(text, created_at_ms) VALUES (?, ?);
+
+markUsedByText:
+UPDATE suggestion SET use_count = use_count + 1, last_used_ms = :atMs WHERE text = :text;
+
+markUsed:
+UPDATE suggestion SET use_count = use_count + 1, last_used_ms = :atMs WHERE id = :id;
+
+setPinned:
+UPDATE suggestion SET pinned = :pinned WHERE id = :id;
+
+byId:
+SELECT * FROM suggestion WHERE id = ?;
+
+top:
+SELECT * FROM suggestion ORDER BY pinned DESC, use_count DESC, last_used_ms DESC, id ASC LIMIT :limit;
+
+delete:
+DELETE FROM suggestion WHERE id = ?;

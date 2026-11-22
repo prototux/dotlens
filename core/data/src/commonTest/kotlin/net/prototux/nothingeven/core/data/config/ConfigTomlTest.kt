@@ -17,7 +17,20 @@ class ConfigTomlTest {
         notifications = NotificationsConfig(enabled = true, allowedApps = listOf("org.signal", "com.example.mail"), doNotDisturb = true),
         evenCloud = EvenCloudConfig(enabled = true, features = listOf("firmware")),
         network = NetworkConfig(cleartextHosts = listOf("assistant.local", "192.168.1.20"), offline = true),
-    )
+        ui = UiConfig(theme = "nothing", darkMode = "dark", dynamicColor = false),
+        features = FeaturesConfig(disabled = listOf("teleprompt")),
+        input = InputConfig(dominantHand = "left", shortcuts = listOf("ring.long_press=even_ai", "left_touchpad.long_press=menu")),
+        llm = EndpointConfig("http://assistant.local:8080/v1", "qwen3"),
+        stt = EndpointConfig("https://stt.example.org/v1", "whisper-large-v3"),
+        evenAi = EvenAiConfig(backend = "lapin", lapinFallback = "fail"),
+        lapin = LapinConfig(url = "ws://assistant.local:8765/v1/device", playReplies = true),
+        navigation = NavigationConfig(geocoderUrl = "https://nominatim.example.org"),
+    ).let { c ->
+        c.copy(
+            dashboard = c.dashboard.copy(widgets = listOf("news", "calendar", "weather"), disabledWidgets = listOf("weather")),
+            notifications = c.notifications.copy(appNames = listOf("org.signal=Signal", "x.y=Name = with equals")),
+        )
+    }
 
     @Test
     fun defaultsAndCustomValuesRoundTrip() {
@@ -29,7 +42,7 @@ class ConfigTomlTest {
     fun theFileIsHumanReadableAndSecretFree() {
         val text = ConfigToml.encode(AppConfig())
         assertTrue(text.startsWith("# NothingEven configuration."), text)
-        assertTrue(Regex("""(?m)^schema_version\s*=\s*1$""").containsMatchIn(text), text)
+        assertTrue(Regex("""(?m)^schema_version\s*=\s*2$""").containsMatchIn(text), text)
         assertTrue("[even_cloud]" in text, text)
         assertTrue(Regex("""(?m)^\s*enabled\s*=\s*false$""").containsMatchIn(text), text)
         assertFalse("api_key" in text, text)
@@ -48,13 +61,45 @@ class ConfigTomlTest {
 
     @Test
     fun aNewerSchemaIsRefused() {
-        assertEquals(ConfigDecode.Failed(ConfigProblem.TooNew(2)), ConfigToml.decode("schema_version = 2\n"))
+        assertEquals(ConfigDecode.Failed(ConfigProblem.TooNew(3)), ConfigToml.decode("schema_version = 3\n"))
+        assertIs<ConfigProblem.Invalid>(assertIs<ConfigDecode.Failed>(ConfigToml.decode("schema_version = 0\n")).problem)
+    }
+
+    @Test
+    fun aSchema1FileKeepsMeaningOpenWeatherMap() {
+        val text = """
+            schema_version = 1
+            [weather]
+            base_url = "https://api.openweathermap.org/data/2.5"
+            city = "Lyon"
+            [display]
+            brightness = 40
+        """.trimIndent()
+        val expected = AppConfig(display = DisplayConfig(brightness = 40), weather = WeatherConfig(city = "Lyon", provider = "openweathermap"))
+        assertEquals(ConfigDecode.Ok(expected), ConfigToml.decode(text))
+
+        val ownServer = "schema_version = 1\n[weather]\nbase_url = \"https://owm.example.org/2.5\"\n"
+        val weather = assertIs<ConfigDecode.Ok>(ConfigToml.decode(ownServer)).config.weather
+        assertEquals(WeatherConfig(baseUrl = "https://owm.example.org/2.5", provider = "openweathermap"), weather)
+    }
+
+    @Test
+    fun aNewFileIsWrittenAtTheCurrentSchema() {
+        val migrated = assertIs<ConfigDecode.Ok>(ConfigToml.decode("schema_version = 1\n")).config
+        assertEquals(AppConfig.SCHEMA_VERSION, migrated.schemaVersion)
+        assertTrue("schema_version = ${AppConfig.SCHEMA_VERSION}" in ConfigToml.encode(migrated))
+    }
+
+    @Test
+    fun noSecretEverReachesTheFile() {
+        val text = ConfigToml.encode(custom)
+        assertFalse(Regex("""(?m)^\s*(api_key|token)\s*=""").containsMatchIn(text), text)
     }
 
     @Test
     fun unknownKeysAndSectionsAreIgnored() {
         val text = """
-            schema_version = 1
+            schema_version = 2
             [display]
             brightness = 40
             future_key = 3
@@ -66,7 +111,7 @@ class ConfigTomlTest {
 
     @Test
     fun outOfRangeValuesAreReportedByKey() {
-        val text = "schema_version = 1\n[display]\nbrightness = 140\nhud_depth = 3\n"
+        val text = "schema_version = 2\n[display]\nbrightness = 140\nhud_depth = 3\n"
         val failed = assertIs<ConfigDecode.Failed>(ConfigToml.decode(text))
         val problems = assertIs<ConfigProblem.Invalid>(failed.problem).problems
         assertEquals(listOf("display.brightness", "display.hud_depth"), problems.map { it.substringBefore(':') })
@@ -84,19 +129,33 @@ class ConfigTomlTest {
         assertEquals(emptyList(), custom.problems())
         val bad = AppConfig(
             schemaVersion = 0,
-            weather = WeatherConfig(units = "kelvin", lat = 91.0),
-            news = NewsConfig(feeds = listOf("feeds.example.org/rss")),
-            stocks = StocksConfig(provider = "custom"),
-            dashboard = DashboardConfig(refreshS = 0, nativeWidgets = listOf("news", "news", "radar")),
+            ui = UiConfig(theme = "neon", darkMode = "dim"),
+            features = FeaturesConfig(disabled = listOf("")),
+            input = InputConfig(dominantHand = "both", shortcuts = listOf("ring.long_press=even_ai", "ring long press")),
+            llm = EndpointConfig(baseUrl = "assistant.local/v1"),
+            evenAi = EvenAiConfig(backend = "cloud", lapinFallback = "local"),
+            lapin = LapinConfig(url = "https://assistant.local"),
+            weather = WeatherConfig(units = "kelvin", lat = 91.0, provider = "darksky"),
+            news = NewsConfig(feeds = listOf("feeds.example.org/rss"), provider = "x"),
+            stocks = StocksConfig(provider = "custom", customUrl = "https://q.example.org/quote"),
+            calendar = CalendarConfig(provider = "outlook"),
+            dashboard = DashboardConfig(
+                refreshS = 0, nativeWidgets = listOf("news", "news", "radar"),
+                widgets = listOf("news", "news", "radar"), disabledWidgets = listOf("stocks"),
+            ),
+            notifications = NotificationsConfig(appNames = listOf("=Name", "no-separator")),
             evenCloud = EvenCloudConfig(features = listOf(" ")),
             network = NetworkConfig(cleartextHosts = listOf("http://assistant.local", "host:8080", "::1", "lan-box")),
         )
         val keys = bad.problems().map { it.substringBefore(':') }
         assertEquals(
             listOf(
-                "schema_version", "weather.units", "weather.lat", "news.feeds", "stocks.custom_url",
-                "dashboard.refresh_s", "dashboard.native_widgets", "dashboard.native_widgets",
-                "even_cloud.features", "network.cleartext_hosts",
+                "schema_version", "ui.theme", "ui.dark_mode", "features.disabled", "input.dominant_hand", "input.shortcuts",
+                "llm.base_url", "even_ai.backend", "even_ai.lapin_fallback", "lapin.url",
+                "weather.provider", "weather.units", "weather.lat", "news.feeds", "news.provider", "stocks.custom_url",
+                "calendar.provider", "dashboard.refresh_s", "dashboard.native_widgets", "dashboard.native_widgets",
+                "dashboard.widgets", "dashboard.widgets", "dashboard.disabled_widgets",
+                "notifications.app_names", "notifications.app_names", "even_cloud.features", "network.cleartext_hosts",
             ),
             keys,
         )

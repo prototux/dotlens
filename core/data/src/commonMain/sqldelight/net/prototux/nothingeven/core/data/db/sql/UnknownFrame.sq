@@ -1,0 +1,31 @@
+-- Frames nobody decodes yet (decision D23: local only, capped, exported on request).
+CREATE TABLE unknown_frame (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at_ms INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    channel INTEGER NOT NULL,
+    command INTEGER,
+    firmware TEXT,
+    raw BLOB NOT NULL
+);
+
+insert:
+INSERT INTO unknown_frame(at_ms, model, channel, command, firmware, raw) VALUES (?, ?, ?, ?, ?, ?);
+
+totalBytes:
+SELECT CAST(COALESCE(SUM(LENGTH(raw)), 0) AS INTEGER) FROM unknown_frame;
+
+oldest:
+SELECT id, LENGTH(raw) AS size FROM unknown_frame ORDER BY id LIMIT 1;
+
+delete:
+DELETE FROM unknown_frame WHERE id = ?;
+
+all:
+SELECT * FROM unknown_frame ORDER BY id;
+
+recent:
+SELECT * FROM unknown_frame ORDER BY id DESC LIMIT ?;
+
+clear:
+DELETE FROM unknown_frame;

@@ -1,0 +1,20 @@
+-- R1 health buckets (:core:device HealthRecord). Every ring sync re-sends the whole day, so a bucket is
+-- keyed by (metric, start, period) and a later copy replaces the earlier one. A spot reading has period 0.
+CREATE TABLE health_sample (
+    metric TEXT NOT NULL,
+    start_ms INTEGER NOT NULL,
+    period_ms INTEGER NOT NULL,
+    avg REAL NOT NULL,
+    max REAL,
+    min REAL,
+    PRIMARY KEY (metric, start_ms, period_ms)
+);
+
+upsert:
+INSERT OR REPLACE INTO health_sample(metric, start_ms, period_ms, avg, max, min) VALUES (?, ?, ?, ?, ?, ?);
+
+inRange:
+SELECT * FROM health_sample WHERE metric = :metric AND start_ms >= :fromMs AND start_ms < :toMs ORDER BY start_ms, period_ms;
+
+deleteBefore:
+DELETE FROM health_sample WHERE start_ms < ?;

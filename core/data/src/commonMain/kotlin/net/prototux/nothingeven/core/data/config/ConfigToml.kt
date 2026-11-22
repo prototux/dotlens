@@ -33,7 +33,10 @@ sealed interface ConfigDecode {
     data class Failed(val problem: ConfigProblem) : ConfigDecode
 }
 
-/** `config.toml` text <-> [AppConfig]. Unknown keys are ignored on read, so they are lost on the next write. */
+/**
+ * `config.toml` text <-> [AppConfig]. Unknown keys are ignored on read, so they are lost on the next write.
+ * A file of an older `schema_version` is upgraded by [ConfigMigrations] and then validated.
+ */
 object ConfigToml {
     private val toml = Toml(
         inputConfig = TomlInputConfig(ignoreUnknownNames = true),
@@ -53,8 +56,11 @@ object ConfigToml {
         when {
             version == null -> return ConfigDecode.Failed(ConfigProblem.NoSchemaVersion)
             version > AppConfig.SCHEMA_VERSION -> return ConfigDecode.Failed(ConfigProblem.TooNew(version))
+            version < ConfigMigrations.OLDEST ->
+                return ConfigDecode.Failed(ConfigProblem.Invalid(listOf("schema_version: $version is not a schema version")))
         }
-        val config = attempt({ toml.decodeFromString(AppConfig.serializer(), text) }) { return syntax(it) }
+        val read = attempt({ toml.decodeFromString(AppConfig.serializer(), text) }) { return syntax(it) }
+        val config = ConfigMigrations.upgrade(read, from = version)
         val problems = config.problems()
         return if (problems.isEmpty()) ConfigDecode.Ok(config) else ConfigDecode.Failed(ConfigProblem.Invalid(problems))
     }

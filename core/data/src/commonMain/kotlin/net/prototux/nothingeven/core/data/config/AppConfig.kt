@@ -5,15 +5,30 @@ import kotlinx.serialization.Serializable
 
 /**
  * The user's `config.toml` (decision D5): the v1 keys (evenapp v1 `python/eveng2/config.py`, same names and
- * defaults unless noted) plus `schema_version`, `[even_cloud]` and `[network]`.
+ * defaults unless noted) plus `schema_version`, `[even_cloud]`, `[network]` and the app's own sections. Every
+ * setting the screens show lives here (decision D25); [ConfigMigrations] upgrades older files.
  *
  * Secrets never live here: API keys go to the SecretStore ([SecretKeys]). A null value means "not set"
  * (v1 used -1 for "leave the glasses' setting unchanged"). Durations are whole seconds.
+ *
+ * Lists of `key=value` strings stand in for TOML tables with free-form keys (shortcuts, app names): ktoml
+ * 0.7 does not encode maps.
  */
 @Serializable
 data class AppConfig(
     @SerialName("schema_version") val schemaVersion: Int = SCHEMA_VERSION,
+    val ui: UiConfig = UiConfig(),
+    val features: FeaturesConfig = FeaturesConfig(),
     val display: DisplayConfig = DisplayConfig(),
+    val input: InputConfig = InputConfig(),
+    val llm: EndpointConfig = EndpointConfig(),
+    val stt: EndpointConfig = EndpointConfig(),
+    val tts: EndpointConfig = EndpointConfig(),
+    val translate: EndpointConfig = EndpointConfig(),
+    val search: EndpointConfig = EndpointConfig(),
+    @SerialName("even_ai") val evenAi: EvenAiConfig = EvenAiConfig(),
+    val lapin: LapinConfig = LapinConfig(),
+    val navigation: NavigationConfig = NavigationConfig(),
     val weather: WeatherConfig = WeatherConfig(),
     val news: NewsConfig = NewsConfig(),
     val stocks: StocksConfig = StocksConfig(),
@@ -24,9 +39,92 @@ data class AppConfig(
     val network: NetworkConfig = NetworkConfig(),
 ) {
     companion object {
-        const val SCHEMA_VERSION = 1
+        /** 2: `[ui]`, `[features]`, `[input]`, the provider sections, `[even_ai]`, `[lapin]` (P4). */
+        const val SCHEMA_VERSION = 2
     }
 }
+
+/** The app's look; pure UI state. */
+@Serializable
+data class UiConfig(
+    /** `material`, `nothing` or `even`. */
+    val theme: String = "material",
+    /** `system`, `light` or `dark`. */
+    @SerialName("dark_mode") val darkMode: String = "system",
+    /** Android 12+ wallpaper colours for the Material theme. */
+    @SerialName("dynamic_color") val dynamicColor: Boolean = true,
+) {
+    companion object {
+        val THEMES = setOf("material", "nothing", "even")
+        val DARK_MODES = setOf("system", "light", "dark")
+    }
+}
+
+/**
+ * Features the user turned off, by feature id (`even_ai`, `dashboard`, ...: the same ids as
+ * [EvenCloudConfig.features] and the net policy). Listing the disabled ones keeps a new feature on by default.
+ */
+@Serializable
+data class FeaturesConfig(val disabled: List<String> = emptyList())
+
+/**
+ * The glasses' shortcut matrix (decision I34: the input feature sends it on every connect). [shortcuts] holds
+ * `<source>.<gesture>=<action>` entries in the input feature's names (`ring.long_press=even_ai`);
+ * [dominantHand] is `left` or `right`. Null leaves the glasses' own value alone.
+ */
+@Serializable
+data class InputConfig(
+    @SerialName("dominant_hand") val dominantHand: String? = null,
+    val shortcuts: List<String>? = null,
+) {
+    companion object {
+        val HANDS = setOf("left", "right")
+    }
+}
+
+/** An OpenAI-compatible server (v1 `EndpointCfg`: `base_url`, `model`); the key is the secret `<section>.api_key`. */
+@Serializable
+data class EndpointConfig(
+    @SerialName("base_url") val baseUrl: String = "",
+    val model: String = "",
+)
+
+/**
+ * Who answers Even AI (PLAN §2.1 `AssistantBackend`): `pipeline` (STT -> LLM -> TTS on the user's servers),
+ * `lapin` (a lapin assistant server, `[lapin]`) or `offline` (on-device models, P9). v1 called the
+ * pipeline `local`. [lapinFallback] applies while the lapin server is unreachable: `pipeline` or `fail`.
+ */
+@Serializable
+data class EvenAiConfig(
+    val backend: String = "pipeline",
+    @SerialName("lapin_fallback") val lapinFallback: String = "pipeline",
+    /** Keep sessions in the local database for the glasses' history pages. */
+    @SerialName("save_history") val saveHistory: Boolean = true,
+) {
+    companion object {
+        val BACKENDS = setOf("pipeline", "lapin", "offline")
+        val FALLBACKS = setOf("pipeline", "fail")
+    }
+}
+
+/** A lapin assistant server (v1 `LapinCfg`); the device token is the secret [SecretKeys.LAPIN_TOKEN]. */
+@Serializable
+data class LapinConfig(
+    /** `ws://` or `wss://`, e.g. `wss://assistant.local:8765/v1/device`; empty: no lapin. */
+    val url: String = "",
+    /** The name the server shows on its Devices page. */
+    val name: String = "Even G2",
+    /** Play the assistant's own voice on this phone or computer. */
+    @SerialName("play_replies") val playReplies: Boolean = false,
+    /** Let the assistant run actions on the glasses (the `g2_` device tools). */
+    val tools: Boolean = true,
+)
+
+/** Navigate's servers (v1 `NavigationCfg`, the keys P4 shows). */
+@Serializable
+data class NavigationConfig(
+    @SerialName("geocoder_url") val geocoderUrl: String = "",
+)
 
 /** Applied to the glasses at every connection when [applyOnConnect]; null leaves the glasses' value. */
 @Serializable
@@ -38,29 +136,44 @@ data class DisplayConfig(
     @SerialName("hud_height") val hudHeight: Int? = null,
     @SerialName("hud_depth") val hudDepth: Int? = null,
     @SerialName("apply_on_connect") val applyOnConnect: Boolean = true,
+    /** New in schema 2. */
+    @SerialName("wear_detection") val wearDetection: Boolean? = null,
+    /** New in schema 2. */
+    @SerialName("silent_mode") val silentMode: Boolean? = null,
 )
 
-/** OpenWeather(-compatible) API; the key is the secret [SecretKeys.WEATHER_API_KEY]. */
+/**
+ * The weather widget's provider and location. [provider] is the screens' id (`open-meteo`, `openweathermap`,
+ * `even`); an empty [baseUrl] uses the provider's own server (v1 defaulted to OpenWeatherMap's). The
+ * OpenWeatherMap key is the secret [SecretKeys.WEATHER_API_KEY]. [city] doubles as the place name shown.
+ */
 @Serializable
 data class WeatherConfig(
-    @SerialName("base_url") val baseUrl: String = "https://api.openweathermap.org/data/2.5",
+    @SerialName("base_url") val baseUrl: String = "",
     val city: String = "",
     val lat: Double? = null,
     val lon: Double? = null,
     val units: String = "metric",
     val lang: String = "en",
+    val provider: String = "open-meteo",
 )
 
+/** [provider]: `rss` or `even`. */
 @Serializable
 data class NewsConfig(
     val feeds: List<String> = listOf("https://feeds.bbci.co.uk/news/world/rss.xml"),
     @SerialName("max_items") val maxItems: Int = 12,
+    val provider: String = "rss",
 )
 
+/**
+ * [provider]: `custom` (the screens' "JSON endpoint", the default since schema 2), `even`, or v1's `yahoo` and
+ * `stooq` (kept from an imported v1 file; no provider implements them yet).
+ */
 @Serializable
 data class StocksConfig(
     val symbols: List<String> = emptyList(),
-    val provider: String = "yahoo",
+    val provider: String = "custom",
     /** `custom` provider: a URL with `{symbol}` that returns JSON. */
     @SerialName("custom_url") val customUrl: String = "",
     @SerialName("custom_price_path") val customPricePath: String = "price",
@@ -74,6 +187,8 @@ data class CalendarConfig(
     @SerialName("days_ahead") val daysAhead: Int = 2,
     /** Android only: also read the phone's calendars. */
     @SerialName("android_calendar") val androidCalendar: Boolean = true,
+    /** The screens' id: `ics`, `caldav` or `device`. */
+    val provider: String = "ics",
 )
 
 /** The glasses' own head-up dashboard. v1's `native` and `pages` (EvenHub pages) are gone: it is always native. */
@@ -86,18 +201,27 @@ data class DashboardConfig(
     @SerialName("native_widgets") val nativeWidgets: List<String> = DEFAULT_WIDGETS,
     /** Wipe widget data left by the official app before pushing ours. */
     @SerialName("clear_on_connect") val clearOnConnect: Boolean = true,
+    /** What the app feeds, in push order, by the dashboard feature's widget keys ([FEED_WIDGETS]). */
+    val widgets: List<String> = DEFAULT_FEED_WIDGETS,
+    /** Entries of [widgets] the user switched off; kept in [widgets] so their place is remembered. */
+    @SerialName("disabled_widgets") val disabledWidgets: List<String> = emptyList(),
 ) {
     companion object {
         /** Widget names of v1 `docs/PROTOCOL_NATIVE.md` (dashboard widget order). */
         val WIDGETS: Set<String> = setOf("schedule", "news", "stock", "quicklist", "health")
         val DEFAULT_WIDGETS: List<String> = listOf("schedule", "news", "stock", "quicklist", "health")
+
+        /** :core:features `dashboard.WidgetKind` keys. */
+        val FEED_WIDGETS: Set<String> = setOf("calendar", "weather", "news", "stocks", "quicklist")
+        val DEFAULT_FEED_WIDGETS: List<String> = listOf("calendar", "weather", "news", "stocks")
     }
 }
 
 /**
  * Phone/desktop notifications forwarded to the glasses. Off by default, as in v1 Python.
  * [allowedApps] holds app ids (Android package, desktop app name); empty forwards every app.
- * v1's `apps` held `[id, name]` pairs; the name now comes from the OS.
+ * v1's `apps` held `[id, name]` pairs; the name comes from the OS, or from [appNames] (`id=name`) for apps
+ * the user added by hand or switched off (an app in [appNames] but not in [allowedApps] is listed, off).
  */
 @Serializable
 data class NotificationsConfig(
@@ -108,11 +232,14 @@ data class NotificationsConfig(
     @SerialName("allowed_apps") val allowedApps: List<String> = emptyList(),
     /** Desktop: read notifications from the D-Bus session bus. */
     @SerialName("linux_dbus") val linuxDbus: Boolean = true,
+    @SerialName("app_names") val appNames: List<String> = emptyList(),
 )
 
 /**
  * Even Realities' cloud (PLAN §2.4, D8): reachable only when [enabled] and the calling feature's id is in
- * [features]. Both are off by default; :core:net enforces them.
+ * [features]. Both are off by default; :core:net enforces them. The ids are the features' own
+ * (`dashboard`, `even_ai`, `firmware`, ...): every HTTP client a feature's providers open is attributed to
+ * that feature, so the policy and this list use the same names. [features] is kept while [enabled] is off.
  */
 @Serializable
 data class EvenCloudConfig(

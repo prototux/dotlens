@@ -9,6 +9,10 @@ import kotlin.time.Duration.Companion.seconds
  * ~5 s does not end the attempt); unverified on hardware with this app.
  */
 data class ConnectOpts(
+    /**
+     * Android: an attempt that times out stays pending with the Bluetooth stack, so the stack reconnects while
+     * the CPU sleeps and the next [GattLink.connect] adopts it (decision D26). BlueZ has no equivalent.
+     */
     val autoConnect: Boolean = true,
     val attempts: Int = DEFAULT_CONNECT_ATTEMPTS,
     val retryDelay: Duration = DEFAULT_CONNECT_RETRY_DELAY,

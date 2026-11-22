@@ -15,10 +15,50 @@ internal class V1Config(
     val g2: V1Display? = null,
     val weather: V1Weather = V1Weather(),
     val news: NewsConfig = NewsConfig(),
-    val stocks: StocksConfig = StocksConfig(),
+    val stocks: V1Stocks = V1Stocks(),
     val calendar: CalendarConfig = CalendarConfig(),
     val dashboard: V1Dashboard = V1Dashboard(),
     val notifications: V1Notifications = V1Notifications(),
+    val llm: V1Endpoint = V1Endpoint(),
+    val stt: V1Endpoint = V1Endpoint(),
+    val translate: V1Endpoint = V1Endpoint(),
+    val lapin: V1Lapin = V1Lapin(),
+    @SerialName("even_ai") val evenAi: V1EvenAi = V1EvenAi(),
+)
+
+/** v1 `EndpointCfg`. Empty defaults (v1's were localhost and its own model names): only what the file sets is imported. */
+@Serializable
+internal class V1Endpoint(
+    @SerialName("base_url") val baseUrl: String = "",
+    @SerialName("api_key") val apiKey: String = "",
+    val model: String = "",
+)
+
+@Serializable
+internal class V1Lapin(
+    val url: String = "",
+    val name: String = "Even G2",
+    @SerialName("play_replies") val playReplies: Boolean = false,
+    val tools: Boolean = true,
+    @SerialName("identity_file") val identityFile: String = "",
+)
+
+/** `local` is v1's name for the pipeline backend. */
+@Serializable
+internal class V1EvenAi(
+    val backend: String = "local",
+    @SerialName("lapin_fallback") val lapinFallback: String = "local",
+    @SerialName("save_history") val saveHistory: Boolean = true,
+)
+
+/** v1 `StocksCfg`: its provider defaulted to `yahoo`. */
+@Serializable
+internal class V1Stocks(
+    val symbols: List<String> = emptyList(),
+    val provider: String = "yahoo",
+    @SerialName("custom_url") val customUrl: String = "",
+    @SerialName("custom_price_path") val customPricePath: String = "price",
+    @SerialName("custom_change_path") val customChangePath: String = "change_percent",
 )
 
 @Serializable

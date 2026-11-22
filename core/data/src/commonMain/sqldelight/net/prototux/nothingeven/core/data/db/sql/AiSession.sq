@@ -1,0 +1,34 @@
+-- One Even AI conversation: a "topic" on the glasses' history pages (2.4.1 EvenAIHistoryTopic).
+CREATE TABLE ai_session (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    -- pipeline | lapin | offline (config even_ai.backend)
+    backend TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    started_at_ms INTEGER NOT NULL,
+    ended_at_ms INTEGER
+);
+
+insert:
+INSERT INTO ai_session(backend, title, started_at_ms) VALUES (?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+finish:
+UPDATE ai_session SET ended_at_ms = :endedAtMs WHERE id = :id;
+
+setTitle:
+UPDATE ai_session SET title = :title WHERE id = :id;
+
+-- Sessions with their turn count and last activity, newest first, older than :beforeId.
+summariesBefore:
+SELECT s.id, s.backend, s.title, s.started_at_ms, s.ended_at_ms,
+       COUNT(t.id) AS turns, COALESCE(MAX(t.created_at_ms), s.started_at_ms) AS last_at_ms
+FROM ai_session s LEFT JOIN ai_turn t ON t.session_id = s.id
+WHERE s.id < :beforeId
+GROUP BY s.id
+ORDER BY s.id DESC
+LIMIT :limit;
+
+delete:
+DELETE FROM ai_session WHERE id = ?;

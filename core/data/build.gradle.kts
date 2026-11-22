@@ -1,6 +1,7 @@
 plugins {
     id("ne.kmp")
     id("ne.serialization")
+    id("ne.sqldelight")
 }
 
 // File-backed stores use java.nio.file, compiled into both the JVM and the Android target from one
@@ -14,9 +15,24 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             implementation(libs.ktoml.core)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.sqldelight.coroutines)
         }
-        jvmMain { kotlin.srcDir(jvmAndroidSources) }
-        androidMain { kotlin.srcDir(jvmAndroidSources) }
+        jvmMain {
+            kotlin.srcDir(jvmAndroidSources)
+            dependencies { implementation(libs.sqldelight.sqlite) }
+        }
+        androidMain {
+            kotlin.srcDir(jvmAndroidSources)
+            dependencies { implementation(libs.sqldelight.android) }
+        }
         commonTest.dependencies { implementation(libs.kotlinx.coroutines.test) }
+    }
+}
+
+sqldelight {
+    databases {
+        create("NeDatabase") {
+            packageName.set("net.prototux.nothingeven.core.data.db")
+        }
     }
 }

@@ -45,6 +45,12 @@ interface GattLink {
 
     suspend fun write(ch: CharId, data: ByteArray, mode: WriteMode): WriteStatus
 
+    /**
+     * Reads [ch] once (the R1's Battery and Device Information, `RING.md`), queued with the other GATT
+     * operations of this link. The default is for links without reads (test fakes); every radio adapter has one.
+     */
+    suspend fun read(ch: CharId): ReadResult = ReadResult.Failed(WriteStatus.Failed(null, "this link has no GATT reads"))
+
     /** Returns the MTU in effect after the request; a failed request returns the unchanged (often 23) MTU. */
     suspend fun requestMtu(mtu: Int): Int
 
@@ -54,3 +60,6 @@ interface GattLink {
     /** Releases the connection; [connect] may be called again afterwards. */
     suspend fun disconnect()
 }
+
+/** The value of [ch], or null when it cannot be read (the adapter logs why). */
+suspend fun GattLink.readOrNull(ch: CharId): ByteArray? = (read(ch) as? ReadResult.Value)?.bytes

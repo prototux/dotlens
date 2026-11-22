@@ -13,9 +13,9 @@ import net.prototux.nothingeven.core.device.PairingStore
 import net.prototux.nothingeven.core.link.BdAddr
 
 /**
- * An evenapp v1 `config.toml`, translated: [config] holds the sections P2 uses (display, weather, news,
- * stocks, calendar, dashboard, notifications), [secrets] the keys v1 kept in plain text, [lenses] and
- * [ring] the v1 addresses. [notes] says what was moved or left behind.
+ * An evenapp v1 `config.toml`, translated: [config] holds the sections this app uses (display, weather, news,
+ * stocks, calendar, dashboard, notifications, llm, stt, translate, lapin, even_ai), [secrets] the keys v1 kept
+ * in plain text, [lenses] and [ring] the v1 addresses. [notes] says what was moved or left behind.
  */
 data class V1Import(
     val config: AppConfig,
@@ -33,12 +33,18 @@ data class V1Import(
     val problems: List<String> get() = config.problems()
 
     /**
-     * Saves the imported sections (keeping the current `[even_cloud]` and `[network]`, which v1 did not
-     * have), then the secrets, then the pairing when v1 had both lens addresses. Secrets and pairing are
-     * written only once the config is saved.
+     * Saves the imported sections (keeping the current sections v1 did not have or that are not imported),
+     * then the secrets, then the pairing when v1 had both lens addresses. Secrets and pairing are written
+     * only once the config is saved.
      */
     suspend fun applyTo(configs: ConfigStore, secretStore: SecretStore, pairings: PairingStore, now: Instant): ConfigUpdate {
-        val result = configs.update { current -> config.copy(evenCloud = current.evenCloud, network = current.network) }
+        val result = configs.update { current ->
+            config.copy(
+                ui = current.ui, features = current.features, input = current.input, tts = current.tts,
+                search = current.search, navigation = current.navigation, evenCloud = current.evenCloud,
+                network = current.network,
+            )
+        }
         if (result !is ConfigUpdate.Saved) return result
         secrets.forEach { (key, value) -> secretStore.put(key, value) }
         if (lenses.size == Lens.entries.size) pairings.save(Pairing(GlassesModel.G2, lenses, ring, now))
@@ -47,7 +53,10 @@ data class V1Import(
 
     companion object {
         private val toml = Toml(inputConfig = TomlInputConfig(ignoreUnknownNames = true))
-        private val IMPORTED = setOf("glasses", "ring", "display", "g2", "weather", "news", "stocks", "calendar", "dashboard", "notifications")
+        private val IMPORTED = setOf(
+            "glasses", "ring", "display", "g2", "weather", "news", "stocks", "calendar", "dashboard", "notifications",
+            "llm", "stt", "translate", "lapin", "even_ai",
+        )
         private val TABLE_HEADER = Regex("""^\s*\[\s*([A-Za-z0-9_-]+)\s*[\].]""")
 
         fun parse(text: String): Parse {
@@ -60,10 +69,18 @@ data class V1Import(
                 .filter { it !in IMPORTED }.distinct().toList()
             if (skipped.isNotEmpty()) notes += "not imported (later phases): ${skipped.joinToString { "[$it]" }}"
             val secrets = buildMap {
-                if (v1.weather.apiKey.isNotEmpty()) {
-                    put(SecretKeys.WEATHER_API_KEY, v1.weather.apiKey)
-                    notes += "weather.api_key moved to the secret store"
+                fun secret(key: String, value: String) {
+                    if (value.isEmpty()) return
+                    put(key, value)
+                    notes += "$key moved to the secret store"
                 }
+                secret(SecretKeys.WEATHER_API_KEY, v1.weather.apiKey)
+                secret(SecretKeys.LLM_API_KEY, v1.llm.apiKey)
+                secret(SecretKeys.STT_API_KEY, v1.stt.apiKey)
+                secret(SecretKeys.TRANSLATE_API_KEY, v1.translate.apiKey)
+            }
+            if (v1.lapin.url.isNotEmpty()) {
+                notes += "lapin: the device identity (${v1.lapin.identityFile.ifEmpty { "lapin.json" }}) is not imported; the app registers again"
             }
             val lenses = buildMap {
                 address(v1.glasses.leftAddress, "glasses.left_address", notes)?.let { put(Lens.Left, it) }
@@ -93,9 +110,12 @@ private fun V1Config.toAppConfig(): AppConfig {
             hudDepth = d.hudDepth.unlessUnset(),
             applyOnConnect = d.applyOnConnect,
         ),
-        weather = with(weather) { WeatherConfig(baseUrl, city, lat, lon, units, lang) },
+        // v1 knew only OpenWeatherMap; its default URL becomes "the provider's own server".
+        weather = with(weather) {
+            WeatherConfig(baseUrl.takeUnless { it == V1_WEATHER_URL }.orEmpty(), city, lat, lon, units, lang, provider = "openweathermap")
+        },
         news = news,
-        stocks = stocks,
+        stocks = with(stocks) { StocksConfig(symbols, provider, customUrl, customPricePath, customChangePath) },
         calendar = calendar,
         dashboard = with(dashboard) {
             DashboardConfig(refreshS.roundToInt(), calendarRefreshS.roundToInt(), clock24h, celsius, nativeWidgets, clearOnConnect)
@@ -107,8 +127,25 @@ private fun V1Config.toAppConfig(): AppConfig {
             doNotDisturb = n.doNotDisturb ?: n.dnd ?: false,
             allowedApps = n.apps.mapNotNull { it.firstOrNull()?.takeIf(String::isNotBlank) },
             linuxDbus = n.linuxDbus,
+            appNames = n.apps.filter { it.size >= 2 && it[0].isNotBlank() }.map { (id, name) -> "$id=$name" },
+        ),
+        llm = llm.toEndpoint(),
+        stt = stt.toEndpoint(),
+        translate = translate.toEndpoint(),
+        lapin = with(lapin) { LapinConfig(url, name, playReplies, tools) },
+        evenAi = EvenAiConfig(
+            backend = evenAi.backend.fromV1Backend(),
+            lapinFallback = if (evenAi.lapinFallback == "fail") "fail" else "pipeline",
+            saveHistory = evenAi.saveHistory,
         ),
     )
 }
+
+private fun V1Endpoint.toEndpoint() = EndpointConfig(baseUrl, model)
+
+/** Unknown names are kept so validation reports them instead of silently changing the backend. */
+private fun String.fromV1Backend(): String = if (this == "local") "pipeline" else this
+
+private const val V1_WEATHER_URL = "https://api.openweathermap.org/data/2.5"
 
 private fun Int.unlessUnset(): Int? = takeIf { it >= 0 }

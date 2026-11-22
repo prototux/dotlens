@@ -88,6 +88,14 @@ class V1ImportTest {
         [firmware]
         api_base = "https://api2.evenreal.co"
         token = "even-token"
+
+        [even_ai]
+        backend = "lapin"
+        lapin_fallback = "local"
+
+        [lapin]
+        url = "ws://assistant.local:8765/v1/device"
+        owner = "jo"
     """.trimIndent()
 
     private fun parsed(text: String = v1): V1Import = assertIs<V1Import.Parse.Ok>(V1Import.parse(text)).imported
@@ -96,7 +104,7 @@ class V1ImportTest {
     fun importedSectionsKeepTheirValues() {
         val c = parsed().config
         assertEquals(DisplayConfig(brightness = 55, headUp = true, hudHeight = 4), c.display)
-        assertEquals(WeatherConfig(city = "Lyon", lat = 45.76, lang = "fr"), c.weather)
+        assertEquals(WeatherConfig(city = "Lyon", lat = 45.76, lang = "fr", provider = "openweathermap"), c.weather)
         assertEquals(NewsConfig(listOf("https://feeds.bbci.co.uk/news/world/rss.xml", "https://news.example.org/rss"), 8), c.news)
         assertEquals(StocksConfig(symbols = listOf("AAPL"), provider = "stooq"), c.stocks)
         assertEquals(CalendarConfig(listOf("https://cloud.example.org/cal.ics"), 3, true), c.calendar)
@@ -105,22 +113,30 @@ class V1ImportTest {
             c.dashboard,
         )
         assertEquals(
-            NotificationsConfig(enabled = true, displaySeconds = 7, doNotDisturb = true, allowedApps = listOf("org.signal", "com.example.mail")),
+            NotificationsConfig(
+                enabled = true, displaySeconds = 7, doNotDisturb = true, allowedApps = listOf("org.signal", "com.example.mail"),
+                appNames = listOf("org.signal=Signal", "com.example.mail=Mail"),
+            ),
             c.notifications,
         )
         assertEquals(EvenCloudConfig(), c.evenCloud)
+        assertEquals(EndpointConfig("http://localhost:8000/v1", ""), c.llm)
+        assertEquals(EndpointConfig(), c.stt, "a section v1's file does not have stays empty")
+        assertEquals(LapinConfig(url = "ws://assistant.local:8765/v1/device"), c.lapin)
+        assertEquals(EvenAiConfig(backend = "lapin", lapinFallback = "pipeline"), c.evenAi)
         assertEquals(emptyList(), c.problems())
     }
 
     @Test
     fun secretsLeaveTheConfigAndAddressesBecomeAPairing() {
         val i = parsed()
-        assertEquals(mapOf(SecretKeys.WEATHER_API_KEY to "owm-secret"), i.secrets)
+        assertEquals(mapOf(SecretKeys.WEATHER_API_KEY to "owm-secret", SecretKeys.LLM_API_KEY to "sk-llm"), i.secrets)
         assertEquals(mapOf(Lens.Left to BdAddr.of("02:00:00:A1:FA:4C"), Lens.Right to BdAddr.of("02:00:00:A1:FA:4D")), i.lenses)
         assertNull(i.ring)
         assertTrue(i.notes.any { "ring.address" in it }, "${i.notes}")
-        assertTrue(i.notes.any { "[llm]" in it && "[navigation]" in it && "[firmware]" in it }, "${i.notes}")
-        assertTrue(i.notes.none { "[weather]" in it || "[display]" in it }, "${i.notes}")
+        assertTrue(i.notes.any { "[navigation]" in it && "[firmware]" in it }, "${i.notes}")
+        assertTrue(i.notes.none { "[weather]" in it || "[display]" in it || "[llm]" in it || "[lapin]" in it }, "${i.notes}")
+        assertTrue(i.notes.any { "lapin" in it && "identity" in it }, "${i.notes}")
     }
 
     @Test

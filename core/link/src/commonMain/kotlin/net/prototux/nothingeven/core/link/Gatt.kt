@@ -27,6 +27,17 @@ sealed interface WriteStatus {
     data class Failed(val code: Int?, val detail: String) : WriteStatus
 }
 
+/** Outcome of one ATT read; failures reuse [WriteStatus] (not connected, unknown characteristic, GATT error). */
+sealed interface ReadResult {
+    class Value(val bytes: ByteArray) : ReadResult {
+        override fun equals(other: Any?): Boolean = other is Value && other.bytes.contentEquals(bytes)
+        override fun hashCode(): Int = bytes.contentHashCode()
+        override fun toString(): String = "Value(${bytes.size} B)"
+    }
+
+    data class Failed(val status: WriteStatus) : ReadResult
+}
+
 /** Why a link dropped. [code] is the HCI/GATT reason when the platform reports one. */
 data class DisconnectReason(val code: Int?, val byLocal: Boolean, val detail: String = "")
 

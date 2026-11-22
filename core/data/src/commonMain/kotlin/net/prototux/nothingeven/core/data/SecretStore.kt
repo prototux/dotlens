@@ -13,4 +13,15 @@ interface SecretStore {
 /** Keys of the secrets this app stores; named `section.key` after the config key they replace. */
 object SecretKeys {
     const val WEATHER_API_KEY = "weather.api_key"
+    const val LLM_API_KEY = "llm.api_key"
+    const val STT_API_KEY = "stt.api_key"
+    const val TTS_API_KEY = "tts.api_key"
+    const val TRANSLATE_API_KEY = "translate.api_key"
+    const val SEARCH_API_KEY = "search.api_key"
+
+    /** The lapin device identity token (decision D9; v1 kept it in `lapin.json`). */
+    const val LAPIN_TOKEN = "lapin.token"
+
+    /** The key of an OpenAI-compatible section's API key (`llm` -> `llm.api_key`). */
+    fun apiKey(section: String): String = "$section.api_key"
 }
