@@ -1,0 +1,37 @@
+package net.prototux.nothingeven.core.link
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * How an adapter connects. Defaults are g2cc fix 4 (autoConnect + 10 x 500 ms, so a body-block of up to
+ * ~5 s does not end the attempt); unverified on hardware with this app.
+ */
+data class ConnectOpts(
+    val autoConnect: Boolean = true,
+    val attempts: Int = DEFAULT_CONNECT_ATTEMPTS,
+    val retryDelay: Duration = DEFAULT_CONNECT_RETRY_DELAY,
+    /** Per attempt; v1 `GattDevice.connect` used 20 s. */
+    val attemptTimeout: Duration = 20.seconds,
+    /** Characteristics whose notifications (CCCD 0x0100) the adapter enables before returning. */
+    val notify: Set<CharId> = emptySet(),
+) {
+    init {
+        require(attempts >= 1) { "attempts must be >= 1, was $attempts" }
+    }
+
+    companion object {
+        const val DEFAULT_CONNECT_ATTEMPTS = 10
+        val DEFAULT_CONNECT_RETRY_DELAY = 500.milliseconds
+    }
+}
+
+sealed interface ConnectResult {
+    /** Services discovered and every [ConnectOpts.notify] characteristic subscribed. */
+    data class Connected(val mtu: Int) : ConnectResult
+    data class MissingCharacteristics(val missing: Set<CharId>) : ConnectResult
+    data class Failed(val attempts: Int, val code: Int?, val detail: String) : ConnectResult
+    /** Bluetooth off, no adapter, or permission denied. */
+    data class AdapterUnavailable(val detail: String) : ConnectResult
+}
