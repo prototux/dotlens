@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.FontFamily
 import net.prototux.nothingeven.ui.common.InfoRow
+import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
@@ -16,6 +17,13 @@ import net.prototux.nothingeven.ui.common.SupportingText
 fun ConsoleScreen(model: ConsoleModel) {
     val ui by model.state.collectAsState()
     ScreenColumn("Console") {
+        NoticeBar(ui.actions, model::dismissNotice)
+        if (ui.simulator) SimulatorCard(model)
+        SectionCard("Input (${ui.input.size})") {
+            SupportingText("What the glasses forward, as decoded. Shortcuts the glasses run themselves never show here.")
+            if (ui.input.isEmpty()) SupportingText("Nothing received yet.")
+            ui.input.forEach { Text("${it.at}  ${it.text}", style = mono()) }
+        }
         SectionCard("Links (${ui.mode.name})") {
             ui.links.forEach { (name, state) -> InfoRow(name, state?.name ?: "not running") }
         }
@@ -31,7 +39,7 @@ fun ConsoleScreen(model: ConsoleModel) {
             }
         }
         SectionCard("Log") {
-            TextButton(onClick = model::clear) { Text("Clear log, metrics and frames") }
+            TextButton(onClick = model::clear) { Text("Clear log, metrics, frames and input") }
             ui.log.forEach { Text("${it.at}  ${it.text}", style = mono()) }
         }
     }

@@ -6,6 +6,7 @@ import net.prototux.nothingeven.ui.dashboard.DashboardModel
 import net.prototux.nothingeven.ui.devices.DevicesModel
 import net.prototux.nothingeven.ui.glasses.GlassesSettingsModel
 import net.prototux.nothingeven.ui.graph.AppGraph
+import net.prototux.nothingeven.ui.health.HealthModel
 import net.prototux.nothingeven.ui.home.HomeModel
 import net.prototux.nothingeven.ui.notifications.NotificationsModel
 import net.prototux.nothingeven.ui.settings.SettingsModel
@@ -14,6 +15,7 @@ enum class Screen(val title: String) {
     Home("Home"),
     Devices("Devices"),
     Glasses("Glasses"),
+    Health("Health"),
     Dashboard("Dashboard"),
     Notifications("Notifications"),
     Settings("Settings"),
@@ -25,6 +27,7 @@ class ScreenModels(graph: AppGraph, scope: CoroutineScope) {
     val home = HomeModel(graph, scope)
     val devices = DevicesModel(graph, scope)
     val glasses = GlassesSettingsModel(graph, scope)
+    val health = HealthModel(graph, scope)
     val dashboard = DashboardModel(graph, scope)
     val notifications = NotificationsModel(graph, scope)
     val settings = SettingsModel(graph, scope)

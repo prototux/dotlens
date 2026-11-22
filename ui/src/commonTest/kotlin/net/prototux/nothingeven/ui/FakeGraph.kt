@@ -3,6 +3,7 @@ package net.prototux.nothingeven.ui
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
@@ -10,9 +11,13 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import net.prototux.nothingeven.core.device.Capabilities
+import net.prototux.nothingeven.core.device.ForwardedInput
+import net.prototux.nothingeven.core.device.GlassesEvent
 import net.prototux.nothingeven.core.device.GlassesModel
 import net.prototux.nothingeven.core.device.GlassesSettings
 import net.prototux.nothingeven.core.device.GlassesStatus
+import net.prototux.nothingeven.core.device.HealthRecord
+import net.prototux.nothingeven.core.device.InputSource
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.device.Pairing
@@ -24,12 +29,15 @@ import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.graph.BatterySample
 import net.prototux.nothingeven.ui.graph.DeviceBackend
 import net.prototux.nothingeven.ui.graph.Diagnostics
 import net.prototux.nothingeven.ui.graph.EndpointTester
+import net.prototux.nothingeven.ui.graph.HealthHistory
 import net.prototux.nothingeven.ui.graph.LogLine
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.SettingsStore
+import net.prototux.nothingeven.ui.graph.SimulatorControls
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.Endpoint
 import kotlin.time.Duration
@@ -53,6 +61,10 @@ class FakeDevices : DeviceBackend {
     override val capabilities = MutableStateFlow<Capabilities?>(null)
     override val ring = MutableStateFlow<RingStatus?>(null)
     override val glassesSettings = MutableStateFlow<GlassesSettings?>(null)
+    override val health = FakeHealth()
+
+    /** Buffered so a test can emit without a collector having to run first. */
+    override val events = MutableSharedFlow<GlassesEvent>(extraBufferCapacity = 64)
 
     var adverts: Flow<Advert> = emptyFlow()
     var result: PortResult = PortResult.Ok
@@ -84,6 +96,8 @@ class FakeDevices : DeviceBackend {
 
     override suspend fun forgetRing(): Outcome = Outcome.Ok().also { calls += "forgetRing" }
 
+    override suspend fun registerRing(): Outcome = Outcome.Ok().also { calls += "registerRing" }
+
     override suspend fun applySetting(change: SettingChange): PortResult = port("apply") { applied += change }
 
     override suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult = port("setAllowedApps") { allowLists += apps }
@@ -98,6 +112,24 @@ class FakeDevices : DeviceBackend {
         record()
         return result
     }
+}
+
+class FakeHealth : HealthHistory {
+    override val battery = MutableStateFlow<List<BatterySample>>(emptyList())
+    override val records = MutableStateFlow<List<HealthRecord>>(emptyList())
+}
+
+class FakeSimulator : SimulatorControls {
+    val calls = mutableListOf<String>()
+    var answer: Outcome = Outcome.Ok("Delivered")
+
+    override suspend fun input(event: ForwardedInput, source: InputSource?) = record("input $event $source")
+    override suspend fun setWorn(worn: Boolean) = record("worn $worn")
+    override suspend fun setGlassesBattery(level: Int) = record("glasses $level")
+    override suspend fun setRingBattery(level: Int) = record("ring $level")
+    override suspend fun wakeRing() = record("wake")
+
+    private fun record(call: String): Outcome = answer.also { calls += call }
 }
 
 class FakeSettings(initial: AppSettings = AppSettings()) : SettingsStore {
@@ -141,6 +173,7 @@ class FakeGraph : AppGraph {
     override val endpoints = FakeTester()
     override val diagnostics = FakeDiagnostics()
     override val installedApps = MutableStateFlow<List<NotificationApp>>(emptyList())
+    override var simulator: SimulatorControls? = null
 }
 
 /**

@@ -1,12 +1,13 @@
 package net.prototux.nothingeven.ui.devices
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,6 +28,7 @@ import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.theme.LocalThemeSpec
 
 @Composable
 fun DevicesScreen(model: DevicesModel) {
@@ -36,6 +38,7 @@ fun DevicesScreen(model: DevicesModel) {
         if (ui.modes.size > 1) BackendCard(ui, model)
         ui.backendError?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
         PairedCard(ui.pairing, ui.actions.running.isNotEmpty(), model)
+        RingCard(ui, model)
         ScanCard(ui.scan, model)
     }
 }
@@ -59,7 +62,7 @@ private fun modeLabel(mode: BackendMode) = when (mode) {
 
 @Composable
 private fun PairedCard(pairing: Pairing?, busy: Boolean, model: DevicesModel) {
-    SectionCard("Paired") {
+    SectionCard("Paired glasses") {
         val lenses = pairing?.lenses.orEmpty()
         if (lenses.isEmpty()) {
             SupportingText("No glasses paired.")
@@ -67,15 +70,35 @@ private fun PairedCard(pairing: Pairing?, busy: Boolean, model: DevicesModel) {
             Lens.entries.forEach { lens -> InfoRow("${lens.name} lens", lenses[lens]?.toString() ?: "missing") }
             TextButton(onClick = { model.forgetGlasses() }, enabled = !busy) { Text("Forget glasses") }
         }
-        HorizontalDivider()
-        val ring = pairing?.ring
+        SupportingText("Pairing is app-level: the addresses are remembered, no system Bluetooth bond is made.")
+    }
+}
+
+@Composable
+private fun RingCard(ui: DevicesUi, model: DevicesModel) {
+    SectionCard("R1 ring") {
+        val ring = ui.pairing?.ring
         if (ring == null) {
-            SupportingText("No ring paired.")
-        } else {
-            InfoRow("Ring", ring.toString())
+            SupportingText("No ring paired. Scan, then pick \"Use as ring\".")
+            return@SectionCard
+        }
+        val diagnosis = ui.ringDiagnosis
+        val color = when (diagnosis) {
+            RingDiagnosis.Connected -> LocalThemeSpec.current.tokens.success
+            RingDiagnosis.Failed, RingDiagnosis.HeldElsewhere -> MaterialTheme.colorScheme.error
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+        Text(diagnosis.summary, style = MaterialTheme.typography.titleMedium, color = color)
+        diagnosis.advice?.let { SupportingText(it) }
+        InfoRow("Address", ring.toString())
+        InfoRow("Link", ui.ring?.link?.name ?: "not running")
+        val busy = ui.actions.running.isNotEmpty()
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { model.startScan() }, enabled = !ui.scan.running) { Text("Check with a scan") }
+            OutlinedButton(onClick = { model.registerRing() }, enabled = !busy) { Text("Register with glasses") }
             TextButton(onClick = { model.forgetRing() }, enabled = !busy) { Text("Forget ring") }
         }
-        SupportingText("Pairing is app-level: the addresses are remembered, no system Bluetooth bond is made.")
+        SupportingText("The glasses take ring gestures only from a ring they were told about; registering tells them again.")
     }
 }
 

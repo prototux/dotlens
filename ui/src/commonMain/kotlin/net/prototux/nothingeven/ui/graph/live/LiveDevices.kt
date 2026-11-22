@@ -7,20 +7,26 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.updateAndGet
 import net.prototux.nothingeven.core.device.Capabilities
+import net.prototux.nothingeven.core.device.GlassesEvent
 import net.prototux.nothingeven.core.device.GlassesModel
 import net.prototux.nothingeven.core.device.GlassesNotification
 import net.prototux.nothingeven.core.device.GlassesSettings
@@ -37,8 +43,10 @@ import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.ScanFilter
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.graph.BatteryDevice
 import net.prototux.nothingeven.ui.graph.DeviceBackend
 import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.nothingeven.ui.graph.toOutcome
 import kotlin.time.Clock
 
 /**
@@ -49,6 +57,9 @@ import kotlin.time.Clock
  *
  * With [runSessions] the sessions run in [scope] (desktop). Without, the owner runs [session] itself
  * (Android: the foreground service, so the link has its wake lock and outlives the Activity).
+ *
+ * Battery levels and the ring's health records go to [health] for as long as this backend lives, across
+ * sessions.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveDevices(
@@ -59,6 +70,7 @@ class LiveDevices(
     private val log: (String) -> Unit,
     private val runSessions: Boolean = true,
     private val clock: Clock = Clock.System,
+    override val health: MemoryHealthHistory = MemoryHealthHistory(clock),
 ) : DeviceBackend {
 
     private val modeState = MutableStateFlow(initial)
@@ -90,9 +102,14 @@ class LiveDevices(
         session.flatMapLatest { it?.driver?.port(SettingsPort)?.settings ?: flowOf(null) }
             .stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** Stub: no RingDriver yet (P3), so a paired ring is shown with its link idle. */
+    /** A paired ring without a running ring driver (none in this build, or the backend is down) shows as idle. */
     override val ring: StateFlow<RingStatus?> =
-        pairing.map { p -> p?.ring?.let { RingStatus() } }.stateIn(scope, SharingStarted.Eagerly, null)
+        combine(pairing, session.flatMapLatest { it?.ring?.status ?: flowOf(null) }) { p, live ->
+            p?.ring?.let { live ?: RingStatus() }
+        }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    override val events: SharedFlow<GlassesEvent> =
+        session.flatMapLatest { it?.driver?.events ?: emptyFlow() }.shareIn(scope, SharingStarted.Eagerly)
 
     init {
         scope.launch {
@@ -107,6 +124,7 @@ class LiveDevices(
             }
             restart()
         }
+        recordHistory()
     }
 
     override fun scan(): Flow<Advert> = flow {
@@ -136,6 +154,13 @@ class LiveDevices(
     }
 
     override suspend fun forgetRing(): Outcome = editPairing { it.copy(ring = null) }
+
+    override suspend fun registerRing(): Outcome {
+        if (pairing.value?.ring == null) return Outcome.Failed("No ring paired")
+        val s = session.value ?: return Outcome.Failed("Glasses not connected")
+        val ring = s.ring ?: return Outcome.Unsupported("No ring driver in this build yet")
+        return ring.registerWith(s.driver).toOutcome()
+    }
 
     override suspend fun applySetting(change: SettingChange): PortResult =
         session.value?.driver?.port(SettingsPort)?.apply(change) ?: PortResult.NotConnected
@@ -172,6 +197,20 @@ class LiveDevices(
 
     /** Starts the current backend again after [stop] (resume after sleep). */
     suspend fun start(): Outcome = restart()
+
+    private fun recordHistory() {
+        scope.launch {
+            glasses.collect { g -> g.battery.forEach { (lens, level) -> health.recordBattery(lens.batteryDevice(), level) } }
+        }
+        scope.launch {
+            ring.map { it?.battery }.distinctUntilChanged().collect { level -> level?.let { health.recordBattery(BatteryDevice.Ring, it) } }
+        }
+        scope.launch {
+            session.flatMapLatest { it?.ring?.health ?: emptyFlow() }.collect { health.record(it) }
+        }
+    }
+
+    private fun Lens.batteryDevice() = if (this == Lens.Left) BatteryDevice.LeftLens else BatteryDevice.RightLens
 
     private fun backend(mode: BackendMode): Backend = backends.getValue(mode)
 

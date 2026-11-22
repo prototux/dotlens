@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import net.prototux.nothingeven.core.device.GlassesSettings
 import net.prototux.nothingeven.core.device.GlassesStatus
+import net.prototux.nothingeven.core.device.Hand
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.Pairing
 import net.prototux.nothingeven.core.device.RingStatus
@@ -21,7 +22,30 @@ import net.prototux.nothingeven.ui.graph.toOutcome
 
 data class LensUi(val lens: Lens, val link: LinkState?, val connection: Connection, val battery: Int?, val firmware: String?)
 
-data class RingUi(val connection: Connection, val battery: Int?, val firmware: String?, val charging: Boolean?)
+data class RingUi(
+    val connection: Connection,
+    val battery: Int?,
+    val firmware: String?,
+    val charging: Boolean?,
+    val wearing: Boolean? = null,
+    val hand: Hand? = null,
+)
+
+/** Whether the glasses are on the head, as one line for Home. */
+enum class Wear(val label: String) {
+    Worn("Worn"),
+    NotWorn("Not worn"),
+    Unknown("Wear not reported"),
+    ;
+
+    companion object {
+        fun of(wearing: Boolean?): Wear = when (wearing) {
+            true -> Worn
+            false -> NotWorn
+            null -> Unknown
+        }
+    }
+}
 
 data class HomeUi(
     val mode: BackendMode = BackendMode.Bluetooth,
@@ -35,8 +59,12 @@ data class HomeUi(
     /** Null when no ring is paired. */
     val ring: RingUi? = null,
     val silentMode: Boolean? = null,
+    /** As the glasses last reported it; with it off the firmware may not report wear at all (unverified). */
+    val wearDetection: Boolean? = null,
     val actions: ActionStatus = ActionStatus(),
 ) {
+    val wear: Wear get() = Wear.of(wearing)
+
     val connected: Boolean get() = glasses == Connection.Connected
 }
 
@@ -80,8 +108,9 @@ class HomeModel(private val graph: AppGraph, scope: CoroutineScope) {
             wearing = glasses.wearing,
             inCase = glasses.inCase,
             caseBattery = glasses.caseBattery,
-            ring = ring?.let { RingUi(LinkSummary.of(it.link), it.battery, it.firmware, it.charging) },
+            ring = ring?.let { RingUi(LinkSummary.of(it.link), it.battery, it.firmware, it.charging, it.wearing, it.hand) },
             silentMode = settings?.silentMode,
+            wearDetection = settings?.wearDetection,
             actions = a,
         )
     }

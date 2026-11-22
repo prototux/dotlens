@@ -10,6 +10,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,7 +36,7 @@ fun HomeScreen(model: HomeModel, onOpenDevices: () -> Unit) {
         if (ui.mode == BackendMode.Simulator) SupportingText("Simulator: no real glasses are used.")
         ui.backendError?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
         GlassesCard(ui, onOpenDevices)
-        RingCard(ui.ring)
+        RingCard(ui.ring, onOpenDevices)
         QuickActions(ui, model)
     }
 }
@@ -49,14 +50,21 @@ private fun GlassesCard(ui: HomeUi, onOpenDevices: () -> Unit) {
             Button(onClick = onOpenDevices) { Text("Open Devices") }
             return@SectionCard
         }
+        WearLine(ui)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             ui.lenses.forEach { LensColumn(it, Modifier.weight(1f)) }
         }
         InfoRow("Charging", ui.charging.yesNo())
-        InfoRow("Worn", ui.wearing.yesNo())
         InfoRow("In case", ui.inCase.yesNo())
         ui.caseBattery?.let { InfoRow("Case battery", it.percent()) }
     }
+}
+
+@Composable
+private fun WearLine(ui: HomeUi) {
+    val color = if (ui.wear == Wear.Worn) LocalThemeSpec.current.tokens.success else MaterialTheme.colorScheme.onSurfaceVariant
+    Text(ui.wear.label, style = MaterialTheme.typography.titleMedium, color = color)
+    if (ui.wearDetection == false) SupportingText("Wear detection is off in Glasses settings, so wear may not be reported.")
 }
 
 @Composable
@@ -71,15 +79,18 @@ private fun LensColumn(lens: LensUi, modifier: Modifier) {
 }
 
 @Composable
-private fun RingCard(ring: RingUi?) {
+private fun RingCard(ring: RingUi?, onOpenDevices: () -> Unit) {
     SectionCard("Ring") {
         if (ring == null) {
             SupportingText("No R1 ring paired.")
+            TextButton(onClick = onOpenDevices) { Text("Pair a ring in Devices") }
             return@SectionCard
         }
         Text(ring.connection.label, color = connectionColor(ring.connection), style = MaterialTheme.typography.titleMedium)
-        InfoRow("Battery", ring.battery.percent())
+        Text(ring.battery.percent(), style = figureStyle())
         InfoRow("Charging", ring.charging.yesNo())
+        InfoRow("Worn", ring.wearing.yesNo())
+        ring.hand?.let { InfoRow("Hand", it.name) }
         InfoRow("Firmware", ring.firmware ?: "Unknown")
     }
 }

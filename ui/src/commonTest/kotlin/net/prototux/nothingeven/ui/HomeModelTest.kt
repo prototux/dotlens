@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.device.GlassesSettings
 import net.prototux.nothingeven.core.device.GlassesStatus
+import net.prototux.nothingeven.core.device.Hand
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.RingStatus
@@ -14,6 +15,7 @@ import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.home.Connection
 import net.prototux.nothingeven.ui.home.HomeModel
 import net.prototux.nothingeven.ui.home.LinkSummary
+import net.prototux.nothingeven.ui.home.Wear
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -88,6 +90,28 @@ class HomeModelTest {
         model.sendTestNotification()
         runCurrent()
         assertEquals(Outcome.Failed("Glasses not connected"), model.state.value.actions.last?.outcome)
+    }
+
+    @Test
+    fun wearAndTheRingsDetails() = runTest {
+        val graph = FakeGraph()
+        graph.devices.pairing.value = pairing(ring = RING)
+        graph.devices.glasses.value = GlassesStatus(links = ready, wearing = true)
+        graph.devices.ring.value = RingStatus(link = LinkState.Ready, battery = 50, wearing = false, hand = Hand.Left)
+        graph.devices.glassesSettings.value = GlassesSettings(wearDetection = false)
+        val model = HomeModel(graph, backgroundScope)
+        runCurrent()
+
+        val ui = model.state.value
+        assertEquals(Wear.Worn, ui.wear)
+        assertEquals(false, ui.wearDetection)
+        assertEquals(false, ui.ring?.wearing)
+        assertEquals(Hand.Left, ui.ring?.hand)
+
+        graph.devices.glasses.value = GlassesStatus(links = ready, wearing = false)
+        runCurrent()
+        assertEquals(Wear.NotWorn, model.state.value.wear)
+        assertEquals(Wear.Unknown, Wear.of(null))
     }
 
     @Test

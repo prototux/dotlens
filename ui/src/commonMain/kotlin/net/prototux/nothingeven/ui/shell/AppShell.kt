@@ -25,6 +25,7 @@ import net.prototux.nothingeven.ui.console.ConsoleScreen
 import net.prototux.nothingeven.ui.dashboard.DashboardScreen
 import net.prototux.nothingeven.ui.devices.DevicesScreen
 import net.prototux.nothingeven.ui.glasses.GlassesSettingsScreen
+import net.prototux.nothingeven.ui.health.HealthScreen
 import net.prototux.nothingeven.ui.home.HomeScreen
 import net.prototux.nothingeven.ui.notifications.NotificationsScreen
 import net.prototux.nothingeven.ui.settings.SettingsScreen
@@ -73,6 +74,7 @@ private fun Content(screen: Screen, models: ScreenModels, navigate: (Screen) -> 
         Screen.Home -> HomeScreen(models.home) { navigate(Screen.Devices) }
         Screen.Devices -> DevicesScreen(models.devices)
         Screen.Glasses -> GlassesSettingsScreen(models.glasses)
+        Screen.Health -> HealthScreen(models.health)
         Screen.Dashboard -> DashboardScreen(models.dashboard)
         Screen.Notifications -> NotificationsScreen(models.notifications)
         Screen.Settings -> SettingsScreen(models.settings)

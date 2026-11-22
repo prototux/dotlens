@@ -3,6 +3,7 @@ package net.prototux.nothingeven.ui.graph
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import net.prototux.nothingeven.core.device.Capabilities
+import net.prototux.nothingeven.core.device.GlassesEvent
 import net.prototux.nothingeven.core.device.GlassesSettings
 import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.NotificationApp
@@ -29,6 +30,9 @@ interface AppGraph {
 
     /** Apps that can post notifications on this platform (Android: installed apps; desktop: none). */
     val installedApps: StateFlow<List<NotificationApp>>
+
+    /** The simulated wearer's hands, when this build has the simulator; acts only in [BackendMode.Simulator]. */
+    val simulator: SimulatorControls? get() = null
 }
 
 enum class BackendMode { Bluetooth, Simulator }
@@ -52,6 +56,15 @@ interface DeviceBackend {
     /** Null when no ring is paired. */
     val ring: StateFlow<RingStatus?>
 
+    /** Battery samples and ring health records collected while the app runs. */
+    val health: HealthHistory
+
+    /**
+     * Hot: what the current driver decodes (forwarded input, wear, assistant triggers, unknown frames), from
+     * the moment of collection; nothing is replayed.
+     */
+    val events: Flow<GlassesEvent>
+
     /** As last read from the glasses; null when not reported yet or the settings port is missing. */
     val glassesSettings: StateFlow<GlassesSettings?>
 
@@ -63,6 +76,9 @@ interface DeviceBackend {
     suspend fun forgetGlasses(): Outcome
     suspend fun pairRing(addr: BdAddr): Outcome
     suspend fun forgetRing(): Outcome
+
+    /** Tells the glasses again to accept the paired ring's input (G2: `RING_CONNECT_INFO`). */
+    suspend fun registerRing(): Outcome
 
     suspend fun applySetting(change: SettingChange): PortResult
     suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult

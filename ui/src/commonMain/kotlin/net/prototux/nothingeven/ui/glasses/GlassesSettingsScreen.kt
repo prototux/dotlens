@@ -43,7 +43,7 @@ fun GlassesSettingsScreen(model: GlassesSettingsModel) {
             }
         }
         SectionCard("Behaviour") {
-            SwitchRow("Wear detection", ui.wearDetection, model::setWearDetection, supporting = "Turn the display off when the glasses are taken off")
+            SwitchRow("Wear detection", ui.wearDetection, model::setWearDetection, supporting = "The glasses only display while worn; Home shows whether they are")
             SwitchRow("Silent mode", ui.silentMode, model::setSilentMode, supporting = "No notifications on the glasses")
         }
         ShortcutMatrixCard(ui, model)
