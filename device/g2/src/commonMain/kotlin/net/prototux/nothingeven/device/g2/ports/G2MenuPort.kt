@@ -7,9 +7,11 @@ import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.MenuPort
 import net.prototux.nothingeven.core.device.NativeApp
 import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
 import net.prototux.nothingeven.core.link.FramePurpose
 import net.prototux.nothingeven.device.g2.link.StepAction
 import net.prototux.nothingeven.device.g2.link.StepOutcome
+import net.prototux.nothingeven.device.g2.plugins.HubMenu
 import net.prototux.nothingeven.device.g2.protocol.G2MenuApp
 import net.prototux.nothingeven.device.g2.protocol.MenuMessages
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
@@ -26,14 +28,17 @@ class G2MenuPort(private val transport: G2Transport, private val timeout: Durati
     private val lock = Mutex()
 
     @kotlin.concurrent.Volatile
-    private var shown: List<G2MenuApp>? = null
+    private var shown: HubMenu.Layout? = null
 
-    /** The entries as last accepted by the glasses (after [MenuMessages.layout]); null before the first push. */
-    val menu: List<G2MenuApp>? get() = shown
+    /** The built-in entries as last accepted by the glasses (after [MenuMessages.layout]); null before the first push. */
+    val menu: List<G2MenuApp>? get() = shown?.builtIns
 
     /** Replaces the launcher with [apps], topped up to the firmware's 5-10 entries ([MenuMessages.layout]). */
-    override suspend fun setMenu(apps: List<NativeApp>): PortResult = lock.withLock {
-        val layout = MenuMessages.layout(apps.map(G2MenuApp::of))
+    override suspend fun setMenu(apps: List<NativeApp>): PortResult = setMenu(apps, emptyList())
+
+    /** [apps] then the phone-owned [hub] entries (plugins), within the firmware's 5-10 entries ([HubMenu.layout]). */
+    override suspend fun setMenu(apps: List<NativeApp>, hub: List<HubMenuEntry>): PortResult = lock.withLock {
+        val layout = HubMenu.layout(apps.map(G2MenuApp::of), hub)
         val result = transport.send(request(layout, FramePurpose.Content)).toPortResult()
         if (result == PortResult.Ok) shown = layout
         result
@@ -52,6 +57,6 @@ class G2MenuPort(private val transport: G2Transport, private val timeout: Durati
     }
 
     // OS_RESPONSE_MENU_INFO's respValue has unknown semantics (§3.4), so any matched reply counts as accepted.
-    private fun request(layout: List<G2MenuApp>, purpose: FramePurpose) =
-        G2Request(ServiceTable.MENU, timeout = timeout, purpose = purpose) { MenuMessages.menu(it, layout) }
+    private fun request(layout: HubMenu.Layout, purpose: FramePurpose) =
+        G2Request(ServiceTable.MENU, timeout = timeout, purpose = purpose) { HubMenu.menu(it, layout) }
 }

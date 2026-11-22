@@ -70,6 +70,8 @@ import net.prototux.nothingeven.device.g2.ports.G2NotificationPort
 import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
 import net.prototux.nothingeven.device.g2.ports.G2TextPort
 import net.prototux.nothingeven.device.g2.quicklist.G2QuickListPort
+import net.prototux.nothingeven.device.g2.surface.EvenHubPages
+import net.prototux.nothingeven.device.g2.surface.firstThatApplies
 import net.prototux.nothingeven.device.g2.ring.G2RingPort
 import net.prototux.nothingeven.device.g2.ring.RingRegistrationPort
 import net.prototux.nothingeven.device.g2.teleprompt.G2TeleprompterPort
@@ -108,8 +110,8 @@ class G2DriverConfig(
  * [GlassesDriver] for the Even G2: two lenses on one [LinkEngine], right lens primary. Ports so far: text
  * (one EvenHub page), notifications, dashboard, settings, the menu, ring registration, Even AI and the P5 native
  * apps (Navigate, Conversate, Terminal, QuickList, notes, Translate, Transcribe, Teleprompt) and the P7 OTA port
- * (sends only to the simulator, see `G2OtaPort`); the others return null
- * and [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
+ * (sends only to the simulator, see `G2OtaPort`); the others return null. [openSurface] draws EvenHub pages
+ * (`EvenHubSurface`, P8 plugins).
  */
 class G2Driver(
     private val central: BleCentral,
@@ -119,7 +121,9 @@ class G2Driver(
 ) : GlassesDriver {
     override val model: GlassesModel = GlassesModel.G2
 
-    private val capsState = MutableStateFlow(Capabilities(GlassesModel.G2, ports = if (config.lc3 != null) PORT_KEYS + MicPort else PORT_KEYS))
+    private val capsState = MutableStateFlow(
+        Capabilities(GlassesModel.G2, ports = if (config.lc3 != null) PORT_KEYS + MicPort else PORT_KEYS, surfaces = true),
+    )
     override val caps: StateFlow<Capabilities> = capsState.asStateFlow()
 
     private val statusState = MutableStateFlow(GlassesStatus())
@@ -146,6 +150,14 @@ class G2Driver(
     private val dashboardPort = G2DashboardPort(transport, config.wallClock, config.utcOffset, config.portTimeout, config.log)
     private val menuPort = G2MenuPort(transport, config.portTimeout)
     private val textPort = G2TextPort(transport, config.portTimeout) { mode -> host?.setMode(mode) }
+
+    /** Phone-drawn pages (plugins); one Hub page at a time, so opening one clears the text port's. */
+    private val pages = EvenHubPages(
+        transport, config.portTimeout, eventFlow,
+        onMode = { mode -> host?.setMode(mode) },
+        beforeOpen = { if (textPort.pageUp) textPort.clear() },
+        log = config.log,
+    )
     private val evenAiPort = G2EvenAiPort(transport, config.portTimeout, config.engineClock::now, config.sleep, config.log)
     private val translatePort = G2TranslatePort(transport, config.portTimeout, config.sleep, config.log)
     private val transcribePort = G2TranscribePort(transport, config.portTimeout, config.sleep, config.log)
@@ -187,7 +199,7 @@ class G2Driver(
             G2Steps.NOTIFICATION_WHITELIST to notificationPort.reviveWhitelist,
             G2Steps.DASHBOARD to dashboardPort.reviveDashboard,
             G2Steps.MENU to menuPort.reviveMenu,
-            G2Steps.HUB_RELAYOUT to textPort.reviveLayout,
+            G2Steps.HUB_RELAYOUT to firstThatApplies(pages.reviveLayout, textPort.reviveLayout),
             // Replaces the init sequence's ring step: a ring registered at run time is re-sent too.
             G2Steps.RING_REGISTER to ringPort.reviveRegistration,
             G2Steps.MIC to (mic?.reviveMic ?: NO_MIC),
@@ -216,6 +228,7 @@ class G2Driver(
         transcribe = transcribePort::onInbound,
         teleprompt = teleprompterPort::onInbound,
         binary = otaPort::onInbound,
+        surfacePage = pages,
     )
 
     /** Returns at once when no G2 is paired: pairing a freshly reset G2 is the onboarding flow's job (D12). */
@@ -229,7 +242,9 @@ class G2Driver(
         }
         ring = p.ring
         val engine = LinkEngine(G2LinkConfig.policy, G2LinkConfig.heartbeat, G2LinkConfig.probe)
-        val delegate = G2HostDelegate(statusState, router, steps, textPort, init::timeSyncProbe, config.log, config.metrics) { mic?.feed(it) }
+        val delegate = G2HostDelegate(
+            statusState, router, steps, textPort, init::timeSyncProbe, config.log, config.metrics, { mic?.feed(it) }, pages::probe,
+        )
         val h = G2Host(central, config.engineClock, engine, delegate, config.sleep)
         host = h
         try {
@@ -255,7 +270,7 @@ class G2Driver(
     @Suppress("UNCHECKED_CAST")
     override fun <P : Port> port(key: PortKey<P>): P? = ports[key] as P?
 
-    override suspend fun openSurface(spec: SurfaceSpec): OpenResult = OpenResult.Failed(PortResult.Unsupported)
+    override suspend fun openSurface(spec: SurfaceSpec): OpenResult = pages.open(spec)
 
     private companion object {
         val PORT_KEYS: Set<PortKey<*>> = setOf(

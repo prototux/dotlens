@@ -7,6 +7,9 @@ import net.prototux.nothingeven.core.providers.settings.SettingError
 sealed interface FeatureState {
     /** The glasses are not ready (connecting, recovering, reviving). */
     data object Waiting : FeatureState
+
+    /** Stopped while firmware is being written (D47); starts again after. */
+    data object Paused : FeatureState
     data object Disabled : FeatureState
     data class Unsupported(val missing: Set<PortKey<*>>) : FeatureState
     data class Misconfigured(val errors: List<SettingError>) : FeatureState

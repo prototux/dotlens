@@ -54,6 +54,12 @@ class FirmwareDeps(
  * [FirmwareState.RealFlashDisabled] in this version; the engines refuse as well, so nothing here can reach real
  * devices. Not a [net.prototux.nothingeven.core.features.Feature]: it runs on the user's request and must outlive
  * the link drop of the restart that ends an update. [run] serves the commands until cancelled.
+ *
+ * A ring update that stops after the ring restarted into its bootloader leaves the ring there (it does not run its
+ * firmware, so its driver cannot connect): the feature remembers it until a ring update finishes, reports it in
+ * [FirmwareState.Failed.ringInBootloader] / [FirmwareState.Aborted.ringInBootloader], and lets the next ring run
+ * start without the ring's link and battery (`SafetyChecks.ring` with `inBootloader`). Only this instance knows:
+ * after an app restart the ring simply reads as not connected.
  */
 class FirmwareFeature(private val deps: FirmwareDeps) {
     private val stateFlow = MutableStateFlow<FirmwareState>(FirmwareState.Idle)
@@ -84,6 +90,9 @@ class FirmwareFeature(private val deps: FirmwareDeps) {
     private val inspected = mutableMapOf<String, PackageInfo>()
     private var pending: Pending? = null
     private var job: Job? = null
+
+    /** A ring update stopped after the restart into the bootloader, and none has finished since. */
+    private var ringInBootloader = false
 
     fun importPackage(name: String, bytes: ByteArray) = send(Command.Import(name, bytes))
 
@@ -230,11 +239,18 @@ class FirmwareFeature(private val deps: FirmwareDeps) {
                     val dfu = deps.ringDfu() ?: return failed(plan, "ring updates are not available here", null)
                     // Nordic's library restarts the transfer itself; there is no offset to resume from.
                     resumeAt = null
-                    dfu.install(p.image, authorization).collect { stateFlow.value = ringState(plan, it) }
+                    dfu.install(p.image, authorization).collect { progress ->
+                        when (progress) {
+                            RingDfuProgress.EnablingBootloader -> ringInBootloader = true
+                            RingDfuProgress.Done -> ringInBootloader = false
+                            else -> Unit
+                        }
+                        stateFlow.value = ringState(plan, progress)
+                    }
                 }
             }
         } catch (e: CancellationException) {
-            stateFlow.value = FirmwareState.Aborted(plan, resumeAt)
+            stateFlow.value = FirmwareState.Aborted(plan, resumeAt, plan.device == FirmwareDevice.Ring && ringInBootloader)
             throw e
         } finally {
             flashingFlow.value = false
@@ -252,7 +268,10 @@ class FirmwareFeature(private val deps: FirmwareDeps) {
         }
         is OtaProgress.Transferring -> FirmwareState.Flashing(plan, FlashStage.Transferring, p.sent, p.total)
         is OtaProgress.Done -> FirmwareState.Done(plan)
-        is OtaProgress.Failed -> FirmwareState.Failed(plan, "${p.failure}: ${p.detail}", p.resumeAt)
+        is OtaProgress.Failed -> {
+            deps.log("firmware: glasses update failed: ${p.failure}: ${p.detail}")
+            FirmwareState.Failed(plan, FailureWords.glasses(p.failure, p.detail), p.resumeAt)
+        }
     }
 
     private fun ringState(plan: FlashPlan, p: RingDfuProgress): FirmwareState = when (p) {
@@ -262,7 +281,10 @@ class FirmwareFeature(private val deps: FirmwareDeps) {
             FirmwareState.Flashing(plan, FlashStage.Transferring, ((p.part - 1) * 100L + p.percent), p.parts * 100L)
         RingDfuProgress.Validating -> FirmwareState.Flashing(plan, FlashStage.Verifying)
         RingDfuProgress.Done -> FirmwareState.Done(plan)
-        is RingDfuProgress.Failed -> FirmwareState.Failed(plan, "${p.failure}${p.code?.let { " ($it)" }.orEmpty()}: ${p.detail}", null)
+        is RingDfuProgress.Failed -> {
+            deps.log("firmware: ring update failed: ${p.failure}${p.code?.let { " ($it)" }.orEmpty()}: ${p.detail}")
+            FirmwareState.Failed(plan, FailureWords.ring(p.failure, p.detail), null, ringInBootloader)
+        }
     }
 
     /** Null after setting [FirmwareState.Unavailable]. */
@@ -286,7 +308,7 @@ class FirmwareFeature(private val deps: FirmwareDeps) {
             FirmwareDevice.Glasses -> deps.glasses()?.let {
                 SafetyChecks.glasses(it.status.value, plan.info, plan.target, plan.force, deps.activeSessions(), deps.linkQuality())
             }
-            FirmwareDevice.Ring -> deps.ring()?.let { SafetyChecks.ring(it.status.value, plan.info, deps.activeSessions()) }
+            FirmwareDevice.Ring -> deps.ring()?.let { SafetyChecks.ring(it.status.value, plan.info, deps.activeSessions(), ringInBootloader) }
         }
         if (checks == null) unavailable(if (plan.device == FirmwareDevice.Glasses) "no glasses are connected" else "no ring is paired")
         return checks

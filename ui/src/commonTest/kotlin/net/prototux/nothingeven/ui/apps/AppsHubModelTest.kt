@@ -17,7 +17,8 @@ import kotlin.test.assertTrue
 class AppsHubModelTest {
     @Test
     fun everyAppsTabScreenHasATileAndEveryTileAScreen() {
-        val screens = Route.entries.filter { it.tab == Tab.Apps && !it.isRoot }
+        // Plugins is the one Apps screen without a feature switch: the hub links to it below the tiles.
+        val screens = Route.entries.filter { it.tab == Tab.Apps && !it.isRoot && it != Route.Plugins }
         assertEquals(screens.toSet(), AppsHubModel.ROUTES.toSet())
         assertEquals(AppsHubModel.ROUTES.size, AppsHubModel.ROUTES.toSet().size, "no app twice")
     }

@@ -59,6 +59,8 @@ object ReplyCheck {
             EvenHub_Cmd_List.OS_RESPONSE_TEXT_DATA_PACKET -> body.TextResCmd?.ResCmdMsg
             EvenHub_Cmd_List.OS_RESPONSE_REBUILD_PAGE_PACKET -> body.RebuildResCmd?.ResCmdMsg
             EvenHub_Cmd_List.OS_RESPONSE_SHUTDOWN_PAGE_PACKET -> body.ShutDownResCmd?.ResCmdMsg
+            // An omitted ErrorCode decodes as 0 (in HUB_OK); the official acks were not decoded further (§6.5).
+            EvenHub_Cmd_List.OS_RESPONSE_IMAGE_RAW_DATA_PACKET -> body.ImgResCmd?.ErrorCode
             else -> null
         } ?: return null
         return if (status in HUB_OK) null else Error(status.value, "evenhub: $status")

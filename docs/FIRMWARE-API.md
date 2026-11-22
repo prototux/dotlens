@@ -73,9 +73,10 @@ blutter output. The key value is deliberately not in this repository (integrator
 architect's decision, D16/D35).
 
 It is used as the **UTF-8 key bytes** of the HMAC (i.e. a 64-byte key, the ASCII of the hex, *not* the
-32 decoded bytes). `EvenSignature` loads it from the secret store (`SecretKeys.FIRMWARE_SIGN_KEY`). No screen
-writes it or the token yet (where the user enters them is pending the architect), so the firmware
-screen disables "Check Even servers" and says why.
+32 decoded bytes). The user pastes it, with the login token, into the "Even account (firmware)" provider
+(D46; secret store keys `providers.even_account.even.sign_key` and `.token`, write-only on the Providers
+screen). Until both are there, or while the key is not 64 lower-case hex characters, the firmware screen
+disables "Check Even servers" and says why.
 
 ### Signing inputs
 
@@ -83,13 +84,13 @@ screen disables "Check Even servers" and says why.
 |---|---|---|
 | HTTP method | the request | `"GET"` for the check |
 | path | `PreparedApiRequest.path` | the endpoint path |
-| token (`API-Auth`) | `ApiSessionSnapshot` | `SecretKeys.FIRMWARE_EVEN_TOKEN`, captured by the user (§6) |
+| token (`API-Auth`) | `ApiSessionSnapshot` | "Even account (firmware)" provider, `token` (pasted by the user) |
 | nonce | `_newNonce()` = 16 random bytes as 32 hex chars | `FirmwareRequestContext.nonce` |
 | request-id | `_newRequestId()` | `FirmwareRequestContext.requestId` |
 | `common` | `_buildCommon` / `_encodeCommonHeader` (§4) | `FirmwareRequestContext.commonHeader(state)` |
 | user-agent | `_currentAppUserAgent()` | `FirmwareRequestContext.userAgent` |
 | region | `_currentRegion()` | `FirmwareRequestContext.region` |
-| sign key | embedded `pp` string | `SecretKeys.FIRMWARE_SIGN_KEY` |
+| sign key | embedded `pp` string | "Even account (firmware)" provider, `sign_key` (from `extract_signing.sh`) |
 
 `ts` inside `common` is an ISO-8601 UTC timestamp (`DateTime.now().toUtc().toIso8601String()`), so
 the signature is time-bound; replay is bounded by `nonce` + `ts`.
@@ -193,9 +194,9 @@ file, the download is refused and nothing is stored.
 
 ## 7. Re-running the extraction
 
-`tools/re/extract_signing.sh <blutter-out-dir>` greps a blutter output for the signing and firmware
-functions and prints the key strings. The 2.4.1 `libapp.so` SHA-256 is pinned in `tools/re/VERSIONS`
-(`APP_2_4_1_LIBAPP_SHA256`); blutter SIGSEGVs after `even_connect`/`even` are disassembled, which is
+`tools/re/extract_signing.sh <blutter-out-dir> [libapp.so]` greps a blutter output for the signing and firmware
+functions and prints the key strings. It first checks the `libapp.so` blutter read against the hashes pinned in
+`tools/re/VERSIONS` (`APP_2_4_1_LIBAPP_SHA256` for 2.4.1) and refuses an unpinned one (docs/PROTO-SYNC.md); blutter SIGSEGVs after `even_connect`/`even` are disassembled, which is
 after these functions, so the output is complete. The large blutter output (~450 MB) is deleted after
 use (memory/disk rules).
 

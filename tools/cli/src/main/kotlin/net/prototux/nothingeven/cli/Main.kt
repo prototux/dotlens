@@ -1,10 +1,13 @@
 package net.prototux.nothingeven.cli
 
+import net.prototux.nothingeven.cli.hwcheck.hwcheck
+import net.prototux.nothingeven.cli.protosync.ProtoSyncArgs
+import net.prototux.nothingeven.cli.protosync.ProtoSyncCommand
 import kotlin.system.exitProcess
 
 private const val USAGE =
     "usage: ne <sim-demo [-v]|sim-features [-v]|sim-ring [-v]|sim-ai [-v]|sim-apps [-v]|sim-firmware [-v]|ask \"<question>\" [--config <file>] [-v]|" +
-        "conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]|capture|guide|hwcheck|replay|scrub|proto-sync> ..."
+        "conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]|hwcheck [--hold <min>] [--rescan] [--out <file>]|capture|guide|replay|scrub|proto-sync> ..."
 
 fun main(args: Array<String>) {
     val code = when (args.firstOrNull()) {
@@ -16,6 +19,9 @@ fun main(args: Array<String>) {
         "sim-firmware" -> SimFirmware(verbose = "-v" in args).run()
         "ask" -> ask(args.drop(1))
         "conversate-eval" -> conversateEval(args.drop(1))
+        "proto-sync" -> ProtoSyncArgs.parse(args.drop(1))?.let { ProtoSyncCommand(it).run() }
+            ?: 2.also { System.err.println(ProtoSyncArgs.USAGE) }
+        "hwcheck" -> hwcheck(args.drop(1))
         else -> {
             System.err.println(USAGE)
             2

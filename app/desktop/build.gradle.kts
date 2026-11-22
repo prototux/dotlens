@@ -14,5 +14,14 @@ dependencies {
 }
 
 compose.desktop {
-    application { mainClass = "net.prototux.nothingeven.desktop.MainKt" }
+    application {
+        mainClass = "net.prototux.nothingeven.desktop.MainKt"
+        // The test kit's app image (scripts/build-test-kit.sh). All JDK modules, because the default jlink set
+        // lacks java.sql, which sqlite-jdbc needs, and a missing module only shows at run time.
+        nativeDistributions {
+            packageName = "nothingeven"
+            packageVersion = "0.1.0"
+            includeAllModules = true
+        }
+    }
 }

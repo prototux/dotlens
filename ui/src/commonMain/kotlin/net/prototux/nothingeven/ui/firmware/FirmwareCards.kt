@@ -116,6 +116,7 @@ private fun ChecksCard(t: TargetUi) {
 private fun RunCard(t: TargetUi, realEnabled: Boolean, model: FirmwareModel) {
     SectionCard("Update on the simulator") {
         SupportingText("Runs every step of the ${t.target.label.lowercase()} update against the simulator. No real device is touched.")
+        SupportingText(FirmwareText.PAUSES_OTHERS)
         t.run?.let { r ->
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (r.running) Progress(r.fraction)

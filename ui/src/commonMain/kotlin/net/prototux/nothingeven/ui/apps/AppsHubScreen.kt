@@ -22,9 +22,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.common.GlyphIcon
 import net.prototux.nothingeven.ui.common.ScreenColumn
+import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.shell.LocalDetailRoute
 import net.prototux.nothingeven.ui.shell.Route
+import net.prototux.nothingeven.ui.shell.RouteLink
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
 
 /** The Apps tab: every glasses app as a tile that opens its own screen. */
@@ -45,6 +47,8 @@ fun AppsHubScreen(model: AppsHubModel, onOpen: (Route) -> Unit) {
                 }
             }
         }
+        // Plugins have no feature switch of their own, so they are one link rather than tiles.
+        SectionCard { RouteLink(Route.Plugins, "Extra glasses apps in this version, started from here or the glasses menu", onOpen) }
     }
 }
 

@@ -213,7 +213,7 @@ class FirmwareModelTest {
     @Test
     fun withoutTheTokenAndKeyEvenIsNotOfferedAndTheWarningDoesNotOpen() = runTest {
         val graph = FakeGraph()
-        val why = "Not checked: this needs your Even login token, and this version has no place to add them yet. Nothing was sent to Even."
+        val why = "Not checked: add your Even login token under Even account (firmware) in Providers. Nothing was sent to Even."
         graph.firmware.evenBlocked = why
         val model = FirmwareModel(graph, backgroundScope)
         settle()
@@ -235,7 +235,28 @@ class FirmwareModelTest {
         settle()
         assertEquals("Importing a file is not available on this device yet", model.state.value.importUnavailable)
         assertEquals("No package yet. Check Even's servers.", FirmwareText.noPackage(canImport = false, canCheckEven = true))
-        assertEquals("No package yet, and this version has no way to get one here:", FirmwareText.noPackage(false, false))
+        val neither = FirmwareText.noPackage(false, false)
+        assertTrue("Even account (firmware)" in neither && "Providers" in neither, neither)
+        assertTrue("extract_signing.sh" in FirmwareText.EVEN_HOW_TO, "the help says how to get the key")
+    }
+
+    @Test
+    fun theEvenCheckIsOfferedOnceTheAccountIsAddedInProviders() = runTest {
+        val graph = FakeGraph()
+        graph.firmware.evenBlocked = "Not checked: add your Even login token under Even account (firmware) in Providers. Nothing was sent to Even."
+        val model = FirmwareModel(graph, backgroundScope)
+        settle()
+        assertNotNull(model.state.value.evenUnavailable)
+
+        // The user adds both on the Providers screen and comes back.
+        graph.firmware.evenBlocked = null
+        model.refreshEven()
+        settle()
+        assertNull(model.state.value.evenUnavailable)
+        model.askEven(glasses)
+        settle()
+        assertEquals(glasses, model.state.value.confirmEvenFor, "the D35 warning still comes first")
+        assertTrue(graph.firmware.evenChecks.isEmpty(), "nothing asked before the warning is accepted")
     }
 
     @Test

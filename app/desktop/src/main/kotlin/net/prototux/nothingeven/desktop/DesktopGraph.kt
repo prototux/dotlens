@@ -72,10 +72,14 @@ import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.SettingsProviders
 import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
+import net.prototux.nothingeven.ui.graph.live.livePlugins
+import net.prototux.nothingeven.ui.plugins.PluginsBackend
 import net.prototux.nothingeven.ui.graph.live.debugSecretValues
 import net.prototux.nothingeven.ui.graph.live.netSettings
 import net.prototux.nothingeven.ui.graph.live.FirmwareGraph
 import net.prototux.nothingeven.ui.graph.FirmwareBackend
+import net.prototux.nothingeven.core.features.firmware.FlashActivity
+import net.prototux.nothingeven.core.features.plugins.PluginRegistry
 import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
 import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
 import net.prototux.nothingeven.core.providers.firmware.JdkFirmwareHashes
@@ -104,6 +108,7 @@ internal class DesktopGraph private constructor(
     val parentWindow: ParentWindow,
     override val debugBundle: DebugBundle,
     override val firmware: FirmwareBackend,
+    override val plugins: PluginsBackend,
     private val closeables: List<AutoCloseable>,
 ) : AppGraph, AutoCloseable {
     /** The desktop has no app list to offer; apps are added by id on the Notifications screen. */
@@ -151,6 +156,10 @@ internal class DesktopGraph private constructor(
             val lc3 = Lc3Jni.decoders()
             if (lc3 == null) diagnostics.append("audio: no LC3 decoder in this build; the glasses' microphone is off")
             val linkQuality = LinkQualityMonitor()
+            // D47: the sessions' other features pause while a firmware update (or its simulator run) writes firmware.
+            val flashing = FlashActivity()
+            // P8: built once, so the glasses menu, the sessions and the Plugins screen share the same plugins.
+            val plugins = PluginRegistry.builtIn()
             val g2Metrics = metrics.sink("g2")
             val config = G2DriverConfig(
                 utcOffset = ::systemOffset,
@@ -193,7 +202,7 @@ internal class DesktopGraph private constructor(
                     val driver = G2Driver(b.central(), b.pairing, diagnostics, config)
                     featureSession(
                         driver, providers, featureConfig, log = diagnostics::append, ring = ringDriver(b, diagnostics::append), evenAi = ai.deps,
-                        apps = native,
+                        apps = native, paused = flashing.active, plugins = plugins, utcOffset = ::systemOffset,
                     )
                 },
                 log = diagnostics::append,
@@ -236,6 +245,7 @@ internal class DesktopGraph private constructor(
                 session = devices.session,
                 sessions = sessions,
                 linkQuality = linkQuality,
+                flashing = flashing,
                 pickAndStore = { picker.openFiles("Firmware package", FIRMWARE_FILES).firstOrNull()?.let { firmwareFiles.packages.addFile(it) } },
                 rig = { m -> SimFirmwareRig(scope, metrics = m, log = diagnostics::append).asRehearsal() },
                 ringUpdates = firmwareFiles.ringDfu != null,
@@ -260,7 +270,8 @@ internal class DesktopGraph private constructor(
             )
             return DesktopGraph(
                 scope, devices, diagnostics, settings, NetEndpointTester(http), controls, ai.assistant, ai.providerConfig, apps,
-                parentWindow, debugBundle, firmware.backend, backends + providerClients + ai + native + db + picker,
+                parentWindow, debugBundle, firmware.backend, livePlugins(plugins, devices.session, scope),
+                backends + providerClients + ai + native + db + picker,
             )
         }
 

@@ -33,12 +33,14 @@ import net.prototux.nothingeven.core.link.LinkMode
 import net.prototux.nothingeven.device.g2.input.AiTriggers
 import net.prototux.nothingeven.device.g2.input.ForwardedInputs
 import net.prototux.nothingeven.device.g2.input.WearEvents
+import net.prototux.nothingeven.device.g2.plugins.HubMenuEvents
 import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
 import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
 import net.prototux.nothingeven.device.g2.ports.G2TextPort
 import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
 import net.prototux.nothingeven.device.g2.protocol.Inbound
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+import net.prototux.nothingeven.device.g2.surface.HubPageState
 import net.prototux.nothingeven.device.g2.transport.G2Reply
 
 /**
@@ -74,8 +76,11 @@ class InboundRouter(
     private val teleprompt: (Lens, Boolean, TelepromptDataPackage) -> Unit = { _, _, _ -> },
     /** Every binary frame besides file-service acks (G2: the OTA service on SID 192), for the OTA port. */
     private val binary: (Lens, Inbound.Binary) -> Unit = { _, _ -> },
+    /** A surface page (plugins), told when the glasses end it like the text port's page. */
+    private val surfacePage: HubPageState = HubPageState.NONE,
 ) {
     private var lastInput: Pair<ForwardedInput, Instant>? = null
+    private val menuStarts = HubMenuEvents(DUPLICATE_WINDOW)
 
     suspend fun route(lens: Lens, inbound: Inbound) {
         when (inbound) {
@@ -104,9 +109,10 @@ class InboundRouter(
             }
             is sync_info_main_msg_ctx -> if (body.cmdList == Sync_Info_Cmd_list.OS_NOTIFY_SYNC_INFO) {
                 val foreground = body.dataMsg?.foregroundAppID ?: 0
-                if (foreground != ServiceTable.EVENHUB && text.pageUp) {
+                if (foreground != ServiceTable.EVENHUB && (text.pageUp || surfacePage.pageUp)) {
                     // A native app or the dashboard took the display from our page (v1 G2Session.onPacket).
                     text.pageClosed()
+                    surfacePage.pageClosed()
                     setMode(LinkMode.Native)
                 }
             }
@@ -142,10 +148,15 @@ class InboundRouter(
     }
 
     private suspend fun hub(body: evenhub_main_msg_ctx) {
+        if (HubMenuEvents.isMenuStart(body)) {
+            menuStarts.opened(body, monotonic.now())?.let { emit(it) }
+            return
+        }
         if (body.Cmd != EvenHub_Cmd_List.OS_NOITY_EVENT_TO_APP_PACKET) return
         val input = body.DevEvent?.let(ForwardedInputs::decode) ?: return
         if (input == ForwardedInput.SystemExit) {
             text.pageClosed()
+            surfacePage.pageClosed()
             setMode(LinkMode.Native)
         }
         // Both lenses can report one gesture; drop the copy (v1 G2Session.onPacket, 250 ms window).

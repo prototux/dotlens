@@ -43,10 +43,14 @@ sealed interface FirmwareState {
     /** [done] of [total] (bytes for the glasses, percent over all parts for the ring) when known. */
     data class Flashing(val plan: FlashPlan, val stage: FlashStage, val done: Long? = null, val total: Long? = null) : FirmwareState
 
-    /** [resumeAt] not null: a new run can continue there; null: start over. */
-    data class Failed(val plan: FlashPlan, val reason: String, val resumeAt: Long?) : FirmwareState
+    /**
+     * [reason] is plain words (the technical detail goes to the log). [resumeAt] not null: a new run can continue
+     * there; null: start over. [ringInBootloader]: the ring was left in its update mode and does not work until an
+     * update runs to the end (see [FirmwareFeature]).
+     */
+    data class Failed(val plan: FlashPlan, val reason: String, val resumeAt: Long?, val ringInBootloader: Boolean = false) : FirmwareState
 
-    data class Aborted(val plan: FlashPlan, val resumeAt: Long?) : FirmwareState
+    data class Aborted(val plan: FlashPlan, val resumeAt: Long?, val ringInBootloader: Boolean = false) : FirmwareState
 
     data class Done(val plan: FlashPlan) : FirmwareState
 }

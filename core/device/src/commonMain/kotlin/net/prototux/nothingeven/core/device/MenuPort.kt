@@ -1,5 +1,7 @@
 package net.prototux.nothingeven.core.device
 
+import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
+
 /** The firmware's built-in launcher entries (`PROTOCOL_NATIVE.md` §3.2), device-neutral. */
 enum class NativeApp {
     Dashboard, Notifications, Translate, Teleprompt, EvenAi, Navigate, Conversate, Terminal,
@@ -16,6 +18,13 @@ enum class NativeApp {
 interface MenuPort : Port {
     /** Replaces the whole menu, in order. The device tops up or cuts the list to its own size limits. */
     suspend fun setMenu(apps: List<NativeApp>): PortResult
+
+    /**
+     * Like [setMenu], plus phone-owned entries after the built-ins (our plugins). The device keeps its own size
+     * limits and cuts built-ins first, never [hub] entries, unless they alone exceed them.
+     */
+    suspend fun setMenu(apps: List<NativeApp>, hub: List<HubMenuEntry>): PortResult =
+        if (hub.isEmpty()) setMenu(apps) else PortResult.Unsupported
 
     companion object Key : PortKey<MenuPort>("menu")
 }

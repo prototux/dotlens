@@ -13,6 +13,7 @@ import net.prototux.nothingeven.ui.health.HealthModel
 import net.prototux.nothingeven.ui.home.HomeModel
 import net.prototux.nothingeven.ui.notifications.NotificationsModel
 import net.prototux.nothingeven.ui.onboarding.FirstRunModel
+import net.prototux.nothingeven.ui.plugins.PluginsModel
 import net.prototux.nothingeven.ui.providers.ProvidersModel
 import net.prototux.nothingeven.ui.settings.SettingsModel
 
@@ -28,6 +29,7 @@ class ScreenModels(graph: AppGraph, scope: CoroutineScope) {
     val apps = AppsModels(graph, scope)
     val dashboard = DashboardModel(graph, scope)
     val notifications = NotificationsModel(graph, scope)
+    val plugins = PluginsModel(graph.plugins, scope)
     val providers = ProvidersModel(graph, scope)
     val settings = SettingsModel(graph, scope)
     val console = ConsoleModel(graph, scope)

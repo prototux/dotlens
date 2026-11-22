@@ -78,6 +78,11 @@ import net.prototux.nothingeven.ui.graph.live.LiveNotes
 import net.prototux.nothingeven.ui.graph.live.LiveSessions
 import net.prototux.nothingeven.ui.graph.DebugBundle
 import net.prototux.nothingeven.ui.graph.PermissionGate
+import net.prototux.nothingeven.ui.graph.QueuedPermissionGate
+import net.prototux.nothingeven.core.features.firmware.FlashActivity
+import net.prototux.nothingeven.core.features.plugins.PluginRegistry
+import net.prototux.nothingeven.ui.graph.live.livePlugins
+import net.prototux.nothingeven.ui.plugins.PluginsBackend
 import net.prototux.nothingeven.ui.model.NotesBackendId
 import net.prototux.nothingeven.ui.model.QuickListBackendId
 import net.prototux.nothingeven.ui.model.TaskProviderApp
@@ -137,6 +142,12 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     /** The firmware checks' view of the live link (P7). */
     private val linkQuality = LinkQualityMonitor()
+
+    /** D47: the sessions' other features pause while a firmware update (or its simulator run) writes firmware. */
+    private val flashing = FlashActivity()
+
+    /** P8: built once, so the glasses menu, the sessions and the Plugins screen share the same plugins. */
+    private val pluginRegistry = PluginRegistry.builtIn()
     private val g2Metrics = metrics.sink("g2")
     private val driverConfig = G2DriverConfig(
         utcOffset = ::systemOffset,
@@ -226,6 +237,9 @@ internal class AndroidGraph(context: Context) : AppGraph {
                 ring = newRing(b),
                 evenAi = ai.deps,
                 apps = native,
+                paused = flashing.active,
+                plugins = pluginRegistry,
+                utcOffset = ::systemOffset,
             )
         },
         log = diagnostics::append,
@@ -256,6 +270,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
         session = devices.session,
         sessions = appSessions,
         linkQuality = linkQuality,
+        flashing = flashing,
         pickAndStore = null,
         rig = { m -> SimFirmwareRig(scope, metrics = m, log = diagnostics::append).let { RehearsalRig(it.g2, it.r1, it.ringDfu, { it.connect() }, it::close) } },
         ringUpdates = true,
@@ -263,6 +278,8 @@ internal class AndroidGraph(context: Context) : AppGraph {
         log = diagnostics::append,
     )
     override val firmware: FirmwareBackend get() = firmwareGraph.backend
+
+    override val plugins: PluginsBackend = livePlugins(pluginRegistry, devices.session, scope)
 
     private val quickList = native.quickListScreen(QuickListBackendId.entries.toSet(), ::taskAppStatus, ::askTaskAccess)
 
@@ -290,15 +307,21 @@ internal class AndroidGraph(context: Context) : AppGraph {
     private suspend fun askTaskAccess(a: TaskProviderApp): Outcome {
         val missing = taskProviders.pick(a.config)?.missingPermissions ?: return Outcome.Failed("${a.label} is not installed")
         for (p in missing) {
-            val r = permissionGate.request(p)
+            val r = queuedPermissions.request(p)
             if (r !is Outcome.Ok) return r
         }
         return Outcome.Ok("${a.label} can be used")
     }
 
-    /** The first-run flow's permissions; MainActivity shows the prompts. */
+    /** The first-run flow's permissions; MainActivity shows the prompts (it drives this platform gate directly). */
     val permissionGate = AndroidPermissionGate(app)
-    override val permissions: PermissionGate get() = permissionGate
+
+    /**
+     * Every request goes through the queue: Android drops a second `requestPermissions` while one prompt is up, so
+     * two screens asking at once would otherwise lose one answer.
+     */
+    private val queuedPermissions = QueuedPermissionGate(permissionGate)
+    override val permissions: PermissionGate get() = queuedPermissions
 
     private val launcherApps = MutableStateFlow<List<NotificationApp>>(emptyList())
     override val installedApps: StateFlow<List<NotificationApp>> = launcherApps

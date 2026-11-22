@@ -25,6 +25,7 @@ import net.prototux.nothingeven.core.providers.ProviderResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -168,6 +169,59 @@ class EvenFirmwareClientTest {
         assertFalse(pkg.verified, "no hash was compared")
         assertEquals("Even gave no hash for the file", pkg.unverified)
         assertEquals(payload.toList(), store.read(pkg.stored.id)!!.bytes.toList())
+    }
+
+    /** CDN hosts that fail as [failures] says (an exception, or an HTTP status), the others serve [payload]. */
+    private inner class FlakyCdn(private val failures: Map<String, () -> Any>) : HttpFactory {
+        val requested = mutableListOf<String>()
+        override fun client(feature: FeatureId, configure: HttpClientConfig<*>.() -> Unit): HttpClient =
+            HttpClient(
+                MockEngine { req ->
+                    requested += req.url.host
+                    when (val f = failures[req.url.host]?.invoke()) {
+                        is Throwable -> throw f
+                        is HttpStatusCode -> respond("", f)
+                        else -> respond(ByteReadChannel(payload), HttpStatusCode.OK)
+                    }
+                },
+            ) { configure() }
+    }
+
+    @Test
+    fun theDownloadFallsBackToTheNextCdnHostWhenTheFirstCannotBeReached() = runTest {
+        val first = FirmwareHosts.CDN[0]
+        val second = FirmwareHosts.CDN[1]
+        val failures = listOf<() -> Any>(
+            { java.net.ConnectException("Connection refused") },
+            { java.net.UnknownHostException(first) },
+            { java.net.SocketTimeoutException("connect timed out") },
+            { NetBlockedException(first, FIRMWARE_FEATURE, Verdict.BlockedEvenCloud) },
+            { HttpStatusCode.ServiceUnavailable },
+        )
+        for (failure in failures) {
+            val http = FlakyCdn(mapOf(first to failure))
+            val dl = client(http).download(FirmwareDevice.Glasses, info, accept())
+            assertTrue(dl is ProviderResult.Ok, "${failure()}: $dl")
+            assertEquals(listOf(first, second), http.requested, "${failure()}")
+        }
+    }
+
+    @Test
+    fun whenNoCdnHostCanBeReachedTheLastReasonIsReported() = runTest {
+        val http = FlakyCdn(FirmwareHosts.CDN.associateWith { { java.net.UnknownHostException("dns") } })
+        val dl = client(http).download(FirmwareDevice.Glasses, info, accept())
+        val failed = assertIs<ProviderResult.Failed>(dl)
+        assertTrue(FirmwareHosts.CDN.last() in failed.error.message, failed.error.message)
+        assertEquals(FirmwareHosts.CDN, http.requested)
+        assertTrue(store.list().isEmpty())
+    }
+
+    @Test
+    fun aFileThatArrivesWrongIsNotFetchedAgainFromAnotherHost() = runTest {
+        val http = FlakyCdn(emptyMap())
+        val dl = client(http).download(FirmwareDevice.Glasses, info.copy(fileSign = "0".repeat(64)), accept())
+        assertTrue(dl is ProviderResult.Failed)
+        assertEquals(listOf(FirmwareHosts.CDN[0]), http.requested, "every host serves the same file")
     }
 
     @Test

@@ -7,7 +7,7 @@ import net.prototux.nothingeven.core.device.PortKey
 
 /**
  * Glasses firmware update over the device's own OTA service (G2: SIDs 192/193, `ota_transmit.proto`). Replaces
- * the unused P0 placeholder `FirmwarePort` for this purpose: it adds the target, the real-flash authorization,
+ * the P0 placeholder `FirmwarePort` (deleted by D48): it adds the target, the real-flash authorization,
  * resume and typed failures.
  */
 interface OtaPort : Port {

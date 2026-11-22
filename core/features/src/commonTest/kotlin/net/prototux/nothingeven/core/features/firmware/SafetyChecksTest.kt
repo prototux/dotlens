@@ -79,8 +79,15 @@ class SafetyChecksTest {
     fun realGlassesRefuseSimulatorImagesAndUndecodedHeaders() {
         assertEquals(Verdict.Fail, glasses(target = FlashTarget.Hardware).getValue(CheckId.Package).verdict)
         val even = simImage.copy(format = PackageFormat.G2Ota, headerDecoded = false)
-        assertTrue("C16" in glasses(info = even, target = FlashTarget.Hardware).getValue(CheckId.Package).detail)
-        assertEquals(Verdict.Pass, glasses(info = even).getValue(CheckId.Package).verdict, "the simulator judges the header itself")
+        val onGlasses = glasses(info = even, target = FlashTarget.Hardware).getValue(CheckId.Package)
+        assertEquals(Verdict.Fail, onGlasses.verdict)
+        assertTrue("Even's update files" in onGlasses.detail, onGlasses.detail)
+        val onSim = glasses(info = even).getValue(CheckId.Package)
+        assertEquals(Verdict.Pass, onSim.verdict, "the simulator judges the header itself")
+        assertTrue("refuse this one" in onSim.detail, onSim.detail)
+        assertTrue("sent to the simulator" in glasses().getValue(CheckId.Package).detail, "our own test image")
+        // Plain words only: no capture names, protocol codes or format jargon.
+        listOf(onGlasses, onSim).forEach { c -> listOf("C16", "header", "OTA", "_").forEach { assertFalse(it in c.detail, "$it in ${c.detail}") } }
         val ringZip = simImage.copy(format = PackageFormat.NordicDfuZip, device = FirmwareDevice.Ring)
         assertEquals(Verdict.Fail, glasses(info = ringZip).getValue(CheckId.Package).verdict)
     }
@@ -103,6 +110,19 @@ class SafetyChecksTest {
         val checks = SafetyChecks.ring(RingStatus(link = LinkState.Idle, battery = 20), simImage, listOf("conversate")).associateBy { it.id }
         assertEquals(setOf(CheckId.Connected, CheckId.Package, CheckId.Battery, CheckId.OtherFeatures), checks.values.filter { it.blocking }.map { it.id }.toSet())
         assertEquals(Verdict.NotReported, checks.getValue(CheckId.Version).verdict)
+    }
+
+    @Test
+    fun aRingLeftInItsUpdateModeCanBeUpdatedAgain() {
+        val zip = PackageInfo("r1.zip", "x", 0, 10, PackageFormat.NordicDfuZip, FirmwareDevice.Ring, version = "14", headerDecoded = true)
+        val away = RingStatus(link = LinkState.Connecting)
+        val normal = SafetyChecks.ring(away, zip, emptyList()).associateBy { it.id }
+        assertTrue(normal.getValue(CheckId.Connected).blocking)
+        assertTrue(normal.getValue(CheckId.Battery).blocking)
+        val again = SafetyChecks.ring(away, zip, emptyList(), inBootloader = true)
+        assertTrue(again.none { it.blocking }, "$again")
+        assertTrue("update mode" in again.single { it.id == CheckId.Connected }.detail)
+        assertTrue(SafetyChecks.ring(away, zip, listOf("conversate"), inBootloader = true).any { it.blocking }, "other apps still block")
     }
 
     @Test

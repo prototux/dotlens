@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.DfuEngine
 import net.prototux.nothingeven.core.device.ForwardedInput
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.GlassesEvent
@@ -80,7 +79,6 @@ class LiveDevicesRingTest {
         }
 
         override suspend fun registerWith(glasses: GlassesDriver): PortResult = PortResult.Ok.also { registeredWith += glasses }
-        override fun dfu(): DfuEngine? = null
     }
 
     private class FakeBackend : Backend {

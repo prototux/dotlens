@@ -14,6 +14,7 @@ import net.prototux.nothingeven.core.sim.RingSimConfig
 import net.prototux.nothingeven.core.sim.SimWorld
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -46,6 +47,38 @@ class RingDfuSimTest {
         assertEquals(RingSimConfig().firmware, ring.firmware)
         // The fault fires once: the next run goes through.
         assertIs<RingDfuProgress.Done>(dfu.install(zip, null).toList().last())
+    }
+
+    @Test
+    fun anInterruptedUpdateLeavesTheRingInItsBootloaderUntilARunFinishes() = runTest {
+        val ring = RingSim(SimWorld(backgroundScope, testScheduler.timeSource))
+        val dfu = RingDfuSim(ring)
+        dfu.failAt(60, RingDfuFailure.LinkLost)
+        assertIs<RingDfuProgress.Failed>(dfu.install(zip, null).toList().last())
+        assertTrue(dfu.inBootloader())
+        assertFalse(ring.env.locked { ring.connectable() }, "the app cannot connect to a ring in its bootloader")
+        assertEquals(RingSimConfig().firmware, ring.firmware)
+
+        val again = dfu.install(zip, null).toList()
+        assertFalse(RingDfuProgress.EnablingBootloader in again, "already in the bootloader: straight to the transfer")
+        assertEquals(RingDfuProgress.Done, again.last())
+        assertFalse(dfu.inBootloader())
+        assertTrue(ring.env.locked { ring.connectable() })
+        assertEquals("2.2.1.0001", ring.firmware)
+    }
+
+    @Test
+    fun cancellingDuringTheTransferAlsoLeavesTheBootloader() = runTest {
+        val ring = RingSim(SimWorld(backgroundScope, testScheduler.timeSource))
+        val dfu = RingDfuSim(ring)
+        val sending = CompletableDeferred<Unit>()
+        val run = launch { dfu.install(zip, null).collect { if (it is RingDfuProgress.Transferring) sending.complete(Unit) } }
+        sending.await()
+        run.cancel()
+        run.join()
+        assertTrue(dfu.inBootloader())
+        assertIs<RingDfuProgress.Done>(dfu.install(zip, null).toList().last())
+        assertFalse(dfu.inBootloader())
     }
 
     @Test

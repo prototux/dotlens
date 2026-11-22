@@ -16,6 +16,8 @@ import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.Endpoint
+import net.prototux.nothingeven.ui.plugins.NoPlugins
+import net.prototux.nothingeven.ui.plugins.PluginsBackend
 import kotlin.time.Instant
 
 /**
@@ -47,6 +49,9 @@ interface AppGraph {
 
     /** Firmware packages, Even's update check (D35) and the simulator rehearsal (P7). */
     val firmware: FirmwareBackend get() = Unwired.Firmware
+
+    /** The compile-time plugins (P8) and the running session's plugin host. */
+    val plugins: PluginsBackend get() = NoPlugins
 }
 
 enum class BackendMode { Bluetooth, Simulator }

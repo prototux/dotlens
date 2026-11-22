@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.GlassesNotification
@@ -17,8 +18,12 @@ import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
 import net.prototux.nothingeven.core.features.input.InputFeature
 import net.prototux.nothingeven.core.features.menu.MenuFeature
 import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
+import net.prototux.nothingeven.core.features.plugins.PluginHost
+import net.prototux.nothingeven.core.features.plugins.PluginRegistry
 import net.prototux.nothingeven.core.features.settings.SettingsFeature
 import net.prototux.nothingeven.core.providers.Providers
+import kotlin.time.Duration
+import kotlin.time.Instant
 
 /**
  * One driver on one backend, with the features that feed it and the paired ring's own link. [dashboard] is the
@@ -35,6 +40,8 @@ class GlassesSession(
     val evenAi: EvenAiFeature? = null,
     /** The P5 native apps on this driver; null when the graph built none. */
     val apps: NativeFeatures? = null,
+    /** The P8 plugins on this driver; null when the graph built none. */
+    val plugins: PluginHost? = null,
 ) {
     /**
      * Runs the driver, the features and the ring. The features stop when the driver returns (no glasses paired);
@@ -55,8 +62,10 @@ class GlassesSession(
     suspend fun runGlasses() {
         coroutineScope {
             val feeding = features?.let { host -> launch { host.run() } }
+            val plugging = plugins?.let { host -> launch { host.run() } }
             driver.run()
             feeding?.cancel()
+            plugging?.cancel()
         }
     }
 
@@ -75,7 +84,9 @@ class GlassesSession(
 /**
  * A session with the built-in features (settings, input, menu, notifications, dashboard, Even AI when [evenAi]
  * is given, the P5 native apps when [apps] is) feeding [driver], and [ring]. With both, Even AI's app tools act
- * on this session's QuickList, notes and Navigate.
+ * on this session's QuickList, notes and Navigate. While [paused] is true (a firmware update or its simulator run,
+ * `FirmwareGraph.flashing.active`, D47) the features stop and start again after. With [plugins] the glasses menu
+ * lists them and a [PluginHost] runs them, stopped too while [paused].
  */
 fun featureSession(
     driver: GlassesDriver,
@@ -86,15 +97,19 @@ fun featureSession(
     ring: RingDriver? = null,
     evenAi: EvenAiDeps? = null,
     apps: NativeAppsGraph? = null,
+    paused: Flow<Boolean> = flowOf(false),
+    plugins: PluginRegistry? = null,
+    utcOffset: (Instant) -> Duration = { Duration.ZERO },
 ): GlassesSession {
     val dashboard = DashboardFeature()
     val input = InputFeature()
     val native = apps?.features()
     val assistant = evenAi?.let { deps -> EvenAiFeature(native?.let { deps.withApps(it.evenAiApps()) } ?: deps) }
     val registry = FeatureRegistry(
-        listOfNotNull(SettingsFeature(), input, MenuFeature(), NotificationsFeature(), dashboard, assistant) + native?.all.orEmpty(),
+        listOfNotNull(SettingsFeature(), input, MenuFeature(plugins?.let { it::menuEntries } ?: { emptyList() }), NotificationsFeature(), dashboard, assistant) + native?.all.orEmpty(),
     )
     val all = apps?.let { CombinedProviders(providers, it.providers) } ?: providers
-    val host = FeatureHost(driver, registry, all, config, phoneNotifications, log = log)
-    return GlassesSession(driver, host, dashboard, ring, log, input, assistant, native)
+    val host = FeatureHost(driver, registry, all, config, phoneNotifications, log = log, paused = paused)
+    val pluginHost = plugins?.let { PluginHost(driver, it, all, utcOffset = utcOffset, log = log, paused = paused) }
+    return GlassesSession(driver, host, dashboard, ring, log, input, assistant, native, pluginHost)
 }

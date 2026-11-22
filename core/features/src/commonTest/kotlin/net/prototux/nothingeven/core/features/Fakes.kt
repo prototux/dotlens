@@ -133,12 +133,15 @@ class Harness(
     val config = FakeConfig()
     val notifications = MutableSharedFlow<GlassesNotification>(extraBufferCapacity = 64)
     val logs = mutableListOf<String>()
+
+    /** The host's pause (D47, a firmware update running). */
+    val paused = MutableStateFlow(false)
     val clock = object : Clock {
         override fun now(): Instant = T0 + scope.testScheduler.currentTime.milliseconds
     }
     val host = FeatureHost(
         driver, FeatureRegistry(features.toList()), providers, config, notifications, clock,
-        scope.testScheduler.timeSource, restartDelay = 30.seconds, log = { logs += it },
+        scope.testScheduler.timeSource, restartDelay = 30.seconds, log = { logs += it }, paused = paused,
     )
 
     fun start() {

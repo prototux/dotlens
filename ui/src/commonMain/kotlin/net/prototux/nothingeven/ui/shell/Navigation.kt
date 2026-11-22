@@ -37,6 +37,7 @@ enum class Route(val title: String, val tab: Tab, val glyph: Glyph, val isRoot: 
     Terminal("Terminal", Tab.Apps, Glyph.Terminal),
     Dashboard("Dashboard", Tab.Apps, Glyph.Dashboard),
     Notifications("Notifications", Tab.Apps, Glyph.Notifications),
+    Plugins("Plugins", Tab.Apps, Glyph.Apps),
 
     GlassesSettings("Display and gestures", Tab.Glasses, Glyph.Glasses),
     Health("Ring health", Tab.Glasses, Glyph.Health),

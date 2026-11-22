@@ -51,6 +51,7 @@ object EvenCloud {
         "evenhub.evenrealities.com",
         "pre-g2.evenreal.co",
         "support.evenrealities.com",
+        "test.evenhub.evenrealities.com",
         "www.evenrealities.com",
     ) + tailnetHosts
 

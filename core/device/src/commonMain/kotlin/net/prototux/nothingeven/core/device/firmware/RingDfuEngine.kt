@@ -5,8 +5,8 @@ import net.prototux.nothingeven.core.device.FirmwareImage
 
 /**
  * R1 ring firmware update: Nordic Secure DFU with the package zip (Android: Nordic's Android-DFU-Library; the sim:
- * `:core:sim` `RingDfuSim`). Desktop has none (D22). Supersedes the unused P0 placeholder `DfuEngine` for this
- * purpose: it adds the target and the real-flash authorization.
+ * `:core:sim` `RingDfuSim`). Desktop has none (D22). Supersedes the P0 placeholder `DfuEngine` (deleted by D48):
+ * it adds the target and the real-flash authorization.
  */
 interface RingDfuEngine {
     val target: FlashTarget

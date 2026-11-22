@@ -32,6 +32,8 @@ import net.prototux.nothingeven.ui.graph.Loaded
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.RealFlashConsent
 import net.prototux.nothingeven.ui.graph.SafetyCheck
+import net.prototux.nothingeven.ui.providers.ProviderKinds
+import net.prototux.nothingeven.ui.providers.ProvidersModel
 import kotlin.random.Random
 
 /**
@@ -42,9 +44,10 @@ import kotlin.random.Random
  * package without warnings (one Even gave no usable hash for), a finished simulator run of the same package, every
  * safety check passed, and the per-run phrase typed exactly. The backend refuses on its own while the flag is off.
  *
- * Even's check is offered only when the backend says it can run ([FirmwareBackend.evenUnavailable], read once at
- * start: no screen writes the token or signing key yet, so they cannot change while the screen is open). [code]
- * makes the phrase's number (a test passes a fixed one).
+ * Even's check is offered only when the backend says it can run ([FirmwareBackend.evenUnavailable]: the token and
+ * signing key of the "Even account (firmware)" provider, D46). It is read at start and again by [refreshEven] each
+ * time the screen is shown, since the user adds them on the Providers screen. [code] makes the phrase's number (a
+ * test passes a fixed one).
  */
 class FirmwareModel(
     graph: AppGraph,
@@ -52,6 +55,9 @@ class FirmwareModel(
     private val code: () -> String = { Random.nextInt(1000, 10000).toString() },
 ) {
     private val backend = graph.firmware
+
+    /** The "Even account (firmware)" provider the Even check signs with (D46), for the screen's provider card. */
+    val evenAccount = ProvidersModel(graph, scope, listOf(ProviderKinds.EVEN_ACCOUNT))
     private val actions = ActionTracker(scope)
     private val local = MutableStateFlow(FirmwareTarget.entries.associateWith { Local() })
     private val dialog = MutableStateFlow<FirmwareTarget?>(null)
@@ -102,6 +108,11 @@ class FirmwareModel(
     }.stateIn(scope, SharingStarted.Eagerly, FirmwareUi(realFlashEnabled = backend.realFlashEnabled, importUnavailable = backend.importUnavailable))
 
     init {
+        refreshEven()
+    }
+
+    /** Reads again whether Even's servers can be checked (the user may just have added the account in Providers). */
+    fun refreshEven() {
         scope.launch { evenBlocked.value = backend.evenUnavailable() }
     }
 
@@ -200,7 +211,7 @@ class FirmwareModel(
         if (actions.refused(REAL, realProblem(target, checkPhrase = true))) return
         val ui = now(target) ?: return
         val pkg = ui.selected ?: return
-        val consent = RealFlashConsent(pkg.id, ui.phrase.orEmpty())
+        val consent = RealFlashConsent(pkg.id, ui.phrase.orEmpty(), ui.typed)
         edit(target) { it.copy(phrase = null, typed = "") }
         startRun(target, pkg, onSimulator = false, backend.flash(pkg, consent))
     }

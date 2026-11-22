@@ -40,7 +40,7 @@ data class EvenSignatureInput(
  * The signature is `base64(HMAC_SHA256(key = utf8(signKey), message = utf8(canonical)))` and is sent as the
  * `sign` query parameter. [signKey] is the 64-character hex string embedded in the official app; it is a
  * fixed app secret, not derived from the user, so it must never be committed (decision D35): the caller
- * loads it from [net.prototux.nothingeven.core.data.SecretKeys.FIRMWARE_SIGN_KEY].
+ * loads it from the user's [EvenFirmwareAccount] provider (D46: pasted, kept in the secret store).
  */
 class EvenSignature(private val signKey: String, private val hmac: Hmac) {
     /** The `sign` value for [input]. */

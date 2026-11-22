@@ -1,14 +1,15 @@
 package net.prototux.nothingeven.core.sim
 
 import net.prototux.nothingeven.core.sim.audio.SimMic
+import net.prototux.nothingeven.core.sim.surface.HubImageAssembler
 
 /**
  * SID `0xE0`, the EvenHub page (`G2_BLE_PROTOCOL.md` §5-§7). Field numbers from `proto/g2/EvenHub.proto`
  * (`evenhub_main_msg_ctx` and the container messages), confirmed by the §5 catalogue.
  */
 internal class HubService(private val fw: G2Firmware) {
-    /** Image fragments seen per container: fragment index -> bytes, reset by a new session id (§6.5). */
-    private val fragments = mutableMapOf<Int, Pair<Int, MutableMap<Int, Int>>>()
+    /** Image chunks per container until the BMP is whole (§6.5). */
+    private val images = HubImageAssembler { fw.note(null, it) }
     private val timings get() = fw.timings
 
     fun handle(req: Request): List<Reply> {
@@ -42,7 +43,7 @@ internal class HubService(private val fw: G2Firmware) {
         val containers = containers(body)
         val token = if (newPage) body.int(5) ?: 0 else fw.view.value.hub?.appToken ?: 0
         val page = HubPage(token, containers.associateBy { it.id }, HubRules.check(containers, body.int(1)))
-        fragments.clear()
+        images.clear()
         fw.update { it.copy(hub = page) }
         return listOf(fw.ack(req, latency, req.command?.plus(1) ?: 1))
     }
@@ -88,12 +89,10 @@ internal class HubService(private val fw: G2Firmware) {
         if (old == null) {
             fw.note(req.peer, "image push for unknown container $id")
         } else {
-            val seen = fragments[id]?.takeIf { it.first == session }?.second
-                ?: mutableMapOf<Int, Int>().also { fragments[id] = session to it }
-            seen[u.int(6) ?: 0] = u.bytes(8)?.size ?: 0
-            replace(old.copy(received = seen.values.sum(), total = u.int(4) ?: 0))
+            replace(images.add(old, session, u.int(4) ?: 0, u.int(6) ?: 0, u.bytes(8) ?: ByteArray(0)))
         }
-        val echo = PbWriter().varint(1, id).varint(3, session)
+        // Inferred, unverified on hardware: a push for a container the page lacks is answered FAILED (5).
+        val echo = PbWriter().varint(1, id).varint(3, session).apply { if (old == null) varint(IMAGE_ERROR_FIELD, IMAGE_FAILED) }
         val ack = fw.ack(req, timings.imageAck, CMD_IMAGE + 1)
         return listOf(Reply(ack.service, ack.payload + PbWriter().msg(IMAGE_ACK_FIELD, echo).toByteArray(), ack.after))
     }
@@ -120,6 +119,8 @@ internal class HubService(private val fw: G2Firmware) {
         private const val LAUNCH_FIELD = 3
         private const val IMAGE_FIELD = 5
         private const val IMAGE_ACK_FIELD = 6
+        private const val IMAGE_ERROR_FIELD = 8
+        private const val IMAGE_FAILED = 5
         private const val REBUILD_FIELD = 7
         private const val TEXT_FIELD = 9
     }

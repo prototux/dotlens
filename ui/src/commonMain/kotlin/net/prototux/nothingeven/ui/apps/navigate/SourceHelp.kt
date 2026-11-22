@@ -10,7 +10,8 @@ import net.prototux.nothingeven.ui.model.NavSource
 internal object SourceHelp {
     fun steps(source: NavSource): List<String> = when (source) {
         NavSource.Own -> listOf(
-            "Set the place search (Nominatim) and router URLs below.",
+            // D44: the servers are providers; the "Your servers" card on this screen opens Providers.
+            "Set up the place search and the route planner in Providers (\"Set up in Providers\" under Your servers).",
             "Positions come from this phone's location (desktop: gpsd).",
         )
         NavSource.OsmAnd -> listOf(

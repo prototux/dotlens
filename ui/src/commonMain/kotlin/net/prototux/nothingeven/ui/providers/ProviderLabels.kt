@@ -26,6 +26,7 @@ internal object ProviderLabels {
         ProviderKinds.MAP_TILES to "Map tiles",
         ProviderKinds.TERMINAL to "Terminal server",
         ProviderKinds.CALDAV_ACCOUNT to "CalDAV account",
+        ProviderKinds.EVEN_ACCOUNT to "Even account (firmware)",
     )
 
     private val FACTORIES = mapOf(
@@ -49,6 +50,7 @@ internal object ProviderLabels {
         "even_terminal" to "even-terminal",
         "osrm" to "OSRM",
         "valhalla" to "Valhalla",
+        "even" to "Pasted token and key",
     )
 
     fun kind(name: String): String = KINDS[name] ?: readable(name)
@@ -64,6 +66,7 @@ internal object ProviderLabels {
         WidgetKind.entries.any { it.providerKindName == kind } -> Feature.Dashboard
         kind == "translate" -> Feature.Translate
         kind == ProviderKinds.TERMINAL -> Feature.Terminal
+        kind == ProviderKinds.EVEN_ACCOUNT -> Feature.Firmware
         kind in ProviderKinds.NAVIGATE -> Feature.Navigate
         kind == "decision" || kind == "diarisation" -> Feature.Conversate
         else -> Feature.EvenAi

@@ -3,10 +3,10 @@ package net.prototux.nothingeven.core.features.firmware
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -35,12 +35,14 @@ import net.prototux.nothingeven.core.device.firmware.PackageInfo
 import net.prototux.nothingeven.core.device.firmware.RealFlash
 import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
 import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
+import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
 import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
 import net.prototux.nothingeven.core.features.FakeDriver
 import net.prototux.nothingeven.core.features.T0
 import net.prototux.nothingeven.core.link.LinkState
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -94,15 +96,18 @@ class FirmwareFeatureTest {
         override val health = emptyFlow<net.prototux.nothingeven.core.device.HealthRecord>()
         override suspend fun run(): Unit = awaitCancellation()
         override suspend fun registerWith(glasses: GlassesDriver) = PortResult.Ok
-        override fun dfu() = null
     }
 
     private class FakeDfu : RingDfuEngine {
         override val target = FlashTarget.Simulator
         var installs = 0
+
+        /** What run [n] (from 1) reports. */
+        var script: (n: Int) -> List<RingDfuProgress> = { listOf(RingDfuProgress.Starting, RingDfuProgress.Transferring(1, 2, 50), RingDfuProgress.Done) }
+
         override fun install(image: FirmwareImage, authorization: RealFlashAuthorization?): Flow<RingDfuProgress> {
             installs++
-            return flowOf(RingDfuProgress.Starting, RingDfuProgress.Transferring(1, 2, 50), RingDfuProgress.Done)
+            return script(installs).asFlow()
         }
     }
 
@@ -112,7 +117,14 @@ class FirmwareFeatureTest {
         firmware = mapOf(Lens.Left to "2.2.2.202", Lens.Right to "2.2.2.208"),
     )
 
-    private class Rig(val feature: FirmwareFeature, val ota: FakeOta, val driver: FakeDriver, val packages: MemoryPackages, val inspector: NameInspector)
+    private class Rig(
+        val feature: FirmwareFeature,
+        val ota: FakeOta,
+        val driver: FakeDriver,
+        val packages: MemoryPackages,
+        val inspector: NameInspector,
+        val logs: List<String>,
+    )
 
     private fun TestScope.rig(
         target: FlashTarget = FlashTarget.Simulator,
@@ -125,6 +137,7 @@ class FirmwareFeatureTest {
         val driver = FakeDriver(mapOf(OtaPort to ota)).also { it.status.value = ready }
         val packages = MemoryPackages()
         val inspector = NameInspector()
+        val logs = mutableListOf<String>()
         val deps = FirmwareDeps(
             packages = packages,
             inspector = inspector,
@@ -134,10 +147,11 @@ class FirmwareFeatureTest {
             realFlashEnabled = { realFlash },
             activeSessions = active,
             linkQuality = { LinkQuality(Verdict.Pass, "fine") },
+            log = { logs += it },
         )
         val feature = FirmwareFeature(deps)
         backgroundScope.launch { feature.run() }
-        return Rig(feature, ota, driver, packages, inspector)
+        return Rig(feature, ota, driver, packages, inspector, logs)
     }
 
     private suspend fun TestScope.imported(r: Rig, name: String = "g2.bin", size: Int = 4096): String {
@@ -228,7 +242,8 @@ class FirmwareFeatureTest {
         runCurrent()
         val failed = assertIs<FirmwareState.Failed>(r.feature.state.value)
         assertEquals(2048L, failed.resumeAt)
-        assertTrue("NoReply" in failed.reason)
+        assertEquals("the glasses stopped answering", failed.reason, "plain words; the code goes to the log")
+        assertTrue(r.logs.any { "NoReply" in it && "silence" in it }, "${r.logs}")
 
         r.feature.resume()
         runCurrent()
@@ -281,6 +296,61 @@ class FirmwareFeatureTest {
         runCurrent()
         assertIs<FirmwareState.Done>(r.feature.state.value)
         assertEquals(1, dfu.installs)
+    }
+
+    @Test
+    fun aRingLeftInItsBootloaderIsReportedAndCanBeUpdatedAgain() = runTest {
+        val dfu = FakeDfu()
+        dfu.script = { n ->
+            if (n == 1) {
+                listOf(
+                    RingDfuProgress.Starting, RingDfuProgress.EnablingBootloader, RingDfuProgress.Transferring(1, 1, 30),
+                    RingDfuProgress.Failed(RingDfuFailure.LinkLost, 4096, "GATT ERROR 0x85"),
+                )
+            } else {
+                listOf(RingDfuProgress.Starting, RingDfuProgress.Transferring(1, 1, 100), RingDfuProgress.Done)
+            }
+        }
+        val ring = FakeRing(RingStatus(link = LinkState.Ready, battery = 80))
+        val r = rig(ring = ring, dfu = dfu)
+        val id = imported(r, "r1.zip")
+        r.feature.prepare(id, FirmwareDevice.Ring)
+        runCurrent()
+        r.feature.confirm()
+        runCurrent()
+        val failed = assertIs<FirmwareState.Failed>(r.feature.state.value)
+        assertTrue(failed.ringInBootloader)
+        assertEquals("the connection to the ring dropped", failed.reason)
+        assertTrue(r.logs.any { "4096" in it && "GATT ERROR" in it }, "the code is logged: ${r.logs}")
+
+        // In its bootloader the ring cannot connect or report its battery; that must not block the way out.
+        ring.status.value = RingStatus(link = LinkState.Connecting)
+        r.feature.resume()
+        runCurrent()
+        assertIs<FirmwareState.AwaitingConfirmation>(r.feature.state.value, "${r.feature.state.value}")
+        r.feature.confirm()
+        runCurrent()
+        assertIs<FirmwareState.Done>(r.feature.state.value)
+
+        // Recovered: the usual checks apply again.
+        r.feature.prepare(id, FirmwareDevice.Ring)
+        runCurrent()
+        assertIs<FirmwareState.Blocked>(r.feature.state.value)
+    }
+
+    @Test
+    fun aRingUpdateStoppedBeforeTheBootloaderLeavesTheRingAsItWas() = runTest {
+        val dfu = FakeDfu()
+        dfu.script = { listOf(RingDfuProgress.Starting, RingDfuProgress.Failed(RingDfuFailure.DeviceNotFound, null, "scan timeout")) }
+        val r = rig(ring = FakeRing(RingStatus(link = LinkState.Ready, battery = 80)), dfu = dfu)
+        val id = imported(r, "r1.zip")
+        r.feature.prepare(id, FirmwareDevice.Ring)
+        runCurrent()
+        r.feature.confirm()
+        runCurrent()
+        val failed = assertIs<FirmwareState.Failed>(r.feature.state.value)
+        assertFalse(failed.ringInBootloader)
+        assertTrue("wake it" in failed.reason, failed.reason)
     }
 
     @Test

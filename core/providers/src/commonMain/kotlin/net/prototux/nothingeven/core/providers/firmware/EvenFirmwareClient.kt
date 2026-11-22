@@ -13,6 +13,8 @@ import net.prototux.nothingeven.core.net.HttpFactory
 import net.prototux.nothingeven.core.providers.ProviderError
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.http.guarded
+import net.prototux.nothingeven.core.providers.http.networkError
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * What the client must know about the current devices to ask Even for firmware. Recovered from the 2.4.1
@@ -119,17 +121,22 @@ class EvenFirmwareClient(
         )
     }
 
+    /**
+     * Tries the CDN hosts in the official app's order. A host that cannot be used (an error status, no connection,
+     * a timeout, an unknown name, the network policy refusing it, a transfer cut short) moves on to the next one; a
+     * file that arrives but fails [integrity] stops the download, since every host serves the same file.
+     */
     private suspend fun fetchAndStore(device: FirmwareDevice, info: DeviceOtaInfo): ProviderResult<DownloadedFirmware> {
         val subPath = info.subPath!!.trimStart('/')
         var lastError: ProviderError? = null
         for (host in cdnHosts) {
-            val url = "https://$host/$subPath"
-            val response = client.get(url)
-            if (!response.status.isSuccess()) {
-                lastError = ProviderError.Http(response.status.value, "download from $host")
-                continue
+            val bytes = when (val r = fetch(host, subPath)) {
+                is ProviderResult.Failed -> {
+                    lastError = r.error
+                    continue
+                }
+                is ProviderResult.Ok -> r.value
             }
-            val bytes = response.bodyAsBytes()
             val sign = when (val checked = integrity(bytes, info)) {
                 is ProviderResult.Failed -> return checked
                 is ProviderResult.Ok -> checked.value
@@ -142,6 +149,20 @@ class EvenFirmwareClient(
             return ProviderResult.Ok(DownloadedFirmware(stored, device, info.version!!, info.fileSign, sign, info))
         }
         return ProviderResult.Failed(lastError ?: ProviderError.Network("no CDN host answered"))
+    }
+
+    /** One host's copy of the file, or why that host could not give it (the caller tries the next one). */
+    private suspend fun fetch(host: String, subPath: String): ProviderResult<ByteArray> {
+        val what = "download from $host"
+        return try {
+            val response = client.get("https://$host/$subPath")
+            if (response.status.isSuccess()) ProviderResult.Ok(response.bodyAsBytes())
+            else ProviderResult.Failed(ProviderError.Http(response.status.value, what))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ProviderResult.Failed(networkError(what, e))
+        }
     }
 
     /**

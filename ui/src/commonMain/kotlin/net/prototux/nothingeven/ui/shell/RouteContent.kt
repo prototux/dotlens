@@ -20,6 +20,7 @@ import net.prototux.nothingeven.ui.glasses.GlassesSettingsScreen
 import net.prototux.nothingeven.ui.health.HealthScreen
 import net.prototux.nothingeven.ui.home.HomeScreen
 import net.prototux.nothingeven.ui.notifications.NotificationsScreen
+import net.prototux.nothingeven.ui.plugins.PluginsScreen
 import net.prototux.nothingeven.ui.providers.ProvidersScreen
 import net.prototux.nothingeven.ui.settings.SettingsScreen
 
@@ -44,6 +45,7 @@ internal fun RouteContent(route: Route, models: ScreenModels, open: (Route) -> U
         Route.Terminal -> AppColumn(route) { TerminalSection(apps.terminal) }
         Route.Dashboard -> DashboardScreen(models.dashboard)
         Route.Notifications -> NotificationsScreen(models.notifications)
+        Route.Plugins -> PluginsScreen(models.plugins)
 
         Route.GlassesSettings -> GlassesSettingsScreen(models.glasses)
         Route.Health -> HealthScreen(models.health)

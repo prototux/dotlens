@@ -2,6 +2,7 @@ package net.prototux.nothingeven.ui.firmware
 
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.features.firmware.FirmwareVersion
+import net.prototux.nothingeven.core.providers.firmware.EvenFirmwareAccountFactory
 import net.prototux.nothingeven.ui.common.ActionStatus
 import net.prototux.nothingeven.ui.graph.CheckState
 import net.prototux.nothingeven.ui.graph.EvenRelease
@@ -76,7 +77,7 @@ data class FirmwareUi(
     val realFlashEnabled: Boolean = false,
     /** Why "Import a file" cannot work here (Android has no picker yet); null shows the button. */
     val importUnavailable: String? = null,
-    /** Why Even's servers cannot be checked (the token and signing key are missing); null enables the button. */
+    /** Why Even's servers cannot be checked (the Even account provider is not set up); null enables the button. */
     val evenUnavailable: String? = null,
     val actions: ActionStatus = ActionStatus(),
 ) {
@@ -119,13 +120,19 @@ object FirmwareText {
         else -> r.step.label + "…"
     }
 
-    /** The empty packages card: only the ways that work here. */
+    /** The empty packages card: only the ways that work here, and what makes Even's check work when it does not yet. */
     fun noPackage(canImport: Boolean, canCheckEven: Boolean): String = when {
         canImport && canCheckEven -> "No package yet. Import a file you have, or check Even's servers."
-        canImport -> "No package yet. Import a file you have."
+        canImport -> "No package yet. Import a file you have, or set up the Even account (firmware) in Providers to check Even's servers."
         canCheckEven -> "No package yet. Check Even's servers."
-        else -> "No package yet, and this version has no way to get one here:"
+        else -> "No package yet. To get one here, set up the Even account (firmware) in Providers, then check Even's servers."
     }
+
+    /** Under the Even check while the account is missing: how to get the token and key (`EvenFirmwareAccountFactory.HOW_TO`). */
+    const val EVEN_HOW_TO: String = EvenFirmwareAccountFactory.HOW_TO
+
+    /** Under the simulator run (D47). */
+    const val PAUSES_OTHERS = "While the update runs, the other glasses apps pause; they start again when it ends."
 
     /** A failed check of Even's servers; the backend's text says whether anything was sent. */
     fun evenFailed(o: Outcome): String = o.detailText()

@@ -28,11 +28,6 @@ data class HealthRecord(
     val min: Double? = null,
 )
 
-interface DfuEngine {
-    /** Cold flow: collecting starts the update, cancelling aborts it. */
-    fun install(image: FirmwareImage): Flow<FirmwareProgress>
-}
-
 interface RingDriver {
     val status: StateFlow<RingStatus>
     val health: Flow<HealthRecord>
@@ -42,7 +37,4 @@ interface RingDriver {
 
     /** Tells [glasses] to accept this ring's input. */
     suspend fun registerWith(glasses: GlassesDriver): PortResult
-
-    /** Null where ring DFU is not available (desktop at first, D22). */
-    fun dfu(): DfuEngine?
 }

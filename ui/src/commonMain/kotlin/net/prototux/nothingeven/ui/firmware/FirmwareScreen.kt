@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -21,15 +22,20 @@ import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.graph.FirmwareTarget
 import net.prototux.nothingeven.ui.model.Feature
+import net.prototux.nothingeven.ui.providers.ProviderLinkCard
 
 /** Firmware: installed versions, packages, Even's update check (D35), safety checks and the simulator run. */
 @Composable
 fun FirmwareScreen(model: FirmwareModel) {
     val ui by model.state.collectAsState()
+    // The Even account is set up on Providers: read it again each time the screen is shown.
+    LaunchedEffect(model) { model.refreshEven() }
     ScreenColumn("Firmware") {
         NoticeBar(ui.actions, model::dismissNotice)
         RealHardwareCard(ui.realFlashEnabled)
         InstalledCard(ui)
+        // D46/D41: the token and signing key are entered on Providers only; this card says whether they are set.
+        ProviderLinkCard(model.evenAccount, FirmwareText.EVEN_HOW_TO, title = "Even account")
         TargetSection(ui.glasses, ui, model)
         ui.ring?.let { TargetSection(it, ui, model) }
     }

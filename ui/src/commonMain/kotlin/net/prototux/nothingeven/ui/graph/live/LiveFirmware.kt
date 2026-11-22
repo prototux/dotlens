@@ -28,9 +28,11 @@ import net.prototux.nothingeven.core.device.firmware.RealFlash
 import net.prototux.nothingeven.core.device.firmware.RealFlashDecision
 import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
 import net.prototux.nothingeven.core.features.firmware.CheckId
+import net.prototux.nothingeven.core.features.firmware.FailureWords
 import net.prototux.nothingeven.core.features.firmware.FirmwareDeps
 import net.prototux.nothingeven.core.features.firmware.FirmwareFeature
 import net.prototux.nothingeven.core.features.firmware.FirmwareState
+import net.prototux.nothingeven.core.features.firmware.FlashActivity
 import net.prototux.nothingeven.core.features.firmware.FlashStage
 import net.prototux.nothingeven.core.features.firmware.LinkQuality
 import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
@@ -85,8 +87,11 @@ interface EvenFirmwareSource {
  *
  * Safety: [rehearse] runs the whole update through a [FirmwareFeature] on a fresh [RehearsalRig] (simulator only).
  * [flash] never reaches a driver in this version: real flashing is locked by `RealFlash.BUILD_ENABLED`,
- * `[firmware] real_flash_enabled` and the per-run phrase, and the real-hardware path is not built until capture C16
- * and the user's OK, so it always answers with the plain refusal.
+ * `[firmware] real_flash_enabled` and the per-run phrase (the text the user typed compared with the one shown), and
+ * the real-hardware path is not built until capture C16 and the user's OK, so it always answers with the refusal.
+ *
+ * While a rehearsal writes firmware, [flashing] is active, so the live session's other features pause exactly as
+ * they will for a real update (D47).
  */
 class LiveFirmware(
     private val store: FirmwarePackages,
@@ -101,6 +106,7 @@ class LiveFirmware(
     private val rig: (metrics: (LinkMetric) -> Unit) -> RehearsalRig,
     private val even: EvenFirmwareSource?,
     override val ringUpdates: Boolean,
+    private val flashing: FlashActivity,
     private val scope: CoroutineScope,
     private val log: (String) -> Unit = {},
 ) : FirmwareBackend {
@@ -197,12 +203,19 @@ class LiveFirmware(
         }
     }
 
-    /** Real hardware: refused in this version whatever [consent] says (see the class comment). */
+    /**
+     * Real hardware: refused in this version whatever [consent] says (see the class comment). The consent must be for
+     * [pkg], and what the user typed must match the phrase shown; both are checked here again, not only on the screen.
+     */
     override fun flash(pkg: FirmwarePackage, consent: RealFlashConsent): Flow<FlashEvent> = flow {
-        val why = when (val d = RealFlash.authorize(realFlashFlag(), consent.phrase, consent.phrase)) {
-            is RealFlashDecision.Refused -> d.reasons.joinToString("; ")
-            // Unreachable while BUILD_ENABLED is false; even then, no real-hardware path exists before C16.
-            is RealFlashDecision.Granted -> "the real-hardware update is not built in this version"
+        val why = if (consent.packageId != pkg.id) {
+            "the confirmation was typed for another package"
+        } else {
+            when (val d = RealFlash.authorize(realFlashFlag(), consent.phrase, consent.typed)) {
+                is RealFlashDecision.Refused -> d.reasons.joinToString("; ")
+                // Unreachable while BUILD_ENABLED is false; even then, no real-hardware path exists before C16.
+                is RealFlashDecision.Granted -> "the real-hardware update is not built in this version"
+            }
         }
         log("firmware: real flash of ${pkg.fileName} refused: $why")
         emit(FlashEvent.Failed(FlashStep.Preparing, "${RealFlash.NOTICE} ($why)"))
@@ -211,6 +224,7 @@ class LiveFirmware(
     private suspend fun FlowCollector<FlashEvent>.rehearseOn(feature: FirmwareFeature, pkg: FirmwarePackage) {
         val device = if (pkg.target == FirmwareTarget.Ring) FirmwareDevice.Ring else FirmwareDevice.Glasses
         val runner = scope.launch { feature.run() }
+        val pausing = scope.launch { flashing.follow(feature.flashing) }
         try {
             feature.prepare(pkg.id, device)
             val ready = withTimeoutOrNull(STEP_TIMEOUT) {
@@ -231,6 +245,7 @@ class LiveFirmware(
         } finally {
             feature.abort()
             runner.cancel()
+            pausing.cancel()
         }
     }
 
@@ -253,8 +268,9 @@ class LiveFirmware(
             is FirmwareState.Blocked -> "The simulator's checks failed: " + s.checks.filter { it.blocking }.joinToString("; ") { it.detail }
             is FirmwareState.Unavailable -> s.reason
             is FirmwareState.RealFlashDisabled -> s.notice
-            is FirmwareState.Failed -> s.reason + (s.resumeAt?.let { " (the simulator kept $it bytes; run again to continue)" }.orEmpty())
-            is FirmwareState.Aborted -> "Stopped"
+            is FirmwareState.Failed -> s.reason.replaceFirstChar { it.uppercase() } +
+                (s.resumeAt?.let { " (the simulator kept $it bytes; run again to continue)" }.orEmpty()) + recovery(s.ringInBootloader)
+            is FirmwareState.Aborted -> "Stopped" + recovery(s.ringInBootloader)
             is FirmwareState.ImportFailed -> s.reason
             else -> "The simulator did not run the update"
         },
@@ -317,6 +333,13 @@ class LiveFirmware(
         val STEP_TIMEOUT: Duration = 60.seconds
         const val CONNECTED = "Connected"
         const val EVEN_UNAVAILABLE = "Checking Even's servers is not available in this version"
+
+        /**
+         * A ring left in its update mode: what that means on a real ring and how to get out of it. The next simulator
+         * run starts from a fresh simulated ring, so it says so.
+         */
+        fun recovery(ringInBootloader: Boolean): String =
+            if (!ringInBootloader) "" else ". " + FailureWords.RING_RECOVERY + " (The next simulator run starts with a fresh simulated ring.)"
 
         fun label(id: CheckId): String = when (id) {
             CheckId.Connected -> CONNECTED

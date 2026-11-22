@@ -71,11 +71,11 @@ sealed interface FlashEvent {
 class EvenServersApproval internal constructor(val hosts: List<String>)
 
 /**
- * Proof that the user typed the per-run confirmation for one package on real hardware. Only the firmware screen's
- * model makes one, and only after every other gate passed; the backend must still refuse while
- * [FirmwareBackend.realFlashEnabled] is false.
+ * The user's per-run confirmation for one package on real hardware: the [phrase] the screen showed and what the user
+ * [typed]. Only the firmware screen's model makes one, and only after every other gate passed; the backend compares
+ * the two again and must still refuse while [FirmwareBackend.realFlashEnabled] is false.
  */
-class RealFlashConsent internal constructor(val packageId: String, val phrase: String)
+class RealFlashConsent internal constructor(val packageId: String, val phrase: String, val typed: String)
 
 /**
  * Firmware updates (PLAN §5 P7, D35). The installed versions come from [DeviceBackend] (device info). Flows

@@ -66,6 +66,29 @@ class FeatureHostTest {
     }
 
     @Test
+    fun aFirmwareUpdatePausesEveryFeatureAndTheyStartAgainAfter() = runTest {
+        val probe = Probe()
+        val h = Harness(this, emptyMap(), probe)
+        h.start()
+        h.ready()
+        assertEquals(1, probe.runs)
+
+        h.paused.value = true
+        testScheduler.runCurrent()
+        assertEquals(1, probe.cancels, "stopped while firmware is written")
+        assertEquals(FeatureState.Paused, h.host.states.value[id])
+
+        // The glasses restart at the end of an update: still nothing runs until the pause ends.
+        h.reconnect()
+        assertEquals(1, probe.runs)
+
+        h.paused.value = false
+        testScheduler.runCurrent()
+        assertEquals(2, probe.runs)
+        assertEquals(FeatureState.Running, h.host.states.value[id])
+    }
+
+    @Test
     fun aFeatureWithoutItsPortIsUnsupported() = runTest {
         val probe = Probe(requires = setOf(MenuPort))
         val h = Harness(this, emptyMap(), probe)

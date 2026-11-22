@@ -8,13 +8,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.data.firmware.FirmwarePackages
 import net.prototux.nothingeven.core.data.firmware.StoredPackage
 import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.DfuEngine
 import net.prototux.nothingeven.core.device.FirmwareImage
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.GlassesEvent
@@ -42,7 +43,9 @@ import net.prototux.nothingeven.core.device.firmware.PackageInfo
 import net.prototux.nothingeven.core.device.firmware.RealFlash
 import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
 import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
+import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
 import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
+import net.prototux.nothingeven.core.features.firmware.FlashActivity
 import net.prototux.nothingeven.core.features.firmware.LinkQuality
 import net.prototux.nothingeven.core.features.firmware.Verdict
 import net.prototux.nothingeven.core.link.LinkId
@@ -64,6 +67,7 @@ import net.prototux.nothingeven.ui.graph.PackageSource
 import net.prototux.nothingeven.ui.graph.RealFlashConsent
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -78,7 +82,8 @@ class LiveFirmwareTest {
         val backend = backend(live, flag = true) { rigs++; error("no rig for a real flash") }
         val pkg = backend.packages.first { it.isNotEmpty() }.single()
 
-        val events = backend.flash(pkg, RealFlashConsent(pkg.id, "update glasses to 2.4.2.10 1234")).toList()
+        val phrase = "update glasses to 2.4.2.10 1234"
+        val events = backend.flash(pkg, RealFlashConsent(pkg.id, phrase, phrase)).toList()
 
         val failed = assertIs<FlashEvent.Failed>(events.single())
         assertTrue(RealFlash.NOTICE in failed.detail, failed.detail)
@@ -87,6 +92,66 @@ class LiveFirmwareTest {
         assertEquals(0, live.ota.installs)
         assertEquals(0, rigs)
         assertEquals(false, backend.realFlashEnabled, "the build switch keeps it off whatever the config says")
+    }
+
+    @Test
+    fun theTypedConfirmationIsComparedWithThePhraseShown() = runTest {
+        val backend = backend(FakeGlasses(FlashTarget.Hardware), flag = true) { error("no rig for a real flash") }
+        val pkg = backend.packages.first { it.isNotEmpty() }.single()
+        val phrase = "update glasses to 2.4.2.10 1234"
+        suspend fun refusal(consent: RealFlashConsent) = assertIs<FlashEvent.Failed>(backend.flash(pkg, consent).toList().single()).detail
+
+        val wrong = refusal(RealFlashConsent(pkg.id, phrase, "update glasses to 2.4.2.10 9999"))
+        assertTrue("does not match" in wrong, wrong)
+        assertTrue("does not match" in refusal(RealFlashConsent(pkg.id, phrase, "")), "an empty answer is wrong too")
+        val right = refusal(RealFlashConsent(pkg.id, phrase, " $phrase "))
+        assertFalse("does not match" in right, right)
+        assertTrue("disabled in this build" in right, "still refused by the build switch: $right")
+        val other = refusal(RealFlashConsent("another", phrase, phrase))
+        assertTrue("another package" in other, other)
+    }
+
+    @Test
+    fun otherFeaturesArePausedWhileTheRehearsalWritesFirmware() = runTest {
+        val sim = FakeGlasses(FlashTarget.Simulator)
+        val flashing = FlashActivity()
+        // The rig's own link-quality check needs acknowledged frames, as in the whole-update test below.
+        val backend = backend(FakeGlasses(FlashTarget.Hardware), flag = false, flashing = flashing) { metrics ->
+            RehearsalRig(sim, FakeRing(), FakeRingDfu(), connect = {
+                repeat(3) { metrics(LinkMetric.AckLatency(LinkId("right"), 80.milliseconds)) }
+                true
+            }, close = {})
+        }
+        val pkg = backend.packages.first { it.isNotEmpty() }.single()
+        val pausedWhileSending = mutableListOf<Boolean>()
+
+        val events = backend.rehearse(pkg).onEach { if (it is FlashEvent.Sending) pausedWhileSending += flashing.isActive }.toList()
+
+        assertEquals(FlashEvent.Step(FlashStep.Done), events.last(), "$events")
+        assertEquals(listOf(true), pausedWhileSending)
+        runCurrent()
+        assertFalse(flashing.isActive, "the features start again after the run")
+    }
+
+    @Test
+    fun aRingRehearsalThatStopsInTheBootloaderExplainsTheWayOut() = runTest {
+        val dfu = FakeRingDfu(
+            listOf(
+                RingDfuProgress.Starting, RingDfuProgress.EnablingBootloader, RingDfuProgress.Transferring(1, 1, 40),
+                RingDfuProgress.Failed(RingDfuFailure.LinkLost, 133, "GATT ERROR"),
+            ),
+        )
+        val ring = FakeRing(RingStatus(link = LinkState.Ready, battery = 80))
+        val backend = backend(FakeGlasses(FlashTarget.Hardware), flag = false, inspector = RingZipInspector) {
+            RehearsalRig(FakeGlasses(FlashTarget.Simulator), ring, dfu, connect = { true }, close = {})
+        }
+        val pkg = backend.packages.first { it.isNotEmpty() }.single()
+        assertEquals(FirmwareTarget.Ring, pkg.target)
+
+        val failed = assertIs<FlashEvent.Failed>(backend.rehearse(pkg).toList().last())
+
+        assertTrue("update mode" in failed.detail && "run the same update again" in failed.detail, failed.detail)
+        assertFalse("GATT" in failed.detail || "LinkLost" in failed.detail, "no codes on the screen: ${failed.detail}")
     }
 
     @Test
@@ -155,10 +220,12 @@ class LiveFirmwareTest {
         live: FakeGlasses,
         flag: Boolean,
         even: EvenFirmwareSource? = null,
+        flashing: FlashActivity = FlashActivity(),
+        inspector: FirmwareInspector = SimImageInspector,
         rig: (metrics: (LinkMetric) -> Unit) -> RehearsalRig,
     ) = LiveFirmware(
         store = OnePackage(),
-        inspector = SimImageInspector,
+        inspector = inspector,
         session = MutableStateFlow(GlassesSession(live)),
         activeSessions = { emptyList() },
         linkQuality = { LinkQuality(Verdict.Pass, "fine") },
@@ -167,6 +234,7 @@ class LiveFirmwareTest {
         rig = rig,
         even = even,
         ringUpdates = false,
+        flashing = flashing,
         scope = backgroundScope,
     )
 
@@ -223,17 +291,24 @@ class LiveFirmwareTest {
         override suspend fun openSurface(spec: SurfaceSpec): OpenResult = OpenResult.Failed(PortResult.Unsupported)
     }
 
-    private class FakeRing : RingDriver {
-        override val status = MutableStateFlow(RingStatus())
+    /** A Nordic package for the ring, whatever the file holds. */
+    private object RingZipInspector : FirmwareInspector {
+        override fun inspect(file: FirmwareFile) = PackageInfo(
+            file.name, file.sha256, file.crc32, file.bytes.size.toLong(), PackageFormat.NordicDfuZip, FirmwareDevice.Ring,
+            version = "14", headerDecoded = true,
+        )
+    }
+
+    private class FakeRing(status: RingStatus = RingStatus()) : RingDriver {
+        override val status = MutableStateFlow(status)
         override val health: Flow<HealthRecord> = emptyFlow()
         override suspend fun run() = awaitCancellation()
         override suspend fun registerWith(glasses: GlassesDriver) = PortResult.Unsupported
-        override fun dfu(): DfuEngine? = null
     }
 
-    private class FakeRingDfu : RingDfuEngine {
+    private class FakeRingDfu(private val steps: List<RingDfuProgress> = listOf(RingDfuProgress.Done)) : RingDfuEngine {
         override val target = FlashTarget.Simulator
-        override fun install(image: FirmwareImage, authorization: RealFlashAuthorization?): Flow<RingDfuProgress> = flowOf(RingDfuProgress.Done)
+        override fun install(image: FirmwareImage, authorization: RealFlashAuthorization?): Flow<RingDfuProgress> = steps.asFlow()
     }
 
     private companion object {

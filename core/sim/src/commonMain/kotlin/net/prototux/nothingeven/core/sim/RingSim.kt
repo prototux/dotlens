@@ -50,6 +50,12 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
 
     /** What Device Information reports; a DFU replaces it (`firmware.RingDfuSim`). */
     internal var firmware = config.firmware
+
+    /**
+     * In its DFU bootloader (`firmware.RingDfuSim`): an interrupted update leaves it there, where it neither
+     * advertises nor accepts the app's connections until an update runs to the end.
+     */
+    internal var inBootloader = false
     private var sleepTimer: Job? = null
     private val commands = RingCommandService(this, config.firmware)
 
@@ -83,7 +89,7 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
         if (!asleep) connections.forEach { notifyAfter(it, RingGatt.BATTERY_LEVEL, listOf(byteArrayOf(battery.toByte())), Duration.ZERO) }
     }
 
-    override fun reachable(): Boolean = !asleep && super.reachable()
+    override fun reachable(): Boolean = !asleep && !inBootloader && super.reachable()
 
     override fun onWrite(conn: SimConnection, ch: CharId, data: ByteArray) {
         if (ch != RingGatt.WRITE) {

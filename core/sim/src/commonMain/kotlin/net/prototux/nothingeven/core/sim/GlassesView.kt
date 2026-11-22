@@ -3,6 +3,7 @@ package net.prototux.nothingeven.core.sim
 import net.prototux.nothingeven.core.device.GlassesSettings
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.sim.surface.SimImage
 
 /** What the simulated glasses hold and show; tests assert on this ([GlassesSim.view]). */
 data class GlassesView(
@@ -72,7 +73,10 @@ sealed interface HubContainer {
     data class ListBox(override val id: Int, override val name: String, override val captureEvents: Boolean, val items: List<String>) :
         HubContainer
 
-    /** [received] counts image bytes pushed so far; [complete] once they reach the announced total. */
+    /**
+     * [received] counts image bytes pushed so far; [complete] once they reach the announced total. [pixels] is the
+     * last image that arrived whole and decoded ([paints] counts those), [largestChunk] the biggest `f1=3` chunk seen.
+     */
     data class Image(
         override val id: Int,
         override val name: String,
@@ -80,6 +84,9 @@ sealed interface HubContainer {
         val height: Int,
         val received: Int = 0,
         val total: Int = 0,
+        val pixels: SimImage? = null,
+        val paints: Int = 0,
+        val largestChunk: Int = 0,
     ) : HubContainer {
         override val captureEvents: Boolean get() = false
         val complete: Boolean get() = total > 0 && received >= total

@@ -46,11 +46,15 @@ import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.SettingsProviders
 import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
+import net.prototux.nothingeven.ui.graph.live.livePlugins
+import net.prototux.nothingeven.ui.plugins.PluginsBackend
+import net.prototux.nothingeven.core.features.plugins.PluginRegistry
 import net.prototux.nothingeven.ui.graph.live.netSettings
 import net.prototux.nothingeven.ui.model.NotesBackendId
 import net.prototux.nothingeven.ui.model.QuickListBackendId
 
 import net.prototux.nothingeven.core.data.firmware.FileFirmwarePackages
+import net.prototux.nothingeven.core.features.firmware.FlashActivity
 import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
 import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
 import net.prototux.nothingeven.core.providers.firmware.JdkFirmwareHashes
@@ -75,6 +79,7 @@ internal class SimGraph private constructor(
     override val apps: NativeApps,
     override val simulator: SimulatorControls,
     override val firmware: FirmwareBackend,
+    override val plugins: PluginsBackend,
     private val closeables: List<AutoCloseable>,
 ) : AppGraph, AutoCloseable {
     override val endpoints = EndpointTester { Outcome.Unsupported("not in screenshots") }
@@ -103,6 +108,7 @@ internal class SimGraph private constructor(
             val sim = SimulatorBackend(scope, prePaired = true)
             val driverConfig = G2DriverConfig(utcOffset = { Duration.ZERO }, log = diagnostics::append)
             var devicesRef: LiveDevices? = null
+            val plugins = PluginRegistry.builtIn()
             val ai = AssistantGraph(
                 config = settings.config, registry = registry, secrets = secrets, http = http, history = db.history,
                 scope = scope, audioIn = null, audioOut = null, utcOffset = { Duration.ZERO },
@@ -120,7 +126,7 @@ internal class SimGraph private constructor(
                 newSession = { b ->
                     featureSession(
                         G2Driver(b.central(), b.pairing, diagnostics, driverConfig), providers, SettingsFeatureConfig(settings.config),
-                        log = diagnostics::append, evenAi = ai.deps, apps = native,
+                        log = diagnostics::append, evenAi = ai.deps, apps = native, plugins = plugins,
                     )
                 },
                 log = diagnostics::append,
@@ -146,13 +152,14 @@ internal class SimGraph private constructor(
             val firmware = FirmwareGraph(
                 packages = packages, inspector = EvenPackageInspector(), http = http, gate = FirmwareDownloadGate(), secrets = secrets,
                 hashes = JdkFirmwareHashes, hmac = JdkHmac, platform = "linux", appVersion = "screenshots", config = settings.config,
-                session = devices.session, sessions = sessions, linkQuality = LinkQualityMonitor(), pickAndStore = null,
+                session = devices.session, sessions = sessions, linkQuality = LinkQualityMonitor(), flashing = FlashActivity(), pickAndStore = null,
                 rig = { m -> SimFirmwareRig(scope, metrics = m).let { RehearsalRig(it.g2, it.r1, it.ringDfu, { it.connect() }, it::close) } },
                 ringUpdates = false, scope = scope, log = diagnostics::append,
             )
             return SimGraph(
                 scope, devices, diagnostics, settings, ai.assistant, ai.providerConfig, apps,
-                SimControls(sim) { devices.mode.value }, firmware.backend, listOf(sim, clients, ai, native, db),
+                SimControls(sim) { devices.mode.value }, firmware.backend, livePlugins(plugins, devices.session, scope),
+                listOf(sim, clients, ai, native, db),
             )
         }
     }

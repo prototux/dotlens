@@ -33,6 +33,8 @@ internal class G2HostDelegate(
     private val logger: (String) -> Unit,
     private val metrics: (LinkMetric) -> Unit = {},
     private val audio: (ByteArray) -> Unit = {},
+    /** The Hub-mode probe of a surface page (plugins), when the text port has no page up. */
+    private val surfaceProbe: () -> G2Request? = { null },
 ) : G2Host.Delegate {
     override fun log(message: String) = logger(message)
 
@@ -70,7 +72,7 @@ internal class G2HostDelegate(
         if (lens != Lens.Right) return null
         return when (kind) {
             // No live text container (page just closed): the acked keepalive still exercises the Hub slot.
-            G2Probes.HUB_TEXT -> text.probe() ?: keepalive(lens, FramePurpose.Probe)
+            G2Probes.HUB_TEXT -> text.probe() ?: surfaceProbe() ?: keepalive(lens, FramePurpose.Probe)
             G2Probes.TIME_SYNC -> timeSyncProbe()
             else -> null
         }

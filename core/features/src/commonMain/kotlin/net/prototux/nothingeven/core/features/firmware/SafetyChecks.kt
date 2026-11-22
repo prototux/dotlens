@@ -44,12 +44,28 @@ object SafetyChecks {
         inCase(status),
     )
 
-    fun ring(status: RingStatus, info: PackageInfo, activeSessions: List<String>): List<SafetyCheck> = listOf(
-        if (status.link == LinkState.Ready) pass(CheckId.Connected, "ring connected") else fail(CheckId.Connected, "the ring is not connected"),
+    /**
+     * [inBootloader]: an interrupted update left the ring in its update mode, where it cannot connect as a ring or
+     * report its battery; running the update again is the way out, so neither blocks it.
+     */
+    fun ring(status: RingStatus, info: PackageInfo, activeSessions: List<String>, inBootloader: Boolean = false): List<SafetyCheck> = listOf(
+        when {
+            inBootloader -> pass(CheckId.Connected, "the ring is waiting in its update mode for the update to be run again")
+            status.link == LinkState.Ready -> pass(CheckId.Connected, "ring connected")
+            else -> fail(CheckId.Connected, "the ring is not connected")
+        },
         ringPackage(info),
-        ringBattery(status),
+        if (inBootloader) {
+            SafetyCheck(CheckId.Battery, Verdict.NotReported, "the ring cannot report its battery in update mode; keep it on its charger")
+        } else {
+            ringBattery(status)
+        },
         // Not comparable yet: the ring reports text, the package an integer fw_version (EvenPackageInspector).
-        SafetyCheck(CheckId.Version, Verdict.NotReported, "ring ${status.firmware ?: "version unknown"}, package fw_version ${info.version ?: "unknown"}"),
+        SafetyCheck(
+            CheckId.Version, Verdict.NotReported,
+            "the ring runs ${status.firmware ?: "a version it has not reported"}, the package says ${info.version ?: "no version"}; " +
+                "the two are not comparable yet",
+        ),
         otherFeatures(activeSessions),
     )
 
@@ -63,8 +79,12 @@ object SafetyChecks {
         info.device != FirmwareDevice.Glasses -> fail(CheckId.Package, "not a glasses package (${words(info.format)})")
         target == FlashTarget.Hardware && info.format == PackageFormat.SimulatedG2Ota ->
             fail(CheckId.Package, "a simulator image cannot go to real glasses")
+        // C16: Even's image header is not decoded until an official update has been recorded.
         target == FlashTarget.Hardware && !info.headerDecoded ->
-            fail(CheckId.Package, "the image header is not decoded until an official update is captured (C16)")
+            fail(CheckId.Package, "this app cannot read Even's update files yet, so it does not send them to real glasses")
+        // The simulator judges the file itself: it reads only its own test images and refuses Even's at the start.
+        target == FlashTarget.Simulator && info.format == PackageFormat.G2Ota && !info.headerDecoded ->
+            pass(CheckId.Package, "an Even update file; the simulator only reads its own test files, so it will refuse this one at the start")
         target == FlashTarget.Simulator -> pass(CheckId.Package, "${words(info.format)}, sent to the simulator")
         else -> pass(CheckId.Package, words(info.format))
     }

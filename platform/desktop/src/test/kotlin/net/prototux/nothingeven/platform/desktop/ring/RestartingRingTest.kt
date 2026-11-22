@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.DfuEngine
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.HealthRecord
 import net.prototux.nothingeven.core.device.PortResult
@@ -43,7 +42,6 @@ class RestartingRingTest {
         }
 
         override suspend fun registerWith(glasses: GlassesDriver): PortResult = PortResult.Ok
-        override fun dfu(): DfuEngine? = null
     }
 
     private fun TestScope.restarting(ring: RingDriver, log: MutableList<String>) =

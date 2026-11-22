@@ -11,6 +11,9 @@ object ProviderKinds {
     const val ROUTER = "router"
     const val MAP_TILES = "map_tiles"
 
+    /** D46: the Even login token and firmware signing key the Firmware screen's Even check uses. */
+    const val EVEN_ACCOUNT = "even_account"
+
     /** Navigate's own routing (D28): place search, the route, the glasses' maps. */
     val NAVIGATE = listOf(GEOCODER, ROUTER, MAP_TILES)
 

@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.device.DfuEngine
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.HealthRecord
 import net.prototux.nothingeven.core.device.PairingStore
@@ -109,9 +108,6 @@ class R1Driver(
         val port = glasses.port(RingRegistrationPort) ?: return PortResult.Unsupported
         return port.register(addr)
     }
-
-    /** Ring DFU (Nordic Secure DFU, Android) comes with P7. */
-    override fun dfu(): DfuEngine? = null
 
     private suspend fun keepConnected(link: GattLink, inbox: Channel<GattEvent>) {
         var backoff = RECONNECT_MIN

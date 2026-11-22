@@ -7,9 +7,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -34,6 +36,9 @@ import kotlin.time.TimeSource
  * is cancelled when a lens drops and starts again from scratch after the reconnect and revive (PLAN §2.2
  * fix 15: the firmware may have lost what a feature pushed). A feature also waits for valid settings and its
  * `enabled` flag, and one that throws is restarted after [restartDelay].
+ *
+ * While [paused] is true (a firmware update or its simulator run, D47: `firmware.FlashActivity`) every feature is
+ * stopped and shows [FeatureState.Paused]; they start again from scratch when it turns false, as after a reconnect.
  */
 class FeatureHost(
     private val driver: GlassesDriver,
@@ -45,6 +50,7 @@ class FeatureHost(
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
     private val restartDelay: Duration = RESTART_DELAY,
     private val log: (String) -> Unit = {},
+    private val paused: Flow<Boolean> = flowOf(false),
 ) {
     private val stateFlow = MutableStateFlow<Map<FeatureId, FeatureState>>(
         registry.features.associate { it.id to FeatureState.Waiting },
@@ -53,13 +59,19 @@ class FeatureHost(
 
     /** Runs until cancelled. */
     suspend fun run() {
-        driver.status.map { it.isReady() }.distinctUntilChanged().collectLatest { ready ->
-            if (!ready) {
-                registry.features.forEach { set(it, FeatureState.Waiting) }
-                return@collectLatest
+        val ready = driver.status.map { it.isReady() }.distinctUntilChanged()
+        combine(ready, paused.distinctUntilChanged()) { r, p -> r to p }.distinctUntilChanged().collectLatest { (isReady, isPaused) ->
+            when {
+                !isReady -> registry.features.forEach { set(it, FeatureState.Waiting) }
+                isPaused -> {
+                    log("features: paused while firmware is being written")
+                    registry.features.forEach { set(it, FeatureState.Paused) }
+                }
+                else -> {
+                    log("features: glasses ready, starting ${registry.features.map { it.id }}")
+                    coroutineScope { registry.features.forEach { f -> launch { supervise(f) } } }
+                }
             }
-            log("features: glasses ready, starting ${registry.features.map { it.id }}")
-            coroutineScope { registry.features.forEach { f -> launch { supervise(f) } } }
         }
     }
 

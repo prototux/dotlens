@@ -3,6 +3,9 @@ package net.prototux.nothingeven.core.device
 sealed interface GlassesEvent {
     data class Wear(val on: Boolean) : GlassesEvent
 
+    /** The wearer picked a phone-owned menu entry ([net.prototux.nothingeven.core.device.plugins.HubMenuEntry]). */
+    data class HubAppOpened(val token: Int) : GlassesEvent
+
     /** A frame no decoder claimed; the driver also writes it to the [UnknownLog]. */
     class Unknown(val channel: Int, val command: Int?, val raw: ByteArray) : GlassesEvent {
         override fun equals(other: Any?): Boolean =

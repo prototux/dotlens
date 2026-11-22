@@ -18,6 +18,7 @@ import net.prototux.nothingeven.core.sim.notes.NoteService
 import net.prototux.nothingeven.core.sim.notes.NoteSim
 import net.prototux.nothingeven.core.sim.quicklist.QuickListService
 import net.prototux.nothingeven.core.sim.quicklist.QuickListSim
+import net.prototux.nothingeven.core.sim.surface.HubMenuStart
 import net.prototux.nothingeven.core.sim.teleprompt.TeleprompterService
 import net.prototux.nothingeven.core.sim.teleprompt.TeleprompterSim
 import net.prototux.nothingeven.core.sim.transcribe.TranscribeService
@@ -119,6 +120,17 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
             return@locked false
         }
         right.push(G2Svc.notify(G2Svc.EVENHUB), InputEncoder.encode(event, source, firmware.nextDeviceMagic(), page))
+    }
+
+    /**
+     * The wearer opens a phone-owned launcher entry (a plugin, `PROTOCOL_NATIVE.md` §3.3): both lenses send the menu
+     * start, as observed in [M]. False when the launcher has no entry with [token] or the right lens is not connected.
+     */
+    suspend fun openHubApp(token: Int): Boolean = world.env.locked {
+        if (firmware.view.value.menu.entries.none { it.appId == token }) return@locked false
+        val frame = HubMenuStart.frame(token, firmware.nextDeviceMagic())
+        left.push(G2Svc.notify(G2Svc.EVENHUB), frame)
+        right.push(G2Svc.notify(G2Svc.EVENHUB), frame)
     }
 
     /**

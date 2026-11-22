@@ -5,8 +5,8 @@ package net.prototux.nothingeven.core.providers.firmware
  * (never in config, decision D35): the `API-Auth` login [token] and the request-signing [signKey]. Either may
  * be absent; the client then reports what is missing rather than sending an unsigned or unauthenticated request.
  *
- * The caller resolves these from [net.prototux.nothingeven.core.data.SecretStore] once per operation; see
- * docs/FIRMWARE-API.md §3 for how to extract the signing key and §6 for how to capture the token.
+ * The caller reads them from the user's [EvenFirmwareAccount] provider (D46) once per operation; see
+ * docs/FIRMWARE-API.md §3 for how the signing key is extracted.
  */
 class FirmwareCredentials(
     private val token: String?,
@@ -23,7 +23,7 @@ class FirmwareCredentials(
 
     /**
      * What the user still has to provide, in plain words for the screen (no internal names), for a "signing
-     * unknown" report. The secret-store keys are `SecretKeys.FIRMWARE_SIGN_KEY` and `FIRMWARE_EVEN_TOKEN`.
+     * unknown" report. Both are entered in the Even account (firmware) provider.
      */
     fun missing(): List<String> = buildList {
         if (token() == null) add("your Even login token")

@@ -15,6 +15,7 @@ import net.prototux.nothingeven.core.features.configNames
 import net.prototux.nothingeven.core.features.fromConfigName
 import net.prototux.nothingeven.core.device.MenuPort
 import net.prototux.nothingeven.core.device.NativeApp
+import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
 import net.prototux.nothingeven.core.providers.settings.SettingField
 import net.prototux.nothingeven.core.providers.settings.SettingType
 import net.prototux.nothingeven.core.providers.settings.SettingValue
@@ -25,9 +26,9 @@ data class MenuStatus(val pushed: List<NativeApp> = emptyList(), val result: Por
 /**
  * The glasses' app menu: the firmware draws its own launcher; we push which built-in apps it lists, in order,
  * including the Silent-mode toggle. Pushed on every connect (the G2 keeps it in flash, but the official app
- * may have replaced it) and whenever the setting changes.
+ * may have replaced it) and whenever the setting changes. [hubEntries] (our plugins) follow the built-ins.
  */
-class MenuFeature : Feature {
+class MenuFeature(private val hubEntries: () -> List<HubMenuEntry> = { emptyList() }) : Feature {
     override val id = ID
     override val requires: Set<PortKey<*>> = setOf(MenuPort)
     override val settings = SettingsSchema(
@@ -47,7 +48,7 @@ class MenuFeature : Feature {
     override suspend fun run(ctx: FeatureContext) {
         val port = ctx.port(MenuPort) ?: return
         ctx.settings.map { plan(it.list(ENTRIES)) }.distinctUntilChanged().collect { apps ->
-            val r = port.setMenu(apps)
+            val r = port.setMenu(apps, hubEntries())
             if (r != PortResult.Ok) ctx.log("menu: not set: $r")
             statusState.value = MenuStatus(apps, r)
         }

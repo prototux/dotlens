@@ -65,7 +65,7 @@ class LiveNavigate(
         .stateIn(scope, SharingStarted.Eagerly, sourcesOf(config.value, handoff))
 
     override suspend fun search(query: String): Loaded<List<Place>> {
-        val g = geocoder() ?: return Loaded.Failed(Outcome.Failed("No place search is set up; set its URL below"))
+        val g = geocoder() ?: return Loaded.Failed(Outcome.Failed("No place search is set up; add one in Providers (Your servers on this screen)"))
         return when (val r = g.search(query, near = null, limit = SEARCH_LIMIT)) {
             is ProviderResult.Ok -> Loaded.Ok(r.value.map(::found))
             is ProviderResult.Failed -> Loaded.Failed(Outcome.Failed(r.error.message))
@@ -149,7 +149,7 @@ private fun sourcesOf(c: AppConfig, handoff: Set<String>): Map<NavSource, Source
     val servers = c.navServers()
     val routerUrl = (servers.router["base_url"] as? SettingValue.Text)?.value.orEmpty()
     when {
-        s == NavSource.Own && routerUrl.isBlank() -> SourceStatus(true, false, "Set your router's URL below")
+        s == NavSource.Own && routerUrl.isBlank() -> SourceStatus(true, false, "Set up a route planner in Providers (Your servers on this screen)")
         s == NavSource.Own -> SourceStatus(true, true, "Routes from ${servers.routerId} at $routerUrl")
         s.config in handoff -> SourceStatus(true, true, "${s.label}'s guidance is mirrored to the glasses while it navigates")
         else -> SourceStatus(false, false, "${s.label} is available on Android only")

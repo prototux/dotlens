@@ -9,6 +9,7 @@ import net.prototux.nothingeven.core.providers.calendar.PhoneCalendarFactory
 import net.prototux.nothingeven.core.providers.calendar.PhoneCalendarSource
 import net.prototux.nothingeven.core.providers.decision.JevFactory
 import net.prototux.nothingeven.core.providers.decision.LayaFactory
+import net.prototux.nothingeven.core.providers.firmware.EvenFirmwareAccountFactory
 import net.prototux.nothingeven.core.providers.llm.OpenAiChatFactory
 import net.prototux.nothingeven.core.providers.nav.MapTilesFactory
 import net.prototux.nothingeven.core.providers.nav.NominatimFactory
@@ -54,6 +55,7 @@ fun builtinProviders(phoneCalendar: PhoneCalendarSource? = null, secrets: Secret
             JevFactory,
             OpenSerpFactory,
             EvenTerminalFactory,
+            EvenFirmwareAccountFactory,
             NominatimFactory,
             OsrmFactory,
             ValhallaFactory,

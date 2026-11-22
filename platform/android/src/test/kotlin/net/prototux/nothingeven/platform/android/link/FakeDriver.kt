@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.DfuEngine
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.GlassesEvent
 import net.prototux.nothingeven.core.device.GlassesModel
@@ -85,8 +84,6 @@ internal class FakeRing(private vararg val steps: FakeDriver.Step) : RingDriver 
     }
 
     override suspend fun registerWith(glasses: GlassesDriver): PortResult = PortResult.Unsupported
-
-    override fun dfu(): DfuEngine? = null
 }
 
 internal class FakeWakeLock : CpuWakeLock {
