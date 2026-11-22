@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.ui.graph.live
 
+import kotlinx.coroutines.CancellationException
 import net.prototux.nothingeven.core.data.SecretKeys
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.net.FeatureId
@@ -26,7 +27,12 @@ sealed interface ProviderBuild<out P> {
  * client (cached by the provider's id, so each keeps its own timeouts and plugins), opened on behalf of the
  * feature that uses it so the net policy's Even-cloud toggle applies ([FeatureHttp]).
  */
-class ProviderBuilder(val registry: ProviderRegistry, private val secrets: SecretStore, private val http: HttpFactory) : AutoCloseable {
+class ProviderBuilder(
+    val registry: ProviderRegistry,
+    private val secrets: SecretStore,
+    private val http: HttpFactory,
+    private val log: (String) -> Unit = {},
+) : AutoCloseable {
     private val clients = mutableMapOf<FeatureId, SharedClients>()
 
     fun factory(ref: ProviderRef, evenCloud: Boolean): ProviderFactory<*, *>? =
@@ -46,13 +52,23 @@ class ProviderBuilder(val registry: ProviderRegistry, private val secrets: Secre
         val factory = factory(ref, evenCloud) ?: return ProviderBuild.Missing("${ref.kind} '${ref.id}' is not in this build")
         val raw = values.toMutableMap()
         for (field in factory.schema.fields.filter { it.type == SettingType.Secret }) {
-            val secret = typedSecrets[field.key]?.takeIf { it.isNotEmpty() } ?: secrets.get(secretKey(SecretRef(ref, field.key)))
+            val secret = typedSecrets[field.key]?.takeIf { it.isNotEmpty() } ?: stored(SecretRef(ref, field.key))
             if (secret != null) raw[field.key] = SettingValue.Text(secret) else raw.remove(field.key)
         }
         return when (val r = factory.build(raw, clientsFor(feature))) {
             is BuildResult.Built -> ProviderBuild.Ok(r.provider)
             is BuildResult.Invalid -> ProviderBuild.Missing("${ref.kind} '${ref.id}' needs ${r.errors.joinToString { "${it.key} (${it.message})" }}")
         }
+    }
+
+    /** A locked or broken store (no passphrase given) leaves the secret out; the provider then says what it lacks. */
+    private suspend fun stored(ref: SecretRef): String? = try {
+        secrets.get(secretKey(ref))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log("secrets: ${secretKey(ref)} unreadable (${e::class.simpleName})")
+        null
     }
 
     @Synchronized

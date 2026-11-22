@@ -19,7 +19,7 @@ import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
 import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.core.providers.ProviderSet
-import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.core.data.config.AppConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -40,7 +40,7 @@ class DesktopDevicesSimTest {
     private val config = G2DriverConfig(utcOffset = { Duration.ZERO }, log = diagnostics::append)
 
     private val bluetooth = BluetoothBackend { throw IllegalStateException("no adapter") }
-    private val settings = MutableStateFlow(AppSettings())
+    private val settings = MutableStateFlow(AppConfig())
 
     private val devices = LiveDevices(
         scope = scope,

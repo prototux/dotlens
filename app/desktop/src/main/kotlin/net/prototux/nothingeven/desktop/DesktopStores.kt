@@ -9,3 +9,10 @@ internal fun dataDir(env: (String) -> String? = System::getenv): Path {
         ?: Paths.get(System.getProperty("user.home"), ".local", "share")
     return base.resolve("nothingeven")
 }
+
+/** `$XDG_CONFIG_HOME/nothingeven/config.toml`, else `~/.config/nothingeven/config.toml` (D25; same as `ne ask`). */
+internal fun configFile(env: (String) -> String? = System::getenv): Path {
+    val base = env("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }?.let { Paths.get(it) }
+        ?: Paths.get(System.getProperty("user.home"), ".config")
+    return base.resolve("nothingeven").resolve("config.toml")
+}
