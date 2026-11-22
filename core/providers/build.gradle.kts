@@ -9,6 +9,8 @@ kotlin {
             api(projects.core.net)
             api(projects.core.data)
             implementation(libs.kotlinx.serialization.json)
+            // ICS TZID and floating times, RSS dates (approved stack, D3).
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(libs.ktor.client.mock)
