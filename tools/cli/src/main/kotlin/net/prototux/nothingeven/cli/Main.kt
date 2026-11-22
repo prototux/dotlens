@@ -3,7 +3,7 @@ package net.prototux.nothingeven.cli
 import kotlin.system.exitProcess
 
 private const val USAGE =
-    "usage: ne <sim-demo [-v]|sim-features [-v]|sim-ring [-v]|sim-ai [-v]|sim-apps [-v]|ask \"<question>\" [--config <file>] [-v]|" +
+    "usage: ne <sim-demo [-v]|sim-features [-v]|sim-ring [-v]|sim-ai [-v]|sim-apps [-v]|sim-firmware [-v]|ask \"<question>\" [--config <file>] [-v]|" +
         "conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]|capture|guide|hwcheck|replay|scrub|proto-sync> ..."
 
 fun main(args: Array<String>) {
@@ -13,6 +13,7 @@ fun main(args: Array<String>) {
         "sim-ring" -> SimRing(verbose = "-v" in args).run()
         "sim-ai" -> SimAi(verbose = "-v" in args).run()
         "sim-apps" -> SimApps(verbose = "-v" in args).run()
+        "sim-firmware" -> SimFirmware(verbose = "-v" in args).run()
         "ask" -> ask(args.drop(1))
         "conversate-eval" -> conversateEval(args.drop(1))
         else -> {

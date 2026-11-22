@@ -60,13 +60,13 @@ object SafetyChecks {
     }
 
     private fun glassesPackage(info: PackageInfo, target: FlashTarget): SafetyCheck = when {
-        info.device != FirmwareDevice.Glasses -> fail(CheckId.Package, "not a glasses package (${info.format})")
+        info.device != FirmwareDevice.Glasses -> fail(CheckId.Package, "not a glasses package (${words(info.format)})")
         target == FlashTarget.Hardware && info.format == PackageFormat.SimulatedG2Ota ->
             fail(CheckId.Package, "a simulator image cannot go to real glasses")
         target == FlashTarget.Hardware && !info.headerDecoded ->
             fail(CheckId.Package, "the image header is not decoded until an official update is captured (C16)")
-        target == FlashTarget.Simulator -> pass(CheckId.Package, "${info.format}, sent to the simulator")
-        else -> pass(CheckId.Package, "${info.format}")
+        target == FlashTarget.Simulator -> pass(CheckId.Package, "${words(info.format)}, sent to the simulator")
+        else -> pass(CheckId.Package, words(info.format))
     }
 
     /**
@@ -120,7 +120,7 @@ object SafetyChecks {
     }
 
     private fun ringPackage(info: PackageInfo) = when {
-        info.device != FirmwareDevice.Ring || info.format != PackageFormat.NordicDfuZip -> fail(CheckId.Package, "not a ring DFU package (${info.format})")
+        info.device != FirmwareDevice.Ring || info.format != PackageFormat.NordicDfuZip -> fail(CheckId.Package, "not a ring update package (${words(info.format)})")
         else -> pass(CheckId.Package, "Nordic DFU package")
     }
 
@@ -128,6 +128,14 @@ object SafetyChecks {
         if (s.charging == true) return pass(CheckId.Battery, "charging")
         val level = s.battery ?: return SafetyCheck(CheckId.Battery, Verdict.Unknown, "the ring has not reported its battery yet")
         return if (level >= MIN_BATTERY) pass(CheckId.Battery, "$level %") else fail(CheckId.Battery, "$level %: needs $MIN_BATTERY % or the charger")
+    }
+
+    /** The package format in the screen's words. */
+    private fun words(format: PackageFormat): String = when (format) {
+        PackageFormat.G2Ota -> "a glasses update image"
+        PackageFormat.SimulatedG2Ota -> "a simulator image"
+        PackageFormat.NordicDfuZip -> "a ring update package"
+        PackageFormat.Unknown -> "an unknown file"
     }
 
     private fun pass(id: CheckId, detail: String) = SafetyCheck(id, Verdict.Pass, detail)

@@ -50,6 +50,17 @@ import net.prototux.nothingeven.ui.graph.live.netSettings
 import net.prototux.nothingeven.ui.model.NotesBackendId
 import net.prototux.nothingeven.ui.model.QuickListBackendId
 
+import net.prototux.nothingeven.core.data.firmware.FileFirmwarePackages
+import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
+import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
+import net.prototux.nothingeven.core.providers.firmware.JdkFirmwareHashes
+import net.prototux.nothingeven.core.providers.firmware.JdkHmac
+import net.prototux.nothingeven.core.sim.firmware.SimFirmwareRig
+import net.prototux.nothingeven.device.g2.firmware.EvenPackageInspector
+import net.prototux.nothingeven.device.g2.firmware.SimOtaImage
+import net.prototux.nothingeven.ui.graph.FirmwareBackend
+import net.prototux.nothingeven.ui.graph.live.FirmwareGraph
+import net.prototux.nothingeven.ui.graph.live.RehearsalRig
 /**
  * The desktop graph on the pre-paired simulator, with config.toml under [dir], an in-memory database and secrets
  * kept in memory (never the user's keyring or files), for rendering the screens offscreen.
@@ -63,6 +74,7 @@ internal class SimGraph private constructor(
     override val providers: ProviderConfig,
     override val apps: NativeApps,
     override val simulator: SimulatorControls,
+    override val firmware: FirmwareBackend,
     private val closeables: List<AutoCloseable>,
 ) : AppGraph, AutoCloseable {
     override val endpoints = EndpointTester { Outcome.Unsupported("not in screenshots") }
@@ -116,10 +128,11 @@ internal class SimGraph private constructor(
             )
             devicesRef = devices
             val quickList = native.quickListScreen(setOf(QuickListBackendId.Local, QuickListBackendId.CalDav))
+            val sessions = LiveSessions(devices.session, scope)
             val apps = LiveNativeApps(
                 LiveAppSecrets(secrets),
                 LiveTeleprompt(db.scripts, devices.session, scope),
-                LiveSessions(devices.session, scope),
+                sessions,
                 LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet(), scope),
                 conversate = native.conversateScreen(quickList::add, ai.providerConfig.storedSecrets, scope),
                 navigate = native.navigateScreen(devices.session, scope),
@@ -127,9 +140,19 @@ internal class SimGraph private constructor(
                 terminal = native.terminalScreen(),
                 scope = scope,
             )
+            // One simulator image imported, so the firmware screen shows a package, its checks and the rehearsal.
+            val packages = FileFirmwarePackages(dir.resolve("firmware"))
+            runBlocking { packages.add("g2-2.4.2.10.bin", SimOtaImage.build("G2", "2.4.2.10", ByteArray(4096) { 1 })) }
+            val firmware = FirmwareGraph(
+                packages = packages, inspector = EvenPackageInspector(), http = http, gate = FirmwareDownloadGate(), secrets = secrets,
+                hashes = JdkFirmwareHashes, hmac = JdkHmac, platform = "linux", appVersion = "screenshots", config = settings.config,
+                session = devices.session, sessions = sessions, linkQuality = LinkQualityMonitor(), pickAndStore = null,
+                rig = { m -> SimFirmwareRig(scope, metrics = m).let { RehearsalRig(it.g2, it.r1, it.ringDfu, { it.connect() }, it::close) } },
+                ringUpdates = false, scope = scope, log = diagnostics::append,
+            )
             return SimGraph(
                 scope, devices, diagnostics, settings, ai.assistant, ai.providerConfig, apps,
-                SimControls(sim) { devices.mode.value }, listOf(sim, clients, ai, native, db),
+                SimControls(sim) { devices.mode.value }, firmware.backend, listOf(sim, clients, ai, native, db),
             )
         }
     }

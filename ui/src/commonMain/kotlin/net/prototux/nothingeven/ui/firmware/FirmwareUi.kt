@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.ui.firmware
 
 import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.features.firmware.FirmwareVersion
 import net.prototux.nothingeven.ui.common.ActionStatus
 import net.prototux.nothingeven.ui.graph.CheckState
 import net.prototux.nothingeven.ui.graph.EvenRelease
@@ -75,8 +76,11 @@ data class FirmwareUi(
     val realFlashEnabled: Boolean = false,
     val actions: ActionStatus = ActionStatus(),
 ) {
-    /** The lenses report different versions (an interrupted update); the checks also say so before an update. */
-    val lensesDiffer: Boolean get() = lenses.values.filterNotNull().distinct().size > 1
+    /**
+     * The lenses report different releases (an interrupted update); the checks also say so before an update. Compared
+     * like the safety check, by the first three parts: the fourth differs per lens on every capture (`FirmwareVersion`).
+     */
+    val lensesDiffer: Boolean get() = lenses.values.filterNotNull().map { FirmwareVersion.parse(it)?.release ?: it }.distinct().size > 1
 
     fun target(t: FirmwareTarget): TargetUi? = if (t == FirmwareTarget.Glasses) glasses else ring
 }

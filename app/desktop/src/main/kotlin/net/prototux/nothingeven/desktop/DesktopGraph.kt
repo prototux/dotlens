@@ -74,6 +74,16 @@ import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.ui.graph.live.debugSecretValues
 import net.prototux.nothingeven.ui.graph.live.netSettings
+import net.prototux.nothingeven.ui.graph.live.FirmwareGraph
+import net.prototux.nothingeven.ui.graph.FirmwareBackend
+import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
+import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
+import net.prototux.nothingeven.core.providers.firmware.JdkFirmwareHashes
+import net.prototux.nothingeven.core.providers.firmware.JdkHmac
+import net.prototux.nothingeven.core.sim.firmware.SimFirmwareRig
+import net.prototux.nothingeven.ui.graph.live.RehearsalRig
+import net.prototux.nothingeven.platform.desktop.firmware.DesktopFirmware
+import net.prototux.nothingeven.platform.desktop.ui.files.FileFilter
 
 /**
  * The desktop's hand-wired graph (PLAN §2: constructor injection, no DI framework): the G2 driver and the
@@ -93,6 +103,7 @@ internal class DesktopGraph private constructor(
     /** The window the file choosers are modal to, set by the window once it exists. */
     val parentWindow: ParentWindow,
     override val debugBundle: DebugBundle,
+    override val firmware: FirmwareBackend,
     private val closeables: List<AutoCloseable>,
 ) : AppGraph, AutoCloseable {
     /** The desktop has no app list to offer; apps are added by id on the Notifications screen. */
@@ -107,6 +118,10 @@ internal class DesktopGraph private constructor(
 
     companion object {
         private val CLOSE_TIMEOUT = 3.seconds
+        private val FIRMWARE_FILES = FileFilter("Firmware package", listOf("zip", "bin"))
+
+        /** A fresh simulated G2 and R1 for one firmware rehearsal (simulator radio only). */
+        private fun SimFirmwareRig.asRehearsal() = RehearsalRig(g2, r1, ringDfu, connect = { connect() }, close = ::close)
 
         fun create(options: DesktopOptions): DesktopGraph {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -120,7 +135,9 @@ internal class DesktopGraph private constructor(
             val picker = desktopFilePicker(parentWindow::frame, diagnostics::append)
             val settings = ConfigSettingsStore(store, scope, DesktopConfigTransfer(picker, store, db))
             val secrets = desktopSecrets(dataDir(), ::consolePassphrase, diagnostics::append)
-            val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings() }, ::systemReverseLookup))
+            // D35: the firmware gate opens Even's firmware hosts for one confirmed check or download only.
+            val firmwareGate = FirmwareDownloadGate()
+            val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings().copy(scopedGrant = firmwareGate.grant.value) }, ::systemReverseLookup))
             val registry = builtinProviders(secrets = secrets.store)
             val providerClients = SharedClients(http)
             val providers = SettingsProviders(settings.config, registry, providerClients, diagnostics::append)
@@ -133,7 +150,14 @@ internal class DesktopGraph private constructor(
             scope.launch(Dispatchers.IO) { metrics.drainTo(metricsFile::append) }
             val lc3 = Lc3Jni.decoders()
             if (lc3 == null) diagnostics.append("audio: no LC3 decoder in this build; the glasses' microphone is off")
-            val config = G2DriverConfig(utcOffset = ::systemOffset, log = diagnostics::append, metrics = metrics.sink("g2"), lc3 = lc3)
+            val linkQuality = LinkQualityMonitor()
+            val g2Metrics = metrics.sink("g2")
+            val config = G2DriverConfig(
+                utcOffset = ::systemOffset,
+                log = diagnostics::append,
+                metrics = { m -> g2Metrics(m); linkQuality.record(m) },
+                lc3 = lc3,
+            )
             var devicesRef: LiveDevices? = null
             val mic = JavaSoundMic()
             val ai = AssistantGraph(
@@ -177,6 +201,8 @@ internal class DesktopGraph private constructor(
             )
             devicesRef = devices
             scope.launch { ai.providerConfig.refresh() }
+            // D44: the schema-3 migration's secret copies; a locked store leaves them pending for the next start.
+            scope.launch { native.completeMigration() }
             // Decision I22: disconnect before suspend, reconnect after resume; never block sleep.
             scope.launch(Dispatchers.IO) {
                 SleepGuard.logind(diagnostics::append).run(beforeSleep = { devices.stop() }, afterResume = { devices.start() })
@@ -194,10 +220,32 @@ internal class DesktopGraph private constructor(
             scope.launch { native.unsynced.run() }
             // No Android task apps on the desktop; CalDAV and this device's list are (D30).
             val quickList = native.quickListScreen(setOf(QuickListBackendId.Local, QuickListBackendId.CalDav))
+            val sessions = LiveSessions(devices.session, scope)
+            val firmwareFiles = DesktopFirmware(dataDir(), diagnostics::append)
+            val firmware = FirmwareGraph(
+                packages = firmwareFiles.packages,
+                inspector = firmwareFiles.inspector,
+                http = http,
+                gate = firmwareGate,
+                secrets = secrets.store,
+                hashes = JdkFirmwareHashes,
+                hmac = JdkHmac,
+                platform = "linux",
+                appVersion = AppInfo.version,
+                config = settings.config,
+                session = devices.session,
+                sessions = sessions,
+                linkQuality = linkQuality,
+                pickAndStore = { picker.openFiles("Firmware package", FIRMWARE_FILES).firstOrNull()?.let { firmwareFiles.packages.addFile(it) } },
+                rig = { m -> SimFirmwareRig(scope, metrics = m, log = diagnostics::append).asRehearsal() },
+                ringUpdates = firmwareFiles.ringDfu != null,
+                scope = scope,
+                log = diagnostics::append,
+            )
             val apps = LiveNativeApps(
                 LiveAppSecrets(secrets.store),
                 LiveTeleprompt(db.scripts, devices.session, scope),
-                LiveSessions(devices.session, scope),
+                sessions,
                 notes,
                 conversate = native.conversateScreen(quickList::add, ai.providerConfig.storedSecrets, scope),
                 navigate = native.navigateScreen(devices.session, scope),
@@ -212,7 +260,7 @@ internal class DesktopGraph private constructor(
             )
             return DesktopGraph(
                 scope, devices, diagnostics, settings, NetEndpointTester(http), controls, ai.assistant, ai.providerConfig, apps,
-                parentWindow, debugBundle, backends + providerClients + ai + native + db + picker,
+                parentWindow, debugBundle, firmware.backend, backends + providerClients + ai + native + db + picker,
             )
         }
 

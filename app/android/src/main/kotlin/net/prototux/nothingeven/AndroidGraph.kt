@@ -30,6 +30,16 @@ import net.prototux.nothingeven.core.providers.builtinProviders
 import net.prototux.nothingeven.core.providers.nav.BitmapTileDecoder
 import net.prototux.nothingeven.device.g2.G2Driver
 import net.prototux.nothingeven.device.g2.G2DriverConfig
+import net.prototux.nothingeven.device.g2.firmware.EvenPackageInspector
+import net.prototux.nothingeven.core.data.firmware.FileFirmwarePackages
+import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
+import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
+import net.prototux.nothingeven.core.providers.firmware.JdkFirmwareHashes
+import net.prototux.nothingeven.core.providers.firmware.JdkHmac
+import net.prototux.nothingeven.core.sim.firmware.SimFirmwareRig
+import net.prototux.nothingeven.ui.graph.FirmwareBackend
+import net.prototux.nothingeven.ui.graph.live.FirmwareGraph
+import net.prototux.nothingeven.ui.graph.live.RehearsalRig
 import net.prototux.nothingeven.device.g2.ring.R1Driver
 import net.prototux.nothingeven.device.g2.ring.R1DriverConfig
 import net.prototux.nothingeven.device.g2.ring.RingHealthStore
@@ -101,7 +111,9 @@ internal class AndroidGraph(context: Context) : AppGraph {
     private val configStore = runBlocking(Dispatchers.IO) { FileConfigStore.open(app.filesDir.toPath().resolve("config.toml")) }
     override val settings = ConfigSettingsStore(configStore, scope)
 
-    private val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings() }, ::systemReverseLookup))
+    /** D35: opens Even's firmware hosts for one confirmed check or download only. */
+    private val firmwareGate = FirmwareDownloadGate()
+    private val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings().copy(scopedGrant = firmwareGate.grant.value) }, ::systemReverseLookup))
     private val phoneCalendar = CalendarContractSource(app)
     private val secrets = androidSecretStore(app)
     private val registry = builtinProviders(phoneCalendar, secrets)
@@ -122,10 +134,14 @@ internal class AndroidGraph(context: Context) : AppGraph {
     /** Every session's link metrics, kept capped in the app's files until the user exports them. */
     private val metrics = LinkMetricRecorder()
     private val metricsFile = LinkMetricsFile(app.filesDir.toPath().resolve("metrics"), log = diagnostics::append)
+
+    /** The firmware checks' view of the live link (P7). */
+    private val linkQuality = LinkQualityMonitor()
+    private val g2Metrics = metrics.sink("g2")
     private val driverConfig = G2DriverConfig(
         utcOffset = ::systemOffset,
         log = diagnostics::append,
-        metrics = metrics.sink("g2"),
+        metrics = { m -> g2Metrics(m); linkQuality.record(m) },
         lc3 = Lc3Jni.decoders().also { if (it == null) diagnostics.append("audio: no LC3 decoder; the glasses' microphone is off") },
     )
 
@@ -219,12 +235,41 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     val sessions: StateFlow<GlassesSession?> get() = devices.session
 
+    private val appSessions = LiveSessions(devices.session, scope)
+
+    /**
+     * Firmware (P7): rehearsals on a fresh simulator only; real flashing is refused in this version. No file import
+     * yet (the system picker needs the Activity's result API, like the Notes folder); Even downloads land in the
+     * same store.
+     */
+    private val firmwareGraph = FirmwareGraph(
+        packages = FileFirmwarePackages(app.filesDir.toPath().resolve("firmware"), log = diagnostics::append),
+        inspector = EvenPackageInspector(),
+        http = http,
+        gate = firmwareGate,
+        secrets = secrets,
+        hashes = JdkFirmwareHashes,
+        hmac = JdkHmac,
+        platform = "android",
+        appVersion = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "?",
+        config = settings.config,
+        session = devices.session,
+        sessions = appSessions,
+        linkQuality = linkQuality,
+        pickAndStore = null,
+        rig = { m -> SimFirmwareRig(scope, metrics = m, log = diagnostics::append).let { RehearsalRig(it.g2, it.r1, it.ringDfu, { it.connect() }, it::close) } },
+        ringUpdates = true,
+        scope = scope,
+        log = diagnostics::append,
+    )
+    override val firmware: FirmwareBackend get() = firmwareGraph.backend
+
     private val quickList = native.quickListScreen(QuickListBackendId.entries.toSet(), ::taskAppStatus, ::askTaskAccess)
 
     override val apps: NativeApps = LiveNativeApps(
         LiveAppSecrets(secrets),
         LiveTeleprompt(database.scripts, devices.session, scope),
-        LiveSessions(devices.session, scope),
+        appSessions,
         // No SAF folder picker yet (it needs the Activity's result API) and the screen has no folder field, so
         // the Markdown folder is not offered here; a folder already in config.toml still opens (SafNoteFolder).
         LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet() - NotesBackendId.MarkdownFolder, scope),
@@ -262,6 +307,8 @@ internal class AndroidGraph(context: Context) : AppGraph {
         scope.launch(Dispatchers.IO) { launcherApps.value = loadLauncherApps() }
         scope.launch { metrics.drainTo(metricsFile::append) }
         scope.launch { ai.providerConfig.refresh() }
+        // D44: the schema-3 migration's secret copies (the Keystore store is always unlocked).
+        scope.launch { native.completeMigration() }
         // D40: the "Not synced" notes go again when the network comes back.
         scope.launch { native.unsynced.run(app.onlineFlow()) }
     }
