@@ -7,3 +7,5 @@ local.properties
 /captures/
 /hw-reports/raw/
 __pycache__/
+
+.cxx/
