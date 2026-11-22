@@ -21,9 +21,10 @@ import net.prototux.nothingeven.platform.android.link.PartialWakeLock
 
 /**
  * Foreground service (type `connectedDevice`; `microphone` joins with the mic) that runs the current glasses
- * session (driver + features) through a [LinkSupervisor]: a PARTIAL_WAKE_LOCK while the link has timers
- * (g2cc fix 11) and a persistent notification with the link state. A new session from [GlassesHost] replaces
- * the running one only after it has stopped, so two drivers never share the radio.
+ * session (driver + features) and the paired ring's driver through a [LinkSupervisor]: the host's
+ * [GlassesHost.wakePolicy] decides the PARTIAL_WAKE_LOCK for the links' timers (g2cc fix 11), and a persistent
+ * notification shows the link state. A new session from [GlassesHost] replaces the running one (and its ring)
+ * only after it has stopped, so two drivers never share a radio link.
  *
  * Restart-safe: START_STICKY brings it back after the process is killed (with a null intent), a repeated
  * start while running is a no-op, and [onDestroy] cancels the driver (which disconnects the lenses) and
@@ -88,7 +89,10 @@ class LinkService : Service() {
                     wakeLock = wakeLock,
                     onSummary = { notification.show(it) },
                     log = { Log.i(TAG, it) },
-                    body = session::run,
+                    wakePolicy = host.wakePolicy,
+                    // The supervisor runs the ring itself (restart, wake lock), so the body leaves it out.
+                    ring = session.ring,
+                    body = session::runGlasses,
                 ).run()
                 // Nothing paired: the UI starts the service again after pairing. Both calls are thread-safe.
                 stopForeground(STOP_FOREGROUND_REMOVE)

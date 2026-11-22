@@ -11,15 +11,27 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.data.FilePairingStore
 import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.RingDriver
+import net.prototux.nothingeven.core.link.metrics.LinkMetricRecorder
 import net.prototux.nothingeven.core.net.NetPolicy
 import net.prototux.nothingeven.core.net.OkHttpFactory
 import net.prototux.nothingeven.core.net.systemReverseLookup
 import net.prototux.nothingeven.core.providers.builtinProviders
+import net.prototux.nothingeven.core.sim.ring.simGattRead
 import net.prototux.nothingeven.device.g2.G2Driver
 import net.prototux.nothingeven.device.g2.G2DriverConfig
+import net.prototux.nothingeven.device.g2.ring.NO_GATT_READ
+import net.prototux.nothingeven.device.g2.ring.R1Driver
+import net.prototux.nothingeven.device.g2.ring.R1DriverConfig
+import net.prototux.nothingeven.device.g2.ring.RingHealthStore
+import net.prototux.nothingeven.platform.android.link.BoundedWakePolicy
+import net.prototux.nothingeven.platform.android.link.WakePolicy
+import net.prototux.nothingeven.platform.android.metrics.DownloadsExport
+import net.prototux.nothingeven.platform.android.metrics.LinkMetricsFile
 import net.prototux.nothingeven.platform.android.notify.PhoneNotificationFeed
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.live.Backend
 import net.prototux.nothingeven.ui.graph.live.GlassesSession
 import net.prototux.nothingeven.ui.graph.live.LiveDevices
@@ -31,7 +43,10 @@ import net.prototux.nothingeven.ui.graph.live.SettingsProviders
 import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.ui.graph.live.netSettings
+import java.io.IOException
 import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -62,7 +77,24 @@ internal class AndroidGraph(context: Context) : AppGraph {
         AndroidBluetoothBackend(app, FilePairingStore(app.filesDir.toPath().resolve("pairing.json"), diagnostics::append), diagnostics::append),
         AndroidSimulatorBackend(scope),
     )
-    private val driverConfig = G2DriverConfig(utcOffset = ::systemOffset, log = diagnostics::append)
+
+    /** Every session's link metrics, kept capped in the app's files until the user exports them. */
+    private val metrics = LinkMetricRecorder()
+    private val metricsFile = LinkMetricsFile(app.filesDir.toPath().resolve("metrics"), log = diagnostics::append)
+    private val driverConfig = G2DriverConfig(utcOffset = ::systemOffset, log = diagnostics::append, metrics = metrics.sink("g2"))
+
+    /** The reconnect strategy while the phone sleeps (decision I32, pending the architect): swap it here only. */
+    val wakePolicy: WakePolicy = BoundedWakePolicy(log = diagnostics::append)
+
+    /**
+     * The ring driver for a backend: its pairing and central, the ring link a second GattLink on that central.
+     * Battery and DIS need GATT reads, which only the sim's link has until `GattLink` gets a read (P1 interface
+     * request); health stays in the UI's memory ([RingHealthStore.NONE], D7 pending).
+     */
+    private fun newRing(b: Backend): RingDriver {
+        val read = if (b.mode == BackendMode.Simulator) simGattRead else NO_GATT_READ
+        return R1Driver(b.central(), b.pairing, RingHealthStore.NONE, R1DriverConfig(read = read, log = diagnostics::append))
+    }
 
     override val devices = LiveDevices(
         scope = scope,
@@ -75,6 +107,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
                 SettingsFeatureConfig(settings.settings),
                 notificationFeed.events,
                 diagnostics::append,
+                ring = newRing(b),
             )
         },
         log = diagnostics::append,
@@ -88,6 +121,18 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     init {
         scope.launch(Dispatchers.IO) { launcherApps.value = loadLauncherApps() }
+        scope.launch { metrics.drainTo(metricsFile::append) }
+    }
+
+    /** The export action for the Console screen: a copy of the kept link metrics in Downloads. */
+    suspend fun exportLinkMetrics(): Outcome {
+        val name = "nothingeven-link-metrics-${EXPORT_STAMP.format(java.time.Instant.now())}.jsonl"
+        return try {
+            DownloadsExport.save(app, name, LinkMetricsFile.MIME) { metricsFile.exportTo(it) }
+            Outcome.Ok("Saved to Downloads as $name")
+        } catch (e: IOException) {
+            Outcome.Failed("Link metrics export failed: ${e.message}")
+        }
     }
 
     /** Apps with a launcher icon, off until allowed (manifest `<queries>` makes them visible on Android 11+). */
@@ -104,6 +149,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     private companion object {
         const val TAG = "NothingEven"
+        val EXPORT_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC)
 
         fun systemOffset(at: Instant): Duration =
             ZoneId.systemDefault().rules.getOffset(java.time.Instant.ofEpochSecond(at.epochSeconds)).totalSeconds.seconds

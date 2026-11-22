@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.service
 
 import kotlinx.coroutines.flow.StateFlow
+import net.prototux.nothingeven.platform.android.link.WakePolicy
 import net.prototux.nothingeven.ui.graph.live.GlassesSession
 
 /**
@@ -9,4 +10,7 @@ import net.prototux.nothingeven.ui.graph.live.GlassesSession
  */
 interface GlassesHost {
     val sessions: StateFlow<GlassesSession?>
+
+    /** The reconnect strategy while the phone sleeps (decision I32). */
+    val wakePolicy: WakePolicy
 }

@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import net.prototux.nothingeven.core.link.LinkState
 import net.prototux.nothingeven.platform.android.link.LinkPhase
 import net.prototux.nothingeven.platform.android.link.LinkSummary
 
@@ -49,7 +50,18 @@ internal class LinkNotification(private val context: Context) {
         const val ID = 1
         const val CHANNEL = "link"
 
-        fun textOf(summary: LinkSummary): String = when (summary.phase) {
+        fun textOf(summary: LinkSummary): String = listOfNotNull(glassesText(summary), summary.ring?.let { ringText(it) })
+            .joinToString(" · ")
+
+        private fun ringText(ring: LinkState): String? = when (ring) {
+            LinkState.Idle -> null
+            LinkState.Ready, LinkState.Probing -> "ring connected"
+            LinkState.Connecting, LinkState.Negotiating, LinkState.Reviving -> "ring connecting"
+            LinkState.Recovering -> "ring reconnecting"
+            LinkState.Error -> "ring needs attention"
+        }
+
+        private fun glassesText(summary: LinkSummary): String = when (summary.phase) {
             LinkPhase.Starting -> "Starting"
             LinkPhase.NotPaired -> "No glasses paired"
             LinkPhase.Connecting -> "Connecting"

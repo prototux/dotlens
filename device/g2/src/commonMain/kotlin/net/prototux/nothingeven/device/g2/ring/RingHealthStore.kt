@@ -12,4 +12,16 @@ interface RingHealthStore {
 
     /** Sleep is kept raw until its layout is known ([SleepRecord]); one row per payload. */
     suspend fun saveSleep(record: SleepRecord)
+
+    companion object {
+        /**
+         * Keeps nothing: what the apps use until the health table exists (D7, the architect's call). The UI still
+         * shows the session's records, which it collects from `RingDriver.health` into memory.
+         */
+        val NONE: RingHealthStore = object : RingHealthStore {
+            override suspend fun saveRecords(records: List<HealthRecord>) = Unit
+
+            override suspend fun saveSleep(record: SleepRecord) = Unit
+        }
+    }
 }

@@ -2,6 +2,7 @@ package net.prototux.nothingeven
 
 import android.app.Application
 import kotlinx.coroutines.flow.StateFlow
+import net.prototux.nothingeven.platform.android.link.WakePolicy
 import net.prototux.nothingeven.platform.android.notify.PhoneNotificationFeed
 import net.prototux.nothingeven.service.GlassesHost
 import net.prototux.nothingeven.ui.graph.live.GlassesSession
@@ -11,5 +12,6 @@ class NothingEvenApplication : Application(), GlassesHost, PhoneNotificationFeed
     internal val graph: AndroidGraph by lazy { AndroidGraph(this) }
 
     override val sessions: StateFlow<GlassesSession?> get() = graph.sessions
+    override val wakePolicy: WakePolicy get() = graph.wakePolicy
     override val notificationFeed: PhoneNotificationFeed get() = graph.notificationFeed
 }
