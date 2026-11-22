@@ -41,6 +41,16 @@ class ICalTextTest {
     }
 
     @Test
+    fun foldingNeverSplitsASurrogatePair() {
+        // "DESCRIPTION:" is 12 units, so a per-UTF-16-unit fold would cut the 32nd emoji in half.
+        val emoji = "\uD83D\uDE00".repeat(50) + " done \uD83C\uDF89"
+        val ics = ICalText.create("VJOURNAL", listOf("DESCRIPTION:${ICalText.escape(emoji)}"))
+        val wire = ics.render().encodeToByteArray().decodeToString()
+        assertTrue(wire.split("\r\n").all { it.encodeToByteArray().size <= 75 })
+        assertEquals(emoji, ICalText.parse(wire, "VJOURNAL").text("DESCRIPTION"))
+    }
+
+    @Test
     fun timesReadUtcZonedAndDateForms() {
         val ics = ICalText.parse(todo, "VTODO")
         assertEquals(Instant.parse("2026-11-23T08:00:00Z"), ics.instant("DUE", TimeZone.UTC))

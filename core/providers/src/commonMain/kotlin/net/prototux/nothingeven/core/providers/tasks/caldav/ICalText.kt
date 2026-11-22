@@ -137,19 +137,26 @@ internal class ICalText private constructor(private val lines: MutableList<Strin
             return out
         }
 
+        /**
+         * Folds by whole code points: RFC 5545 §3.1 forbids splitting a multi-octet sequence, and splitting a
+         * surrogate pair (emoji) would turn both halves into `?` once the line is sent as UTF-8.
+         */
         private fun fold(line: String): String {
-            val bytes = line.encodeToByteArray()
-            if (bytes.size <= FOLD_OCTETS) return line
+            if (line.encodeToByteArray().size <= FOLD_OCTETS) return line
             val sb = StringBuilder()
             var octets = 0
-            for (ch in line) {
-                val n = ch.toString().encodeToByteArray().size
+            var i = 0
+            while (i < line.length) {
+                val pair = line[i].isHighSurrogate() && i + 1 < line.length && line[i + 1].isLowSurrogate()
+                val cp = line.substring(i, if (pair) i + 2 else i + 1)
+                val n = cp.encodeToByteArray().size
                 if (octets + n > FOLD_OCTETS) {
                     sb.append("\r\n ")
                     octets = 1
                 }
-                sb.append(ch)
+                sb.append(cp)
                 octets += n
+                i += cp.length
             }
             return sb.toString()
         }
