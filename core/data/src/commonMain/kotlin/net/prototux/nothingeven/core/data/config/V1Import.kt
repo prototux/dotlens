@@ -42,7 +42,13 @@ data class V1Import(
             config.copy(
                 ui = current.ui, features = current.features, input = current.input, tts = current.tts,
                 search = current.search, navigation = current.navigation, evenCloud = current.evenCloud,
-                network = current.network,
+                network = current.network, providers = current.providers,
+                // v1 had three [even_ai] keys; the others are NothingEven's own and stay as they are.
+                evenAi = current.evenAi.copy(
+                    backend = config.evenAi.backend,
+                    lapinFallback = config.evenAi.lapinFallback,
+                    saveHistory = config.evenAi.saveHistory,
+                ),
             )
         }
         if (result !is ConfigUpdate.Saved) return result

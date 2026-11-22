@@ -166,6 +166,19 @@ class V1ImportTest {
     }
 
     @Test
+    fun applyingKeepsTheProvidersScreenAndNothingEvenOnlyEvenAiKeys() = runTest {
+        val ours = EvenAiConfig(
+            backend = "pipeline", saveHistory = false, autoExitS = 60, suggestionSources = listOf("notes"),
+            searchEngineUrl = "https://search.lan/?q={q}", speakReplies = true, systemPrompt = "Be brief.",
+        )
+        val providers = ProvidersConfig(selected = listOf("translate=libretranslate"), values = listOf("llm.openai.max_tokens=800"))
+        val configs = MemoryConfigStore(AppConfig(evenAi = ours, providers = providers))
+        assertIs<ConfigUpdate.Saved>(parsed().applyTo(configs, MemorySecretStore(), MemoryPairingStore(), Instant.DISTANT_PAST))
+        assertEquals(providers, configs.config.value.providers)
+        assertEquals(ours.copy(backend = "lapin", saveHistory = true), configs.config.value.evenAi, "only v1's three keys are imported")
+    }
+
+    @Test
     fun anInvalidImportWritesNothing() = runTest {
         val configs = MemoryConfigStore(AppConfig())
         val secrets = MemorySecretStore()
