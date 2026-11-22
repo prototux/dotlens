@@ -21,16 +21,25 @@ class LinkSummaryTest {
 
     @Test
     fun wakeLockStates() {
-        val all = { s: LinkState -> mapOf(Lens.Left to s, Lens.Right to s) }
-        assertEquals(WakeNeed.None, wakeNeed(emptyMap()))
-        assertEquals(WakeNeed.None, wakeNeed(mapOf(Lens.Left to LinkState.Idle, Lens.Right to LinkState.Error)))
+        val all = { s: LinkState -> listOf(s, s) }
+        assertEquals(WakeNeed.None, wakeNeed(emptyList()))
+        assertEquals(WakeNeed.None, wakeNeed(listOf(LinkState.Idle, LinkState.Error)))
         for (s in listOf(LinkState.Negotiating, LinkState.Reviving, LinkState.Ready, LinkState.Probing)) {
             assertEquals(WakeNeed.Held, wakeNeed(all(s)), "$s")
-            assertEquals(WakeNeed.Held, wakeNeed(mapOf(Lens.Left to LinkState.Recovering, Lens.Right to s)), "$s")
+            assertEquals(WakeNeed.Held, wakeNeed(listOf(LinkState.Recovering, s)), "$s")
         }
         for (s in listOf(LinkState.Connecting, LinkState.Recovering)) {
             assertEquals(WakeNeed.Bounded, wakeNeed(all(s)), "$s")
-            assertEquals(WakeNeed.Bounded, wakeNeed(mapOf(Lens.Left to LinkState.Error, Lens.Right to s)), "$s")
+            assertEquals(WakeNeed.Bounded, wakeNeed(listOf(LinkState.Error, s)), "$s")
         }
+    }
+
+    @Test
+    fun theRingIsAKeptLinkButNotPartOfTheGlassesPhase() {
+        val down = KeptLinks(mapOf(Lens.Left to LinkState.Error, Lens.Right to LinkState.Error), ring = LinkState.Ready)
+        assertEquals(listOf(LinkState.Error, LinkState.Error, LinkState.Ready), down.states)
+        assertEquals(WakeNeed.Held, wakeNeed(down.states), "a ring that is up has engine timers too")
+        assertEquals(LinkSummary(LinkPhase.NeedsAttention, "left, right", ring = LinkState.Ready), LinkSummary.of(down))
+        assertEquals(LinkSummary(LinkPhase.Starting), LinkSummary.of(KeptLinks()))
     }
 }

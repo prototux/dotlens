@@ -56,7 +56,7 @@ class LinkSupervisorTest {
         runCurrent()
         driver.links(LinkState.Connecting, LinkState.Connecting)
         runCurrent()
-        advanceTimeBy(LinkSupervisor.RECONNECT_AWAKE - 1.seconds)
+        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE - 1.seconds)
         driver.links(LinkState.Recovering, LinkState.Connecting)
         runCurrent()
         assertTrue(lock.held, "a retry does not restart the budget")
@@ -74,7 +74,7 @@ class LinkSupervisorTest {
         driver.links(LinkState.Recovering, LinkState.Recovering)
         runCurrent()
         assertTrue(lock.held, "a new loss gets a new budget")
-        advanceTimeBy(LinkSupervisor.RECONNECT_AWAKE + 1.seconds)
+        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE + 1.seconds)
         assertFalse(lock.held)
         job.cancel()
     }
@@ -95,6 +95,66 @@ class LinkSupervisorTest {
             listOf(LinkPhase.Starting, LinkPhase.Connecting, LinkPhase.Connected),
             summaries.map { it.phase },
         )
+    }
+
+    @Test
+    fun theRingRunsAlongsideTheGlassesAndCountsForTheWakeLock() = runTest {
+        val driver = FakeDriver(Step.Hang)
+        val ring = FakeRing(Step.Hang)
+        val job = launch { LinkSupervisor(driver, lock, { summaries += it }, ring = ring).run() }
+        runCurrent()
+        assertTrue(ring.running, "the ring driver owns its own link next to the lenses")
+
+        driver.links(LinkState.Error, LinkState.Error)
+        ring.link(LinkState.Ready)
+        runCurrent()
+        assertTrue(lock.held, "an up ring link keeps its timers")
+        assertEquals(LinkSummary(LinkPhase.NeedsAttention, "left, right", ring = LinkState.Ready), summaries.last())
+
+        ring.link(LinkState.Recovering)
+        runCurrent()
+        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE + 1.seconds)
+        assertFalse(lock.held, "a lost ring gets the same bounded budget as the lenses")
+
+        job.cancel()
+        runCurrent()
+        assertFalse(ring.running)
+    }
+
+    @Test
+    fun aCrashedRingIsRestartedWithoutTouchingTheGlasses() = runTest {
+        val driver = FakeDriver(Step.Hang)
+        val ring = FakeRing(Step.Throw, Step.Hang)
+        val job = launch { LinkSupervisor(driver, lock, { summaries += it }, ring = ring).run() }
+        runCurrent()
+        assertEquals(1, ring.runs)
+        assertTrue(summaries.none { it.phase == LinkPhase.Failed }, "a ring failure is logged, not shown as the glasses'")
+        advanceTimeBy(LinkSupervisor.RESTART_DELAY + 1.seconds)
+        assertEquals(2, ring.runs)
+        assertEquals(1, driver.runs)
+        job.cancel()
+    }
+
+    @Test
+    fun theRingStopsWhenTheGlassesHaveNothingToRun() = runTest {
+        val ring = FakeRing(Step.Hang)
+        LinkSupervisor(FakeDriver(Step.Return), lock, { summaries += it }, ring = ring).run()
+        assertFalse(ring.running)
+        assertEquals(LinkPhase.NotPaired, summaries.last().phase)
+    }
+
+    @Test
+    fun theWakePolicyIsSwappable() = runTest {
+        // The architect's I32 choice plugs in here; a policy that never holds the lock must be obeyed.
+        val never = WakePolicy { links, wakeLock -> links.collect { wakeLock.release() } }
+        val driver = FakeDriver(Step.Hang)
+        val job = launch { LinkSupervisor(driver, lock, { summaries += it }, wakePolicy = never).run() }
+        runCurrent()
+        driver.links(LinkState.Ready, LinkState.Ready)
+        runCurrent()
+        assertFalse(lock.held)
+        assertEquals(0, lock.acquisitions)
+        job.cancel()
     }
 
     @Test

@@ -2,6 +2,7 @@ package net.prototux.nothingeven.platform.android.ble
 
 import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.link.R1Scan
 import net.prototux.nothingeven.core.link.ScanFilter
 import net.prototux.nothingeven.device.g2.protocol.G2Gatt
 import java.util.concurrent.CountDownLatch
@@ -45,6 +46,18 @@ class AdvertGateTest {
         assertFalse(gate.admit(right))
         assertTrue(gate.admit(Advert(BdAddr.of("02:00:00:B2:CD:51"), "Even G2_32_L_D4DE80", -62)))
         assertFalse(gate.admit(Advert(BdAddr.of("11:22:33:44:55:66"), "Speaker", -40)))
+    }
+
+    @Test
+    fun theRingScanIsNameOnlySoTheRadioSeesEveryAdvert() {
+        // The R1's advertised services are unverified, so nothing is filtered in the radio (screen-on scans only).
+        assertEquals(RadioFilter.None, radioFilterOf(R1Scan.FILTER))
+        val gate = AdvertGate(R1Scan.FILTER)
+        val ring = Advert(BdAddr.of("02:00:00:B2:CD:60"), "Even R1_6A2F", -70)
+        assertFalse(gate.admit(right), "a lens is not a ring")
+        assertFalse(gate.admit(ring.copy(name = null)))
+        assertTrue(gate.admit(ring))
+        assertFalse(gate.admit(ring))
     }
 
     @Test
