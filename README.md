@@ -5,7 +5,7 @@ desktop, built on one Kotlin Multiplatform core. The glasses draw their own nati
 Conversate, Translate, Navigate, Teleprompt, QuickList, Dashboard, Notifications); this app feeds them
 from **your** servers. Even's cloud is off by default.
 
-Status: P5 integrated (simulator and JVM tests; nothing verified on hardware yet). See [docs/PLAN.md](docs/PLAN.md), [docs/decisions.md](docs/decisions.md) and
+Status: P7 integrated (simulator and JVM tests; nothing verified on hardware yet; firmware updates run on the simulator only). See [docs/PLAN.md](docs/PLAN.md), [docs/decisions.md](docs/decisions.md) and
 [docs/status.md](docs/status.md).
 
 ## Layout

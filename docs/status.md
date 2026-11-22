@@ -429,6 +429,72 @@ Pending the architect
   the Dashboard calendar's CalDAV account is on Providers (up to three places for CalDAV credentials). Either move
   them to Providers (with a ProviderLink from each screen) or record an exception to D41.
 
+## P7: firmware updates, simulator only (integrated, 2026-11-22)
+
+Tests (JVM, through heavy.sh, all green): :core:net 24, :core:device 12, :core:data 94, :device:g2 240,
+:core:providers 192, :core:features 222, :core:sim 97, :ui 284 (jvmTest), :platform:android 95 (testDebugUnitTest),
+:platform:desktop 74, :app:desktop 31 (with the screenshot test). Built: `:app:desktop:compileKotlin`,
+`:app:android:assembleDebug`, `:tools:cli:installDist`; `ne sim-firmware` exits 0. Screens rendered offscreen on the
+simulator (I79): 300 PNGs, the 5 first-run steps and 20 routes (Firmware is new). Not run: the GUIs on a display,
+Android on a device (D37), any real G2 or R1 update (disabled, below).
+
+Safety (PLAN §5 P7, risk 5): no code path sends an OTA or DFU frame to real hardware in this version.
+- Three locks: `RealFlash.BUILD_ENABLED = false`, `[firmware] real_flash_enabled = false` (config.toml), and a typed
+  per-run phrase; only `RealFlash.authorize` makes a (single-use) authorization, and it refuses while the build switch
+  is off. The G2 port also refuses while `OtaWire.CONFIRMED_BY_CAPTURE` is false (our placeholder byte layout, no
+  guessed wire values) or the image header is undecoded; the target comes from the radio (`SimulatedRadio`), never a
+  setting. The app's real `flash()` never reaches a driver (I87); `NordicRingDfu` refuses and is not built by the app.
+- Checked by grep (frames are built only in `G2OtaPort` after its refusal check; `DfuServiceInitiator` only in
+  `NordicRingDfu` after its refusal; the only `install` callers are `FirmwareFeature`, which passes only an
+  authorization from `RealFlash.authorize`, and `ne sim-firmware`, which passes none) and by tests:
+  `RealFlashLockTest` (feature, flag, port: no frame on SIDs 192/193 reaches glasses behind a non-simulator radio),
+  `OtaOnSimTest`, `RealFlashTest`, `FirmwareFeatureTest`, `RingDfuAndroidTest`, `LiveFirmwareTest`.
+- The screen says plainly that real updates are off until an official update is captured (C16) and the user agrees.
+
+Done
+- Import (desktop file picker; .zip/.bin), stored by SHA-256 and re-hashed before use; inspection (Nordic DFU zip
+  for the ring, our simulator image, anything else a G2 image with an undecoded header: no version or model guessed).
+- Safety checks: connected, package, battery (>= 50 % or charging), same release on both lenses, no downgrade
+  unless forced, link quality (fed from the G2 driver's metrics), other sessions, in case; run again at confirm.
+- G2 OTA state machine (START, INFORMATION with resume offset, chunks with 3 CRC retries, RESULT_CHECK, restart),
+  every `eOTATransmitRsp` code, no reply, link loss, busy, abort and resume; the simulator models all of them.
+  Ring DFU on the simulator (`RingDfuSim`); Nordic DFU engine for Android behind the locks.
+- Rehearsal: the screen's "run on the simulator" builds a fresh simulated G2 + R1 with the real drivers
+  (`SimFirmwareRig`) and runs the whole update through a second `FirmwareFeature` (I87).
+- Even's servers (D35): check and download through `HttpFactory` under the firmware feature id; a confirmed request
+  opens only Even's firmware hosts for that request (`ScopedGrant`, composed into `NetSettings` on both apps).
+  Signing re-implemented from 2.4.1 (docs/FIRMWARE-API.md); token and signing key come from the secret store, and
+  without them the check says what is missing and sends nothing. Downloads land in the same package store (I85).
+- `ne sim-firmware`: import, checks, glasses update with an injected TIMEOUT and a resume (14 of 17 chunks sent
+  again), ring update, and the real path refused with no OTA session on the glasses.
+- Also integrated: D44 (CalDAV accounts and Navigate's servers as providers, config schema 3, secret moves copied at
+  start on both apps) and the four Terminal fixes; the P6 UI minors.
+
+Stubbed / not done
+- No real update of either device (by design until C16, C17 and the user's OK). The real-hardware wiring (the
+  live session's `FirmwareFeature` with an authorization, the Android DFU service subclass and its manifest entry,
+  disconnecting `R1Driver` during a DFU, quieting other features through `FirmwareFeature.flashing`) is not built.
+- Android has no firmware file import (the system picker needs the Activity's result API, like the Notes folder).
+- Even's check is unverified end to end: the `common` value is our own minimal one (I90) and the signed parameter set
+  is best effort until capture C17; nothing ships the signing key (pending the architect).
+- The ring version check is informational (the package has an integer, the ring reports text).
+- P0 placeholders `FirmwarePort`, `DfuEngine` and `RingDriver.dfu()` are unused (I94).
+- `AppSecret.QuickListPassword`/`NotesPassword` and the old `[notes]`/`[quicklist]`/`[navigation]` fields are only
+  read by the migration; no screen writes them. No UI for a second CalDAV account. `LiveTerminal.updateCheck()` is
+  not on `TerminalBackend`.
+- `docs/licences.md` still does not exist; new dependency: Nordic Android-DFU-Library 2.5.0 (BSD-3-Clause, approved).
+
+Pending the architect
+- Writers' choices: battery rule (one level from the right lens, the left named but not blocking), lens releases
+  compared by three parts, link-quality thresholds and "no data blocks", the OTA code meanings (UPDATING as progress,
+  SYS_RESTART as completion), pausing other features during a flash, deleting the P0 placeholders.
+- Ship the recovered signing key or have users paste it (it is no longer in the repository); I88 (one phrase
+  format), I89 (unreported checks shown as unknown), I90 (request context), the D35 approval's scope (one check plus
+  the downloads it listed), CalDAV account shape (one account with three collection URLs or one per collection),
+  a "pairing loaded" signal for the first-run screen, Terminal's pairing link staying on its screen, D44 migration
+  choices (schema 3, `<factory>-<n>` ids, `secret_moves`, accounts merged by server and user, one `/status` per idle
+  session).
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
