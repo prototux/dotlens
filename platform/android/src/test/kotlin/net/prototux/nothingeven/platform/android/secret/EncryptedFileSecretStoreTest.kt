@@ -1,14 +1,17 @@
 package net.prototux.nothingeven.platform.android.secret
 
 import kotlinx.coroutines.runBlocking
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 import java.io.File
 import java.nio.file.Files
+import java.security.ProviderException
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -71,6 +74,17 @@ class EncryptedFileSecretStoreTest {
         assertNull(store().get("k"))
         store().put("k", "v2")
         assertEquals("v2", store().get("k"), "put replaces an unreadable secret")
+    }
+
+    @Test
+    fun aKeystoreFailureIsUnavailableNotAbsent() = runBlocking<Unit> {
+        store().put("k", "v")
+        assertNull(store(aesKey()).read("k"), "a lost key is a lost secret: absent")
+        assertNull(store().read("missing"))
+        val broken = EncryptedFileSecretStore(dir, { throw ProviderException("keystore busy") }, io = EmptyCoroutineContext)
+        assertFailsWith<SecretStoreUnavailableException> { broken.read("k") }
+        assertNull(broken.get("k"))
+        assertEquals("v", store().read("k"))
     }
 
     private fun fileFor(name: String): File {

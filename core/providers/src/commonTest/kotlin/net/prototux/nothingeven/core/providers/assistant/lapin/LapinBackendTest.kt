@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 import net.prototux.nothingeven.core.device.AiTrigger
 import net.prototux.nothingeven.core.providers.ProviderError
 import net.prototux.nothingeven.core.providers.ProviderResult
@@ -31,6 +32,7 @@ import net.prototux.nothingeven.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -330,6 +332,17 @@ class LapinBackendTest {
     }
 
     @Test
+    fun aLockedStoreFailsTheLoadAndKeepsTheApprovedIdentity() = runTest {
+        val store = LockableSecrets()
+        val approved = LapinIdentityStore(store).load()
+        store.locked = true
+        assertFailsWith<SecretStoreUnavailableException> { LapinIdentityStore(store).load() }
+        assertEquals(1, store.puts, "nothing was regenerated or overwritten")
+        store.locked = false
+        assertEquals(approved.token, LapinIdentityStore(store).load().token)
+    }
+
+    @Test
     fun theFactoryWantsAWebSocketUrl() {
         val factory = LapinFactory(MapSecrets())
         assertIs<SchemaResult.Invalid>(factory.schema.resolve(mapOf("url" to SettingValue.Text("http://lapin.lan"))))
@@ -341,6 +354,21 @@ class LapinBackendTest {
         val map = mutableMapOf<String, String>()
         override suspend fun get(key: String): String? = map[key]
         override suspend fun put(key: String, value: String) { map[key] = value }
+        override suspend fun delete(key: String) { map.remove(key) }
+    }
+
+    /** Like a keyring whose unlock prompt was dismissed: [get] reads null, [read] cannot tell. */
+    private class LockableSecrets : SecretStore {
+        val map = mutableMapOf<String, String>()
+        var locked = false
+        var puts = 0
+        override suspend fun get(key: String): String? = if (locked) null else map[key]
+        override suspend fun read(key: String): String? =
+            if (locked) throw SecretStoreUnavailableException("the keyring stayed locked") else map[key]
+        override suspend fun put(key: String, value: String) {
+            if (key == LapinIdentityStore.TOKEN) puts++
+            map[key] = value
+        }
         override suspend fun delete(key: String) { map.remove(key) }
     }
 }

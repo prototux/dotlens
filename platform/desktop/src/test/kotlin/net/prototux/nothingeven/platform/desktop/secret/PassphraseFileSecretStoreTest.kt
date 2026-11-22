@@ -18,6 +18,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class PassphraseFileSecretStoreTest {
@@ -69,6 +70,7 @@ class PassphraseFileSecretStoreTest {
         val before = file.readBytes()
         val wrong = store(pass = "wrong")
         assertNull(wrong.get("llm.api_key"))
+        assertFailsWith<SecretStoreUnavailableException> { wrong.read("llm.api_key") }
         assertFailsWith<SecretStoreLockedException> { wrong.put("x", "y") }
         assertFailsWith<SecretStoreLockedException> { wrong.delete("llm.api_key") }
         assertContentEquals(before, file.readBytes())
@@ -80,6 +82,8 @@ class PassphraseFileSecretStoreTest {
         store().put("llm.api_key", "sk-1")
         val declined = store(pass = null)
         assertNull(declined.get("llm.api_key"))
+        assertFailsWith<SecretStoreUnavailableException> { declined.read("llm.api_key") }
+        assertNull(PassphraseFileSecretStore(dir.resolve("none.enc"), { null }, io = EmptyCoroutineContext).read("k"), "no file: absent, no prompt")
         assertFailsWith<SecretStoreLockedException> { declined.put("x", "y") }
         assertFailsWith<SecretStoreLockedException> { store(pass = "").put("x", "y") }
     }
@@ -97,6 +101,7 @@ class PassphraseFileSecretStoreTest {
 
         file.writeBytes("not a secret file".encodeToByteArray())
         assertNull(store().get("llm.api_key"))
+        assertFailsWith<SecretStoreUnavailableException> { store().read("llm.api_key") }
         assertFailsWith<IOException> { store().put("x", "y") }
         assertTrue(file.readBytes().decodeToString() == "not a secret file", "a foreign file is never replaced")
     }

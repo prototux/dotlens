@@ -5,10 +5,23 @@ package net.prototux.nothingeven.core.data
  * desktop Secret Service with the encrypted-file fallback of decision D9).
  */
 interface SecretStore {
+    /** The value, or null when absent or when the store cannot be read right now (logged by the store). */
     suspend fun get(key: String): String?
+
+    /**
+     * Like [get], but null only when the store knows there is no such secret: throws
+     * [SecretStoreUnavailableException] when it cannot tell (keyring locked, passphrase declined, I/O error). For
+     * callers that would otherwise replace a secret they merely failed to read, like the lapin identity.
+     * The default suits stores that always answer (in memory).
+     */
+    suspend fun read(key: String): String? = get(key)
+
     suspend fun put(key: String, value: String)
     suspend fun delete(key: String)
 }
+
+/** The store could not say whether a secret exists; nothing was read. */
+class SecretStoreUnavailableException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** Keys of the secrets this app stores; named `section.key` after the config key they replace. */
 object SecretKeys {

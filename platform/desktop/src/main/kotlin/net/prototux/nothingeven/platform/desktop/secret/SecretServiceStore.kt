@@ -6,6 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 
 /**
  * A [SecretStore] in the desktop keyring (GNOME Keyring, KWallet, KeePassXC) through the freedesktop Secret
@@ -13,7 +14,7 @@ import net.prototux.nothingeven.core.data.SecretStore
  * label names the key for the keyring's own UI, never the value.
  *
  * [get] returns null when the keyring cannot answer (locked and the prompt dismissed, service gone) and logs
- * why; [put] and [delete] throw [SecretServiceException]. Values are never logged.
+ * why, [read] throws [SecretStoreUnavailableException] then; [put] and [delete] throw [SecretServiceException]. Values are never logged.
  */
 class SecretServiceStore internal constructor(
     private val bus: SecretServiceBus,
@@ -22,15 +23,21 @@ class SecretServiceStore internal constructor(
 ) : SecretStore, AutoCloseable {
     private val mutex = Mutex()
 
-    override suspend fun get(key: String): String? = locked {
+    override suspend fun get(key: String): String? = try {
+        read(key)
+    } catch (e: SecretStoreUnavailableException) {
+        log("secret '$key': ${e.message}")
+        null
+    }
+
+    override suspend fun read(key: String): String? = locked {
         try {
             val found = bus.search(attributes(key))
             val item = found.unlocked.firstOrNull() ?: found.locked.takeIf { it.isNotEmpty() }?.let { bus.unlock(it).firstOrNull() }
-            if (item == null && found.locked.isNotEmpty()) log("secret '$key': the keyring stayed locked")
+            if (item == null && found.locked.isNotEmpty()) throw SecretStoreUnavailableException("the keyring stayed locked")
             item?.let { bus.secret(it).decodeToString() }
         } catch (e: SecretServiceException) {
-            log("secret '$key': keyring unavailable: ${e.message}")
-            null
+            throw SecretStoreUnavailableException("keyring unavailable: ${e.message}", e)
         }
     }
 

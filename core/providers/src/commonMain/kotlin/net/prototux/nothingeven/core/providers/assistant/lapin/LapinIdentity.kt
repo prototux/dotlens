@@ -14,14 +14,21 @@ class LapinIdentity(val deviceId: String, val token: String) {
  * Keeps the identity in the [SecretStore] (D9), generated once: lapin refuses a device whose token differs from
  * the one it stored, so a lost token means approving the device again. Ported from evenapp v1
  * `lapin/client.py` `device_identity`, which kept it in `lapin.json`.
+ *
+ * A new identity is made only when the store says for certain that none exists ([SecretStore.read]): a locked
+ * keyring or a declined passphrase fails the link attempt instead of replacing the approved token. Keep one
+ * instance per [SecretStore] so its lock covers every backend built from it.
  */
 class LapinIdentityStore(private val secrets: SecretStore) {
     private val lock = Mutex()
 
-    /** Throws when the store cannot be read or written (a locked keyring). */
+    /**
+     * Throws [net.prototux.nothingeven.core.data.SecretStoreUnavailableException] when the store cannot be read
+     * (a locked keyring), or the store's own exception when it cannot be written.
+     */
     suspend fun load(): LapinIdentity = lock.withLock {
-        val id = secrets.get(DEVICE_ID)
-        val token = secrets.get(TOKEN)
+        val id = secrets.read(DEVICE_ID)
+        val token = secrets.read(TOKEN)
         if (!id.isNullOrBlank() && !token.isNullOrBlank()) return@withLock LapinIdentity(id, token)
         // Uuid.random() draws from the platform's secure random generator.
         val fresh = LapinIdentity(

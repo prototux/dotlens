@@ -5,12 +5,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.ProviderException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -35,21 +37,35 @@ class EncryptedFileSecretStore(
 ) : SecretStore {
     private val mutex = Mutex()
 
-    override suspend fun get(k: String): String? = locked {
+    override suspend fun get(k: String): String? = try {
+        read(k)
+    } catch (e: SecretStoreUnavailableException) {
+        log("secret '$k': ${e.message}")
+        null
+    }
+
+    /**
+     * A secret that fails its GCM check or has a bad format is lost for good (see the class doc), so it reads as
+     * absent; any other I/O, crypto or Keystore error may pass, so it throws [SecretStoreUnavailableException].
+     */
+    override suspend fun read(k: String): String? = locked {
         val file = fileOf(k)
         if (!file.exists()) return@locked null
         try {
             decrypt(k, file.readBytes())
         } catch (e: IOException) {
-            log("secret '$k' unreadable: $e")
-            null
-        } catch (e: GeneralSecurityException) {
+            throw SecretStoreUnavailableException("unreadable: $e", e)
+        } catch (e: AEADBadTagException) {
             log("secret '$k' does not decrypt: $e")
             null
+        } catch (e: CorruptSecretException) {
+            log("secret '$k' does not decrypt: $e")
+            null
+        } catch (e: GeneralSecurityException) {
+            throw SecretStoreUnavailableException("crypto error: $e", e)
         } catch (e: ProviderException) {
             // Android Keystore reports a missing or invalidated key this way.
-            log("secret '$k': keystore error: $e")
-            null
+            throw SecretStoreUnavailableException("keystore error: $e", e)
         }
     }
 
@@ -88,14 +104,16 @@ class EncryptedFileSecretStore(
     }
 
     private fun decrypt(name: String, bytes: ByteArray): String {
-        if (bytes.size < 2 || bytes[0] != VERSION) throw GeneralSecurityException("unknown secret file format")
+        if (bytes.size < 2 || bytes[0] != VERSION) throw CorruptSecretException("unknown secret file format")
         val ivLength = bytes[1].toInt() and 0xFF
-        if (bytes.size < 2 + ivLength + TAG_BITS / 8) throw GeneralSecurityException("secret file truncated")
+        if (bytes.size < 2 + ivLength + TAG_BITS / 8) throw CorruptSecretException("secret file truncated")
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, bytes, 2, ivLength))
         cipher.updateAAD(name.encodeToByteArray())
         return cipher.doFinal(bytes, 2 + ivLength, bytes.size - 2 - ivLength).decodeToString()
     }
+
+    private class CorruptSecretException(message: String) : GeneralSecurityException(message)
 
     private companion object {
         const val TRANSFORMATION = "AES/GCM/NoPadding"

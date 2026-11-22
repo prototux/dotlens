@@ -28,6 +28,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 
 /** The passphrase was not given, or it does not open the file; nothing was read or written. */
 class SecretStoreLockedException(message: String) : GeneralSecurityException(message)
@@ -43,7 +44,8 @@ class SecretStoreLockedException(message: String) : GeneralSecurityException(mes
  * `[count u32]` then `[len u32][UTF-8 name][len u32][UTF-8 value]` per secret. Writes replace the file
  * atomically and owner-only, with a fresh IV each time.
  *
- * [get] returns null (logged) while locked or when the file is unreadable; [put] and [delete] throw then
+ * [get] returns null (logged) while locked or when the file is unreadable, [read] throws
+ * [SecretStoreUnavailableException] then; [put] and [delete] throw then
  * ([SecretStoreLockedException], [IOException]), so a mistyped passphrase or a damaged file is never replaced.
  */
 class PassphraseFileSecretStore(
@@ -59,29 +61,34 @@ class PassphraseFileSecretStore(
     private var unlocked: Unlocked? = null
     private val random = SecureRandom()
 
-    override suspend fun get(key: String): String? = mutex.withLock {
+    override suspend fun get(key: String): String? = try {
+        read(key)
+    } catch (e: SecretStoreUnavailableException) {
+        log("secret '$key': ${e.message}")
+        null
+    }
+
+    override suspend fun read(key: String): String? = mutex.withLock {
         try {
-            read()?.get(key)
+            readAll()?.get(key)
         } catch (e: SecretStoreLockedException) {
-            log("secret '$key': ${e.message}")
-            null
+            throw SecretStoreUnavailableException(e.message ?: "the secret file is locked", e)
         } catch (e: IOException) {
-            log("secret '$key': $file unreadable: ${e.message}")
-            null
+            throw SecretStoreUnavailableException("$file unreadable: ${e.message}", e)
         }
     }
 
     override suspend fun put(key: String, value: String) = mutex.withLock {
-        write((read() ?: emptyMap()) + (key to value))
+        write((readAll() ?: emptyMap()) + (key to value))
     }
 
     override suspend fun delete(key: String) = mutex.withLock {
-        val secrets = read() ?: return@withLock
+        val secrets = readAll() ?: return@withLock
         if (key in secrets) write(secrets - key)
     }
 
     /** The stored secrets, or null when there is no file yet. */
-    private suspend fun read(): Map<String, String>? {
+    private suspend fun readAll(): Map<String, String>? {
         val bytes = withContext(io) {
             try {
                 Files.readAllBytes(file)

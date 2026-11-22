@@ -42,7 +42,10 @@ data class LapinConfig(
     }
 }
 
-class LapinFactory(private val secrets: SecretStore) : ProviderFactory<LapinConfig, AssistantBackend> {
+class LapinFactory(secrets: SecretStore) : ProviderFactory<LapinConfig, AssistantBackend> {
+    /** Shared by every backend this factory builds (the live one and Test connection), so they never race. */
+    private val identities = LapinIdentityStore(secrets)
+
     override val kind: ProviderKind<AssistantBackend> = AssistantBackend
     override val id = "lapin"
     override val evenCloud = false
@@ -81,7 +84,7 @@ class LapinFactory(private val secrets: SecretStore) : ProviderFactory<LapinConf
         val client = http.client(FeatureId("provider:assistant/$id")) {
             install(WebSockets) { pingInterval = LapinProtocol.PING_INTERVAL }
         }
-        return LapinBackend(cfg, KtorLapinConnector(client), LapinIdentityStore(secrets)::load)
+        return LapinBackend(cfg, KtorLapinConnector(client), identities::load)
     }
 
     private fun wsUrl(v: SettingValues): SettingError? {

@@ -9,6 +9,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 
 class SecretServiceStoreTest {
     /** A keyring with one collection; [locked] items need [unlock], which [allowUnlock] grants. */
@@ -89,6 +90,8 @@ class SecretServiceStoreTest {
         bus.locked += bus.items.keys
         bus.allowUnlock = false
         assertNull(store.get("llm.api_key"))
+        assertFailsWith<SecretStoreUnavailableException> { store.read("llm.api_key") }
+        assertNull(store.read("absent.key"), "nothing stored: certainly absent")
         assertFailsWith<SecretServiceException> { store.delete("llm.api_key") }
         assertEquals(1, bus.items.size)
         assertTrue(log.any { "locked" in it }, "$log")
