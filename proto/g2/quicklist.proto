@@ -1,4 +1,5 @@
 // quicklist.proto  (decoded from quicklist_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.quicklist;
 import "common.proto";
@@ -25,9 +26,11 @@ message QuicklistItem {
 message QuicklistDataPackage {
   g2.quicklist.eQuicklistCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.quicklist.QuicklistItem item = 3;
-  g2.quicklist.QuicklistMultItems multItems = 4;
-  g2.quicklist.QuicklistEvent event = 5;
+  oneof command_data {  // oneof per 2.4.1 BuilderInfo
+    g2.quicklist.QuicklistItem item = 3;
+    g2.quicklist.QuicklistMultItems multItems = 4;
+    g2.quicklist.QuicklistEvent event = 5;
+  }
 }
 enum eQuicklistEvent {
   NONE_EVENT = 0;

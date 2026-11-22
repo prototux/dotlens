@@ -1,4 +1,5 @@
 // onboarding.proto  (decoded from onboarding_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.onboarding;
 import "common.proto";
@@ -13,13 +14,18 @@ message OnboardingHeartbeat {
 message OnboardingConfig {
   g2.onboarding.eOnboardingProcessId processId = 1;
   g2.common.eErrorCode errorCode = 2;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.onboarding.OnboardingTouchProcess touchProcess = 3;  // added in 2.4.1
+  }
 }
 message OnboardingDataPackage {
   g2.onboarding.eOnboardingCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.onboarding.OnboardingConfig config = 3;
-  g2.onboarding.OnboardingHeartbeat heartbeat = 4;
-  g2.onboarding.OnboardingEvent event = 5;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.onboarding.OnboardingConfig config = 3;
+    g2.onboarding.OnboardingHeartbeat heartbeat = 4;
+    g2.onboarding.OnboardingEvent event = 5;
+  }
 }
 enum eOnboardingEvent {
   UNKNOWN_EVENT = 0;
@@ -37,4 +43,21 @@ enum eOnboardingCommandId {
   CONFIG = 1;
   HEARTBEAT = 2;
   EVENT = 3;
+}
+// added in 2.4.1
+message OnboardingTouchProcess {
+  g2.onboarding.eOnboardingTouchSubProcessId subProcessId = 1;
+}
+// added in 2.4.1
+enum eOnboardingTouchSubProcessId {
+  TOUCH_UNKNOWN_SUB_PROCESS = 0;
+  TOUCH_ACTIVATE_DASHBOARD = 1;
+  TOUCH_SWITCH_WIDGET = 2;
+  TOUCH_EXPAND_WIDGET = 3;
+  TOUCH_RETURN_TO_DASHBOARD = 4;
+  TOUCH_ACCESS_MENU = 5;
+  TOUCH_SELECT_FEATURE = 6;
+  TOUCH_FEATURE_MENU = 7;
+  TOUCH_EXIT_FEATURE = 8;
+  TOUCH_FULL_TUTORIAL = 9;
 }

@@ -1,13 +1,13 @@
 // translate.proto  (decoded from translate_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.translate;
-import "common.proto";
 message TranslateHeartBeat {
 }
 message TranslateResult {
   bytes srcText = 1;
   bytes dstText = 2;
-  g2.common.eErrorCode errorCode = 3;
+  g2.translate.TranslateErrorCode errorCode = 3;  // type per 2.4.1 BuilderInfo, was eErrorCode
   uint32 endFlag = 4;
   bytes speaker = 5;
 }
@@ -15,27 +15,34 @@ message TranslateControl {
   g2.translate.TranslateCmd cmd = 1;
   bytes languagePair = 2;
   uint32 useAudio = 3;
-  g2.common.eErrorCode errorCode = 4;
+  g2.translate.TranslateErrorCode errorCode = 4;  // type per 2.4.1 BuilderInfo, was eErrorCode
+  repeated g2.translate.TranslateLangItem langList = 5;  // added in 2.4.1
+  bytes srcKey = 6;  // added in 2.4.1
+  bytes dstKey = 7;  // added in 2.4.1
 }
 message TranslateResp {
-  g2.common.eErrorCode errorCode = 1;
+  g2.translate.TranslateErrorCode errorCode = 1;  // type per 2.4.1 BuilderInfo, was eErrorCode
 }
 message TranslateModeSwitch {
   uint32 mode = 1;
 }
 message TranslateNotify {
   g2.translate.TranslateCmd cmd = 1;
-  g2.common.eErrorCode errorCode = 2;
+  g2.translate.TranslateErrorCode errorCode = 2;  // type per 2.4.1 BuilderInfo, was eErrorCode
 }
 message TranslateDataPackage {
   g2.translate.eTranslateCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.translate.TranslateControl ctrl = 3;
-  g2.translate.TranslateResult result = 4;
-  g2.translate.TranslateNotify notify = 5;
-  g2.translate.TranslateModeSwitch modeSwitch = 6;
-  g2.translate.TranslateResp resp = 7;
-  g2.translate.TranslateHeartBeat heartbeat = 8;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.translate.TranslateControl ctrl = 3;
+    g2.translate.TranslateResult result = 4;
+    g2.translate.TranslateNotify notify = 5;
+    g2.translate.TranslateModeSwitch modeSwitch = 6;
+    g2.translate.TranslateResp resp = 7;
+    g2.translate.TranslateHeartBeat heartbeat = 8;
+    g2.translate.TranslateLangSwitchRequest langSwitchReq = 9;  // added in 2.4.1
+    g2.translate.TranslateLangSwitchResponse langSwitchRsp = 10;  // added in 2.4.1
+  }
 }
 enum TranslateCmd {
   CMD_NONE = 0;
@@ -51,5 +58,28 @@ enum eTranslateCommandId {
   TRANSLATE_NOTIFY = 161;
   COMM_RESP = 162;
   TRANSLATE_MODE_SWITCH = 163;
+  TRANSLATE_OS_REQUEST_LANG_SWITCH = 164;  // added in 2.4.1
+  TRANSLATE_APP_RESPONSE_LANG_SWITCH = 165;  // added in 2.4.1
   TRANSLATE_HEARTBEAT = 255;
+}
+// added in 2.4.1
+message TranslateLangSwitchResponse {
+  g2.translate.TranslateErrorCode errorCode = 1;
+}
+// added in 2.4.1
+message TranslateLangSwitchRequest {
+  bytes langKey = 1;
+}
+// added in 2.4.1
+message TranslateLangItem {
+  bytes key = 1;
+  bytes text = 2;
+}
+// added in 2.4.1
+enum TranslateErrorCode {
+  TRANSLATE_SUCCESS = 0;
+  TRANSLATE_ERR_FAIL = 1;
+  TRANSLATE_ERR_NETWORK = 2;
+  TRANSLATE_ERR_NOT_SUPPORT = 3;
+  TRANSLATE_ERR_FALLBACK_FAIL = 4;
 }

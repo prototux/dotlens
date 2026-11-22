@@ -1,10 +1,12 @@
 // health.proto  (decoded from health_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.health;
 import "common.proto";
 message HealthMultHighlight {
   repeated g2.health.HealthSingleHighlight Highlight = 1;
   g2.common.eErrorCode errorCode = 2;
+  g2.health.eHealthHighlightStatus status = 3;  // added in 2.4.1
 }
 message HealthSingleHighlight {
   g2.health.eHealthDataType dataType = 1;
@@ -19,8 +21,8 @@ message HealthMultData {
 message HealthSingleData {
   g2.health.eHealthDataType dataType = 1;
   uint32 goal = 2;
-  double value = 3;
-  double avgValue = 4;
+  float value = 3;  // type per 2.4.1 BuilderInfo, was double
+  float avgValue = 4;  // type per 2.4.1 BuilderInfo, was double
   uint32 duration = 5;
   g2.common.eErrorCode errorCode = 6;
   g2.health.eHealthDataTrend trend = 7;
@@ -28,10 +30,12 @@ message HealthSingleData {
 message HealthDataPackage {
   g2.health.eHealthCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.health.HealthSingleData singleData = 3;
-  g2.health.HealthMultData multData = 4;
-  g2.health.HealthSingleHighlight singleHighlight = 5;
-  g2.health.HealthMultHighlight multHighlight = 6;
+  oneof command_data {  // oneof per 2.4.1 BuilderInfo
+    g2.health.HealthSingleData singleData = 3;
+    g2.health.HealthMultData multData = 4;
+    g2.health.HealthSingleHighlight singleHighlight = 5;
+    g2.health.HealthMultHighlight multHighlight = 6;
+  }
 }
 enum eHealthDataTrend {
   UNKNOWN_TREND = 0;
@@ -57,4 +61,11 @@ enum eHealthCommandId {
   MULT_DATA = 2;
   SINGLE_HIGHLIGHT = 3;
   MULT_HIGHLIGHT = 4;
+}
+// added in 2.4.1
+enum eHealthHighlightStatus {
+  HL_UNKNOWN = 0;
+  HL_HAS_ITEMS = 1;
+  HL_ALL_NORMAL = 2;
+  HL_NO_DATA = 3;
 }

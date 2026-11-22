@@ -1,4 +1,5 @@
 // ring.proto  (decoded from ring_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.ring;
 import "common.proto";
@@ -30,8 +31,10 @@ message RingEvent {
 message RingDataPackage {
   g2.ring.eRingCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.ring.RingEvent event = 3;
-  g2.ring.RingRawData rawData = 4;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.ring.RingEvent event = 3;
+    g2.ring.RingRawData rawData = 4;
+  }
 }
 enum eRingEvent {
   UNKNOWN_EVENT = 0;

@@ -1,4 +1,5 @@
 // service_id_def.proto  (decoded from service_id_def_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.service_id_def;
 enum SID {
@@ -18,9 +19,13 @@ enum SID {
   UI_HEALTH_APP_ID = 14;
   UI_LOGGER_APP_ID = 15;
   UI_ONBOARDING_APP_ID = 16;
+  UI_TRACEPOINT_APP_ID = 17;  // added in 2.4.1
+  UI_NOTE_APP_ID = 18;  // added in 2.4.1
+  SERVICE_MODULE_DASHBOARD_EXT_APP_ID = 31;  // added in 2.4.1
   SERVICE_MODULE_CONFIGURE_APP_ID = 32;
   UI_FOREGROUND_SYSTEM_ALERT_APP_ID = 33;
   UI_FOREGROUND_SYSTEM_CLOSE_APP_ID = 34;
+  UI_TERMINAL_APP_ID = 48;  // added in 2.4.1
   UX_DEVICE_SETTINGS_APP_ID = 128;
   UX_GLASSES_CASE_APP_ID = 129;
   UX_RING_ROW_DATA_ID = 144;

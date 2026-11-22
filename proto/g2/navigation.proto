@@ -1,18 +1,23 @@
 // navigation.proto  (decoded from navigation_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.navigation;
 import "common.proto";
 message navigation_main_msg_ctx {
   g2.navigation.Navigation_Cmd_list cmd = 1;
   uint32 magicRandom = 2;
-  g2.navigation.extend_info_msg extMsg = 3;
-  g2.navigation.LocationList_msg list = 4;
-  g2.navigation.basic_info_msg info = 5;
-  g2.navigation.mini_map_msg miniMapData = 6;
-  g2.navigation.max_map_msg maxMapData = 7;
-  g2.navigation.os_select_location_msg selectIndex = 8;
-  g2.navigation.view_info_msg viewMsg = 9;
-  g2.navigation.compass_info_msg compassMsg = 10;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.navigation.extend_info_msg extMsg = 3;
+    g2.navigation.LocationList_msg list = 4;
+    g2.navigation.basic_info_msg info = 5;
+    g2.navigation.mini_map_msg miniMapData = 6;
+    g2.navigation.max_map_msg maxMapData = 7;
+    g2.navigation.os_select_location_msg selectIndex = 8;
+    g2.navigation.view_info_msg viewMsg = 9;
+    g2.navigation.compass_info_msg compassMsg = 10;
+    g2.navigation.switch_transport_method_info_msg swtichTransportMethodMsg = 11;  // added in 2.4.1
+    g2.navigation.switch_transport_method_response_info_msg responseInfoMsg = 12;  // added in 2.4.1
+  }
 }
 message compass_info_msg {
   uint32 compassIndex = 1;
@@ -41,6 +46,9 @@ message mini_map_msg {
   g2.common.eErrorCode errorCode = 4;
   uint32 rotationAngle = 5;
   uint32 miniMapBorderEn = 6;
+  uint32 mapSessionId = 7;  // added in 2.4.1
+  uint32 mapFragmentIndex = 8;  // added in 2.4.1
+  uint32 mapFragmentPacketSize = 9;  // added in 2.4.1
 }
 message basic_info_msg {
   uint32 directionSignIndex = 1;
@@ -52,6 +60,7 @@ message basic_info_msg {
   string speed = 7;
   uint32 navigateWorkMethod = 8;
   g2.common.eErrorCode errorCode = 9;
+  uint32 basicInfoIndex = 10;  // added in 2.4.1
 }
 message os_select_location_msg {
   string locationName = 1;
@@ -84,4 +93,15 @@ enum Navigation_Cmd_list {
   OS_NOTIFY_COMPASS_CHANGED = 15;
   OS_NOTIFY_COMPASS_CALIBRATE_STRAT = 16;
   OS_NOTIFY_COMPASS_CALIBRATE_COMPLETE = 17;
+  OS_NOTIFY_REQUEST_SWITCH_TRANSPORT_METHOD = 18;  // added in 2.4.1
+  APP_RESPONSE_SWITCH_TRANSPORT_METHOD = 19;  // added in 2.4.1
+  OS_NOTIFY_REQUEST_END_SESSION = 20;  // added in 2.4.1
+}
+// added in 2.4.1
+message switch_transport_method_response_info_msg {
+  uint32 status = 1;
+}
+// added in 2.4.1
+message switch_transport_method_info_msg {
+  uint32 navigateMethod = 1;
 }

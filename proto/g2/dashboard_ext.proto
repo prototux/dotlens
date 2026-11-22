@@ -1,0 +1,146 @@
+// dashboard_ext.proto  (Even app 2.4.1: dashboard_ext.pb.dart BuilderInfo via tools/re/pbschema.py)
+syntax = "proto3";
+package g2.dashboard_ext;
+// added in 2.4.1
+message DashboardExtPackage {
+  g2.dashboard_ext.dashboard_ext_cmd_list cmdId = 1;
+  uint32 magicRandom = 2;
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    g2.dashboard_ext.AppRequestPbFileInfo ReqPbInfoMsg = 3;
+    g2.dashboard_ext.OsResponsePbFileInfo ResPbInfoMsg = 4;
+    g2.dashboard_ext.AppRequestUpgradePbFile ReqPbUpgrade = 5;
+    g2.dashboard_ext.OsResponseUpgradePbFile ResPbupgrade = 6;
+    g2.dashboard_ext.OsNotifyPbFileTransmitStart NotifyPbTransStart = 7;
+    g2.dashboard_ext.AppSendPbFileData SendPbFile = 8;
+    g2.dashboard_ext.OsResponsePbFileData ResPbFile = 9;
+    g2.dashboard_ext.OsNotifyPbFileUpdate NotifyPbUpdate = 10;
+  }
+}
+// added in 2.4.1
+message OsNotifyPbFileUpdate {
+  uint32 cmd = 1;
+}
+// added in 2.4.1
+message OsResponsePbFileData {
+  uint32 sessionId = 1;
+  uint32 totalSize = 2;
+  uint32 compressMode = 3;
+  uint32 fragmentIndex = 4;
+  uint32 fragmentPacketSize = 5;
+  uint32 OsStatus = 6;
+}
+// added in 2.4.1
+message AppSendPbFileData {
+  uint32 sessionId = 1;
+  uint32 totalSize = 2;
+  uint32 compressMode = 3;
+  uint32 fragmentIndex = 4;
+  uint32 fragmentPacketSize = 5;
+  bytes rawData = 6;
+}
+// added in 2.4.1
+message OsNotifyPbFileTransmitStart {
+  uint32 cmd = 1;
+}
+// added in 2.4.1
+message OsResponseUpgradePbFile {
+  uint32 status = 1;
+}
+// added in 2.4.1
+message AppRequestUpgradePbFile {
+  uint32 cmd = 1;
+}
+// added in 2.4.1
+message OsResponsePbFileInfo {
+  uint32 isPbFileExist = 1;
+  string pbFileVersion = 2;
+  string pbFileHashCode = 3;
+}
+// added in 2.4.1
+message AppRequestPbFileInfo {
+  uint32 cmd = 1;
+}
+// added in 2.4.1
+message DashboardExtLayoutConfigureFile {
+  string pbFileVersion = 1;
+  string pbFileHashCode = 2;
+  g2.dashboard_ext.watchface_pos pos = 3;
+  uint32 widgetCount = 4;
+  repeated g2.dashboard_ext.widget_component_seq widgetSeq = 6;
+  g2.dashboard_ext.watchfaceLayoutConfigure watchfaceLayout = 7;
+}
+// added in 2.4.1
+message watchfaceLayoutConfigure {
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    g2.dashboard_ext.WatchfaceLayout1Cfg layout1Msg = 1;
+    g2.dashboard_ext.WatchfaceLayout2Cfg layout2Msg = 2;
+    g2.dashboard_ext.WatchfaceLayout3Cfg layout3Msg = 3;
+    g2.dashboard_ext.WatchfaceLayout4Cfg layout4Msg = 4;
+  }
+}
+// added in 2.4.1
+message WatchfaceLayout4Cfg {
+  uint32 alignIndex = 1;
+  uint32 worldClockCnt = 2;
+  repeated string worldClockName = 3;
+  repeated float timezoneOffset = 4;
+}
+// added in 2.4.1
+message WatchfaceLayout3Cfg {
+  uint32 alignIndex = 1;
+  uint32 dateEn = 2;
+  uint32 temperatureEn = 3;
+}
+// added in 2.4.1
+message WatchfaceLayout2Cfg {
+  uint32 alignIndex = 1;
+  uint32 clockType = 2;
+  uint32 dateEn = 3;
+  repeated g2.dashboard_ext.watchfaceComponentList list = 4;
+}
+// added in 2.4.1
+message WatchfaceLayout1Cfg {
+  uint32 clockType = 1;
+  g2.dashboard_ext.watchfaceComponentList leftSelect = 2;
+  g2.dashboard_ext.watchfaceComponentList rightSelect = 3;
+}
+// added in 2.4.1
+enum dashboard_ext_cmd_list {
+  APP_REQUEST_PB_FILE_INFO = 0;
+  OS_RESPONSE_PB_FILE_INFO = 1;
+  APP_REQUEST_UPGRADE_PB_FILE = 2;
+  OS_RESPONSE_UPGRADE_CMD = 3;
+  OS_NOTIFY_PB_FILE_TRANSMIT_START = 4;
+  APP_SEND_PB_FILE_DATA = 5;
+  OS_RECEIVE_PB_FILE_DATA = 6;
+  OS_NOITFY_PB_FILE_UPDATE_SUCCESS = 7;
+}
+// added in 2.4.1
+enum watchfaceComponentList {
+  WATCHFACE_NONE = 0;
+  WATCHFACE_TEMPERATURE = 1;
+  WATCHFACE_SUNSET = 2;
+  WATCHFACE_NEXTRAIN = 3;
+  WATCHFACE_NOTIFICATION = 4;
+  WATCHFACE_HEARTRATE = 5;
+  WATCHFACE_STEPS = 6;
+  WATCHFACE_CALORIES = 7;
+  WATCHFACE_BLOOD_OXYGEN = 8;
+  WATCHFACE_SLEEP = 9;
+}
+// added in 2.4.1
+enum widget_component_seq {
+  WIDGET_COMPONENT_NEWS = 0;
+  WIDGET_COMPONENT_STOCK = 1;
+  WIDGET_COMPONENT_SCHEDULE = 2;
+  WIDGET_COMPONENT_HEALTH = 3;
+  WIDGET_COMPONENT_QUICKLIST = 4;
+  WIDGET_COMPONENT_USER_DEF = 5;
+  WIDGET_COMPONENT_NOTE = 6;
+}
+// added in 2.4.1
+enum watchface_pos {
+  DASHBOARD_WATCHFACE_POS_LEFT = 0;
+  DASHBOARD_WATCHFACE_POS_CENTER = 1;
+  DASHBOARD_WATCHFACE_POS_RIGHT = 2;
+}

@@ -1,9 +1,11 @@
 // efs_transmit.proto  (decoded from efs_transmit_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.efs_transmit;
 enum eEvenFileServiceType {
   NOTIFICATION_JSON_WHITELIST = 0;
   ANDROID_MSG_JSON_NOTIFICATION = 1;
+  TRACEPOINT_FILE = 3;  // added in 2.4.1
   OTHER_FILE = 170;
 }
 enum eEvenFileServiceRsp {
@@ -15,11 +17,13 @@ enum eEvenFileServiceRsp {
   EVEN_FILE_SERVICE_RSP_NO_RESOURCES = 5;
   EVEN_FILE_SERVICE_RSP_RESULT_CHECK_FAIL = 6;
   EVEN_FILE_SERVICE_RSP_FAIL = 7;
+  EVEN_FILE_SERVICE_RSP_CANCEL = 8;  // added in 2.4.1
 }
 enum eEvenFileExportServiceCID {
   EVEN_FILE_SERVICE_CMD_EXPORT_START = 0;
   EVEN_FILE_SERVICE_CMD_EXPORT_DATA = 1;
   EVEN_FILE_SERVICE_CMD_EXPORT_RESULT_CHECK = 2;
+  EVEN_FILE_SERVICE_CMD_EXPORT_CANCEL = 3;  // added in 2.4.1
 }
 enum eEvenFileSendServiceCID {
   EVEN_FILE_SERVICE_CMD_SEND_START = 0;

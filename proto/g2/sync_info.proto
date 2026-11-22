@@ -1,4 +1,5 @@
 // sync_info.proto  (decoded from sync_info_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.sync_info;
 message sync_info_main_msg_ctx {

@@ -1,4 +1,5 @@
 // notification.proto  (decoded from notification_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.notification;
 import "common.proto";
@@ -25,15 +26,32 @@ message NotificationControl {
 message NotificationDataPackage {
   g2.notification.eNotificationCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.notification.NotificationControl ctrl = 3;
-  g2.notification.NotificationIOS IOS = 4;
-  g2.notification.NotificationCommRsp resp = 5;
-  g2.notification.NotificationWhitelistCtrl whitelistCtrl = 6;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.notification.NotificationControl ctrl = 3;
+    g2.notification.NotificationIOS IOS = 4;
+    g2.notification.NotificationCommRsp resp = 5;
+    g2.notification.NotificationWhitelistCtrl whitelistCtrl = 6;
+    g2.notification.NotificationWhitelistChk whitelistChk = 7;  // added in 2.4.1
+  }
 }
 enum eNotificationCommandId {
   NONE_COMMAND = 0;
   NOTIFICATION_CTRL = 1;
   NOTIFICATION_IOS = 2;
   NOTIFICATION_WHITELIST_CTRL = 3;
+  NOTIFICATION_WHITELIST_CHK = 4;  // added in 2.4.1
   NOTIFICATION_COMM_RSP = 161;
+}
+// added in 2.4.1
+message NotificationWhitelistChk {
+  uint32 whitelistCrc = 1;
+  g2.notification.eWhitelistCheckStatus checkStatus = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+// added in 2.4.1
+enum eWhitelistCheckStatus {
+  UNKNOWN_STATUS = 0;
+  FILE_INEXIST = 1;
+  CHECK_SUCCESS = 2;
+  CHECK_FAIL = 3;
 }

@@ -1,4 +1,5 @@
 // conversate.proto  (decoded from conversate_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.conversate;
 message ConversateHeartBeat {
@@ -31,6 +32,8 @@ message ConversateControl {
   g2.conversate.ConversateSettings settings = 2;
   g2.conversate.ConversatePrepNote noteInfo = 3;
   g2.conversate.ConversateErrorCode errCode = 4;
+  repeated g2.conversate.ConversateLangItem langList = 5;  // added in 2.4.1
+  bytes curLangKey = 6;  // added in 2.4.1
 }
 message ConversatePrepNotePacket {
   uint32 packetIndex = 1;
@@ -49,6 +52,7 @@ message ConversatePrepNoteListRequest {
 message ConversatePrepNoteList {
   repeated g2.conversate.ConversatePrepNoteListItem list = 1;
   uint32 selectId = 2;
+  g2.conversate.ConversateMenuConfig menuConfig = 3;  // added in 2.4.1
 }
 message ConversatePrepNoteListItem {
   uint32 id = 1;
@@ -64,29 +68,50 @@ message ConversateSettings {
 message ConversateDataPackage {
   g2.conversate.ConversateCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.conversate.ConversateControl ctrl = 3;
-  g2.conversate.ConversatePrepNoteListRequest prepNoteListRequest = 4;
-  g2.conversate.ConversatePrepNoteList prepNoteList = 5;
-  g2.conversate.ConversatePrepNoteSelect prepNoteSelect = 6;
-  g2.conversate.ConversateTagData tagData = 7;
-  g2.conversate.ConversateTranscribeData transcribeData = 8;
-  g2.conversate.ConversateStatusNotify statusNotify = 9;
-  g2.conversate.ConversateCommResp commResp = 10;
-  g2.conversate.ConversateHeartBeat heartBeat = 11;
-  g2.conversate.ConversateTagTrackingData tagTrackingData = 12;
-  g2.conversate.ConversatePrepNotePacket prepNotePacket = 13;
+  oneof command_data {  // oneof per 2.4.1 BuilderInfo
+    g2.conversate.ConversateControl ctrl = 3;
+    g2.conversate.ConversatePrepNoteListRequest prepNoteListRequest = 4;
+    g2.conversate.ConversatePrepNoteList prepNoteList = 5;
+    g2.conversate.ConversatePrepNoteSelect prepNoteSelect = 6;
+    g2.conversate.ConversateTagData tagData = 7;
+    g2.conversate.ConversateTranscribeData transcribeData = 8;
+    g2.conversate.ConversateStatusNotify statusNotify = 9;
+    g2.conversate.ConversateCommResp commResp = 10;
+    g2.conversate.ConversateHeartBeat heartBeat = 11;
+    g2.conversate.ConversateTagTrackingData tagTrackingData = 12;
+    g2.conversate.ConversatePrepNotePacket prepNotePacket = 13;
+    g2.conversate.ConversateInterfaceSwitchRequest interfaceSwitchReq = 14;  // added in 2.4.1
+    g2.conversate.ConversateInterfaceSwitchResponse interfaceSwitchRsp = 15;  // added in 2.4.1
+    g2.conversate.ConversateLangSwitchRequest langSwitchReq = 16;  // added in 2.4.1
+    g2.conversate.ConversateLangSwitchResponse langSwitchRsp = 17;  // added in 2.4.1
+    g2.conversate.ConversateEndSessionRequest endSessionReq = 18;  // added in 2.4.1
+  }
 }
 enum ConversateTagType {
-  TAG_TYPE_NONE = 0;
+  TAG_TYPE_GENERAL = 0;  // added in 2.4.1
   TAG_TYPE_KNOWLEDGE = 1;
-  TAG_TYPE_QUESTION = 2;
-  TAG_TYPE_PEOPLEWIKI = 3;
-  TAG_TYPE_SUGGEST = 4;
+  TAG_TYPE_COMPREHENSION = 2;  // added in 2.4.1
+  TAG_TYPE_EXPRESSION = 3;  // added in 2.4.1
+  TAG_TYPE_EXECUTION = 4;  // added in 2.4.1
+  TAG_TYPE_VERIFICATION = 5;  // added in 2.4.1
+  TAG_TYPE_COMPUTATION = 6;  // added in 2.4.1
+  TAG_TYPE_MEMORY_CALENDAR = 7;  // added in 2.4.1
+  TAG_TYPE_MEMORY_CONVERSATE = 8;  // added in 2.4.1
+  TAG_TYPE_MEMORY_KNOWLEDGE_BASE = 9;  // added in 2.4.1
+  TAG_TYPE_MEMORY_EVEN_AI = 10;  // added in 2.4.1
+  TAG_TYPE_PROFILE = 11;  // added in 2.4.1
+  TAG_TYPE_FREE_KNOWLEDGE = 12;  // added in 2.4.1
+  TAG_TYPE_QUESTION = 13;  // renumbered in 2.4.1, was 2
+  TAG_TYPE_IDEA = 14;  // added in 2.4.1
+  // TAG_TYPE_NONE = 0; dropped: number reused in 2.4.1
+  // TAG_TYPE_PEOPLEWIKI = 3; dropped: number reused in 2.4.1
+  // TAG_TYPE_SUGGEST = 4; dropped: number reused in 2.4.1
 }
 enum ConversateErrorCode {
   CONVERSATE_SUCCESS = 0;
   CONVERSATE_ERR_FAIL = 1;
   CONVERSATE_ERR_NETWORK = 2;
+  CONVERSATE_ERR_FALLBACK_FAIL = 3;  // added in 2.4.1
 }
 enum ConversateCtrlCmd {
   CMD_NONE = 0;
@@ -108,5 +133,44 @@ enum ConversateCommandId {
   CONVERSATE_STATUS_NOTIFY = 161;
   CONVERSATE_COMM_RESP = 162;
   CONVERSATE_TAG_TRACKING_DATA = 163;
+  CONVERSATE_OS_REQUEST_INTERFACE_SWITCH = 164;  // added in 2.4.1
+  CONVERSATE_APP_RESPONSE_INTERFACE_SWITCH = 165;  // added in 2.4.1
+  CONVERSATE_OS_REQUEST_LANG_SWITCH = 166;  // added in 2.4.1
+  CONVERSATE_APP_RESPONSE_LANG_SWITCH = 167;  // added in 2.4.1
+  CONVERSATE_OS_REQUEST_END_SESSION = 168;  // added in 2.4.1
   CONVERSATE_HEART_BEAT = 255;
+}
+// added in 2.4.1
+message ConversateEndSessionRequest {
+}
+// added in 2.4.1
+message ConversateLangSwitchResponse {
+  g2.conversate.ConversateErrorCode errCode = 1;
+}
+// added in 2.4.1
+message ConversateLangSwitchRequest {
+  bytes langKey = 1;
+}
+// added in 2.4.1
+message ConversateInterfaceSwitchResponse {
+  g2.conversate.ConversateErrorCode errCode = 1;
+  uint32 transcribe = 2;
+  uint32 aiCue = 3;
+}
+// added in 2.4.1
+message ConversateInterfaceSwitchRequest {
+  uint32 transcribe = 1;
+  uint32 aiCue = 2;
+}
+// added in 2.4.1
+message ConversateMenuConfig {
+  uint32 transcribe = 1;
+  uint32 aiCue = 2;
+  repeated g2.conversate.ConversateLangItem langList = 3;
+  bytes curLangKey = 4;
+}
+// added in 2.4.1
+message ConversateLangItem {
+  bytes key = 1;
+  bytes text = 2;
 }

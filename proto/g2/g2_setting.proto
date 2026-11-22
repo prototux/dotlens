@@ -1,4 +1,5 @@
 // g2_setting.proto  (decoded from g2_setting_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.g2_setting;
 message APP_Control_Device {
@@ -14,6 +15,7 @@ message Device_Respond_To_App {
 }
 message APP_Send_Dominant_Hand {
   uint32 dominantHand = 1;
+  bytes ringMac = 2;  // added in 2.4.1
 }
 message APP_Send_Gesture_Control_List {
   repeated g2.g2_setting.APP_Send_Gesture_Control gestureControlList = 1;
@@ -31,8 +33,10 @@ message APP_Send_Universe_Setting {
   uint32 temperatureUnit = 5;
 }
 message DeviceSendInfoToAPP {
-  uint32 currentRecalibrationStatus = 1;
-  uint32 silentModeSwitch = 2;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    uint32 currentRecalibrationStatus = 1;
+    uint32 silentModeSwitch = 2;
+  }
 }
 message DeviceReceiveRequestFromAPP {
   g2.g2_setting.APPRequestSettingType settingInfoType = 1;
@@ -56,18 +60,21 @@ message DeviceReceiveRequestFromAPP {
   uint32 unreadMessageCount = 19;
 }
 message DeviceReceiveInfoFromAPP {
-  g2.g2_setting.DeviceReceive_Brightness deviceReceiveBrightness = 1;
-  g2.g2_setting.DeviceReceive_Y_Coordinate deviceReceiveYCoordinate = 2;
-  g2.g2_setting.DeviceReceive_X_Coordinate deviceReceiveXCoordinate = 3;
-  g2.g2_setting.DeviceReceive_Head_UP_Setting deviceReceiveHeadUpSetting = 4;
-  g2.g2_setting.Wear_Detection_Setting deviceReceiveWearDetection = 5;
-  g2.g2_setting.DeviceReceive_Silent_Mode_Setting deviceReceiveSilentMode = 6;
-  g2.g2_setting.DeviceReceive_APP_PAGE deviceReceiveAppPage = 7;
-  g2.g2_setting.DeviceReceive_Advanced_Setting deviceReceiveAdvancedSetting = 8;
-  g2.g2_setting.APP_Send_Universe_Setting appSendUniverseSetting = 9;
-  g2.g2_setting.APP_Send_Gesture_Control_List appSendGestureControlList = 10;
-  g2.g2_setting.APP_Send_Dominant_Hand appSendDominantHand = 11;
-  g2.g2_setting.APP_Control_Device appControlDevice = 12;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.g2_setting.DeviceReceive_Brightness deviceReceiveBrightness = 1;
+    g2.g2_setting.DeviceReceive_Y_Coordinate deviceReceiveYCoordinate = 2;
+    g2.g2_setting.DeviceReceive_X_Coordinate deviceReceiveXCoordinate = 3;
+    g2.g2_setting.DeviceReceive_Head_UP_Setting deviceReceiveHeadUpSetting = 4;
+    g2.g2_setting.Wear_Detection_Setting deviceReceiveWearDetection = 5;
+    g2.g2_setting.DeviceReceive_Silent_Mode_Setting deviceReceiveSilentMode = 6;
+    g2.g2_setting.DeviceReceive_APP_PAGE deviceReceiveAppPage = 7;
+    g2.g2_setting.DeviceReceive_Advanced_Setting deviceReceiveAdvancedSetting = 8;
+    g2.g2_setting.APP_Send_Universe_Setting appSendUniverseSetting = 9;
+    g2.g2_setting.APP_Send_Gesture_Control_List appSendGestureControlList = 10;
+    g2.g2_setting.APP_Send_Dominant_Hand appSendDominantHand = 11;
+    g2.g2_setting.APP_Control_Device appControlDevice = 12;
+    g2.g2_setting.APP_Send_Shortcut_Setting appSendShortcutSetting = 13;  // added in 2.4.1
+  }
 }
 message DeviceReceive_Advanced_Setting {
   uint32 killAllFeature = 1;
@@ -82,10 +89,12 @@ message Wear_Detection_Setting {
   uint32 wearDetectionSwitch = 1;
 }
 message DeviceReceive_Head_UP_Setting {
-  uint32 headUpSwitch = 1;
-  uint32 headUpAngle = 2;
-  uint32 headUpCalibrationSwitch = 3;
-  uint32 headUpCalibration = 4;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    uint32 headUpSwitch = 1;
+    uint32 headUpAngle = 2;
+    uint32 headUpCalibrationSwitch = 3;
+    uint32 headUpCalibration = 4;
+  }
 }
 message DeviceReceive_X_Coordinate {
   uint32 xCoordinateLevel = 1;
@@ -94,19 +103,23 @@ message DeviceReceive_Y_Coordinate {
   uint32 yCoordinateLevel = 1;
 }
 message DeviceReceive_Brightness {
-  uint32 autoAdjust = 1;
-  uint32 brightnessLevel = 2;
-  uint32 leftCalibration = 3;
-  uint32 rightCalibration = 4;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    uint32 autoAdjust = 1;
+    uint32 brightnessLevel = 2;
+    uint32 leftCalibration = 3;
+    uint32 rightCalibration = 4;
+  }
 }
 message G2SettingPackage {
   g2.g2_setting.g2_settingCommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.g2_setting.DeviceReceiveInfoFromAPP deviceReceiveInfoFromApp = 3;
-  g2.g2_setting.DeviceReceiveRequestFromAPP deviceReceiveRequestFromApp = 4;
-  g2.g2_setting.DeviceSendInfoToAPP deviceSendInfoToApp = 5;
-  g2.g2_setting.Device_Respond_To_App deviceRespondToApp = 6;
-  g2.g2_setting.App_Respond_To_Device appRespondToDevice = 7;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.g2_setting.DeviceReceiveInfoFromAPP deviceReceiveInfoFromApp = 3;
+    g2.g2_setting.DeviceReceiveRequestFromAPP deviceReceiveRequestFromApp = 4;
+    g2.g2_setting.DeviceSendInfoToAPP deviceSendInfoToApp = 5;
+    g2.g2_setting.Device_Respond_To_App deviceRespondToApp = 6;
+    g2.g2_setting.App_Respond_To_Device appRespondToDevice = 7;
+  }
 }
 enum App_Respond_Flag {
   APP_RESPOND_SUCCESS = 0;
@@ -131,4 +144,40 @@ enum g2_settingCommandId {
   DeviceSendToAPP = 3;
   DeviceRespondToAPP = 4;
   AppRespondToDevice = 5;
+}
+// added in 2.4.1
+message APP_Send_Shortcut_Setting {
+  g2.g2_setting.Shortcut_Glasses_Setting glasses = 1;
+  g2.g2_setting.Shortcut_Ring_Setting ring = 2;
+}
+// added in 2.4.1
+message Shortcut_Ring_Setting {
+  g2.g2_setting.ShortcutApplicationType application = 1;
+  bool displayOffEnable = 2;
+}
+// added in 2.4.1
+message Shortcut_Glasses_Setting {
+  g2.g2_setting.Shortcut_Glasses_Target target = 1;
+  g2.g2_setting.ShortcutApplicationType application = 2;
+}
+// added in 2.4.1
+enum Shortcut_Glasses_Target {
+  SHORTCUT_GLASSES_NONE = 0;
+  SHORTCUT_GLASSES_LEFT = 1;
+  SHORTCUT_GLASSES_RIGHT = 2;
+}
+// added in 2.4.1
+enum ShortcutApplicationType {
+  SHORTCUT_APP_NONE = 0;
+  SHORTCUT_APP_EVEN_AI = 1;
+  SHORTCUT_APP_MENU = 2;
+  SHORTCUT_APP_QUICK_NOTE = 3;
+  SHORTCUT_APP_QUICKLIST = 4;
+  SHORTCUT_APP_NOTIFICATION = 5;
+  SHORTCUT_APP_CONVERSATE = 6;
+  SHORTCUT_APP_TRANSLATE = 7;
+  SHORTCUT_APP_TELEPROMPT = 8;
+  SHORTCUT_APP_NAVIGATE = 9;
+  SHORTCUT_APP_TERMINAL = 10;
+  SHORTCUT_APP_NOTE = 11;
 }

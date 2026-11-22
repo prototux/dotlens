@@ -1,4 +1,5 @@
 // dev_settings.proto  (decoded from dev_settings_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.dev_settings;
 import "common.proto";
@@ -27,4 +28,16 @@ enum eAudCmd {
   AUD_CMD_CLOSE = 2;
   AUD_CMD_PAUSE = 3;
   AUD_CMD_RESUME = 4;
+}
+// added in 2.4.1
+message HeartbeatReport {
+  uint32 utc = 1;
+  uint32 rightSoc = 2;
+  uint32 leftSoc = 3;
+}
+// added in 2.4.1
+message HeartbeatCfg {
+  bool enable = 1;
+  uint32 intervalS = 2;
+  g2.common.eErrorCode result = 3;
 }

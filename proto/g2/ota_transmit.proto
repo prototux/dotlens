@@ -1,4 +1,5 @@
 // ota_transmit.proto  (decoded from ota_transmit_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.ota_transmit;
 enum eOTATransmitRsp {

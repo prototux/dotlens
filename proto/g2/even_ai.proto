@@ -1,4 +1,5 @@
 // even_ai.proto  (decoded from even_ai_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.even_ai;
 import "common.proto";
@@ -7,6 +8,8 @@ message EvenAIConfig {
   uint32 streamSpeed = 2;
   g2.common.eErrorCode errorCode = 3;
   uint32 duplexMode = 4;
+  uint32 streamEnable = 5;  // added in 2.4.1
+  uint32 autoExitTimeoutS = 6;  // added in 2.4.1
 }
 message EvenAICommRsp {
   g2.common.eErrorCode errorCode = 1;
@@ -18,18 +21,36 @@ message EvenAIHeartbeat {
 message EvenAIEvent {
   g2.even_ai.eEvenAIEvent event = 1;
   g2.common.eErrorCode errorCode = 2;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.even_ai.EvenAILongPressInfo longPressInfo = 3;  // added in 2.4.1
+    g2.even_ai.EvenAISkillActionInfo skillActionInfo = 4;  // added in 2.4.1
+    g2.even_ai.EvenAISkillActionConfirmTimeoutInfo skillActionConfirmTimeoutInfo = 5;  // added in 2.4.1
+    g2.even_ai.EvenAISkillActionCancelInfo skillActionCancelInfo = 6;  // added in 2.4.1
+    g2.even_ai.EvenAISuggestionConfirmInfo suggestionConfirmInfo = 7;  // added in 2.4.1
+  }
 }
 message EvenAIPromptInfo {
   g2.even_ai.eEvenAIPrompt promptType = 1;
   g2.common.eErrorCode errorCode = 2;
+  uint64 turnId = 3;  // added in 2.4.1
+  uint64 id = 4;  // added in 2.4.1
 }
 message EvenAISkillInfo {
   uint32 streamEnable = 1;
   g2.even_ai.eEvenAISkill skillId = 2;
   uint32 skillParam = 3;
-  bytes text = 4;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo
+    bytes text = 4;
+    g2.even_ai.EvenAISkillActionUI actionUi = 8;  // added in 2.4.1
+    g2.even_ai.EvenAISkillItemListUI itemListUi = 9;  // added in 2.4.1
+    g2.even_ai.EvenAISkillValueUI valueUi = 10;  // added in 2.4.1
+    g2.even_ai.EvenAISkillFeatureUI featureUi = 11;  // added in 2.4.1
+  }
   g2.common.eErrorCode errorCode = 5;
   uint32 fTextEnd = 6;
+  uint32 skillInstanceId = 7;  // added in 2.4.1
+  uint64 turnId = 13;  // added in 2.4.1
+  uint64 id = 14;  // added in 2.4.1
 }
 message EvenAIReplyInfo {
   uint32 cmdCnt = 1;
@@ -38,6 +59,8 @@ message EvenAIReplyInfo {
   bytes text = 4;
   g2.common.eErrorCode errorCode = 5;
   uint32 fTextEnd = 6;
+  uint64 turnId = 8;  // added in 2.4.1
+  uint64 id = 9;  // added in 2.4.1
 }
 message EvenAIAnalyseInfo {
   g2.common.eErrorCode errorCode = 1;
@@ -48,6 +71,9 @@ message EvenAIAskInfo {
   uint32 textMode = 3;
   bytes text = 4;
   g2.common.eErrorCode errorCode = 5;
+  uint32 replaceFrom = 6;  // added in 2.4.1
+  uint64 turnId = 7;  // added in 2.4.1
+  uint64 id = 8;  // added in 2.4.1
 }
 message EvenAIVADInfo {
   g2.even_ai.eEvenAIVADStatus vadStatus = 1;
@@ -56,26 +82,42 @@ message EvenAIVADInfo {
 message EvenAIControl {
   g2.even_ai.eEvenAIStatus status = 1;
   g2.common.eErrorCode errorCode = 2;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.even_ai.EvenAITriggerInfo triggerInfo = 3;  // added in 2.4.1
+  }
 }
 message EvenAIDataPackage {
   g2.even_ai.eEvenAICommandId commandId = 1;
   uint32 magicRandom = 2;
-  g2.even_ai.EvenAIControl ctrl = 3;
-  g2.even_ai.EvenAIVADInfo vadInfo = 4;
-  g2.even_ai.EvenAIAskInfo askInfo = 5;
-  g2.even_ai.EvenAIAnalyseInfo analyseInfo = 6;
-  g2.even_ai.EvenAIReplyInfo replyInfo = 7;
-  g2.even_ai.EvenAISkillInfo skillInfo = 8;
-  g2.even_ai.EvenAIPromptInfo promptInfo = 9;
-  g2.even_ai.EvenAIEvent event = 10;
-  g2.even_ai.EvenAIHeartbeat heartbeat = 11;
-  g2.even_ai.EvenAICommRsp resp = 12;
-  g2.even_ai.EvenAIConfig config = 13;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.even_ai.EvenAIControl ctrl = 3;
+    g2.even_ai.EvenAIVADInfo vadInfo = 4;
+    g2.even_ai.EvenAIAskInfo askInfo = 5;
+    g2.even_ai.EvenAIAnalyseInfo analyseInfo = 6;
+    g2.even_ai.EvenAIReplyInfo replyInfo = 7;
+    g2.even_ai.EvenAISkillInfo skillInfo = 8;
+    g2.even_ai.EvenAIPromptInfo promptInfo = 9;
+    g2.even_ai.EvenAIEvent event = 10;
+    g2.even_ai.EvenAIHeartbeat heartbeat = 11;
+    g2.even_ai.EvenAICommRsp resp = 12;
+    g2.even_ai.EvenAIConfig config = 13;
+    g2.even_ai.EvenAIHomeInfo homeInfo = 15;  // added in 2.4.1
+    g2.even_ai.EvenAIHistory history = 16;  // added in 2.4.1
+  }
+  uint32 sessionId = 14;  // added in 2.4.1
 }
 enum eEvenAIEvent {
   EVENT_NONE = 0;
   SCROLL = 1;
   STREAM_COMPLETE = 2;
+  SINGLE_CLICK = 3;  // added in 2.4.1
+  DOUBLE_CLICK = 4;  // added in 2.4.1
+  LONG_PRESS = 5;  // added in 2.4.1
+  SKILL_ACTION_CONFIRM = 6;  // added in 2.4.1
+  SKILL_ACTION_CONFIRM_TIMEOUT = 7;  // added in 2.4.1
+  SKILL_ACTION_CANCEL = 8;  // added in 2.4.1
+  SUGGESTION_CONFIRM = 9;  // added in 2.4.1
+  HOME_REQUEST = 10;  // added in 2.4.1
 }
 enum eEvenAIPrompt {
   PROMPT_NONE = 0;
@@ -99,6 +141,11 @@ enum eEvenAISkill {
   CONVERSATE = 6;
   QUICKLIST = 7;
   AUTO_BRIGHTNESS = 8;
+  NOTE = 9;  // added in 2.4.1
+  CALENDAR = 10;  // added in 2.4.1
+  EVENHUB = 11;  // added in 2.4.1
+  TERMINAL = 12;  // added in 2.4.1
+  EVEN_AI = 13;  // added in 2.4.1
 }
 enum eEvenAIVADStatus {
   VAD_STATUS_UNKNOWN = 0;
@@ -111,6 +158,7 @@ enum eEvenAIStatus {
   EVEN_AI_WAKE_UP = 1;
   EVEN_AI_ENTER = 2;
   EVEN_AI_EXIT = 3;
+  EVEN_AI_STANDBY = 4;  // added in 2.4.1
 }
 enum eEvenAICommandId {
   NONE_COMMAND = 0;
@@ -124,5 +172,244 @@ enum eEvenAICommandId {
   EVENT = 8;
   HEARTBEAT = 9;
   CONFIG = 10;
+  HOME = 11;  // added in 2.4.1
+  HISTORY = 12;  // added in 2.4.1
   COMM_RSP = 161;
+}
+// added in 2.4.1
+message EvenAISkillActionCancelInfo {
+  uint32 skillInstanceId = 1;
+}
+// added in 2.4.1
+message EvenAISkillActionConfirmTimeoutInfo {
+  uint32 skillInstanceId = 1;
+}
+// added in 2.4.1
+message EvenAISkillActionInfo {
+  uint32 skillInstanceId = 1;
+  repeated uint32 selectedActionIds = 2;
+}
+// added in 2.4.1
+message EvenAISkillFeatureUI {
+  g2.even_ai.eEvenAISkillFeature feature = 1;
+  bytes primaryText = 2;
+  bytes secondaryText = 3;
+}
+// added in 2.4.1
+message EvenAISkillValueUI {
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    uint32 brightnessPercent = 1;
+    g2.even_ai.eEvenAISkillDistance distance = 2;
+    uint32 heightLevel = 3;
+  }
+  bytes resultText = 4;
+}
+// added in 2.4.1
+message EvenAISkillItemListUI {
+  bytes resultText = 1;
+  oneof content {
+    g2.even_ai.EvenAISkillTextList textList = 2;
+    g2.even_ai.EvenAISkillTodoList todoList = 3;
+    g2.even_ai.EvenAISkillCalendarList calendarList = 4;
+  }
+}
+// added in 2.4.1
+message EvenAISkillCalendarList {
+  repeated g2.even_ai.EvenAISkillCalendarItem items = 1;
+}
+// added in 2.4.1
+message EvenAISkillCalendarItem {
+  bytes title = 1;
+  bytes timeText = 2;
+  bytes locationText = 3;
+}
+// added in 2.4.1
+message EvenAISkillTodoList {
+  repeated g2.even_ai.EvenAISkillTodoItem items = 1;
+}
+// added in 2.4.1
+message EvenAISkillTodoItem {
+  bytes title = 1;
+  bytes dueTimeText = 2;
+  bool completed = 3;
+}
+// added in 2.4.1
+message EvenAISkillTextList {
+  repeated bytes items = 1;
+  repeated bytes secondaryTexts = 2;
+}
+// added in 2.4.1
+message EvenAISkillActionUI {
+  bytes primaryText = 1;
+  bytes secondaryText = 2;
+  repeated g2.even_ai.EvenAISkillActionItem actions = 3;
+  uint32 focusedActionId = 4;
+  g2.even_ai.eEvenAISkillSelectionMode selectionMode = 5;
+  repeated uint32 selectedActionIds = 6;
+  uint32 minSelectionCount = 7;
+  uint32 maxSelectionCount = 8;
+}
+// added in 2.4.1
+message EvenAISkillActionItem {
+  uint32 actionId = 1;
+  bytes text = 2;
+}
+// added in 2.4.1
+message EvenAIHistory {
+  g2.even_ai.eEvenAIHistoryPacketType packetType = 1;
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    g2.even_ai.EvenAIHistoryPageRequest pageRequest = 2;
+    g2.even_ai.EvenAIHistoryPageItem pageItem = 3;
+    g2.even_ai.EvenAIHistoryPageEnd pageEnd = 4;
+    g2.even_ai.EvenAIHistoryTopic topic = 5;
+    g2.even_ai.EvenAIHistoryDeleteRecord deleteRecord = 6;
+    g2.even_ai.EvenAIHistoryDeleteTopic deleteTopic = 8;
+  }
+  g2.common.eErrorCode errorCode = 7;
+}
+// added in 2.4.1
+message EvenAIHistoryDeleteTopic {
+  uint64 topicId = 1;
+  uint64 anchorId = 2;
+  uint64 startAtUtcS = 3;
+  uint64 endAtUtcS = 4;
+  uint32 recordCount = 5;
+}
+// added in 2.4.1
+message EvenAIHistoryDeleteRecord {
+  uint64 id = 1;
+  uint64 createdAtUtcS = 2;
+}
+// added in 2.4.1
+message EvenAIHistoryPageEnd {
+  uint32 requestId = 1;
+  g2.even_ai.eEvenAIHistoryDirection direction = 2;
+  g2.even_ai.eEvenAIHistoryStatus status = 3;
+  uint32 itemCount = 4;
+  bool hasOlder = 5;
+  bool hasNewer = 6;
+}
+// added in 2.4.1
+message EvenAIHistoryPageItem {
+  uint32 requestId = 1;
+  g2.even_ai.eEvenAIHistoryDirection direction = 2;
+  uint32 itemIndex = 3;
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    g2.even_ai.EvenAIHistoryTopic topic = 4;
+    g2.even_ai.EvenAIHistoryRecord record = 5;
+  }
+}
+// added in 2.4.1
+message EvenAIHistoryRecord {
+  uint64 createdAtUtcS = 1;
+  oneof content {
+    g2.even_ai.EvenAIAskInfo ask = 2;
+    g2.even_ai.EvenAIReplyInfo reply = 3;
+    g2.even_ai.EvenAISkillInfo skill = 4;
+    g2.even_ai.EvenAIPromptInfo prompt = 5;
+  }
+}
+// added in 2.4.1
+message EvenAIHistoryTopic {
+  uint64 topicId = 1;
+  uint64 anchorId = 2;
+  bytes title = 3;
+  uint64 startAtUtcS = 4;
+  uint64 endAtUtcS = 5;
+  uint32 recordCount = 6;
+  bytes timeText = 7;
+}
+// added in 2.4.1
+message EvenAIHistoryPageRequest {
+  uint32 requestId = 1;
+  g2.even_ai.eEvenAIHistoryDirection direction = 2;
+  uint64 anchorId = 3;
+  uint32 maxRecords = 4;
+}
+// added in 2.4.1
+message EvenAISuggestionConfirmInfo {
+  uint32 suggestionId = 1;
+}
+// added in 2.4.1
+message EvenAIHomeInfo {
+  bytes greeting = 1;
+  repeated g2.even_ai.EvenAISuggestion suggestions = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+// added in 2.4.1
+message EvenAISuggestion {
+  uint32 suggestionId = 1;
+  bytes text = 2;
+}
+// added in 2.4.1
+message EvenAILongPressInfo {
+  g2.even_ai.eEvenAILongPressDuration durationType = 1;
+}
+// added in 2.4.1
+message EvenAITriggerInfo {
+  g2.even_ai.eEvenAITriggerSource source = 1;
+  g2.even_ai.eEvenAIDisplayLayer displayLayer = 2;
+}
+// added in 2.4.1
+enum eEvenAIHistoryStatus {
+  HISTORY_STATUS_OK = 0;
+  HISTORY_STATUS_ERROR = 1;
+}
+// added in 2.4.1
+enum eEvenAIHistoryDirection {
+  HISTORY_DIRECTION_UNKNOWN = 0;
+  HISTORY_LATEST = 1;
+  HISTORY_OLDER = 2;
+  HISTORY_NEWER = 3;
+}
+// added in 2.4.1
+enum eEvenAIHistoryPacketType {
+  HISTORY_PACKET_UNKNOWN = 0;
+  HISTORY_PAGE_REQUEST = 1;
+  HISTORY_PAGE_ITEM = 2;
+  HISTORY_PAGE_END = 3;
+  HISTORY_TOPIC_UPSERT = 4;
+  HISTORY_DELETE_RECORD = 5;
+  HISTORY_DELETE_TOPIC = 6;
+}
+// added in 2.4.1
+enum eEvenAILongPressDuration {
+  LONG_PRESS_DURATION_UNKNOWN = 0;
+  LONG_PRESS_DURATION_SHORT = 1;
+  LONG_PRESS_DURATION_LONG = 2;
+}
+// added in 2.4.1
+enum eEvenAITriggerSource {
+  TRIGGER_SOURCE_UNKNOWN = 0;
+  TRIGGER_SOURCE_VOICE = 1;
+  TRIGGER_SOURCE_LONG_PRESS = 2;
+  TRIGGER_SOURCE_MENU = 3;
+}
+// added in 2.4.1
+enum eEvenAIDisplayLayer {
+  DISPLAY_LAYER_UNKNOWN = 0;
+  DISPLAY_LAYER_FOREGROUND = 1;
+  DISPLAY_LAYER_BACKGROUND = 2;
+}
+// added in 2.4.1
+enum eEvenAISkillFeature {
+  FEATURE_NONE = 0;
+  FEATURE_CONVERSATE = 1;
+  FEATURE_TRANSLATE = 2;
+  FEATURE_NAVIGATE = 3;
+  FEATURE_TELEPROMPT = 4;
+  FEATURE_EVENHUB = 5;
+  FEATURE_TERMINAL = 6;
+  FEATURE_EVEN_AI = 7;
+}
+// added in 2.4.1
+enum eEvenAISkillDistance {
+  DISTANCE_NEAR = 0;
+  DISTANCE_MIDDLE = 1;
+  DISTANCE_FAR = 2;
+}
+// added in 2.4.1
+enum eEvenAISkillSelectionMode {
+  SELECTION_SINGLE = 0;
+  SELECTION_MULTI = 1;
 }

@@ -1,0 +1,277 @@
+// terminal.proto  (Even app 2.4.1: terminal.pb.dart BuilderInfo via tools/re/pbschema.py)
+syntax = "proto3";
+package g2.terminal;
+// added in 2.4.1
+message TerminalCommResp {
+  g2.terminal.TerminalErrorCode errCode = 1;
+}
+// added in 2.4.1
+message TerminalThinkingWordSync {
+  uint32 sessionId = 1;
+  bytes text = 2;
+}
+// added in 2.4.1
+message TerminalAwaitUserDismiss {
+  uint32 sessionId = 1;
+}
+// added in 2.4.1
+message TerminalOverlayFocus {
+  g2.terminal.TerminalOverlayKind overlay = 1;
+  uint32 focusedIndex = 2;
+}
+// added in 2.4.1
+message TerminalListFocus {
+  uint32 focusedIndex = 1;
+}
+// added in 2.4.1
+message TerminalAgentFilterSync {
+  uint32 agentId = 1;
+}
+// added in 2.4.1
+message TerminalDisplayState {
+  g2.terminal.TerminalDisplayStateNotify state = 1;
+  uint32 sessionId = 2;
+  g2.terminal.TerminalOverlayKind overlay = 3;
+}
+// added in 2.4.1
+message TerminalNewSessionCancel {
+}
+// added in 2.4.1
+message TerminalNewSessionRequest {
+  uint32 agentId = 1;
+}
+// added in 2.4.1
+message TerminalSessionSwitchRequest {
+  uint32 sessionId = 1;
+  bool fromNotification = 2;
+}
+// added in 2.4.1
+message TerminalAgentInterrupt {
+  uint32 sessionId = 1;
+}
+// added in 2.4.1
+message TerminalQueryReply {
+  uint32 queryId = 1;
+  uint32 optionId = 2;
+}
+// added in 2.4.1
+message TerminalVoiceInput {
+  g2.terminal.TerminalVoiceCmd cmd = 1;
+}
+// added in 2.4.1
+message TerminalNewSessionStart {
+  uint32 agentId = 1;
+}
+// added in 2.4.1
+message TerminalSessionChange {
+  uint32 sessionId = 1;
+}
+// added in 2.4.1
+message TerminalOperationResult {
+  g2.terminal.TerminalOperationResultCode result = 1;
+}
+// added in 2.4.1
+message TerminalQuery {
+  uint32 queryId = 1;
+  bytes question = 2;
+  repeated g2.terminal.TerminalQueryOption options = 3;
+  uint32 sessionId = 4;
+}
+// added in 2.4.1
+message TerminalQueryOption {
+  uint32 optionId = 1;
+  bytes optionText = 2;
+}
+// added in 2.4.1
+message TerminalContentSync {
+  uint32 sessionId = 1;
+  g2.terminal.TerminalContentSyncPhase phase = 2;
+}
+// added in 2.4.1
+message TerminalContentUpsert {
+  uint32 sessionId = 1;
+  uint32 contentId = 2;
+  g2.terminal.TerminalContentKind kind = 3;
+  bytes text = 4;
+}
+// added in 2.4.1
+message TerminalSessionStateUpdate {
+  uint32 sessionId = 1;
+  g2.terminal.TerminalSessionState state = 2;
+}
+// added in 2.4.1
+message TerminalErrorMsg {
+  g2.terminal.TerminalErrorCode errCode = 1;
+}
+// added in 2.4.1
+message TerminalAsrResult {
+  bytes text = 1;
+  uint32 sentenceFinal = 2;
+  uint32 allFinal = 3;
+}
+// added in 2.4.1
+message TerminalHeartBeat {
+}
+// added in 2.4.1
+message TerminalExitNotify {
+}
+// added in 2.4.1
+message TerminalStartRequest {
+}
+// added in 2.4.1
+message TerminalClose {
+  g2.terminal.TerminalErrorCode errCode = 1;
+}
+// added in 2.4.1
+message TerminalSessionList {
+  uint32 currentSessionId = 1;
+  repeated g2.terminal.TerminalSessionListItem sessions = 2;
+}
+// added in 2.4.1
+message TerminalOpenContext {
+  repeated g2.terminal.TerminalAgent agents = 1;
+  g2.terminal.TerminalSessionList sessionList = 2;
+}
+// added in 2.4.1
+message TerminalSessionListItem {
+  uint32 sessionId = 1;
+  bytes title = 2;
+  uint32 agentId = 3;
+  g2.terminal.TerminalSessionState state = 4;
+}
+// added in 2.4.1
+message TerminalAgent {
+  uint32 agentId = 1;
+  bytes displayName = 2;
+}
+// added in 2.4.1
+message TerminalDataPackage {
+  g2.terminal.TerminalCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    g2.terminal.TerminalOpenContext open = 3;
+    g2.terminal.TerminalClose close = 4;
+    g2.terminal.TerminalAsrResult asrResult = 5;
+    g2.terminal.TerminalSessionStateUpdate sessionStateUpdate = 6;
+    g2.terminal.TerminalContentUpsert contentUpsert = 7;
+    g2.terminal.TerminalQuery query = 8;
+    g2.terminal.TerminalSessionList sessionListUpdate = 10;
+    g2.terminal.TerminalOperationResult sessionSwitchResult = 11;
+    g2.terminal.TerminalSessionChange sessionChange = 12;
+    g2.terminal.TerminalOperationResult newSessionResult = 13;
+    g2.terminal.TerminalContentSync contentSync = 14;
+    g2.terminal.TerminalErrorMsg errorMsg = 15;
+    g2.terminal.TerminalNewSessionStart newSessionStart = 16;
+    g2.terminal.TerminalStartRequest startRequest = 20;
+    g2.terminal.TerminalExitNotify exitNotify = 21;
+    g2.terminal.TerminalVoiceInput voiceInput = 22;
+    g2.terminal.TerminalQueryReply queryReply = 23;
+    g2.terminal.TerminalAgentInterrupt agentInterrupt = 24;
+    g2.terminal.TerminalSessionSwitchRequest sessionSwitchRequest = 25;
+    g2.terminal.TerminalNewSessionRequest newSessionRequest = 26;
+    g2.terminal.TerminalNewSessionCancel newSessionCancel = 27;
+    g2.terminal.TerminalDisplayState displayStateNotify = 28;
+    g2.terminal.TerminalAgentFilterSync agentFilterSync = 29;
+    g2.terminal.TerminalListFocus listFocus = 30;
+    g2.terminal.TerminalOverlayFocus overlayFocus = 31;
+    g2.terminal.TerminalAwaitUserDismiss awaitUserDismiss = 32;
+    g2.terminal.TerminalThinkingWordSync thinkingWordSync = 33;
+    g2.terminal.TerminalCommResp commResp = 40;
+    g2.terminal.TerminalHeartBeat heartBeat = 41;
+  }
+}
+// added in 2.4.1
+enum TerminalOverlayKind {
+  OVERLAY_NONE = 0;
+  OVERLAY_INTERRUPT_CONFIRM = 1;
+  OVERLAY_VOICE_INPUT = 2;
+  OVERLAY_QUERY = 3;
+}
+// added in 2.4.1
+enum TerminalDisplayStateNotify {
+  DISPLAY_STATE_NONE = 0;
+  DISPLAY_STATE_OFF = 1;
+  DISPLAY_STATE_SESSION_LIST = 2;
+  DISPLAY_STATE_SESSION_ACTIVE = 3;
+  DISPLAY_STATE_NEW_SESSION_PENDING = 4;
+}
+// added in 2.4.1
+enum TerminalOperationResultCode {
+  OPERATION_RESULT_UNSPECIFIED = 0;
+  OPERATION_RESULT_SUCCESS = 1;
+  OPERATION_RESULT_FAILED = 2;
+}
+// added in 2.4.1
+enum TerminalContentSyncPhase {
+  CONTENT_SYNC_PHASE_UNSPECIFIED = 0;
+  CONTENT_SYNC_PHASE_BEGIN = 1;
+  CONTENT_SYNC_PHASE_END = 2;
+}
+// added in 2.4.1
+enum TerminalContentKind {
+  CONTENT_KIND_UNSPECIFIED = 0;
+  CONTENT_KIND_USER_INPUT = 1;
+  CONTENT_KIND_AGENT_RESULT = 2;
+  CONTENT_KIND_TOOL_ACTIVITY = 3;
+  CONTENT_KIND_QUERY = 4;
+  CONTENT_KIND_ANSWER = 5;
+}
+// added in 2.4.1
+enum TerminalSessionState {
+  SESSION_STATE_UNSPECIFIED = 0;
+  SESSION_STATE_IDLE = 1;
+  SESSION_STATE_THINKING = 2;
+  SESSION_STATE_TOOL = 3;
+  SESSION_STATE_RESPONDING = 4;
+  SESSION_STATE_AWAIT_USER = 5;
+}
+// added in 2.4.1
+enum TerminalVoiceCmd {
+  VOICE_CMD_NONE = 0;
+  VOICE_START = 1;
+  VOICE_STOP_MANUAL = 2;
+  VOICE_STOP_TIMEOUT = 3;
+  VOICE_CONFIRM = 4;
+  VOICE_CANCEL = 5;
+}
+// added in 2.4.1
+enum TerminalErrorCode {
+  TERMINAL_SUCCESS = 0;
+  TERMINAL_ERR_FAIL = 1;
+  TERMINAL_ERR_ASR_FAILED = 2;
+  TERMINAL_ERR_NO_HOST = 3;
+  TERMINAL_ERR_HOST_OFFLINE = 4;
+}
+// added in 2.4.1
+enum TerminalCommandId {
+  TERMINAL_NONE = 0;
+  TERMINAL_OPEN = 1;
+  TERMINAL_CLOSE = 2;
+  TERMINAL_ASR_RESULT = 3;
+  TERMINAL_SESSION_STATE_UPDATE = 4;
+  TERMINAL_CONTENT_UPSERT = 5;
+  TERMINAL_QUERY = 6;
+  TERMINAL_ERROR_MSG = 7;
+  TERMINAL_SESSION_LIST_UPDATE = 8;
+  TERMINAL_SESSION_SWITCH_RESULT = 9;
+  TERMINAL_SESSION_CHANGE = 10;
+  TERMINAL_NEW_SESSION_RESULT = 11;
+  TERMINAL_CONTENT_SYNC = 12;
+  TERMINAL_NEW_SESSION_START = 13;
+  TERMINAL_START_REQUEST = 161;
+  TERMINAL_VOICE_INPUT = 162;
+  TERMINAL_QUERY_REPLY = 163;
+  TERMINAL_AGENT_INTERRUPT = 164;
+  TERMINAL_SESSION_SWITCH_REQUEST = 165;
+  TERMINAL_NEW_SESSION_REQUEST = 166;
+  TERMINAL_DISPLAY_STATE_NOTIFY = 167;
+  TERMINAL_NEW_SESSION_CANCEL = 168;
+  TERMINAL_LIST_FOCUS = 169;
+  TERMINAL_OVERLAY_FOCUS = 170;
+  TERMINAL_EXIT_NOTIFY = 171;
+  TERMINAL_AGENT_FILTER_SYNC = 172;
+  TERMINAL_AWAIT_USER_DISMISS = 173;
+  TERMINAL_THINKING_WORD_SYNC = 174;
+  TERMINAL_COMM_RESP = 240;
+  TERMINAL_HEART_BEAT = 255;
+}

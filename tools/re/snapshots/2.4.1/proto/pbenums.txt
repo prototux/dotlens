@@ -1,0 +1,141 @@
+# file: common.pbenum.dart
+eErrorCode: count=15
+# file: conversate.pbenum.dart
+ConversateTagType: count=15
+ConversateErrorCode: count=4
+ConversateCtrlCmd: count=6
+ConversateCommandId: count=17
+# file: dashboard.pbenum.dart
+PageWidgetType: count=7
+PageType: count=9
+AppReceiveFLAG: count=2
+DashboardReceiveFLAG: count=3
+WidgetType: count=6
+StatusType: count=5
+WeatherType: count=17
+TemperatureUnit: count=3
+NewsNotifyEvent: count=5
+eDashboardCommandId: count=15
+# file: dashboard_ext.pbenum.dart
+dashboard_ext_cmd_list: count=8
+watchfaceComponentList: count=10
+widget_component_seq: count=7
+watchface_pos: count=3
+# file: dev_config_protocol.pbenum.dart
+eDevCfgCommandId: count=22
+# file: dev_infomation.pbenum.dart
+eDeviceConfigInfoItem: count=9
+eSwitchState: count=2
+# file: dev_pair_manager.pbenum.dart
+eDevice: count=5
+eGlassesLR: count=3
+eConnParamState: count=2
+# file: dev_settings.pbenum.dart
+eAudCmd: count=5
+# file: efs_transmit.pbenum.dart
+eEvenFileServiceType: count=?
+eEvenFileServiceRsp: count=9
+eEvenFileExportServiceCID: count=4
+eEvenFileSendServiceCID: count=3
+# file: even_ai.pbenum.dart
+eEvenAIHistoryStatus: count=2
+eEvenAIHistoryDirection: count=4
+eEvenAIHistoryPacketType: count=7
+eEvenAILongPressDuration: count=3
+eEvenAITriggerSource: count=4
+eEvenAIDisplayLayer: count=3
+eEvenAIEvent: count=11
+eEvenAIPrompt: count=10
+eEvenAISkillFeature: count=8
+eEvenAISkillDistance: count=3
+eEvenAISkillSelectionMode: count=2
+eEvenAISkill: count=14
+eEvenAIVADStatus: count=4
+eEvenAIStatus: count=5
+eEvenAICommandId: count=14
+# file: EvenHub.pbenum.dart
+SystmEventCommandList: count=2
+EventSourceType: count=4
+EvenHub_Cmd_List: count=24
+OsEventTypeList: count=11
+EvenHub_ErrorCode_List: count=15
+# file: g2_setting.pbenum.dart
+App_Respond_Flag: count=2
+Device_Respond_Flag: count=2
+Shortcut_Glasses_Target: count=3
+ShortcutApplicationType: count=12
+ApplicationType: count=2
+APPRequestSettingType: count=2
+g2_settingCommandId: count=6
+# file: glasses_case.pbenum.dart
+eGlassesCaseCommandId: count=2
+# file: health.pbenum.dart
+eHealthHighlightStatus: count=4
+eHealthDataTrend: count=4
+eHealthDataType: count=10
+eHealthCommandId: count=5
+# file: logger.pbenum.dart
+logger_Cmd_list: count=7
+# file: menu.pbenum.dart
+Menu_Cmd_List: count=2
+# file: module_configure.pbenum.dart
+module_configure_Cmd_list: count=3
+# file: navigation.pbenum.dart
+Navigation_Cmd_list: count=21
+# file: note.pbenum.dart
+NoteDraftVoiceAction: count=4
+NoteDraftControlAction: count=5
+NoteBatchStatus: count=3
+NoteBatchDir: count=3
+NoteUpdateType: count=3
+NoteCtrlCmd: count=6
+NoteEntry: count=3
+NoteCommandId: count=15
+# file: notification.pbenum.dart
+eWhitelistCheckStatus: count=4
+eNotificationCommandId: count=6
+# file: onboarding.pbenum.dart
+eOnboardingEvent: count=2
+eOnboardingTouchSubProcessId: count=10
+eOnboardingProcessId: count=5
+eOnboardingCommandId: count=4
+# file: ota_transmit.pbenum.dart
+eOTATransmitRsp: count=11
+eOTATransmitCID: count=5
+# file: quicklist.pbenum.dart
+eQuicklistEvent: count=3
+eQuicklistDataType: count=5
+eQuicklistTsType: count=3
+eQuicklistCommandId: count=4
+# file: ring.pbenum.dart
+eRingEvent: count=2
+eRingCommandId: count=3
+# file: service_id_def.pbenum.dart
+SID: count=37
+# file: sync_info.pbenum.dart
+Sync_Info_Cmd_list: count=2
+# file: teleprompt.pbenum.dart
+TelepromptErrorCode: count=7
+TelepromptCtrlCmd: count=5
+TelepromptScrollMode: count=3
+TelepromptMode: count=3
+TelepromptCommandId: count=17
+# file: terminal.pbenum.dart
+TerminalOverlayKind: count=4
+TerminalDisplayStateNotify: count=5
+TerminalOperationResultCode: count=3
+TerminalContentSyncPhase: count=3
+TerminalContentKind: count=6
+TerminalSessionState: count=6
+TerminalVoiceCmd: count=6
+TerminalErrorCode: count=5
+TerminalCommandId: count=30
+# file: tracepoint.pbenum.dart
+tracepoint_Cmd_list: count=4
+# file: transcribe.pbenum.dart
+TranscribeCmd: count=6
+eTranscribeCommandId: count=6
+# file: translate.pbenum.dart
+TranslateErrorCode: count=5
+TranslateCmd: count=5
+eTranslateCommandId: count=9

@@ -1,0 +1,32 @@
+// tracepoint.proto  (Even app 2.4.1: tracepoint.pb.dart BuilderInfo via tools/re/pbschema.py)
+syntax = "proto3";
+package g2.tracepoint;
+// added in 2.4.1
+message tracepoint_main_msg_ctx {
+  g2.tracepoint.tracepoint_Cmd_list cmd = 1;
+  uint32 magicRandom = 2;
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    g2.tracepoint.tracepoint_filelist_msg requestMsg = 3;
+    g2.tracepoint.tracepoint_delete_file_msg delMsg = 4;
+    g2.tracepoint.tracepoint_common_rsp_msg rspMsg = 5;
+  }
+}
+// added in 2.4.1
+message tracepoint_common_rsp_msg {
+  uint32 result = 1;
+}
+// added in 2.4.1
+message tracepoint_delete_file_msg {
+  string fileName = 1;
+}
+// added in 2.4.1
+message tracepoint_filelist_msg {
+  repeated string fileName = 1;
+}
+// added in 2.4.1
+enum tracepoint_Cmd_list {
+  TRACEPOINT_CONNECT_HEART_PACKET = 0;
+  TRACEPOINT_REQUEST_FILE_NAME = 1;
+  TRACEPOINT_DELETE_FILE_NAME = 2;
+  TRACEPOINT_DELETE_ALL_FILE = 3;
+}

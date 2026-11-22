@@ -6,3 +6,4 @@ local.properties
 *.iml
 /captures/
 /hw-reports/raw/
+__pycache__/

@@ -1,4 +1,5 @@
 // dev_infomation.proto  (decoded from dev_infomation_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.dev_infomation;
 import "common.proto";
@@ -26,14 +27,16 @@ message ALSInfo {
 }
 message DeviceInfoValue {
   g2.dev_infomation.eDeviceConfigInfoItem cfgInfoItem = 1;
-  g2.dev_infomation.ALSInfo alsState = 2;
-  g2.dev_infomation.eSwitchState antiShakeEnable = 3;
-  g2.dev_infomation.Mode displayMode = 4;
-  g2.dev_infomation.Mode wakeMode = 5;
-  g2.dev_infomation.HeadAngle wakeupAngle = 6;
-  g2.dev_infomation.SnInfo glassesSN = 7;
-  g2.dev_infomation.SnInfo deviceSN = 8;
-  g2.dev_infomation.BleMac bleMac = 9;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.dev_infomation.ALSInfo alsState = 2;
+    g2.dev_infomation.eSwitchState antiShakeEnable = 3;
+    g2.dev_infomation.Mode displayMode = 4;
+    g2.dev_infomation.Mode wakeMode = 5;
+    g2.dev_infomation.HeadAngle wakeupAngle = 6;
+    g2.dev_infomation.SnInfo glassesSN = 7;
+    g2.dev_infomation.SnInfo deviceSN = 8;
+    g2.dev_infomation.BleMac bleMac = 9;
+  }
 }
 message DeviceInfo {
   repeated g2.dev_infomation.DeviceInfoValue infoValue = 1;

@@ -1,4 +1,5 @@
 // dev_pair_manager.proto  (decoded from dev_pair_manager_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.dev_pair_manager;
 import "common.proto";
@@ -20,18 +21,18 @@ message BleConnectParam {
   uint32 MTU = 1;
   uint32 connInterval = 2;
   g2.dev_pair_manager.eConnParamState setSpeed = 3;
-  bytes setSpeedRet = 4;
+  bool setSpeedRet = 4;  // type per 2.4.1 BuilderInfo, was bytes
   g2.common.eErrorCode result = 5;
 }
 message RingInfo {
-  bytes connectRing = 1;
+  bool connectRing = 1;  // type per 2.4.1 BuilderInfo, was bytes
   bytes ringMac = 2;
   bytes ringName = 3;
   uint32 connRet = 4;
   g2.common.eErrorCode result = 5;
 }
 message AuthMgr {
-  bytes secAuth = 1;
+  bool secAuth = 1;  // type per 2.4.1 BuilderInfo, was bytes
   g2.dev_pair_manager.eDevice phoneType = 2;
   g2.common.eErrorCode result = 3;
 }

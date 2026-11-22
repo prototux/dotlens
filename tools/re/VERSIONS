@@ -1,0 +1,16 @@
+# Tools and inputs behind tools/re/snapshots/. One key = value per line; extract_new.sh reads BLUTTER_*.
+
+BLUTTER_REPO = https://github.com/worawit/blutter.git
+BLUTTER_COMMIT = 4a60ac648bf448c5a7596437243bcd0b9376fdf0
+# Merge of PR #217 (fix/dart311-leaf-runtime-ldur), 2026-08-18. Built binary: bin/blutter_dartvm3.11.5_android_arm64
+BLUTTER_PYTHON_DEPS = pyelftools 0.33, requests (in a venv; the system python has no pyelftools)
+
+# Even Realities app 2.4.1 (com.even.sg, APKPure xapk, split config.arm64_v8a.apk)
+APP_2_4_1_DART = 3.11.5 (snapshot hash 78da37fed6bf1489361a312568249f3f, android arm64)
+APP_2_4_1_LIBAPP_SHA256 = 4d2e87b7b72dcb253df0defad76f9a9184c00d103f41ca9668c216d86352f433
+APP_2_4_1_LIBFLUTTER_SHA256 = 0c56c4a468224beb2336c7bacaee6d5885047a0075d613fe421871b4dceafdce
+
+# Known failure at this commit: blutter SIGSEGVs in FunctionAnalyzer::processCallLeafRuntime while
+# disassembling package:flutter. pp.txt, objs.txt and every package sorted before "flutter" (all of
+# even_connect, where the .pb.dart files live) are already written, so the proto snapshot is complete.
+# If a later app version crashes earlier, proto-diff.py falls back to pool-only mode (no types).

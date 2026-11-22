@@ -1,11 +1,14 @@
 // menu.proto  (decoded from menu_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.menu;
 message meun_main_msg_ctx {
   g2.menu.Menu_Cmd_List Cmd = 1;
   uint32 MagicRandom = 2;
-  g2.menu.MenuInfoSend sendData = 3;
-  g2.menu.ResponseMenuInfo resData = 4;
+  oneof payload {  // oneof per 2.4.1 BuilderInfo; its name is not in the binary
+    g2.menu.MenuInfoSend sendData = 3;
+    g2.menu.ResponseMenuInfo resData = 4;
+  }
 }
 message ResponseMenuInfo {
   uint32 respValue = 1;

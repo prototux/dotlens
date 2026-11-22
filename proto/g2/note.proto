@@ -1,0 +1,192 @@
+// note.proto  (Even app 2.4.1: note.pb.dart BuilderInfo via tools/re/pbschema.py)
+syntax = "proto3";
+package g2.note;
+import "common.proto";
+// added in 2.4.1
+message NoteDraftAsrResult {
+  uint32 replaceFrom = 1;
+  bytes text = 2;
+  uint32 lineCount = 3;
+  bool isFinal = 4;
+}
+// added in 2.4.1
+message NoteDraftVoiceControl {
+  g2.note.NoteDraftVoiceAction action = 1;
+}
+// added in 2.4.1
+message NoteDraftControl {
+  g2.note.NoteDraftControlAction action = 1;
+  g2.note.NoteEntry entry = 2;
+}
+// added in 2.4.1
+message NoteCommResp {
+  g2.note.NoteCommandId ackedCommand = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+// added in 2.4.1
+message NoteStatusNotify {
+  g2.note.NoteCtrlCmd cmd = 1;
+  g2.note.NoteEntry entry = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+// added in 2.4.1
+message NoteNetworkStatus {
+  bool disconnected = 1;
+}
+// added in 2.4.1
+message NoteControl {
+  g2.note.NoteCtrlCmd cmd = 1;
+  g2.note.NoteEntry entry = 2;
+  g2.common.eErrorCode errorCode = 3;
+  bytes noteId = 4;
+}
+// added in 2.4.1
+message NotePageLoadDone {
+  bytes noteId = 1;
+  uint32 startPageId = 2;
+  uint32 endPageId = 3;
+}
+// added in 2.4.1
+message NoteDetailPage {
+  bytes noteId = 1;
+  uint32 pageId = 2;
+  uint32 pageLineCount = 3;
+  bytes pageText = 4;
+  uint32 startLine = 5;
+  uint32 requestId = 6;
+  g2.common.eErrorCode errorCode = 7;
+}
+// added in 2.4.1
+message NoteDetailPageRequest {
+  bytes noteId = 1;
+  uint32 pageId = 2;
+  uint32 requestId = 3;
+}
+// added in 2.4.1
+message NoteDetailMeta {
+  bytes noteId = 1;
+  bytes title = 2;
+  string displayTime = 3;
+  bool isPinned = 4;
+  uint32 totalPages = 5;
+  uint32 totalLines = 6;
+  g2.common.eErrorCode errorCode = 7;
+  uint32 requestId = 8;
+}
+// added in 2.4.1
+message NoteDetailRequest {
+  bytes noteId = 1;
+  uint32 requestId = 2;
+}
+// added in 2.4.1
+message NoteListRequest {
+  g2.note.NoteBatchDir dir = 1;
+  bytes fromNoteId = 2;
+  uint32 requestId = 3;
+}
+// added in 2.4.1
+message NoteListItem {
+  uint32 sessionId = 1;
+  g2.note.NoteUpdateType updateType = 2;
+  g2.note.NoteBatchDir dir = 3;
+  g2.note.NoteBatchStatus batchStatus = 4;
+  repeated g2.note.NoteItem items = 7;
+  g2.common.eErrorCode errorCode = 8;
+  bytes fromNoteId = 9;
+  uint32 requestId = 10;
+}
+// added in 2.4.1
+message NoteItem {
+  bytes noteId = 1;
+  string displayTime = 2;
+  bool isPinned = 3;
+  bytes title = 4;
+  bytes summary = 5;
+}
+// added in 2.4.1
+message NoteDataPackage {
+  g2.note.NoteCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  oneof payload {  // oneof name is not in the 2.4.1 binary
+    g2.note.NoteListItem listItem = 3;
+    g2.note.NoteDetailMeta detailMeta = 4;
+    g2.note.NoteDetailPage detailPage = 5;
+    g2.note.NoteControl ctrl = 6;
+    g2.note.NoteListRequest listReq = 7;
+    g2.note.NoteDetailRequest detailReq = 8;
+    g2.note.NoteDetailPageRequest pageReq = 9;
+    g2.note.NotePageLoadDone loadDone = 10;
+    g2.note.NoteStatusNotify statusNotify = 11;
+    g2.note.NoteCommResp commResp = 12;
+    g2.note.NoteDraftAsrResult draftAsrResult = 13;
+    g2.note.NoteDraftControl draftControl = 14;
+    g2.note.NoteDraftVoiceControl draftVoiceControl = 15;
+    g2.note.NoteNetworkStatus networkStatus = 16;
+  }
+}
+// added in 2.4.1
+enum NoteDraftVoiceAction {
+  NOTE_DRAFT_VOICE_NONE = 0;
+  NOTE_DRAFT_VOICE_START = 1;
+  NOTE_DRAFT_VOICE_STOP_MANUAL = 2;
+  NOTE_DRAFT_VOICE_STOP_TIMEOUT = 3;
+}
+// added in 2.4.1
+enum NoteDraftControlAction {
+  NOTE_DRAFT_CONTROL_NONE = 0;
+  NOTE_DRAFT_CONTROL_CREATE = 1;
+  NOTE_DRAFT_CONTROL_UNDO = 2;
+  NOTE_DRAFT_CONTROL_SAVE = 3;
+  NOTE_DRAFT_CONTROL_DISCARD = 4;
+}
+// added in 2.4.1
+enum NoteBatchStatus {
+  NOTE_BATCH_OK = 0;
+  NOTE_BATCH_NO_MORE = 1;
+  NOTE_BATCH_FAILED = 2;
+}
+// added in 2.4.1
+enum NoteBatchDir {
+  NOTE_DIR_INIT = 0;
+  NOTE_DIR_UP = 1;
+  NOTE_DIR_DOWN = 2;
+}
+// added in 2.4.1
+enum NoteUpdateType {
+  NOTE_UPDATE_UNKNOWN = 0;
+  NOTE_UPDATE_FULL = 1;
+  NOTE_UPDATE_MODIFY = 2;
+}
+// added in 2.4.1
+enum NoteCtrlCmd {
+  NOTE_CTRL_NONE = 0;
+  NOTE_CTRL_START = 1;
+  NOTE_CTRL_CLOSE = 2;
+  NOTE_CTRL_CLEAR_ALL = 3;
+  NOTE_CTRL_REFRESH = 4;
+  NOTE_CTRL_DETAIL_INVALID = 5;
+}
+// added in 2.4.1
+enum NoteEntry {
+  NOTE_ENTRY_NONE = 0;
+  NOTE_ENTRY_SHORTCUT_FOREGROUND = 1;
+  NOTE_ENTRY_BACKGROUND = 2;
+}
+// added in 2.4.1
+enum NoteCommandId {
+  NOTE_NONE = 0;
+  NOTE_LIST_ITEM = 1;
+  NOTE_DETAIL_META = 2;
+  NOTE_DETAIL_PAGE = 3;
+  NOTE_CONTROL = 4;
+  NOTE_DRAFT_ASR_RESULT = 5;
+  NOTE_NETWORK_STATUS = 6;
+  NOTE_STATUS_NOTIFY = 161;
+  NOTE_LIST_REQUEST = 162;
+  NOTE_DETAIL_REQUEST = 163;
+  NOTE_DETAIL_PAGE_REQUEST = 164;
+  NOTE_PAGE_LOAD_DONE = 165;
+  NOTE_COMM_RESP = 166;
+  NOTE_DRAFT_CONTROL = 167;
+  NOTE_DRAFT_VOICE_CONTROL = 168;
+}

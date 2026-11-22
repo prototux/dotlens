@@ -1,4 +1,5 @@
 // common.proto  (decoded from common_pb.ts)
+// updated to Even app 2.4.1 (types from blutter BuilderInfo, tools/re/pbschema.py)
 syntax = "proto3";
 package g2.common;
 enum eErrorCode {
