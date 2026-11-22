@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.core.link
 
+import net.prototux.nothingeven.core.link.engine.LinkMachine
 import kotlin.time.Instant
 
 /**
@@ -12,11 +13,13 @@ class LinkEngine(
     val heartbeat: HeartbeatPlan,
     val probe: ProbePlan,
 ) {
-    fun handle(input: LinkInput, now: Instant): List<LinkOutput> = TODO("LinkEngine is written in P1")
+    private val machine = LinkMachine(policy, heartbeat, probe)
+
+    fun handle(input: LinkInput, now: Instant): List<LinkOutput> = machine.handle(input, now)
 
     /** [LinkState.Idle] for a link the engine was never started with. */
-    fun state(link: LinkId): LinkState = TODO("LinkEngine is written in P1")
+    fun state(link: LinkId): LinkState = machine.state(link)
 
     /** When the host must send [LinkInput.Tick] at the latest; null when nothing is scheduled. */
-    fun nextDeadline(): Instant? = TODO("LinkEngine is written in P1")
+    fun nextDeadline(): Instant? = machine.nextDeadline()
 }
