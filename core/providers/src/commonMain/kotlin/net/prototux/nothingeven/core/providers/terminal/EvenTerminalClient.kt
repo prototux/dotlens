@@ -90,8 +90,9 @@ class EvenTerminalClient(
     }
 
     /**
-     * The listed sessions, each idle one checked with `/status`: a 404 there means the server did not start it
-     * in this run (it lists sessions from the agents' own history), so it is [AgentSession.readOnly].
+     * The listed sessions. With agentd's `liveness` the session's own fields decide [AgentSession.readOnly]
+     * ([TerminalServer.promptable]); without it (plain even-terminal) each idle one is checked with `/status`: a
+     * 404 there means the server did not start it in this run (it lists sessions from the agents' own history).
      */
     override suspend fun sessions(limit: Int): ProviderResult<List<AgentSession>> {
         val listed: ProviderResult<List<AgentSession>> = call {
@@ -102,7 +103,13 @@ class EvenTerminalClient(
                 o["sessions"].arr().orEmpty().mapNotNull { e ->
                     val s = e.obj() ?: return@mapNotNull null
                     val id = s["id"].str() ?: return@mapNotNull null
-                    AgentSession(id, s["title"].str().orEmpty(), s["provider"].str() ?: agents.first(), state(s["status"].str()))
+                    val liveness = liveness(s["liveness"].str())
+                    val drive = s["drive"].str()
+                    AgentSession(
+                        id, s["title"].str().orEmpty(), s["provider"].str() ?: agents.first(), state(s["status"].str()),
+                        readOnly = TerminalServer.promptable(liveness, drive) == false,
+                        liveness = liveness, drive = drive, canApprove = s["canApprove"].prim()?.booleanOrNull,
+                    )
                 }
             }
         }
@@ -110,7 +117,7 @@ class EvenTerminalClient(
             is ProviderResult.Failed -> return listed
             is ProviderResult.Ok -> listed.value
         }
-        return ProviderResult.Ok(coroutineScope { sessions.map { s -> async { if (s.state == AgentState.Idle) checked(s) else s } }.awaitAll() })
+        return ProviderResult.Ok(coroutineScope { sessions.map { s -> async { if (s.state == AgentState.Idle && s.liveness == null) checked(s) else s } }.awaitAll() })
     }
 
     /** [s] marked read-only when `/status` does not know it; any other failure leaves it as listed ([prompt] checks again). */
@@ -119,25 +126,37 @@ class EvenTerminalClient(
         is ProviderResult.Ok -> s
     }
 
-    override suspend fun status(sessionId: String, provider: String?): ProviderResult<AgentState> = call {
-        val r = http.get("$root/api/status") { request(); parameter("sessionId", sessionId); parameter("provider", provider) }
-        json(r) { o -> state(o["state"].str()) }
+    override suspend fun status(sessionId: String, provider: String?): ProviderResult<AgentState> = when (val r = live(sessionId, provider)) {
+        is ProviderResult.Failed -> r
+        is ProviderResult.Ok -> ProviderResult.Ok(r.value.state, r.problems)
     }
 
+    /** `/status`: the state, and agentd's liveness and drive when it sends them. */
+    private suspend fun live(sessionId: String, provider: String?): ProviderResult<Live> = call {
+        val r = http.get("$root/api/status") { request(); parameter("sessionId", sessionId); parameter("provider", provider) }
+        json(r) { o -> Live(state(o["state"].str()), liveness(o["liveness"].str()), o["drive"].str()) }
+    }
+
+    private class Live(val state: AgentState, val liveness: Liveness?, val drive: String?)
+
     /**
-     * A prompt to an existing session asks `/status` first and posts only when the server runs that session: for
-     * one it merely lists (not started in this run, or from before a restart) `/prompt` would spawn a resumed copy,
-     * which costs a whole new agent context. Never posted then; the 404 is returned ([TerminalServer.isReadOnly]).
+     * A prompt to an existing session asks `/status` first and posts only when the session takes prompts: on plain
+     * even-terminal when the server runs it (for one it merely lists, not started in this run or from before a
+     * restart, `/prompt` would spawn a resumed copy, which costs a whole new agent context); on agentd by its
+     * liveness ([TerminalServer.promptable]). Never posted otherwise; a 404 is returned ([TerminalServer.isReadOnly]).
+     * agentd may still refuse with a 409 `session_live` ([TerminalServer.isSessionLive]).
      */
     override suspend fun prompt(text: String, sessionId: String?, provider: String?): ProviderResult<PromptAccepted> {
         if (sessionId != null) {
-            when (val live = status(sessionId, provider)) {
+            when (val live = live(sessionId, provider)) {
                 is ProviderResult.Failed -> return if (TerminalServer.isReadOnly(live.error)) {
-                    ProviderResult.Failed(ProviderError.Http(TerminalServer.NOT_FOUND, "$host: read-only session: this server did not start it"))
+                    readOnly("this server did not start it")
                 } else {
                     live
                 }
-                is ProviderResult.Ok -> Unit
+                is ProviderResult.Ok -> if (TerminalServer.promptable(live.value.liveness, live.value.drive) == false) {
+                    return readOnly("its terminal cannot be driven from here (${live.value.liveness?.name?.lowercase()}, drive ${live.value.drive ?: "none"})")
+                }
             }
         }
         return call {
@@ -152,6 +171,8 @@ class EvenTerminalClient(
             }
         }
     }
+
+    private fun readOnly(why: String) = ProviderResult.Failed(ProviderError.Http(TerminalServer.NOT_FOUND, "$host: read-only session: $why"))
 
     /** Keys as the real server sends them: `checkedAt`, `currentVersion`, `newestVersion`, `packageName`, `updateAvailable`. */
     override suspend fun updateCheck(): ProviderResult<UpdateCheck> = call {
@@ -168,14 +189,14 @@ class EvenTerminalClient(
         }
     }
 
-    override suspend fun permission(sessionId: String, decision: String, provider: String?): ProviderResult<Unit> = call {
-        ok(post("/api/permission-response") { session(sessionId, provider); put("decision", decision) })
+    override suspend fun permission(sessionId: String, decision: String, provider: String?, toolUseId: String?): ProviderResult<Unit> = call {
+        ok(post("/api/permission-response") { session(sessionId, provider); put("decision", decision); toolUse(toolUseId) })
     }
 
     /** `answer` is a JSON string of the answers map (api doc §3), not an object. */
-    override suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?): ProviderResult<Unit> = call {
+    override suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?, toolUseId: String?): ProviderResult<Unit> = call {
         val map = JsonObject(answers.mapValues { JsonPrimitive(it.value) })
-        ok(post("/api/question-response") { session(sessionId, provider); put("answer", map.toString()) })
+        ok(post("/api/question-response") { session(sessionId, provider); put("answer", map.toString()); toolUse(toolUseId) })
     }
 
     override suspend fun interrupt(sessionId: String, provider: String?): ProviderResult<Unit> = call {
@@ -230,6 +251,11 @@ class EvenTerminalClient(
         provider?.let { put("provider", it) }
     }
 
+    /** agentd's `toolUseId`: the answer goes to that request only. Plain even-terminal ignores the field. */
+    private fun JsonObjectBuilder.toolUse(toolUseId: String?) {
+        toolUseId?.takeIf { it.isNotBlank() }?.let { put("toolUseId", it) }
+    }
+
     private suspend fun <T> call(block: suspend () -> ProviderResult<T>): ProviderResult<T> = guarded(host, block)
 
     private suspend inline fun <T> json(r: HttpResponse, read: (JsonObject) -> T): ProviderResult<T> {
@@ -240,11 +266,12 @@ class EvenTerminalClient(
 
     private suspend fun ok(r: HttpResponse): ProviderResult<Unit> = if (r.status.isSuccess()) ProviderResult.Ok(Unit) else failure(r)
 
-    /** The server's error message says more than the status ([errorText]: both of its shapes). */
+    /** The server's error message says more than the status ([errorText]: both of its shapes), with agentd's `code`. */
     private suspend fun failure(r: HttpResponse): ProviderResult.Failed {
         val text = r.bodyAsText()
-        val message = errorText(runCatching { parseJson(text).obj()?.get("error") }.getOrNull())
-        return ProviderResult.Failed(ProviderError.Http(r.status.value, message ?: text.take(ERROR_BODY_CHARS)))
+        val o = runCatching { parseJson(text).obj() }.getOrNull()
+        val message = errorText(o?.get("error"))
+        return ProviderResult.Failed(ProviderError.Http(r.status.value, message ?: text.take(ERROR_BODY_CHARS), o?.get("code").str()))
     }
 
     private fun failed(why: String) = ProviderResult.Failed(ProviderError.BadResponse("$host: $why"))
@@ -254,6 +281,15 @@ class EvenTerminalClient(
         "busy" -> AgentState.Busy
         "awaiting" -> AgentState.Awaiting
         else -> AgentState.Unknown
+    }
+
+    /** agentd's `liveness`; a value this client does not know is [Liveness.Unknown] (never prompted). */
+    private fun liveness(s: String?): Liveness? = when (s) {
+        null -> null
+        "terminal" -> Liveness.Terminal
+        "hosted" -> Liveness.Hosted
+        "ended" -> Liveness.Ended
+        else -> Liveness.Unknown
     }
 
     private companion object {

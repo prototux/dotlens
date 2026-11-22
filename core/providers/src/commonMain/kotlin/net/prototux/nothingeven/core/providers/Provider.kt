@@ -29,8 +29,11 @@ sealed interface ProviderResult<out T> {
 sealed interface ProviderError {
     val message: String
 
-    /** The server answered with a non-2xx status; [message] holds the start of the body. */
-    data class Http(val status: Int, override val message: String) : ProviderError
+    /**
+     * The server answered with a non-2xx status; [message] holds the start of the body. [code]: the machine-readable
+     * reason when the server sends one beside its message (agentd's 409 `code`); null otherwise.
+     */
+    data class Http(val status: Int, override val message: String, val code: String? = null) : ProviderError
 
     /** No answer: DNS, connect, TLS, timeout, or a host the net policy blocked. */
     data class Network(override val message: String) : ProviderError

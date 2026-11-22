@@ -10,9 +10,19 @@ import net.prototux.nothingeven.core.providers.ProviderResult
 enum class AgentState { Idle, Busy, Awaiting, Unknown }
 
 /**
- * One agent session on the server; [id] is the server's (a UUID), [provider] `claude`, `claude-sync` or `codex`.
- * [readOnly]: the server lists it (idle) but did not start it in this run: its `/status` answers "Session not
- * found". It can be read, never prompted: a `/prompt` with its id spawns a costly resumed copy.
+ * Where a session runs, as agentd reports it (`liveness`, I108): [Terminal] a live CLI in a terminal, [Hosted] a
+ * process the server runs, [Ended] no process (a prompt resumes it in place), [Unknown] the server cannot tell.
+ * Plain even-terminal reports none.
+ */
+enum class Liveness { Terminal, Hosted, Ended, Unknown }
+
+/**
+ * One agent session on the server; [id] is the server's (a UUID), [provider] `claude`, `claude-sync`, `codex` or
+ * any other name the server lists (agentd's `pi`). [readOnly]: it can be read, never prompted ([TerminalServer.promptable]):
+ * on plain even-terminal the server lists it (idle) but did not start it in this run (its `/status` answers
+ * "Session not found") and a `/prompt` with its id spawns a costly resumed copy.
+ * [liveness], [drive] (`tmux`, `inbox`, `stophook`, `hosted` or `none`) and [canApprove] are agentd's additions,
+ * null when the server sends none.
  */
 data class AgentSession(
     val id: String,
@@ -20,6 +30,9 @@ data class AgentSession(
     val provider: String,
     val state: AgentState,
     val readOnly: Boolean = false,
+    val liveness: Liveness? = null,
+    val drive: String? = null,
+    val canApprove: Boolean? = null,
 )
 
 data class ServerInfo(val provider: String, val version: String, val model: String)
@@ -74,11 +87,14 @@ interface TerminalServer : Provider {
      */
     suspend fun prompt(text: String, sessionId: String?, provider: String?): ProviderResult<PromptAccepted>
 
-    /** [decision] is one of the `key`s the permission request offered. */
-    suspend fun permission(sessionId: String, decision: String, provider: String?): ProviderResult<Unit>
+    /**
+     * [decision] is one of the `key`s the permission request offered. [toolUseId] is the request's, sent when the
+     * event carried one: agentd then answers only that request ([isNotPending] when it is gone).
+     */
+    suspend fun permission(sessionId: String, decision: String, provider: String?, toolUseId: String? = null): ProviderResult<Unit>
 
-    /** [answers]: question key -> chosen answer. */
-    suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?): ProviderResult<Unit>
+    /** [answers]: question key -> chosen answer; [toolUseId] as for [permission]. */
+    suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?, toolUseId: String? = null): ProviderResult<Unit>
 
     suspend fun interrupt(sessionId: String, provider: String?): ProviderResult<Unit>
 
@@ -95,9 +111,30 @@ interface TerminalServer : Provider {
     companion object Kind : ProviderKind<TerminalServer>("terminal") {
         const val DEFAULT_SESSIONS = 10
 
-        /** The refusal of [prompt] for a session the server did not start (its `/status` is a 404). */
+        /** The refusal of [prompt] for a session the server did not start (its `/status` is a 404) or cannot drive. */
         fun isReadOnly(e: ProviderError): Boolean = e is ProviderError.Http && e.status == NOT_FOUND
 
+        /** agentd's 409 `session_live`: the live session could not take the prompt (it may later; not read-only). */
+        fun isSessionLive(e: ProviderError): Boolean = e is ProviderError.Http && e.status == CONFLICT && e.code == "session_live"
+
+        /** agentd's 409 `request_not_pending`: the request answered is gone (expired, answered elsewhere). */
+        fun isNotPending(e: ProviderError): Boolean = e is ProviderError.Http && e.status == CONFLICT && e.code == "request_not_pending"
+
+        /**
+         * Whether a session with this agentd [liveness] and [drive] takes prompts (I108): one the server hosts, one
+         * that ended (resumed in place, same id), or one live in a terminal the server can drive (`drive` not
+         * `none`). Unknown liveness is never prompted (agentd refuses it without `force`). Null when the server
+         * reports no liveness (plain even-terminal): then `/status` decides, as before.
+         */
+        fun promptable(liveness: Liveness?, drive: String?): Boolean? = when (liveness) {
+            null -> null
+            Liveness.Hosted, Liveness.Ended -> true
+            Liveness.Terminal -> !drive.isNullOrBlank() && drive != NO_DRIVE
+            Liveness.Unknown -> false
+        }
+
         internal const val NOT_FOUND = 404
+        internal const val CONFLICT = 409
+        private const val NO_DRIVE = "none"
     }
 }

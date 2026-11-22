@@ -56,9 +56,9 @@ class TerminalOnSimTest {
         override suspend fun status(sessionId: String, provider: String?) = ProviderResult.Ok(AgentState.Idle)
         override suspend fun prompt(text: String, sessionId: String?, provider: String?) =
             ProviderResult.Ok(PromptAccepted(sessionId ?: "new", provider ?: "claude")).also { calls += "prompt $text" }
-        override suspend fun permission(sessionId: String, decision: String, provider: String?) =
+        override suspend fun permission(sessionId: String, decision: String, provider: String?, toolUseId: String?) =
             ProviderResult.Ok(Unit).also { calls += "permission $decision" }
-        override suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?) = ProviderResult.Ok(Unit)
+        override suspend fun answer(sessionId: String, answers: Map<String, String>, provider: String?, toolUseId: String?) = ProviderResult.Ok(Unit)
         override suspend fun interrupt(sessionId: String, provider: String?) = ProviderResult.Ok(Unit).also { calls += "interrupt" }
         override fun events(sessionId: String, provider: String?): Flow<StreamItem> = events.onStart { emit(StreamItem.Connected) }
     }
