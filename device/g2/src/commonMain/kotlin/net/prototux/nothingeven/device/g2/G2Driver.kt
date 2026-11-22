@@ -5,6 +5,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,7 @@ import net.prototux.nothingeven.core.device.UnknownLog
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.BleCentral
 import net.prototux.nothingeven.core.link.LinkEngine
+import net.prototux.nothingeven.core.link.LinkMetric
 import net.prototux.nothingeven.core.link.LinkMode
 import net.prototux.nothingeven.core.link.MonotonicClock
 import net.prototux.nothingeven.device.g2.events.InboundRouter
@@ -46,6 +48,8 @@ import net.prototux.nothingeven.device.g2.ports.G2MenuPort
 import net.prototux.nothingeven.device.g2.ports.G2NotificationPort
 import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
 import net.prototux.nothingeven.device.g2.ports.G2TextPort
+import net.prototux.nothingeven.device.g2.ring.G2RingPort
+import net.prototux.nothingeven.device.g2.ring.RingRegistrationPort
 import net.prototux.nothingeven.device.g2.transport.G2Host
 import net.prototux.nothingeven.device.g2.transport.G2Reply
 import net.prototux.nothingeven.device.g2.transport.G2Request
@@ -61,11 +65,18 @@ class G2DriverConfig(
     /** How long a port call waits for the glasses' reply. Unverified on hardware; official acks take < 0.6 s. */
     val portTimeout: Duration = 5.seconds,
     val log: (String) -> Unit = {},
+    /**
+     * How the link host waits for `LinkEngine.nextDeadline()`. Tests pass the sim's Doze-stretched `DozeTimer.sleep`
+     * to reproduce g2cc fix 11 end to end.
+     */
+    val sleep: suspend (Duration) -> Unit = { delay(it) },
+    /** Every [LinkMetric], called on the link host's actor: must return at once (e.g. `LinkMetricRecorder.sink`). */
+    val metrics: (LinkMetric) -> Unit = {},
 )
 
 /**
  * [GlassesDriver] for the Even G2: two lenses on one [LinkEngine], right lens primary. Ports so far: text
- * (one EvenHub page), notifications, dashboard, settings and the menu; the others return null
+ * (one EvenHub page), notifications, dashboard, settings, the menu and ring registration; the others return null
  * and [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
  */
 class G2Driver(
@@ -97,7 +108,8 @@ class G2Driver(
             host?.send(request) ?: G2Reply.Failed(PortResult.NotConnected)
     }
 
-    private val settingsPort = G2SettingsPort(transport, config.portTimeout) { ring }
+    private val ringPort = G2RingPort(transport, config.portTimeout) { ring }
+    private val settingsPort = G2SettingsPort(transport, config.portTimeout) { ringPort.ring }
     private val notificationPort = G2NotificationPort(transport, config.utcOffset, config.portTimeout)
     private val dashboardPort = G2DashboardPort(transport, config.wallClock, config.utcOffset, config.portTimeout, config.log)
     private val menuPort = G2MenuPort(transport, config.portTimeout)
@@ -109,6 +121,7 @@ class G2Driver(
         DashboardPort to dashboardPort,
         SettingsPort to settingsPort,
         MenuPort to menuPort,
+        RingRegistrationPort to ringPort,
     )
 
     private val init = InitSequence(transport, config.wallClock, config.utcOffset) { ring }
@@ -119,6 +132,8 @@ class G2Driver(
             G2Steps.DASHBOARD to dashboardPort.reviveDashboard,
             G2Steps.MENU to menuPort.reviveMenu,
             G2Steps.HUB_RELAYOUT to textPort.reviveLayout,
+            // Replaces the init sequence's ring step: a ring registered at run time is re-sent too.
+            G2Steps.RING_REGISTER to ringPort.reviveRegistration,
         ),
         config.log,
     )
@@ -147,7 +162,8 @@ class G2Driver(
         }
         ring = p.ring
         val engine = LinkEngine(G2LinkConfig.policy, G2LinkConfig.heartbeat, G2LinkConfig.probe)
-        val h = G2Host(central, config.engineClock, engine, G2HostDelegate(statusState, router, steps, textPort, init::timeSyncProbe, config.log))
+        val delegate = G2HostDelegate(statusState, router, steps, textPort, init::timeSyncProbe, config.log, config.metrics)
+        val h = G2Host(central, config.engineClock, engine, delegate, config.sleep)
         host = h
         try {
             coroutineScope {
@@ -170,7 +186,7 @@ class G2Driver(
     override suspend fun openSurface(spec: SurfaceSpec): OpenResult = OpenResult.Failed(PortResult.Unsupported)
 
     private companion object {
-        val PORT_KEYS: Set<PortKey<*>> = setOf(TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort)
+        val PORT_KEYS: Set<PortKey<*>> = setOf(TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort, RingRegistrationPort)
 
         /** Events beyond this wait for a slow collector (emit suspends; nothing is dropped). */
         const val EVENT_BUFFER = 64

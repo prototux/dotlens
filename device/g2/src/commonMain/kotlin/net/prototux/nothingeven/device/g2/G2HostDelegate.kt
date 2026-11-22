@@ -31,6 +31,7 @@ internal class G2HostDelegate(
     private val text: G2TextPort,
     private val timeSyncProbe: () -> G2Request,
     private val logger: (String) -> Unit,
+    private val metrics: (LinkMetric) -> Unit = {},
 ) : G2Host.Delegate {
     override fun log(message: String) = logger(message)
 
@@ -41,8 +42,11 @@ internal class G2HostDelegate(
         log("[$lens] $from -> $to${reason?.let { ": $it" }.orEmpty()}")
     }
 
-    // No metrics sink is defined in :core:device yet; the log keeps them visible.
-    override fun onMetric(metric: LinkMetric) = log("metric $metric")
+    // The sink feeds the metrics file; the log line still feeds the Console's counters (LogDiagnostics).
+    override fun onMetric(metric: LinkMetric) {
+        metrics(metric)
+        log("metric $metric")
+    }
 
     override suspend fun revive(lens: Lens, steps: List<ReviveStep>): ReviveStep? = this.steps.run(lens, steps)
 

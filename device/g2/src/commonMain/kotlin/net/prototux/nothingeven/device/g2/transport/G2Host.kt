@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.device.g2.transport
 
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -58,6 +59,8 @@ internal class G2Host(
     private val clock: Clock,
     private val engine: LinkEngine,
     private val delegate: Delegate,
+    /** Waits for the engine's next deadline; injectable so tests can stretch it like Doze (fix 11). */
+    private val sleep: suspend (Duration) -> Unit = { delay(it) },
 ) : G2Transport {
     interface Delegate {
         /** Every decoded frame, in arrival order, after reply matching. */
@@ -310,7 +313,7 @@ internal class G2Host(
         timer?.cancel()
         val deadline = engine.nextDeadline() ?: return
         timer = scope.launch {
-            delay(deadline - clock.now())
+            sleep(deadline - clock.now())
             post(Cmd.Input(LinkInput.Tick))
         }
     }

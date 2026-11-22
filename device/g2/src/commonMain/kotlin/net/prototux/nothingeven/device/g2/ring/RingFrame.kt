@@ -64,7 +64,10 @@ class RingFrame(
         const val STATUS_PUSH = 2
         const val STATUS_ACK = 3
 
-        /** Read-only system commands (`RING.md` Commands). Everything mutating is deliberately absent. */
+        /**
+         * Read-only system commands (`RING.md` Commands). Everything mutating is deliberately absent. Health
+         * requests are module [MODULE_HEALTH], command = metric, sub [RingHealth.HEALTH_SUB_DAILY].
+         */
         const val CMD_DEVICE_STATUS = 0x01
         const val CMD_DEVICE_INFO = 0x02
         const val CMD_SYSTEM_TIME = 0x05
