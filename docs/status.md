@@ -250,6 +250,29 @@ Pending the architect: I44 (AssistantBackend shape vs PLAN §2.1), I45 (MicPort)
 (wake-lock exceptions to D26), removing the Endpoints card, the 32-bit Android ABIs left out, notifications off
 and 5 min dashboard refresh by default (data writer's v1 defaults), a schema-1 config read as OpenWeatherMap.
 
+## P4 review fixes (2026-11-22)
+
+Three review findings, all confirmed and fixed (decisions I58-I60):
+- A locked keyring or declined passphrase regenerated and overwrote the lapin identity (approval lost): stores now
+  tell "absent" from "unreadable" (`SecretStore.read`), the identity is made only on a certain absence, one
+  identity store per factory (I58; the interface addition is for the architect to confirm). Tests:
+  `LapinBackendTest.aLockedStoreFailsTheLoadAndKeepsTheApprovedIdentity`, `read` cases in
+  `SecretServiceStoreTest`, `PassphraseFileSecretStoreTest`, `EncryptedFileSecretStoreTest` (these need the new
+  API, so they could not run against the old code; the old `load` regenerated on any null).
+- `[even_ai] save_history = false` was ignored: `OptionalHistoryStore` keeps those sessions in memory only (I59).
+  Tests: `AssistantGraphHistoryTest` (ui jvmTest, real in-memory database; failed before: a session was written),
+  `OptionalHistoryStoreTest`.
+- v1 import erased `[providers]` and the NothingEven-only `[even_ai]` keys (I60). Test:
+  `V1ImportTest.applyingKeepsTheProvidersScreenAndNothingEvenOnlyEvenAiKeys` (failed before: providers empty).
+Verified (heavy.sh, all green): `:core:data:jvmTest --tests '*V1ImportTest*'` 7, `:ui:jvmTest --tests
+'*AssistantGraph*'` 6, `:core:features:jvmTest` (OptionalHistoryStore, PhoneAsk, HistoryPager, DbHistoryStore,
+EvenAiFeature) 20, `:core:providers:jvmTest --tests '*LapinBackendTest*'` 18, `:platform:desktop:test` (Secret
+Service, passphrase file) 9, `:platform:android:testDebugUnitTest --tests '*EncryptedFileSecretStoreTest*'` 5,
+`:app:desktop:compileKotlin`, `:tools:cli:compileKotlin`, `:app:android:assembleDebug`.
+Not verified: a real keyring prompt or Android Keystore; the link-attempt message for a locked store is the
+generic "no device identity: SecretStoreUnavailableException"; turning `save_history` over mid-session applies to
+the next session; v1 files without `save_history` still set it back to true (v1's default).
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
