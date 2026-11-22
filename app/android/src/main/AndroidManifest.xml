@@ -46,7 +46,12 @@
         <provider android:authorities="org.tasks.api" />
     </queries>
 
-    <application android:name=".NothingEvenApplication" android:label="NothingEven">
+    <!-- No Android backup or device transfer of the app's data (data_extraction_rules.xml, I103). -->
+    <application
+        android:name=".NothingEvenApplication"
+        android:label="NothingEven"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
