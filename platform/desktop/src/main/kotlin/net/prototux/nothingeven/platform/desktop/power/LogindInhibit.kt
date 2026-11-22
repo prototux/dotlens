@@ -5,6 +5,7 @@ import org.freedesktop.dbus.connections.impl.DBusConnectionBuilder
 import org.freedesktop.dbus.exceptions.DBusException
 import org.freedesktop.dbus.exceptions.DBusExecutionException
 import org.freedesktop.dbus.interfaces.DBusInterface
+import org.freedesktop.dbus.messages.DBusSignal
 import org.freedesktop.dbus.spi.message.ISocketProvider
 import java.io.FileDescriptor
 import java.io.FileInputStream
@@ -17,6 +18,12 @@ import org.freedesktop.dbus.FileDescriptor as DbusFd
 internal interface Login1Manager : DBusInterface {
     @Suppress("FunctionName")
     fun Inhibit(what: String, who: String, why: String, mode: String): DbusFd
+
+    /**
+     * `PrepareForSleep(b start)`: true just before a suspend, false after the resume (org.freedesktop.login1(5)).
+     * dbus-java maps the signal by this class name and the constructor's argument types; unverified on a real bus.
+     */
+    class PrepareForSleep(path: String, val start: Boolean) : DBusSignal(path, start)
 }
 
 /**
@@ -25,8 +32,8 @@ internal interface Login1Manager : DBusInterface {
  * (dbus-java-transport-junixsocket); unverified on this machine.
  */
 internal object LogindInhibit {
-    private const val LOGIND = "org.freedesktop.login1"
-    private const val LOGIND_PATH = "/org/freedesktop/login1"
+    const val LOGIND = "org.freedesktop.login1"
+    const val LOGIND_PATH = "/org/freedesktop/login1"
 
     fun take(what: String, who: String, why: String, mode: String): AutoCloseable {
         val fd = try {

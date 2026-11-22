@@ -11,8 +11,9 @@ sealed interface InhibitStatus {
 }
 
 /**
- * Keeps the machine from suspending while glasses are connected: the desktop half of g2cc fix 11 (Android
- * holds a PARTIAL_WAKE_LOCK). Idempotent: acquiring twice holds one lock, releasing without a lock is a no-op.
+ * A logind inhibitor lock: the desktop half of g2cc fix 11 (Android holds a PARTIAL_WAKE_LOCK). Used by
+ * [SleepGuard] as a `delay` lock, so a suspend waits for a clean disconnect instead of being blocked.
+ * Idempotent: acquiring twice holds one lock, releasing without a lock is a no-op.
  */
 class SleepInhibitor internal constructor(private val take: (why: String) -> AutoCloseable) : AutoCloseable {
     private var lock: AutoCloseable? = null
@@ -50,14 +51,15 @@ class SleepInhibitor internal constructor(private val take: (why: String) -> Aut
         private val log: System.Logger = System.getLogger("nothingeven.power")
 
         /**
-         * A logind inhibitor. [what] defaults to `idle` (no automatic suspend while connected; an explicit
-         * suspend or lid close still works) with mode `block`. See org.freedesktop.login1(5), Inhibit().
+         * A logind inhibitor. Defaults to `sleep` with mode `delay` (decision I22): suspend and idle are never
+         * blocked; logind waits for the lock to go (at most InhibitDelayMaxSec) before suspending, which leaves
+         * time to disconnect the glasses cleanly. See org.freedesktop.login1(5), Inhibit().
          */
         fun logind(who: String = "NothingEven", what: String = DEFAULT_WHAT, mode: String = DEFAULT_MODE): SleepInhibitor =
             SleepInhibitor { why -> LogindInhibit.take(what, who, why, mode) }
 
-        const val DEFAULT_WHAT = "idle"
-        const val DEFAULT_MODE = "block"
+        const val DEFAULT_WHAT = "sleep"
+        const val DEFAULT_MODE = "delay"
     }
 }
 

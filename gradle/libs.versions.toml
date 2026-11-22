@@ -10,6 +10,8 @@ serialization = "1.13.0"
 datetime = "0.8.0"
 ktoml = "0.7.1"
 bluez-dbus = "0.3.5"
+# The dbus-java that bluez-dbus 0.3.5 brings; the transport must match it.
+dbus-java = "5.2.0"
 turbine = "1.2.1"
 activity-compose = "1.13.0"
 
@@ -37,5 +39,7 @@ sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.re
 sqldelight-sqlite = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
 sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
 bluez-dbus = { module = "com.github.hypfvieh:bluez-dbus", version.ref = "bluez-dbus" }
+# Unix-socket transport with fd passing (logind Inhibit returns a file descriptor). MIT; junixsocket Apache-2.0.
+dbus-java-transport-junixsocket = { module = "com.github.hypfvieh:dbus-java-transport-junixsocket", version.ref = "dbus-java" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
