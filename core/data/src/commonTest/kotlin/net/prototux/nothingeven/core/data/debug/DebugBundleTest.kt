@@ -5,8 +5,10 @@ import net.prototux.nothingeven.core.data.SecretKeys
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
 import net.prototux.nothingeven.core.data.config.AppConfig
+import net.prototux.nothingeven.core.data.config.CalendarConfig
 import net.prototux.nothingeven.core.data.config.EndpointConfig
 import net.prototux.nothingeven.core.data.config.LapinConfig
+import net.prototux.nothingeven.core.data.config.NewsConfig
 import net.prototux.nothingeven.core.data.config.NotesConfig
 import net.prototux.nothingeven.core.data.config.ProvidersConfig
 import net.prototux.nothingeven.core.data.config.QuickListConfig
@@ -102,6 +104,27 @@ class DebugBundleTest {
             "GET https://<redacted>@dav.example/x?q=1&token=<redacted> Bearer <redacted>",
             r.text("GET https://me:pw@dav.example/x?q=1&token=t0ps3cret Bearer eyJhbGciOi"),
         )
+    }
+
+    @Test
+    fun privateCalendarAndFeedLinksKeepOnlyTheirHost() {
+        // Capability links: the token (and often the account) is in the path, not in a secret-named key.
+        val google = "https://calendar.google.com/calendar/ical/me%40gmail.com/private-0123abcd/basic.ics"
+        val config = AppConfig(
+            calendar = CalendarConfig(icsUrls = listOf(google, "webcal://cal.lan/share/T0kenA")),
+            news = NewsConfig(feeds = listOf("https://news.example/feed.rss?user=me")),
+            providers = ProvidersConfig(values = listOf("calendar.ics.ics_urls=[\"https://cloud.lan/remote.php/dav/public-calendars/T0kenB?export\"]")),
+        )
+        val out = DebugBundle.entries(DebugReport(at, mapOf(), config = config), emptyList()).single { it.name == DebugBundle.CONFIG }.text
+        for (leak in listOf("private-0123abcd", "me%40gmail.com", "T0kenA", "T0kenB", "user=me")) assertFalse(leak in out, "leaks $leak:\n$out")
+        for (kept in listOf("https://calendar.google.com/<redacted>", "webcal://cal.lan/<redacted>", "https://cloud.lan/<redacted>", "https://news.example/<redacted>")) {
+            assertTrue(kept in out, "$kept missing:\n$out")
+        }
+
+        val multiLine = "ics_urls = [\n    \"https://a.example/private-x1\",\n    \"https://b.example/private-x2\"\n]\nurl = \"https://plain.example/keep/this\""
+        val masked = Redaction(emptyList()).config(multiLine)
+        assertFalse("private-x" in masked, masked)
+        assertTrue("https://plain.example/keep/this" in masked, "other URLs keep their path:\n$masked")
     }
 
     @Test

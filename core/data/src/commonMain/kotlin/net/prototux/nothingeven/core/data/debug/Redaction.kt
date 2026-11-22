@@ -5,7 +5,9 @@ package net.prototux.nothingeven.core.data.debug
  * - by value: every one of [secrets] (the stored API keys, tokens, passwords) wherever it appears;
  * - by shape: credentials in URLs (`user:pass@`, `?token=`/`?key=`...), `Bearer` tokens, and in a TOML config
  *   ([config]) the value of any key that names a secret (`password`, `*_token`, `api_key`...), including
- *   `key=value` items inside arrays such as `[providers] values`.
+ *   `key=value` items inside arrays such as `[providers] values`; and every URL under a key that holds
+ *   capability links ([isLinkName]: private calendar links, feeds) cut down to `scheme://host/<redacted>`, since
+ *   their token (and often the account's e-mail) is in the path.
  * Values shorter than [MIN_SECRET] characters are not matched by value (masking every "1" would destroy the
  * logs); the shape rules still apply to them.
  */
@@ -25,12 +27,30 @@ class Redaction(secrets: Collection<String>) {
         return out
     }
 
-    /** A TOML document with the value of every secret-named key masked (then [text] runs on it as well). */
-    fun config(toml: String): String = toml.lines().joinToString("\n") { line ->
-        val kv = TOML_KEY_VALUE.find(line)
-        val masked = if (kv != null && isSecretName(kv.groupValues[2])) "${kv.groupValues[1]}\"$MASK\"" else line
-        // `"kind.id.api_key=..."` items of a list (on this line or one of a multi-line array).
-        ARRAY_ITEM.replace(masked) { m -> if (isSecretName(m.groupValues[2])) "\"${m.groupValues[1]}$MASK\"" else m.value }
+    /**
+     * A TOML document with the value of every secret-named key masked and the links of every link-named key cut
+     * to their host (the caller runs [text] on it as well).
+     */
+    fun config(toml: String): String {
+        var inLinks = false // on the continuation lines of a multi-line array under a link-named key
+        return toml.lines().joinToString("\n") { line ->
+            val kv = TOML_KEY_VALUE.find(line)
+            val key = kv?.groupValues?.get(2)
+            if (key != null) inLinks = isLinkName(key) else if (SECTION.matches(line)) inLinks = false
+            val masked = when {
+                key != null && isSecretName(key) -> "${kv.groupValues[1]}\"$MASK\""
+                inLinks -> hostsOnly(line)
+                else -> line
+            }
+            // `"kind.id.api_key=..."` items of a list (on this line or one of a multi-line array).
+            ARRAY_ITEM.replace(masked) { m ->
+                when {
+                    isSecretName(m.groupValues[2]) -> "\"${m.groupValues[1]}$MASK\""
+                    isLinkName(m.groupValues[2]) -> hostsOnly(m.value)
+                    else -> m.value
+                }
+            }
+        }
     }
 
     companion object {
@@ -49,6 +69,23 @@ class Redaction(secrets: Collection<String>) {
             val last = k.substringAfterLast('.')
             return SECRET_WORDS.any { w -> last == w || last.endsWith("_$w") }
         }
+
+        /** Last name segments of keys that hold capability links (`calendar.ics_urls`, `news.rss.feeds`). */
+        private val LINK_WORDS = listOf("ics_urls", "ics_url", "feeds", "feed_url", "feed_urls")
+
+        /** True for a key holding links whose path is a secret, like `ics_urls` or `calendar.ics.ics_urls`. */
+        fun isLinkName(key: String): Boolean =
+            key.trim().trim('"').lowercase().replace('-', '_').substringAfterLast('.') in LINK_WORDS
+
+        /** Every URL in [text] as `scheme://host/<redacted>` (userinfo is left for [text] to mask). */
+        private fun hostsOnly(text: String): String =
+            LINK.replace(text) { m -> if (m.groupValues[2].isEmpty()) m.value else "${m.groupValues[1]}/$MASK" }
+
+        /** A URL inside a TOML or JSON string: group 1 `scheme://authority`, group 2 the rest. */
+        private val LINK = Regex("""([a-zA-Z][a-zA-Z0-9+.-]*://[^/?#\s"'\\]+)([/?#][^\s"'\\]*)?""")
+
+        /** A `[table]` or `[[array of tables]]` header. */
+        private val SECTION = Regex("""^\s*\[\[?[^\]"]+]]?\s*$""")
 
         /** `key = value` (bare or quoted key), keeping the key and the spacing. */
         private val TOML_KEY_VALUE = Regex("""^(\s*("[^"]+"|[A-Za-z0-9_.-]+)\s*=\s*)\S.*$""")
