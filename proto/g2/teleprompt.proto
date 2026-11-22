@@ -1,0 +1,109 @@
+// teleprompt.proto  (decoded from teleprompt_pb.ts)
+syntax = "proto3";
+package g2.teleprompt;
+message TelepromptHeartBeat {
+  uint32 appPageId = 1;
+  uint32 appLineId = 2;
+  uint32 osPageId = 3;
+  uint32 osLineId = 4;
+}
+message TelepromptScrollSync {
+  uint32 pageId = 1;
+  uint32 lineId = 2;
+  uint32 mode = 3;
+}
+message TelepromptCommResp {
+  g2.teleprompt.TelepromptErrorCode errCode = 1;
+}
+message TelepromptPageDataRequest {
+  uint32 pageId = 1;
+}
+message TelepromptFileSelect {
+  bytes fileId = 1;
+}
+message TelepromptFileListRequest {
+}
+message TelepromptStatusNotify {
+  g2.teleprompt.TelepromptCtrlCmd cmd = 1;
+  g2.teleprompt.TelepromptErrorCode errCode = 2;
+}
+message TelepromptAISync {
+  uint32 pageId = 1;
+  uint32 lineId = 2;
+  uint32 charId = 3;
+}
+message TelepromptPageData {
+  uint32 pageId = 1;
+  uint32 pageLineCount = 2;
+  bytes pageText = 3;
+}
+message TelepromptFileList {
+  repeated g2.teleprompt.TelepromptFileInfo files = 1;
+}
+message TelepromptControl {
+  g2.teleprompt.TelepromptCtrlCmd cmd = 1;
+  g2.teleprompt.TelepromptSetting startSettings = 2;
+}
+message TelepromptSetting {
+  g2.teleprompt.TelepromptMode mode = 1;
+  uint32 startPageId = 2;
+  uint32 startLineId = 3;
+  uint32 totalPages = 4;
+  uint32 totalLines = 5;
+  uint32 displayWidth = 6;
+  uint32 scrollIntervalMs = 7;
+  uint32 countdownSeconds = 8;
+  uint32 useAudio = 9;
+}
+message TelepromptFileInfo {
+  bytes fileId = 1;
+  bytes filename = 2;
+}
+message TelepromptDataPackage {
+  g2.teleprompt.TelepromptCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.teleprompt.TelepromptControl ctrl = 3;
+  g2.teleprompt.TelepromptFileList fileList = 4;
+  g2.teleprompt.TelepromptPageData pageData = 5;
+  g2.teleprompt.TelepromptAISync aiSync = 6;
+  g2.teleprompt.TelepromptStatusNotify statusNotify = 7;
+  g2.teleprompt.TelepromptFileListRequest fileListReq = 8;
+  g2.teleprompt.TelepromptFileSelect fileSelect = 9;
+  g2.teleprompt.TelepromptPageDataRequest pageDataReq = 10;
+  g2.teleprompt.TelepromptScrollSync scrollSync = 11;
+  g2.teleprompt.TelepromptCommResp commResp = 12;
+  g2.teleprompt.TelepromptHeartBeat heartBeat = 13;
+}
+enum TelepromptErrorCode {
+  TELEPROMPT_SUCCESS = 0;
+  TELEPROMPT_ERR_FAIL = 1;
+  TELEPROMPT_ERR_CLOSED = 2;
+  TELEPROMPT_ERR_REPEATED_MESSAGE = 3;
+  TELEPROMPT_ERR_PD_DECODE_FAIL = 4;
+}
+enum TelepromptCtrlCmd {
+  CMD_NONE = 0;
+  START = 1;
+  PAUSE = 2;
+  RESUME = 3;
+  CLOSE = 4;
+}
+enum TelepromptMode {
+  MODE_AI = 0;
+  MODE_MANUAL = 1;
+  MODE_AUTO = 2;
+}
+enum TelepromptCommandId {
+  TELEPROMPT_NONE = 0;
+  TELEPROMPT_CONTROL = 1;
+  TELEPROMPT_FILE_LIST = 2;
+  TELEPROMPT_PAGE_DATA = 3;
+  TELEPROMPT_PAGE_AI_SYNC = 4;
+  TELEPROMPT_STATUS_NOTIFY = 161;
+  TELEPROMPT_FILE_LIST_REQUEST = 162;
+  TELEPROMPT_FILE_SELECT = 163;
+  TELEPROMPT_PAGE_DATA_REQUEST = 164;
+  TELEPROMPT_PAGE_SCROLL_SYNC = 165;
+  TELEPROMPT_COMM_RESP = 166;
+  TELEPROMPT_HEART_BEAT = 255;
+}

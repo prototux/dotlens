@@ -1,0 +1,1378 @@
+AIChatItemType: question=0, answering=1, answered=2, command=3, time=4, illegal=5, loading=6, topic=7
+APPRequestSettingType: APP_REQUIRE_BRIGHTNESS_INFO=0, APP_REQUIRE_BASIC_SETTING=1
+AVAudioSessionCategory: record=3
+AccessibilityFocusBlockType: none=0, blockSubtree=1, blockNode=2
+AccountBootstrapStatus: success=0, notLoggedIn=1, tokenExpired=2
+AccountRetryNetworkStatus: online=0, offline=1, unknown=2
+ActionItemPriority: medium=1
+ActionItemStatus: undo=0
+AddressType: block=0, subblock=1, houseNumber=2
+AiAgentFirmwareCompatibility: unknown=0, compatible=1, incompatible=2
+AiAgentSearchState: recent=0, results=1, empty=2, failed=3
+AiAgentSearchTab: chat=0, note=1, tasks=2
+AiAgentSkillStatus: pending=0, success=1, failure=2, skipped=3, unknown=4
+AiAgentSurface: landing=0, pullingHistory=1, chat=3
+AiChatBackendKind: even=0, thirdParty=1, pageAgent=2, invalid=3
+AiChatErrorKind: network=0, somethingWentWrong=1
+AiDiscoveryRefreshReason: startup=0, foreground=1, pageEntered=2, memoryReady=3, scheduled=4, deletion=5
+AiHistoryBootstrapStatus: imported=0, alreadyCompleted=1, failed=3
+AiModel: evenSearch=0, perplexity=1
+AiQuotaProAccess: allowed=0, notEligible=1, limitReached=2, queryFailed=3, stale=4
+AiRecoveryGateResult: ready=0, cancelled=1, unavailable=2
+AiRunningModule: conversate=0, translate=1, teleprompt=2, navigate=3, hub=4, terminal=5
+AlgorithmType: non=0, dart=1, model=2
+AnalyticsAppSurface: conversate=0, translate=1, teleprompt=2, navigate=3, evenhubplugin=4, terminal=5
+AnalyticsEnv: production=0, internal=1
+AndroidAudioContentType: unknown=0, speech=1
+AndroidAudioDeviceType: unknown=0
+AndroidAudioSource: defaultSource=0
+AndroidNotificationAccessStep: requestNotificationPermission=0, requestNotificationListener=1, requestInstalledAppList=2, ready=3
+AndroidNotificationCategory: service=13
+AndroidNotificationChannelAction: createIfNotExists=0
+AndroidOverscrollIndicator: stretch=0, glow=1
+AndroidPlatformViewHostingMode: TLHC_HC=1, HC=2
+AndroidVolumePhase: idle=0, subscribing=1, calibrating=2, ready=3, degraded=4, stopping=5
+AndroidXAsrInstallState: checking=0, missing=1, downloading=2, extracting=3, verifying=4, installed=5, failed=6
+AnimationBehavior: normal=0, preserve=1
+AnimationDirection: forward=0, reverse=1
+AnimationState: started=0, completed=1, cancelled=2
+AnimationStatus: dismissed=0, forward=1, reverse=2, completed=3
+ApiRequestOperation: get=0, post=1, upload=2, download=3
+AppExitResponse: exit=0, cancel=1
+AppFeature: navigate=0, translate=1, teleprompt=2, converse=3, terminal=4
+AppInstallSource: store=0, beta=1, unknown=2
+AppLaunchMode: foregroundUser=0, backgroundBleRestore=1
+AppLifecycleState: detached=0, resumed=1, inactive=2, hidden=3, paused=4
+AppNavigationTab: home=0, health=1, evenHub=2, settings=3, knowledgeBase=4
+AppPageName: splash=0, loginEntry=1, loginEmail=2, loginCaptcha=3, loginPwd=4, loginForgetPwd=5, loginRegister=6, loginChooseCountry=7, mainScreen=8, home=9, heath=10, healthSettings=11, healthDataExport=12, healthSteps=13, healthCalories=14, healthHeartRate=15, healthHrv=16, healthTemperature=17, healthSpo2=18, healthSleep=19, healthSleepAbout=20, healthProductivity=21, healthProductivityAbout=22, appStore=23, mine=24, mineProfile=25, mineKbIndustry=26, mineTerminalInfo=27, terminalHostSetup=28, terminalDefaultAgent=29, terminalRemoteAccess=30, terminalSetupGuide=31, terminalSpeechLanguage=32, terminal=33, terminalSettings=34, terminalManageHosts=35, mineEmailEdit=36, mineResetPwd=37, deviceMine=38, inboxMain=39, inboxDetail=40, deviceBrightnessSettings=41, deviceBrightnessCalibrationSettings=42, deviceDisplaySettings=43, deviceMotionSettings=44, deviceRecalibrateZeroPosition=45, deviceAdvancedSettings=46, deviceMineAdvanced=47, deviceDiscovery=48, bleConnectTroubleshoot=49, bleConnectTroubleshootSelect=50, deviceInfo=51, deviceNickname=52, deviceInfoWithRemove=53, deviceGlassesOta=54, deviceRingOta=55, deviceRingBsDsdOta=56, deviceRingDfuErrorOta=57, deviceRingHandSelection=58, newsSetting=59, newsSource=60, stockSetting=61, calendarSetting=62, navigate=63, navigateFavorite=64, translation=65, translationDetails=66, translationPreview=67, aiAgent=69, aiAgentSearch=70, aiAgentHistoryDetail=71, aiAgentSetting=72, aiAgentSearchEngine=73, aiAgentAutoExit=74, aiAgentHistoryManagement=75, aiAgentLanguagePage=76, aiAgentConfigurePage=77, aiAgentEditPage=78, aiAgentShortcutPage=79, listViewTestPage=80, notificationDisplayTime=81, newsLanguageSettings=82, newsCategoriesSettings=83, teleprompterPreview=84, teleprompterAi=85, teleprompterAuto=86, teleprompterManual=87, teleprompterList=88, teleprompterSetting=89, teleprompterScrollBehaviour=90, debugAudioFiles=91, debug=92, debugConversateInsightsPreview=93, debugEvenByoa=94, debugEvenWorkspace=95, evenHubDebug=97, quicklist=98, quicklistDetail=99, noteList=100, noteMarkdownEditor=101, conversateHistoryList=102, conversateLive=103, conversateHistoryDetail=104, conversatePrepNoteDetail=105, conversateSetting=106, conversateSettingCueDuration=107, translationSettings=108, privacy=109, privacyCloudBackup=110, legalAndRegulatory=111, pdfview=112, onboarding=113, feedback=114, onboardSelectDevice=115, onboardG2Connect=116, onboardR1Connect=117, onboardCheckUpdate=118, onboardG2Update=119, onboardR1Update=120, regulatory=121, sportModeDebug=122, wearDetectDebug=123, healthDataPointDebug=124, healthDatabaseDebug=125, healthAggregationDebug=126, healthSleepScoreDebug=127, sleepV24Debug=128, blePerformanceTest=129, navigationOfflineMapDebug=130, dashboardSetting=131, dashboardMenuSetting=132, dashboardWidgetSetting=133, dashboardWatchFaceSetting=134, appSetting=135, systemLanguageSetting=136, notificationSetting=137, backgroundTaskSetting=138, cdmBackgroundRecoverySetting=139, appThemeSetting=140, autoScreenOff=141, scannerConnectDevice=142, evenHubWindow=143, evenHubSearch=144, evenHubRanking=145, evenHubLayoutBrowse=146, evenHubLayoutFolders=147, evenHubShareIdeas=148, evenHubDevModeScan=149, evenHubDevModeUrl=150, evenHubDevModeMain=151, evenHubDetail=152, evenHubUser=153, evenHubDeveloper=154, dashboardWeatherSetting=155, unitSetting=156, dateFormatSetting=157, gestureCustomization=158, longPressCustomization=159, learnAndExplore=160, otherSettings=161, knowledgeBase=162, knowledgeBaseSources=163, kbSettings=164, kbContextLanguage=165, kbFilePreview=166, kbNodeSources=167, kbUpdateHistory=168, kbChatHistory=169, kbChatHistoryDetail=170, kbOnboarding=171, wyswygPhoto=172, wyswygPhotoEdit=173
+AppReceiveFLAG: APP_RECEIVED_SUCCESS=0
+AppSettingsType: settings=20
+AppUpdateMode: optional=0, force=1
+App_Respond_Flag: APP_RESPOND_SUCCESS=0
+ApplicationType: app_unable=0
+ArrivalNotificationOption: both=3
+AsrScene: converse=0, teleprompter=1, terminal=2, note=3, aiAgent=4, debug=5
+Assertiveness: polite=0, assertive=1
+AttendeeRole: required=0
+AttendeeStatus: none=7
+AudioActivityState: active=0, silence=1, noInput=2, invalid=3
+AudioAttributesUsage: notification=7
+AudioCodec: pcm16=0
+AudioDeviceType: unknown=0, builtInEarpiece=1, builtInSpeaker=2, wiredHeadset=3, wiredHeadphones=4, lineAnalog=6, lineDigital=7, bluetoothSco=8, bluetoothA2dp=9, hdmi=10, hdmiArc=11, usbAudio=12, dock=13, fm=14, builtInMic=15, fmTuner=16, tvTuner=17, telephony=18, auxLine=19, ip=20, bus=21, hearingAid=22, builtInSpeakerSafe=32, remoteSubmix=33
+AudioEncoder: pcm16bits=8
+AudioErrorReason: permissionDenied=0, sessionActivationFailed=1, captureStartFailed=2, recoveryRebuildFailed=3, deviceFailure=4
+AudioFileAsrStage: converting=0, connecting=1, sending=2, finalizing=3
+AudioInterruptionMode: pauseResume=2
+AudioInterruptionType: pause=0
+AudioManagerMode: modeNormal=0
+AudioOwner: mine=0, others=1, unknown=2
+AudioQuality: betterOthers=1
+AudioRecordMode: recent=0, start=1, all=2
+AudioSource: microphone=0, bluetooth=1, localDebug=2
+AudioSourceType: all=0
+AudioSpeakerRole: self=0, other=1, unknown=2
+AudioState: ready=0, recording=1, pause=2
+AudioStateChangeReason: systemInterrupted=0, systemRegained=1
+AuthDiagnosticKind: network=0, timeout=1, rateLimited=2, dependency=3, unknown=4
+AuthFailureKind: transient=0, unauthorized=1, invalidResponse=2, sessionChanged=3, prerequisiteUnavailable=4, untrustedOrigin=5
+AuthRequestProgress: notSent=0, responseReceived=1, outcomeUnknown=2
+AutomaticRingLogResult: skipped=0, succeeded=1, failed=2, invalidated=3
+AutovalidateMode: disabled=0, always=1, onUserInteraction=2, onUnfocus=3, onUserInteractionIfError=4
+Axis: horizontal=0, vertical=1
+AxisDirection: up=0, right=1, down=2, left=3
+AzureErrorCode: cancelled=1, azureError=2, eventChannelReceiveMessageException=4, eventChannelReceiveMessageError=5, configurationError=5, initializationException=7, audioListenerError=9, startTranslationException=10, audioWriteException=10, stopTranslationException=12, reconnectAttemptsExceeded=16
+BarcodeFormat: aztec=0, codabar=1, code39=2, code93=3, code128=4, dataMatrix=5, ean8=6, ean13=7, itf=8, maxicode=9, pdf417=10, qrcode=11, rss14=12, rssExpanded=13, upcA=14, upcE=15, upcEanExtension=16, unknown=17
+BatteryKind: electricity=0, ring=2
+BleAutoConnectIntentReason: uninitialized=0, initialBinding=1, manualConnect=2, explicitUserCancel=3, legacyEnabled=4, legacyUnknownDisabled=5
+BleBusinessConnectionStatus: accepted=0, invalidArguments=1
+BleCandidateScanEventType: started=0, matched=1, stopped=2
+BleCmdStatus: success=0, timeOut=1, fail=2, otaPreempted=3, crcFail=4, noDevice=5, retrying=6, isDisconnected=7
+BleConnectAnalyticsSignalType: startSearching=0, searched=1, startConnecting=2, autoConnecting=3, result=4, disconnected=5
+BleConnectOrchestratorEventType: started=0, finished=1, dropped=2, retryScheduled=3, retryStarted=4, retryExhausted=5, retryCancelled=6
+BleConnectOrchestratorSource: coldStart=0, manual=1, autoReconnect=2, discovery=3
+BleConnectSource: unknown=0, autoReconnect=1, androidCdm=2, androidBlePendingIntent=3, manualReconnect=4, stateRestoration=5, foreground=6
+BleConnectState: waitingConnect=0, connecting=1, contactDevice=2, searchService=3, searchChars=4, startBinding=5, connectFinish=6, disconnectByUser=7, disconnectFromSys=8, noBleConfigFound=9, emptyUuid=10, noDeviceFound=11, alreadyBound=12, boundFail=13, serviceFail=14, charsFail=15, timeout=16, bleError=17, systemError=18, securityRecoveryExhausted=19, connected=20, upgrade=21, none=22
+BleConnectTroubleshootDeviceType: glasses=0, ring=1, unknown=2
+BleConnectTroubleshootReason: bluetoothOff=0, bluetoothUnauthorized=1, locationPermissionMissing=2, noDeviceFound=3, connectionFailed=4, alreadyBound=5, boundFail=6, disconnected=7, networkUnavailable=8, restrictedDevice=9, unknown=10
+BleConnectionPresentationOrigin: automatic=0, manual=1
+BleConnectionPresentationPhase: hidden=0, connecting=1, timedOut=2
+BleConnectionTraceEndpointSide: left=0, right=1, ring=2
+BleConnectionTraceSource: manual=0, coldStart=1, autoReconnect=2, discovery=3, afterUpgrade=4
+BleConnectionTraceStage: attempt=0, scan=1, connect=2, gattReady=8, auth=9, businessConnected=10, attemptResult=11, disconnect=12, reconnect=13, trace=14
+BleConnectionTraceStageResult: started=0, success=1, failed=2, timeout=3, cancelled=4, abandoned=5, expected=6, abnormal=7, scheduled=8, exhausted=9, completed=11, gap=12
+BleDeviceDisconnectIntent: userCancel=0, factoryReset=1, release=2
+BleDeviceWorkMode: notWear=1
+BleDiscoveryConnectState: none=0, connecting=1, connected=2, error=3
+BleEhSendImageResult: success=0, sendFailed=4
+BleEventChannel: bleState=0, scanResult=1, scanState=2, connectStatus=3, receiveData=4, logger=5
+BleFileSendDetailedResult: busyNotStarted=0, notAllowed=1, transportConfirmed=2, remoteRejected=3, outcomeUnknown=4
+BleG2EvenHubLz4CompressionLevel: fast=0, hc=1
+BleG2GlassesFilePath: notifyWhitelist=0
+BleG2OTATransmitStatus: none=0, start=1, enterOtaFail=2, headerVerifyFail=3, sending=4, sendingFail=5, otaCrcFail=6, upgrading=7, upgradeFinish=8, transportCompleted=9, success=10, fail=11
+BleG2OtaEndpointAction: bind=0, recover=1, park=2
+BleG2OtaTransactionStatus: accepted=0, committed=1, alreadyCommitted=2, active=3, unknown=7, invalidated=8, revoked=9
+BleG2PsType: common=0, ota=1, stream=2, file=3
+BleGlassesRingBindStatus: none=0, unBind=1, binding=2, hadBound=3
+BleLogicalConnectEventType: nativeContact=0, connected=1, cancelled=2, recoveryStopped=3, userRepairRequired=4
+BleManagedScanAction: start=1
+BlePairRevokeOutcome: acknowledged=0, rejectedBeforeDispatch=1, cancelledBeforeDispatch=2, dispatchTimedOut=3, resultFailed=4, resultTimedOut=5
+BlePerformanceAutoModule: news=0, stock=1, calendar=2, health=3
+BlePerformanceHealthModule: steps=0
+BleReconnectActivationMode: initial=0, reconcile=1, promotion=2, unknown=3
+BleReconnectActivationState: identityPending=1, rejected=2
+BleReconnectOwnerDisposition: rejected=4
+BleRecoveryInvalidTargetReason: emptyIdentity=0, duplicateIdentity=1
+BleRecoveryScanStopReason: allConnected=0, timeout=1, cancelled=3, replaced=4, pairingFailure=5, activationRejected=6
+BleRing1ChargeStatus: unknown=0, charging=1, notCharging=2
+BleRing1Cmd: system=0, heartRate=1, spo2=2, temperature=3, hrv=4, activity=5, sleep=6, sportRunCtrl=7, sportRunData=8, vivo=9, sportState=10
+BleRing1CmdFailureCause: dispatchRejected=0, writeFailed=1
+BleRing1DeleteInfoType: eventPoint=0
+BleRing1FileExportCmd: start=0, data=1, raw=2, check=3, none=4
+BleRing1FileRsp: success=0, dataCrcErr=2, resultCheckFail=3, timeOut=4
+BleRing1HealthPointState: fail=0
+BleRing1Module: system=0, health=1, sport=2
+BleRing1PowerCtlType: reboot=0, factoryReset=2
+BleRing1SleepStageType: awake=0
+BleRing1SleepType: long=0
+BleRing1SportStateType: unknown=4
+BleRing1StatusAck: ok=0
+BleRing1StatusMethod: get=0, set=1
+BleRing1StatusType: notify=0, ack=1
+BleRing1SubCmd: deviceStatus=0, deviceInfo=1, wearStatus=2, userInfo=3, systemTime=4, touchStatus=5, touchSwitch=6, pairAuth=7, otaStart=8, advStart=9, getAlgoKeyStatus=10, setAlgoKey=11, healthSettingsStatus=12, systemSettingsStatus=13, deviceSn=14, nvRecover=15, powerControl=16, pairDelete=17, packetAck=18, heartbeatPack=19, ringGlassesHeartbeatPack=20, ringGlassesShakeHands=21, removeRingNotify=22, deleteRingInfo=23, daily=24, point=25, allDayActivity=26, measure=27, forceAwake=28, sleepReportReady=29, reportEnable=30, sportRunStart=31, sportRunStop=32, sportRunData=33, sportState=34, vivoState=35, hrvTestOpen=36, heartRateTestOpen=37, heartRateTestClose=38, spo2TestOpen=39, vivoTestOpen=40, heartbeatV2=41, reportTime=42
+BleRing1SystemWearStatus: unknown=0, wear=2
+BleRing1VivoTestResultType: unknown=4
+BleRuntimeCommonState: awake=0, quiescing=1, restoring=4, unknown=5
+BleRuntimeCommonStatus: confirmed=0, unknown=5, unavailable=7
+BleState: available=0, powerOff=1, unauthorized=2, noLocation=3, resetting=4, unknown=5
+BlendMode: direct=0, alpha=1, srcOver=3, srcIn=5, dstIn=6, dstOut=8, srcATop=9, plus=12, modulate=13, screen=14, overlay=15, darken=16, lighten=17, colorDodge=18, colorBurn=19, hardLight=20, softLight=21, difference=22, exclusion=23, multiply=24, hue=25, saturation=26, color=27, luminosity=28
+BlockSelectionType: cursor=0, selection=1, block=2
+BlurStyle: normal=0
+BmpCompression: none=0, bitfields=3, alphaBitfields=6
+BorderStyle: none=0
+BottomFloatingLoadingStatus: loading=0, success=1, failure=2
+BoundaryBounceDecision: passThrough=0, echo=1, mismatch=2
+BoxFit: fill=0, contain=1, cover=2, fitWidth=3, fitHeight=4, none=5, scaleDown=6
+BoxHeightStyle: tight=0, max=1, includeLineSpacingMiddle=2, strut=5
+BoxShape: rectangle=0, circle=1
+BoxWidthStyle: tight=0, max=1
+BreakReason: speakerChange=0, strongPunctuation=1, quoteClosure=2, lengthLimit=3, end=4, none=5
+Brightness: dark=0, light=1
+BusinessCheckpointLifecycle: starting=0, active=1, paused=2, terminating=3, terminal=4
+BusinessRecoveryOutcome: recovered=0, paused=1, rejected=2, busy=3, timedOut=5, failed=6
+BusinessRecoveryStage: reconciling=0, reserving=1, restoring=2, verifying=3, committing=4, rollingBack=5, terminal=6
+ButtonTextTheme: normal=0
+ByteOrder: littleEndian=0
+CacheExtentStyle: pixel=0, viewport=1
+CacheManagerLogLevel: none=0
+CalendarAccessLevel: full=0, writeOnly=1
+CalendarEventScope: thisOccurrence=0, following=1, all=2
+CalendarPermissionStatus: granted=0, denied=1, notDetermined=4
+CalendarServiceFailure: permissionDenied=0, readOnly=1, notFound=2, unsupported=3, storageError=4
+CalendarServicePermissionStatus: granted=0, denied=1, writeOnly=2, restricted=3, notDetermined=4
+CameraDevice: rear=0
+CameraFacing: back=0
+CameraLensDirection: front=0, back=1, external=2
+CameraLensType: unknown=3
+CameraResourceError: permissionDenied=0, noAvailableCamera=1, initializationFailed=2
+CameraResourceState: idle=0, initializing=1, ready=2, error=3
+CameraStateType: closing=1
+CardinalDirection: north=0, south=1, east=2, west=3
+CatchUpLoadingState: none=0, top=1, bottom=2
+CdmAllowFeedback: somethingWentWrong=0, connectGlasses=1, connectRing=2, bluetoothAccessRequired=3, locationAccessRequired=4, bluetoothOff=5, locationServicesOff=6, unsupported=7
+CdmBackgroundRecoveryUiKind: unsupported=0, policyUnavailable=1, setupRequired=3, repairRequired=7, operationFailed=8
+CdmUiOperation: none=0, settingUp=1, repairing=2
+CdmUiPrimaryAction: none=0, setUp=1, repair=2, retry=4
+ChangeReportingBehavior: onScrollUpdate=1
+Channel: luminance=4
+ChannelOrder: rgba=0
+ChargingConnectorType: iec62196Type1Combo=0, iec62196Type2Combo=1, chademo=2, tesla=3, gbtDc=4, saeJ3400=5
+ChargingSupplyType: acSingle=0, acThree=1, dc=2
+ChatDelivery: sending=0, sent=1, failed=2, uncertain=3
+ChatScrollObserverHandleMode: normal=0, generative=1
+CheckUpdateState: networkError=0, checkingUpdate=1, noUpdate=2, downloading=3
+CheckedState: none=0, isTrue=1, isFalse=2, mixed=3
+ChildElements: startThumbIcon=0
+Clip: none=0, hardEdge=1, antiAlias=2, antiAliasWithSaveLayer=3
+ClipboardStatus: pasteable=0, unknown=1, notPasteable=2
+ClosePluginResult: accepted=0, notRunning=1, busy=2, failed=3
+CloseType: back=0, route=1, mask=2, normal=3
+CloudBackupModule: conversate=0
+CloudBackupProgressPhase: idle=0, syncing=2, completed=3, failed=4
+Codec: aacADTS=1, mp3=4, pcm16=6, pcm16WAV=7, pcmFloat32=15
+CollapseMode: parallax=0
+ColorLabelType: hex=0, rgb=1, hsv=2, hsl=3
+ColorSpace: sRGB=0, extendedSRGB=1, displayP3=2
+CompassCalibrateStatus: none=0, start=1, complete=2
+CompressionAlgorithm: rle=0, lz4=1
+CompressionType: none=0, deflate=1, bzip2=2
+ConfirmationStatus: ok=0, pending=1, notAllowed=2, notSupported=3
+ConnectEvent: boxUnregistered=1
+ConnectionState: none=0, waiting=1, active=2, done=3
+ConnectivityResult: bluetooth=0, wifi=1, ethernet=2, mobile=3, none=4, vpn=5, satellite=6, other=7
+ConsentKnowledge: unknown=0, allowed=1, revoked=2
+ContextMenuButtonType: cut=0, copy=1, paste=2, selectAll=3, delete=4, lookUp=5, searchWeb=6, share=7, liveTextInput=8, custom=9
+ContextualMenuFirmwareUpgradeCopy: standard=0, glassesAndRing=1, incompatible=2
+ContextualMenuFirmwareUpgradeTarget: none=0, glasses=1, ring=2
+ConversateAudioCategory: all=0, others=1
+ConversateAudioInterruptionPhase: idle=0, systemPaused=1, userPausePending=2, userPaused=3, systemResumePending=4
+ConversateCommandId: CONVERSATE_NONE=0
+ConversateConfiguratorSheetKind: prepNote=0, translation=1, proMode=2
+ConversateContextStatus: normal=0, loading=1, error=2
+ConversateCtrlCmd: CMD_NONE=0, START=1, CLOSE=2, PAUSE=3, RESUME=4, CONFIG=5
+ConversateCueCategory: knowledge=0, expression=1, verification=2, comprehension=3, memory=4, computation=5, execution=6
+ConversateCueKind: concept=0, answer=1, suggestion=2, bio=3
+ConversateCueSemantic: general=0, freeGeneral=1, profile=2, freeKnowledge=3, question=4, idea=5, knowledge=6, comprehension=7, expression=8, execution=9, verification=10, computation=11, memory=12, memoryCalendar=13, memoryConversate=14, memoryKnowledgeBase=15, memoryEvenAi=16
+ConversateCueSortMode: alphabetic=0, createdTime=1
+ConversateDataPackage_CommandData: transcribeData=5
+ConversateErrorCode: CONVERSATE_SUCCESS=0, CONVERSATE_ERR_FAIL=1, CONVERSATE_ERR_NETWORK=2, CONVERSATE_ERR_FALLBACK_FAIL=3
+ConversateExportContentType: summary=0, cueList=1, transcription=2
+ConversateExportCueSort: alphabetic=0, mentionedTime=1
+ConversateExportTranscriptMode: originalAndTranslation=0, originalOnly=1
+ConversateGlassesLanguageSwitchResult: switched=0, noOp=1, rejected=2, busy=3, failed=4, fallbackFailed=5
+ConversateHistoryReloadPhase: settled=1
+ConversateHistorySortType: dateCreated=0
+ConversateInsightsPhase: loading=0, ready=1, empty=2, unavailable=3
+ConversateLanguageSwitchFeedbackAction: switchLanguage=0, turnOffTranslation=1
+ConversateLanguageSwitchFeedbackStatus: switching=0, success=1, failed=2
+ConversatePhoneRequest: live=0, prepNotes=1, returnToHistory=2
+ConversatePrepNoteExitDecision: save=0, discard=1
+ConversateRuntimeSwitchResult: switched=0, restoredPrevious=1, failed=2, cancelled=3
+ConversateSelfIdMark: mine=0, others=1, unknown=2
+ConversateSessionStage: socketReady=0, serverReady=1, hostAudioReady=2, glassStartAcknowledged=3, committed=4, cleanupStarted=5, cleanupCompleted=6, cleanupFailed=7
+ConversateSessionStartResult: started=0, failed=1, quotaRejected=2
+ConversateSyncState: idle=0, uploading=1, allDone=2, failed=3
+ConversateSystemRegainedDecision: ignore=0, resumeConversation=1, keepPaused=2
+ConversateTagSource: keyword=0, question=1, peopleWiki=2, suggestion=3, general=4
+ConversateTagType: TAG_TYPE_GENERAL=0, TAG_TYPE_KNOWLEDGE=1, TAG_TYPE_COMPREHENSION=2, TAG_TYPE_EXPRESSION=3, TAG_TYPE_EXECUTION=4, TAG_TYPE_VERIFICATION=5, TAG_TYPE_COMPUTATION=6, TAG_TYPE_MEMORY_CALENDAR=7, TAG_TYPE_MEMORY_CONVERSATE=8, TAG_TYPE_MEMORY_KNOWLEDGE_BASE=9, TAG_TYPE_MEMORY_EVEN_AI=10, TAG_TYPE_PROFILE=11, TAG_TYPE_FREE_KNOWLEDGE=12, TAG_TYPE_QUESTION=13, TAG_TYPE_IDEA=14
+ConversateTranscriptDisplayMode: originalAndTranslation=0, originalOnly=1
+ConversateTranscriptJumpSource: summaryCitation=0, cueReference=1, knowledgeBaseCitation=2
+CountryCode: abw=0, afg=1, ago=2, aia=3, alb=4, and=5, are=6, arg=7, arm=8, asm=9, ata=10, atg=11, aus=12, aut=13, aze=14, bdi=15, bel=16, ben=17, bes=18, bfa=19, bgd=20, bgr=21, bhr=22, bhs=23, bih=24, blm=25, blr=26, blz=27, bmu=28, bol=29, bra=30, brb=31, brn=32, btn=33, bwa=34, caf=35, can=36, cck=37, che=38, chl=39, chn=40, civ=41, cmr=42, cod=43, cog=44, cok=45, col=46, com=47, cpv=48, cri=49, cub=50, cuw=51, cxr=52, cym=53, cyp=54, cze=55, deu=56, dji=57, dma=58, dnk=59, dom=60, dza=61, ecu=62, egy=63, eri=64, esh=65, esp=66, est=67, eth=68, fin=69, fji=70, flk=71, fra=72, fro=73, fsm=74, gab=75, gbr=76, geo=77, gha=78, gib=79, gin=80, glp=81, gmb=82, gnb=83, gnq=84, grc=85, grd=86, grl=87, gtm=88, guf=89, gum=90, guy=91, hkg=92, hnd=93, hrv=94, hti=95, hun=96, idn=97, imn=98, ind=99, iot=100, irl=101, irn=102, irq=103, isl=104, isr=105, ita=106, jam=107, jor=108, jpn=109, kaz=110, ken=111, kgz=112, khm=113, kir=114, kna=115, kor=116, kwt=117, lao=118, lbn=119, lbr=120, lby=121, lca=122, lie=123, lka=124, lso=125, ltu=126, lux=127, lva=128, mac=129, maf=130, mar=131, mco=132, mda=133, mdg=134, mdv=135, mex=136, mhl=137, mkd=138, mli=139, mlt=140, mmr=141, mne=142, mng=143, mnp=144, moz=145, mrt=146, msr=147, mtq=148, mus=149, mwi=150, mys=151, myt=152, nam=153, ncl=154, ner=155, nfk=156, nga=157, nic=158, niu=159, nld=160, nor=161, npl=162, nru=163, nzl=164, omn=165, pak=166, pan=167, pcn=168, per=169, phl=170, plw=171, png=172, pol=173, pri=174, prk=175, prt=176, pry=177, pse=178, pyf=179, qat=180, reu=181, rou=182, rus=183, rwa=184, sau=185, sdn=186, sen=187, sgp=188, sgs=189, shn=190, sjm=191, slb=192, sle=193, slv=194, smr=195, som=196, spm=197, srb=198, ssd=199, stp=200, sur=201, svk=202, svn=203, swe=204, swz=205, sxm=206, syc=207, syr=208, tca=209, tcd=210, tgo=211, tha=212, tjk=213, tkl=214, tkm=215, tls=216, ton=217, tto=218, tun=219, tur=220, tuv=221, twn=222, tza=223, uga=224, ukr=225, ury=226, usa=227, uzb=228, vat=229, vct=230, ven=231, vgb=232, vir=233, vnm=234, vut=235, wlf=236, wsm=237, yem=238, zaf=239, zmb=240, zwe=241
+CpuWakeLockDomain: shared=0
+CpuWakeLockEnd: released=0, expired=1, acquisitionFailed=2
+CpuWakeLockNativeState: unknown=0, held=1, released=2
+CpuWakeLockReadiness: held=0
+CrashBreadcrumbTag: screen=0, ble=1, ota=2, evenHub=3
+CredentialSessionState: restoring=0, recoverable=1, requestReady=2, temporarilyUnavailable=3, ended=4
+CropAspectRatioPreset: square=1
+CropStyle: circle=1
+CrossAxisAlignment: start=0, end=1, center=2, stretch=3, baseline=4
+CrossFadeState: showFirst=0, showSecond=1
+CrossGroupAlignment: center=1
+CueDurationType: autoAdjusted=0, fiveSeconds=1, eightSeconds=2, tenSeconds=3
+CupertinoButtonSize: small=0, medium=1, large=2
+CupertinoUserInterfaceLevelData: base=0, elevated=1
+CurrentType: ac=0, dc=1
+CursorStyle: verticalLine=0
+DLevel: l4=0, l3=1, l2=2, l1=3
+DartPerformanceMode: latency=1
+DashboardCarouselWidgetKind: news=0, stock=1, calendar=2, quickList=3, quickNote=4, health=5
+DashboardCombineMode: full=0, dual=1, minimal=2
+DashboardDataPackage_CommandData: dashboardReceive=1
+DashboardDualPanePreset: watchfaceLeftWidgetsRight=0, widgetsLeftWatchfaceRight=1
+DashboardLargeClockSizeStyle: large=0, small=1
+DashboardLayoutConfigLocalSource: scoped=0, migratedLegacy=1
+DashboardLayoutSyncOutcome: alreadyCurrent=0, applied=1, busy=2, revoked=3, failed=4, indeterminate=5
+DashboardMainWidgetMode: stocks=2, news=4
+DashboardNewsRefreshTime: min_15=0
+DashboardReceiveFLAG: DASHBOARD_RECEIVED_SUCCESS=0, DASHBOARD_NEWS_VERSION_ERROR=2
+DashboardRenderMode: live=0, mock=1
+DashboardSmallClockBottomAlign: left=0, center=1, right=2
+DashboardSmallClockFontStyle: fontA=0, fontB=1
+DashboardSurfaceMode: watchfaceAndWidgets=0, watchfaceOnly=1
+DashboardWatchfaceBottomSlotKind: weather=0, reminder=1, electricity=2, date=3, glassesBattery=4, ringBattery=5, sunriseSunset=6, nextRain=7, heartRate=8, steps=9, calories=10, spo2=11, sleep=12
+DashboardWatchfaceBottomSlotPickerTarget: largeClockLeft=0, largeClockRight=1, smallClockWidget1=2, smallClockWidget2=3, smallClockWidget3=4
+DashboardWatchfaceLayoutKind: largeClock=0, smallClock=1, richClock=2, worldClock=3
+DashboardWatchfaceOnlyHorizontalAlign: left=0, center=1, right=2
+DataSourceType: asset=0, network=1, file=2, contentUri=3
+DateFormatType: yyyyMMdd=0, ddMMyyyy=2
+DayOfWeek: monday=0, tuesday=1, wednesday=2, thursday=3, friday=4, saturday=5, sunday=6
+DebounceType: custom=0, attach=1, notify=2, toast=3, mask=4
+DebugLz4CompressionLevel: hc=1
+DebugStatusTone: neutral=0, success=1, warning=2, failure=3
+DebugTileTone: normal=0, destructive=1
+DebugTileTrailing: arrow=0, copy=1, segment=2
+DecorationPosition: background=0, foreground=1
+DeployLocalAsrModel: xasr480=0
+DeviceAccessClass: direct=0, waited=1, rejected=2, unknown=3
+DeviceCalendarError: permissionsNotDeclared=0, permissionDenied=1, invalidArguments=2, notFound=3, readOnly=4, operationFailed=5, calendarUnavailable=6, unknown=7
+DeviceConnectState: searching=0, noDevices=1, listDevices=2, ringHandSelection=3, connecting=4, connected=5, bindingFailed=6
+DeviceFactoryResetResult: dispatched=0, failed=1
+DeviceForceUpdateTarget: none=0, glasses=1, ring=2, ringBootloaderSd=3, ringOtaRecovery=4, ringBootloaderSdOtaRecovery=5
+DeviceForegroundNotificationSource: persistent=0, g2=1, conversate=2, translation=3, terminal=4, teleprompt=5, hub=6, evenAi=7, none=8
+DeviceKind: glassesG2=0, ringR1=1
+DeviceMaintenanceTarget: g2=0
+DeviceMineOperationMenuType: glassesInfo=0, brightnessCalibration=1, displaySettings=2, ringInfo=3, connection=4, ringHandSelection=5
+DeviceOrientation: portraitUp=0, landscapeLeft=1, portraitDown=2, landscapeRight=3
+DevicePose: closed=0, open=1, sideView=2, inCase=3, closedCase=4, chargingError=5, slanted=6, oblique=7, straight=8, charging=9
+DeviceReconnectState: disconnect=0, reconnecting=1, reconnected=2
+DeviceReconnectType: g2=0, r1=1, g2R1=2
+DeviceType: glasses=0, ring=1, glassesCase=2
+DeviceUpdateState: update=0, installing=1, rebooting=2, success=3
+DeviceWakeBootstrapReadiness: ready=0, timeout=1, unavailable=2
+DeviceWakeMode: off=0, connectOnly=2, resumeActive=3
+DeviceWakePolicy: local-off=3
+DeviceWakeStartupRecoveryResult: started=0, alreadyStarted=1, notBackgroundLaunch=2, missingAssociationAccount=4, missingCachedAccount=5, accountMismatch=6
+DeviceWakeTransport: launcher=0, androidCdm=1
+Device_Respond_Flag: DEVICE_RESPOND_SUCCESS=0, DEVICE_RESPOND_PARAMETER_ERROR=1
+DfuUpgradeState: none=0, unknown=1, transportCompleted=2, reconnect=3, disconnected=4, upgrading=5, aborted=6, error=7
+DfuUpgradeType: all=0
+DiagnosticLevel: info=3, hint=5, summary=6
+DialogType: dialog=0, custom=1, attach=2, notify=3, allDialog=4, allCustom=5, allAttach=6, allNotify=7
+DioExceptionType: connectionTimeout=0, sendTimeout=1, receiveTimeout=2, badCertificate=3, badResponse=4, cancel=5, connectionError=6, unknown=7
+DirectChatFailure: configuration=0, network=1, timeout=2, authentication=3, response=4
+DirectChatState: preparing=0, requesting=1, completed=2, failed=3, cancelled=4
+DirectionInformationUsageOption: none=0
+DismissDirection: horizontal=1, endToStart=2, startToEnd=3, up=4, down=5, none=6
+DisplayFeatureState: unknown=0, postureHalfOpened=2
+DistanceUnit: kilometers=0, miles=1
+DomainRouteKind: api=0, cdn=1
+DownloadStatus: queued=0, downloading=1, completed=2, failed=3, paused=4, canceled=5
+DragStartBehavior: down=0, start=1
+DrawCommandType: path=0, saveLayer=2, clip=4, text=6, image=7, pattern=8, textPosition=9
+EHDetailTranslationOutcome: changed=0, failed=1, ignored=2
+EHDetailTranslationState: original=0, loading=1, translated=2
+EHDownloadStatus: urlInvalid=0, downloading=1, unpacking=2, validating=3, completed=4, failed=5, paused=6
+EReason: taskSchedule=1
+EVAccessRestrictionReason: customersOnly=0, brandOnly=1, carSharingOnly=2, taxisOnly=3, other=4
+EVAccessType: publicAccess=0, restrictedAccess=1, privateAccess=2
+EVSEStatus: available=0, occupied=1, offline=2, other=3, outOfService=4, reserved=5, unavailable=6
+EasingFunction: outCubic=6
+EdChangeStatus: removed=2
+EdContentSearchChromeLayer: bar=0, fade=1, pager=2
+EdPullDownSearchPhase: hidden=0, revealed=1, active=2
+EdTreeNodeState: idle=0, active=1, selected=2
+EdgeLabelPlacement: auto=0
+EditPreviewPageEntrance: list=0, create=1, import=2, directRun=3
+EhAudioInputSource: glasses=0, phone=1
+EhDeviceConnectType: none=0, connecting=1, connected=2, disconnected=3, connectionFailed=4
+EhDeviceModel: g1=0, g2=1, ring1=2
+EhDownloadType: publish=0, beta=1, develop=2
+EhImageUpdateResult: success=0, exception=1, sizeInvalid=2, toBmp4BitFailed=3, sendFailed=4
+EhLaunchSource: appMenu=0, glassesMenu=1
+EhPageState: loading=0, success=1, error=2
+EhStartUpPageCreateResult: success=0, invalid=1, oversize=2, outOfMemory=3
+EncryptionStatus: encrypted=1, disabledDebugMode=2, disabledNoKey=3, disabledNativeUnavailable=4, disabledInvalidKey=5
+EngineBaseURL: searchEngine=0, routingEngine=1, authentication=2, dsProxy=3, trafficData=4, trafficVectorTileService=5, rasterTileService=6, isolineRoutingEngine=7, matrixRoutingEngine=8
+EntryType: typeChooseGlass=0, typeChooseRing=1, typeChooseBoth=2, typeG2User=3, typeR1User=4
+ErrorCode: duplicateLangError=3, needLoadProfileError=4, cantDetectError=5
+EvenAISentiment: neutral=0, like=1, dislike=2
+EvenAISkillInfo_Payload: text=0
+EvenAISkillItemListUI_Content: textList=0
+EvenAiAskFlowResult: completed=0, failed=1, cancelled=2
+EvenAiAskTextMode: append=0, replace=1
+EvenAiAsrRemoteSource: soniox=0, qwen=1, dual=2, xasr=3
+EvenAiGlassInteractionActionKind: selectOption=1
+EvenAiInputMode: wakeUp=0, longPressPending=1, shortLongPress=2, longLongPress=3, suggestion=4
+EvenAiLaunchMode: foreground=0, background=1
+EvenAiLocalAsrDebugOverride: followConfig=0, forceOn=1
+EvenAiLocalAsrPreviewMode: off=0, firstToken=1, untilOnline=2
+EvenAiLocalAsrValueSource: remote=0, local=1, fallback=2
+EvenAiLongPressRelease: short=0, long=1
+EvenAiReplyFlowResult: completed=0, failed=1, cancelled=2
+EvenAiV2CalendarGatewayFailure: permissionDenied=0, readOnly=1, unsupported=2, storageError=3
+EvenAiV2CalendarScope: thisOccurrence=0, following=1, all=2
+EvenAiV2CommandTiming: immediate=0
+EvenAiV2ConnectOutcome: success=0, timeout=1, error=2, canceled=3
+EvenAiV2ConnectionStatus: idle=0, connecting=1, connected=2, disconnecting=4, disconnected=5, failed=6
+EvenAiV2DialogKind: confirm=0, options=1
+EvenAiV2DialogStatus: active=0, repliedBySpeech=1, dismissed=2, expired=3
+EvenAiV2DisconnectReason: manual=0, idle=1
+EvenAiV2FrameType: start=0, text=1, cmd=2, ask=3, error=4, end=5, request=6, reply=7, cancel=8, unknown=9
+EvenAiV2InputSurface: glass=0, phone=1
+EvenAiV2InteractionEventType: opened=0, closed=1, expired=2, replyCreated=3
+EvenAiV2ReplyIntent: userIntent=0, deviceResult=1, fetchResult=2
+EvenAiV2ResultStatus: ok=0, failed=1
+EvenAiV2RoundTerminalReason: end=0, error=1, canceled=3, disconnected=4
+EvenAiV2RuntimeEventType: sessionBegan=0, connected=1, disconnected=2, roundStarted=3, failureContinuation=4, failureContinuationQueued=5, textDelta=6, interactionOpened=7, interactionClosed=8, interactionExpired=9, commandQueued=10, commandResult=11, commandReplyDelivered=12, protocolError=13, roundInterrupted=14, roundCanceled=15, roundEnded=16, roundCommandsDrained=17
+EvenApiMethod: get=0, post=1
+EvenAppMethod: getUserInfo=0, getGlassesInfo=1, setLocalStorage=2, getLocalStorage=3, createStartUpPageContainer=4, rebuildPageContainer=5, updateImageRawData=6, textContainerUpgrade=7, audioControl=8, imuControl=9, shutDownPageContainer=10, menuSubItemSwitchResponse=11, getAppLocation=12, startAppLocationUpdates=13, stopAppLocationUpdates=14, pickImageFromAlbum=15, captureImageFromCamera=16
+EvenBackendKind: here=0, mapbox=1
+EvenBottomSheetStyle: standard=0, confirmation=1
+EvenButtonIconPosition: left=0
+EvenButtonShape: rectangle=0
+EvenButtonSize: medium=1, small=2
+EvenButtonStatus: defaultState=0, active=1, disable=2
+EvenButtonType: fill=0, text=2
+EvenByoaEndpoint: personalAgentApi=0, grokBotApi=1
+EvenByoaEventLevel: info=1
+EvenByoaGlassesMode: replaceEvenAi=0, openPage=1
+EvenCommonBottomSheetDragHandlePlacement: none=0, inside=1, outside=2
+EvenCommonPopMenuMotionStyle: design=0, list=2
+EvenCommonPopMenuPosition: top=0, bottom=1, bottomStart=2, left=3, right=4
+EvenEnvironment: dev=0, test=1, release=3, personal=4
+EvenFavoriteLocationType: home=0, office=1, other=2, add=3
+EvenGlassesMode: none=0, g1=1, g2=2
+EvenHealthPeriod: day=0, week=1, month=2
+EvenHubDetailOpenTrigger: list=0, carousel=1, search=2, link=3
+EvenHubDetailPageState: loading=0, error=1, normal=2, betaLoading=3, betaExpired=4, betaNoPermission=5
+EvenHubHostShutdownResult: remoteClosed=0, remoteAuthorityEnded=1, remoteUnconfirmed=2
+EvenHubImageFormat: png=0, jpeg=1, webp=2, gif=3, bmp=4, unknown=5
+EvenHubInstallFailErrorCode: homeDownloadUrlResponseEmpty=0, homeDownloadUrlRequestFailed=1, downloadButtonUrlResponseEmpty=2, downloadButtonResourceUnavailable=3, downloadButtonRequestRejected=4, downloadButtonRequestFailed=5, pluginManagerInitialUrlMissing=6, pluginManagerRetryUrlMissing=7, downloadTaskPackageUrlInvalid=8, downloadTaskDownloadFailed=9, downloadTaskUnpackFailed=10, downloadTaskValidationFailed=11
+EvenHubInstallFailTrigger: downloadUrl=0, download=1, unpack=2, validation=3
+EvenHubLifecycleExitErrorCode: timeoutDisconnect=0, webViewProcessTerminated=4, fatalJsException=5
+EvenHubMicCloseTrigger: pluginRequest=0, pluginExit=1
+EvenHubPluginDownloadBranch: beta=0, public=1, develop=2
+EvenHubPluginRemovalKind: uninstall=0, uninstallBeta=1, betaAccessOnly=2
+EvenHubPluginStartingPhase: preparing=0, launching=1
+EvenHubRefreshEffect: none=0, delay=1, failure=2
+EvenHubRefreshScenario: normal=0
+EvenHubStoreSource: editorsChoice=0, forYou=1, trendingHome=2, freshHome=3, trendingPage=4, freshPage=5, community=6, categoryCarousel=7, categoryList=8, toolsFolder=9, search=10, link=11
+EvenHubWebMessageType: callEvenAppMethod=0
+EvenHub_Cmd_List: APP_REQUEST_CREATE_STARTUP_PAGE_PACKET=0, APP_UPDATE_TEXT_DATA_PACKET=5, APP_REQUEST_REBUILD_PAGE_PACKET=7, APP_REQUEST_HEARTBEAT_PACKET=12, APP_REQUEST_AUDIO_CTR_PACKET=15, APP_REQUEST_OPEN_IMU_PACKET=19, APP_RESPONSE_MENU_SUBITEM_SWITCH_PACKET=23
+EvenHub_ErrorCode_List: APP_REQUEST_CREATE_PAGE_SUCCESS=0, APP_REQUEST_CREATE_INVAILD_CONTAINER=1, APP_REQUEST_CREATE_OVERSIZE_RESPONSE_CONTAINER=2, APP_REQUEST_CREATE_OUTOFMEMORY_CONTAINER=3, APP_REQUEST_UPGRADE_IMAGE_RAW_DATA_SUCCESS=4, APP_REQUEST_REBUILD_PAGE_SUCCESS=6, APP_REQUEST_UPGRADE_TEXT_DATA_SUCCESS=8, APP_REQUEST_UPGRADE_SHUTDOWN_SUCCESS=10, APP_REQUEST_UPGRADE_HEARTBEAT_PACKET_SUCCESS=12
+EvenInputDialogAction: confirm=0, discard=1, dismissed=2
+EvenListItemCorners: all=0, top=1, middle=2, bottom=3
+EvenListSide: start=0, end=1
+EvenMapStyle: day=0, night=1, satellite=2
+EvenMoreType: export=0, delete=3, uninstall=4
+EvenNavigateLz4CompressionLevel: fast=0, hc=1
+EvenNavigationExitReason: appExit=0, networkError=1, deviceExit=2, deviceSessionEnd=3, watchdogTimeout=4, arrived=5, engineError=6
+EvenNavigationViewStatus: idle=0, preview=1, navigating=2
+EvenPageFlow: loading=0, success=3
+EvenPinchState: begin=0, end=1, cancel=2
+EvenRingMode: none=0, ring1=1
+EvenSearchServiceKind: google=0, here=1
+EvenTravelMode: walking=0, cycling=1
+EvenVideoPlayerSource: asset=0
+EvenWorkspaceEndpoint: workspaceApi=0
+EvenWorkspaceEventLevel: debug=0, info=1
+EventAvailability: notSupported=4
+EventChannelEvenCore: notifyMsgHandle=0
+EventSourceType: TOUCH_EVENT_FORM_DUMMY_NULL=0
+EventSpan: allEvents=0, thisAndFollowing=1
+EventStatus: none=0
+ExecutionFailureReason: idNotFound=0, storageError=1, launchFailed=2, permissionDenied=3, notConnected=4, unsupported=5, langPairUnsupported=6, unavailable=7, unknown=8, networkUnavailable=9, invalidParameters=10, busy=11, operationRevoked=12, operationTimedOut=13, stopFailed=14, conversatePrepNoteSendFailed=15, translationSessionIncompatible=16, translationLanguageSwitchFailed=17, telepromptDocumentNotFound=18, navigationConfigurationUnavailable=19, navigationLocationServiceDisabled=20, navigationLocationAccuracyReduced=21, navigationFavoriteNotFound=22, calendarReadOnly=23, noteContentNotLoaded=24, noteConflict=25, terminalDisabled=26, terminalFirmwareUnsupported=27, terminalHostNotConfigured=28, terminalHostUnavailable=29
+ExposureMode: auto=0, locked=1
+ExrChannelName: red=0, green=1, blue=2, alpha=3, other=4
+ExrChannelType: uint=0, half=1, float=2
+ExrCompressorType: none=0
+FCMRemoteAction: userdataSync=1, lowkeyLog=2, unknown=3
+FeatureGuideAction: setUp=0, skip=1
+FeedbackSubmissionLogPullTask: ring=0, glasses=1
+FetchLatestMissCause: none=0, timeout=1, failed=2, loggedOut=4, noCoordinator=5
+FfmpegRuntimeStatus: uninitialized=0, preparing=1, ready=2, failed=3
+FileAccess: closed=0, read=1, write=2
+FileSource: Cache=1, Online=2
+FileType: any=0, custom=5
+FilterQuality: low=1, medium=2, high=3
+FindMyRingState: idle=0, starting=1, active=2, startUnconfirmed=3, unavailable=4, occupied=5
+FirmwareUpdateMode: optional=0, force=2
+FitPolicy: WIDTH=0
+FlashMode: auto=1
+FlexFit: tight=0, loose=1
+FloatingCursorDragState: Start=0, Update=1, End=2
+FloatingLabelBehavior: never=0, auto=1, always=2
+FlowCoalescePolicy: keepAll=0, replaceOldest=2, replaceAllPending=3
+FlowInsertMode: tail=0, beforeLowerPriority=1, front=2
+FlowPriority: critical=0, high=1, normal=2, low=3, bulk=4
+FocusHighlightMode: touch=0, traditional=1
+FocusHighlightStrategy: automatic=0
+FocusMode: auto=0, locked=1
+FontStyle: normal=0, italic=1
+FontWeight: w100=0, w200=1, w300=2, w400=3, w500=4, w600=5, w700=6, w800=7, w900=8
+ForegroundAttachMode: newPrompt=0, attachRuntime=1
+ForegroundServiceTrigger: stateSync=0, lifecycleResumed=2, periodicRefresh=3, connectionPresentation=4, backgroundSettings=5, notificationSettings=6, homeDeviceState=7, onboarding=8, conversate=9, translation=10, evenAi=12
+Format: uint1=0, uint2=1, uint4=2, uint8=3, uint16=4, uint32=5, int8=6, int16=7, int32=8, float16=9, float32=10, float64=11
+FramePhase: vsyncStart=0, buildStart=1, buildFinish=2, rasterStart=3, rasterFinish=4, rasterFinishWallTime=5
+FrameType: page=1, sequence=2
+Freshness: fresh=0, cached=1, defaults=2
+FuelAdditiveType: aus32=0
+FuelType: diesel=0, lpg=1, bioDiesel=2, cng=3, dieselWithAdditives=4, e10=5, e20=6, e85=7, ethanol=8, ethanolWithAdditives=9, gasoline=10, gasohol91=11, gasohol95=12, hvo=13, hydrogen=14, lng=15, midgrade=16, premium=17, premiumWithAdditives=18, regular=19, regularWithAdditives=20, octane87=21, octane89=22, octane90=23, octane91=24, octane92=25, octane93=26, octane95=27, octane98=28, octane100=29
+FunctionalRoadClass: functionalRoadClass1=0, functionalRoadClass2=1, functionalRoadClass3=2, functionalRoadClass4=3, functionalRoadClass5=4
+G2AfterUpgradeOwnerAction: notApplicable=0, adopted=1, replaced=2, rejected=3
+G2BusinessConnectionPromotionOutcome: committed=0, stale=1, prepareRejected=2, commitRejected=3
+G2DisplayFontContentCheckRequest: =0
+G2EvenHubImageFragmentSendResult: success=0, transportFailure=1, businessFailure=2
+G2FileSendStatus: success=0, busy=1, rejected=2, failed=3, cancelledBeforeDispatch=4, indeterminate=5
+G2OtaNativeStallRecoveryStatus: accepted=0, alreadyDisconnected=1, unavailable=3
+G2ShortcutResult: accepted=0, rejected=1, unconfirmed=2
+GateDecision: allow=0, defer=1, reject=2
+GeoJSONObjectType: point=0, multiPoint=1, lineString=2, multiLineString=3, polygon=4, multiPolygon=5, geometryCollection=6, feature=7
+GeometryType: Point=0, LineString=1, Polygon=2, MultiPoint=3, MultiLineString=4, MultiPolygon=5
+GermanVariant: germany=0, switzerland=1, unknown=2
+GermanVariantReason: matched=0, insufficientText=1, noEvidence=2, conflictingEvidence=3
+GermanVariantSource: rules=0, statistical=1, none=2
+GestureDisposition: accepted=0, rejected=1
+GestureRecognizerState: ready=0, possible=1, defunct=2
+GestureShortcut: none=0, evenAi=1, terminal=10
+GestureState: begin=0, update=1, end=2, cancel=3
+GestureTouchpad: none=0, left=1, right=2
+GestureType: pinchRotate=4
+GlassFilePullTermination: completed=0, requestedCancel=1, deviceCancel=2
+GlassLogLevel: debug=1
+GlassMsgType: news=0, stock=1, calendar=2, weather=3
+GlassesCaseTakeout: lidOpened=0, takenOut=1
+GlassesColor: grey=0, brown1=1, green=2, brown2=3
+GlassesDisplayDataFilter: all=0, myself=1, opposite=2
+GlassesEvenApiErrorCode: paramError=0, tokenExpired=2, noData=3, emailOrPasswordError=5, notSupport=6, operationTooFast=7, verificationCodeLimited=8, accountLocked=9, codeError=10, notUseOldPassword=12, evenHubResourceUnavailable=14, healthDirtyData=15, healthCloudProcessingDisabled=16
+GlassesFrame: a=0, b=1, c=2
+GlassesWakeFeature: navigate=0, evenHub=1, quicklist=2, note=3, evenAi=4, translate=5, teleprompt=6, converse=7, terminal=8
+GradientType: linear=0, radial=1
+GradientUnitMode: objectBoundingBox=0, userSpaceOnUse=1, transformed=2
+GroupAlertBehavior: all=0
+GroupRunAlignment: center=2
+GroupingType: wrap=0, column=1, row=2
+GrowthDirection: forward=0, reverse=1
+HandleType: none=0, left=1, right=2, collapsed=3
+HazardousMaterial: explosive=0, gas=1, flammable=2, combustible=3, organic=4, poison=5, radioactive=6, corrosive=7, poisonousInhalation=8, harmfulToWater=9, other=10
+HealthChartDateMode: day=0, week=1, month=2
+HealthCmd: single=0, mult=1
+HealthControllerV2MemoryStage: constructed=0, onInitCompleted=1, onReadyCompleted=2, warmupStarted=3, warmupHighPriorityCompleted=4, warmupFullCompleted=5
+HealthDartHeapProfileState: connecting=0, baselineReady=1, capturing=2, ready=3, unsupported=4, failed=5
+HealthDataExportResult: failed=0
+HealthDisplayStyle: floatingBar=0, lineWithMarkers=1, scatterPlot=2, barChart=3, sleep=4, bodyTemp=5, unknown=6
+HealthEditAction: cancel=0, confirm=1
+HealthExportCoverageStatus: synced=0, empty=1, failed=2, failedOffline=3
+HealthHighlightStatus: hasItems=0, allNormal=1, noData=2
+HealthLifecycleMemoryStage: constructed=0, onInitCompleted=1, onReadyCompleted=2, warmupStarted=3, warmupHighPriorityCompleted=4, warmupFullCompleted=5
+HealthMemoryGrowthSource: ownerEstimatedRetainedBytes=0, productivityRawDays=1, productivityRawPoints=2, productivityScores=3, pagerInstances=4, pagerCachedWindows=5, pagerCachedEntries=6, pendingReconcileKeys=7, databaseQueryRows=8
+HealthMemoryResourceCategory: productivityRawCache=0, productivityScoreCache=1, detailWindowCache=2, rawDatabaseQuery=3, ffiCompute=4
+HealthMetricLevel: sleepFair=0, sleepGood=1, sleepOptimal=2, sleepPayAttention=3, heartRateLow=8, heartRateMiddle=9, heartRateHigh=10, hrvLow=11, hrvMiddle=12, hrvHigh=13, spo2VeryLow=14, spo2Low=15, spo2Middle=16, spo2High=17, unknown=18
+HealthModuleType: steps=0, calories=1, sleep=2, skinTemperature=3, heartRate=4, hrv=5, spo2=6, productivity=7
+HealthPeriodChangeDirection: previous=0, next=1
+HealthPointDebugType: steps=0, calories=1, sleep=2, heartRate=3, hrv=4, temperature=5, spo2=6
+HealthProductivityTrend: unknown=0, up=1, down=2, flat=3
+HealthRawUploadStatus: pending=0, uploading=1, uploaded=2, failed=3
+HealthRingDebugLevel: request=0, received=1, timeout=2
+HealthSyncLogLevel: d=0, w=1, e=2
+HealthSyncResultType: success=0, timeout=1, ackError=2
+HealthSyncTriggerType: connect=0, schedule=1, pageEnter=2, foreground=3, healthTrackingEnabled=4, manualDebug=5
+HealthWindowCacheStatus: ok=0, empty=1, error=2
+HeartbeatTaskResult: ack=0, failed=1, skipped=2
+HeroFlightDirection: push=0, pop=1
+HitTestBehavior: deferToChild=0, opaque=1, translucent=2
+HomeBackgroundSyncReadDisposition: waitForFacts=0, publishConfirmedLapse=1, reconcileComplete=2
+HomeBackgroundTaskPrompt: none=0, backgroundTasks=1, backgroundSync=2
+HomeMenuFunc: myDevices=0, dashboard=1, terminal=2, teleprompt=3, translate=4, navigate=5, conversate=6, quickList=7, evenAi=8, quicknote=9
+HostStatus: offline=0, online=1, unknown=2
+HotAppOsType: android=0
+HourFormat: hour12=0, hour24=1
+HttpClientResponseCompressionState: notCompressed=0, decompressed=1, compressed=2
+HubProtocol: dot=0, grokbot=1, dotEvents=2
+IccProfileCompression: none=0, deflate=1
+IcoType: cur=2
+IconAnchor: CENTER=0, BOTTOM=4
+IconData: MaterialIcons=58727, CupertinoIcons=62689
+IconRotationAlignment: MAP=0
+IfdValueType: none=0, byte=1, ascii=2, short=3, long=4, rational=5, sByte=6, undefined=7, sShort=8, sLong=9, sRational=10, single=11, double=12, ifd=13
+ImageByteFormat: rawRgba=0, rawStraightRgba=1, png=4
+ImageCompressFormat: jpg=0
+ImageFormat: png=0
+ImageFormatGroup: unknown=0, yuv420=1, jpeg=3, nv21=4
+ImageRenderMethodForWeb: HtmlImage=0
+ImageRepeat: noRepeat=3
+ImageSource: camera=0, gallery=1
+Importance: defaultImportance=4, max=6
+InboxPageAddressUnavailableReason: internalDebugPage=0, anonymousPage=1, unregisteredPage=2, argumentsRequired=3, mainTabNotReady=4, invalidAddress=5
+IndicatorMode: inactive=0, drag=1, armed=2, ready=3, processing=4, processed=5, secondaryArmed=6, secondaryReady=7, secondaryOpen=8, secondaryClosing=9, done=10
+IndicatorPosition: above=0, behind=1, locator=2
+IndicatorResult: none=0, success=1, fail=2, noMore=3
+InfoSupportedHardwareLevel: level3=0, legacy=3
+Initialized: notInitialized=0, fullyInitialized=1
+InsertMode: insert=0, insertOrIgnore=6
+InsightsActionOutcome: success=0, failed=1, unavailable=2, stale=3, readOnly=4
+InstalledRegionStatus: installed=0, pending=1
+InstantiationErrorCode: illegalArguments=0, failed=1, sharedSdkEngineNotInstantiated=2, cacheFolderAccessDenied=3, persistentMapStorageFolderAccessDenied=4, failedToLockCacheFolder=5, failedToCreateAnalyticsService=6, accessKeyContainsIllegalSymbol=7, accessKeySecretContainsIllegalSymbol=8, layerConfigurationMismatch=9, sdkEngineAlreadyDisposed=10, invalidCatalogConfiguration=11, dataFolderAccessDenied=12
+InteractiveContainerTransitionType: fade=0
+InterceptorResultType: next=0, resolve=1, resolveCallFollowing=2
+InternalFirmwareCheckOutcome: idle=0, running=1, valid=2, invalid=3, denied=4, unassigned=5, unavailable=6, failed=7, stale=8, loginRequired=9
+InternalLogAttemptOutcome: uploaded=0, failed=1, interrupted=2
+InternalLogManualOutcome: uploaded=0, partial=1, noFiles=2, deferred=3, failed=4, interrupted=5
+InternalLogManualStage: collecting=0, uploading=1
+InterruptionDecision: none=0, pauseAuto=1, resumeAuto=2
+InterruptionSource: session=0, recordingSilenced=1
+IsolateOrigin: spawned=1
+ItemIndexType: first=0, middle=1, last=2, onlyOne=3
+ItemOptionsType: select=0, rename=1, share=2, delete=3, run=4, maskCompleted=5, setDueDate=6
+Justification: center=2
+KbBuildJobStatus: succeeded=2
+KbChatBubbleVariant: chat=0, historyDetail=1
+KbChatHistoryTimeBucket: today=0, yesterday=1, thisWeek=2, older=3
+KbChatRole: user=0, assistant=1
+KbChatStatus: thinking=0, streaming=1, done=2, error=3
+KbCitationSource: node=0, qa=1
+KbConversationDeletionImpact: none=0, possibleAutoSync=1, selectedOrReferenced=2
+KbFileParseStatus: failed=3
+KbFileSyncPhase: idle=0, pending=1, syncing=2
+KbFileType: all=0, pdf=1, docx=2, txt=3
+KbHomeAction: tabClick=0, homeImpression=1, personalCardImpression=2
+KbHomePhase: loading=0, empty=1, generating=2, ready=3, pending=4, syncing=5, failed=6, loadFailed=7
+KbLifecycleStatus: empty=0, building=1, ready=2, failed=3
+KbLoadState: initial=0, loading=1, loaded=2, failed=3
+KbMdUnitKind: heading=0, paragraph=1, listItem=2, blockquote=3, hr=4, code=5, table=6, other=7
+KbOnboardingAction: impression=0, done=1
+KbOnboardingStage: welcome=0, intro=1, privacy=2, name=3, industry=4, language=5, source=6
+KbOnboardingStep: introduction=0, privacy=1, name=2, industry=3, language=4, sources=5
+KbPageName: homepage=0, personalCard=1, nodeBody=2
+KbPreviewKind: pdf=0, plainText=1, docx=2, unsupported=3
+KbRecordSyncPhase: idle=0, pending=1, syncing=2
+KbRecordType: all=0, conversate=1, evenAi=2
+KbResetPhase: idle=0, pending=1, running=2, failed=3, completed=4
+KbSearchAction: entry=0, submit=1
+KbSettingsAction: deleteDone=0, impression=1, exportClick=2, exportDone=3, deleteClick=4
+KbSortBy: date=0, fileType=1
+KbSortOrder: newest=0, oldest=1
+KbSourceCategory: records=0
+KbSourceStatus: ready=0, uploading=1, queued=2, synced=3, failed=4, parseFailed=5, unknown=6
+KbSourceType: file=0, url=1, evenAi=2, conversate=3
+KbSyncBannerKind: pending=0, syncing=1, succeeded=2, failed=3
+KbSyncStatus: running=0, completed=1, failed=2, canceled=3, terminated=4, continuedAsNew=5, timedOut=6, unknown=7, idle=8
+KbUpdateAction: impression=0, nodeClick=1
+KbUpdateSource: latest=0, full=1
+KbUpdateSummaryStatus: pending=0, ready=1
+KeyDataTransitMode: rawKeyData=0, keyDataThenRawKeyData=1
+KeyEventDeviceType: keyboard=0
+KeyEventResult: handled=0, ignored=1, skipRemainingHandlers=2
+KeyboardLockMode: numLock=0, scrollLock=1, capsLock=2
+KeyboardSide: any=0, left=1, right=2, all=3
+LabelPlacement: onTicks=0
+Language: all=0, auto=0, chinese=5, chineseHans=6, chineseTaiwan=8, cantonese=8, chineseHant=9, czech=10, danish=11, dutch=12, estonian=14, finnish=15, english=17, french=17, germanDe=18, germanCh=19, greek=21, hungarian=23, indonesian=24, italian=25, japanese=26, korean=27, latvian=28, lithuanian=29, norwegian=32, polish=33, portugueseBr=34, portuguese=35, russian=37, romanian=38, spanish=39, swedish=40, portugueseBrazil=41, catalan=42, turkish=42, ukrainian=43, slovak=45, slovenian=46, croatian=47
+LanguageCode: enUs=0, zhCn=16, frFr=30, deDe=34, itIt=47, jaJp=48, koKr=56, ptPt=74, ruRu=79, esEs=92
+LanguageScriptField: original=0, translation=1
+LanguageType: english=0, chinese=1, chineseHans=2, japanese=8, korean=9
+LaunchMode: platformDefault=0, inAppWebView=1, inAppBrowserView=2, externalApplication=3
+LayerConfigurationFeature: detailRendering=0, navigation=1, offlineSearch=2, offlineSearchGlobal=3, offlineRouting=4, rendering=5, truck=6, landmarks3d=7, ev=8, truckServiceAttributes=9, fuelStationAttributes=10, offlineBusRouting=11, junctionView3x4=12, junctionView16x9=13, junctionSign3x4=14, junctionSign3x5=15, junctionSign4x3=16, junctionSign5x3=17, junctionSign16x9=18, terrain=19, detailedTerrain=20, adas=21, ehorizon=22, rdsTraffic=23, elevation=24
+LayerType: preComp=0, image=2, unknown=6
+LensFacing: front=0, back=1, external=2
+Level: all=0, trace=2, debug=3, info=4, warning=5, error=6, nothing=9, off=10
+LifecycleAction: launch=0, exit=1
+LineCap: round=0
+LineCapType: butt=0, round=1, unknown=2
+LineJoin: ROUND=1
+LineJoinType: miter=0, round=1, bevel=2
+ListDisplayMode: skeleton=0, empty=1, list=2
+ListFormat: multi=4
+ListPhase: seeding=0, loading=1, reconciling=2, ready=3, empty=4
+ListTileControlAffinity: leading=0, trailing=1, platform=2
+ListTileStyle: list=0
+ListTileTitleAlignment: threeLine=0, titleHeight=1, top=2, center=3, bottom=4
+LiveSessionStatus: connecting=1, preparing=2, active=3, paused=4, ending=6
+LiveTextInputStatus: enabled=0, unknown=1, disabled=2
+LocalNotificationPermissionStatus: granted=0, denied=1, unknown=2
+LocalizedTextPreference: useAlways=1
+LocationAccuracy: low=1, medium=2, navigation=2, high=3, best=4, bestForNavigation=5, reduced=6
+LocationAccuracyStatus: precise=1
+LocationEngineStatus: engineStarted=0, alreadyStarted=1, engineStopped=2, startFailed=3, userConsentNotHandled=4, missingPermissions=5, authenticationFailed=6, notSupported=7, notAllowed=8, notReady=9, locationServicesDisabled=10, privacyNoticeUnconfirmed=11, ok=12
+LocationFeature: cellularPositioning=0, wifiPositioning2d=1, wifiPositioning3d=2, hdGnssPositioning=3, vdrPositioning=4, undefined=5
+LocationIndicatorIndicatorStyle: pedestrian=0
+LocationPermission: denied=0, deniedForever=1, whileInUse=2, always=3, unableToDetermine=4
+LocationSource: externalSource=0, internalSource=1
+LocationTechnology: cellular=0, gnss=1, hdGnss=2, wifi=3, deadReckoning=4
+LockState: ignored=0
+LogCollectionSetting: internalAuto=0, publicPeriodic=1, publicEvent=2
+LogFileSource: app=0, glass=1, ring=2
+LogLevel: error=0, critical=1, info=2, debug=3, verbose=4, warning=5
+LogRedirectionStrategy: printLogsWhenNoCallbacksDefined=1
+LoggerLevel: info=2
+LoginCaptchaType: register=0, forgetPwd=1
+LoginEntryRecoveryUiState: splash=0, retrying=1, recoverable=2, credentialsUnreadable=3, reauthenticationRequired=4, resolved=5
+LogoutResult: completed=0, stale=1, networkFailure=2, failed=3
+Lz4CompressionLevel: fast=0, hc=1
+MMKVRecoverStrategic: OnErrorDiscard=0
+MainAxisAlignment: start=0, end=1, center=2, spaceBetween=3, spaceAround=4, spaceEvenly=5
+MainAxisSize: min=0, max=1
+MainGroupAlignment: center=2
+MainScreenTab: home=0, knowledgeBase=1, health=2, evenHub=3, settings=4
+ManeuverAction: depart=0, arrive=1, leftUTurn=2, sharpLeftTurn=3, leftTurn=4, slightLeftTurn=5, continueOn=6, slightRightTurn=7, rightTurn=8, sharpRightTurn=9, rightUTurn=10, leftExit=11, rightExit=12, leftRamp=13, rightRamp=14, leftFork=15, middleFork=16, rightFork=17, enterHighwayFromLeft=18, enterHighwayFromRight=19, leftRoundaboutEnter=20, rightRoundaboutEnter=21, leftRoundaboutPass=22, rightRoundaboutPass=23, leftRoundaboutExit1=24, leftRoundaboutExit2=25, leftRoundaboutExit3=26, leftRoundaboutExit4=27, leftRoundaboutExit5=28, leftRoundaboutExit6=29, leftRoundaboutExit7=30, leftRoundaboutExit8=31, leftRoundaboutExit9=32, leftRoundaboutExit10=33, leftRoundaboutExit11=34, leftRoundaboutExit12=35, rightRoundaboutExit1=36, rightRoundaboutExit2=37, rightRoundaboutExit3=38, rightRoundaboutExit4=39, rightRoundaboutExit5=40, rightRoundaboutExit6=41, rightRoundaboutExit7=42, rightRoundaboutExit8=43, rightRoundaboutExit9=44, rightRoundaboutExit10=45, rightRoundaboutExit11=46, rightRoundaboutExit12=47
+ManeuverNotificationType: range=0, reminder=1, distance=2, action=3
+MapDataLoaderErrorCode: internalError=0, invalidParameters=1, mapUpdateInProgress=2
+MapError: operationInProgress=0, invalidScene=1, invalidState=2, invalidRenderTarget=3
+MapLoaderError: resourceNotFound=0, notReady=1, invalidArgument=2, operationCancelled=3, alreadyInstalled=4, timeOut=5, serviceUnavailable=6, accessDenied=7, requestLimitReached=8, networkConnectionError=9, forbidden=10, mapDataError=11, unexpectedServerResponse=12, mapManagerError=13, incompleteData=14, serviceAccessFailed=15, internalError=16, offline=17, cacheIoError=18, protectedCacheCorrupted=19, migrationRequired=20, operationAfterDispose=21, catalogConfigurationError=22, pendingUpdate=23, updateBlockedAsAnotherPending=24, brokenUpdate=25, parallelRequest=26, proxyAuthenticationFailed=27, proxyServerUnreachable=28, notEnoughSpace=29, onlineNavigateOnly=30
+MapMeasureDependentRenderSizeInstantiationErrorCode: emptySizes=0, negativeMapMeasure=1, negativeSize=2
+MapMeasureKind: distanceInMeters=0, zoomLevel=1, scale=2
+MapPolylineRepresentationInstantiationErrorCode: illegalArguments=0
+MapProjection: globe=0
+MapRenderMode: texture=1
+MapScheme: normalNight=1, satellite=2, topoDay=15
+MapboxAdoptionKind: start=0, replacement=1, automatic=2
+MarkdownListItemCrossAxisAlignment: baseline=0
+MarkdownStyleSheetBaseTheme: cupertino=1, platform=2
+MaskMode: maskModeAdd=0, maskModeSubstract=1, maskModeIntersect=2, maskModeNone=3
+MaterialTapTargetSize: padded=0, shrinkWrap=1
+MaterialType: canvas=0, card=1, circle=2, button=3, transparency=4
+MatteType: none=0, invert=2, luma=3, lumaInverted=4
+MaxLengthEnforcement: none=0, enforced=1, truncateAfterCompositionEnds=2
+MemoryOwnerModule: health=0, deviceConnectivity=1, audioAndSpeech=2, conversation=3, navigation=4, evenHubAndKnowledgeBase=5, globalAndBackground=6
+Menu_Cmd_List: APP_SEND_MENU_INFO=0
+MergePathsMode: merge=0, add=1, substract=2, intersect=3, excludeIntersections=4
+MessageLevel: severe=2
+MeteringMode: ae=0, af=1, awb=2
+MicDeviceTarget: stopped=0, running=1, paused=2
+MicHeadsetPolicy: builtInOnly=0
+MicSystemSignal: none=0, interrupted=1, resumed=2
+MigrateOutcome: migrated=0, notFinished=1, aborted=2, failed=3
+MigrationStage: legacyStaged=0, legacyCompatible=1, exchangePending=2, newBundleCommitted=3, legacyCleanupPending=4, complete=5
+MineFormGroupType: about=0
+MineFormItemType: feedback=0, accessControl=1, privacy=2, legalAndRegulatory=3, softwareVersion=4, termsOfService=5, privacyPolicy=6, regulatory=7, consumerHealthDataPrivacyPolicy=8
+MobileSelectionDragMode: none=0, leftSelectionHandle=1, rightSelectionHandle=2, cursor=3
+ModifierKey: controlModifier=0, shiftModifier=1, altModifier=2, metaModifier=3, capsLockModifier=4, numLockModifier=5, scrollLockModifier=6, functionModifier=7, symbolModifier=8
+MultitouchDragStrategy: latestPointer=0, averageBoundaryPointers=1
+MyPluginsSortType: name=2
+NativeViewMode: hybridComposition=0, virtualDisplay=1
+NavigabilityType: nonNavigable=0, navigable=1
+NavigateBackendSwitchResult: switched=0, busy=1, failed=2
+NavigateBleFrameType: start=0, stop=1, basicInfo=2, miniMap=3, overviewMap=4, heartbeat=5, recalc=6
+NavigateLocationFetchScene: validateDestination=0, startToPlace=1, previewRoute=2, reroute=3, navMap=4, prefetch=5, search=6
+NavigatePreviewRouteOutcome: success=0, failure=1, exception=3, cancelled=4
+NavigateRenderFrameType: mini=0, overview=1
+NavigateRenderPipeline: resvg=0, image=1
+NavigateRenderPipelineSlot: resvg=0, image=1, flutterSvgUi=2
+NavigateRoadSignType: depart=0, straight=1, turnRight=2, turnLeft=3, turnSlightRight=4, turnSlightLeft=5, turnSharpRight=6, turnSharpLeft=7, turnUTurnCounterclockwise=8, turnUTurnClockwise=9, mergeUnspecified=10, roundaboutSharpRightCounterclockwise=11, roundaboutSharpRightClockwise=12, roundaboutRightCounterclockwise=13, roundaboutRightClockwise=14, roundaboutSlightRightCounterclockwise=15, roundaboutSlightRightClockwise=16, roundaboutStraightCounterclockwise=17, roundaboutStraightClockwise=18, roundaboutSlightLeftCounterclockwise=19, roundaboutSlightLeftClockwise=20, roundaboutLeftCounterclockwise=21, roundaboutLeftClockwise=22, roundaboutSharpLeftCounterclockwise=23, roundaboutSharpLeftClockwise=24, roundaboutUTurnCounterclockwise=25, roundaboutUTurnClockwise=26, roundaboutCounterclockwise=27, roundaboutClockwise=28, roundaboutExitCounterclockwise=29, roundaboutExitClockwise=30, mergeRight=31, mergeLeft=32, forkRight=33, forkLeft=34
+NavigateStartFailureReason: distanceBlocked=0, locationUnavailable=1, routeCalcFailed=2, bleStartFailed=3, activateFailed=4, exception=5
+NavigationDestinationDistanceStatus: valid=0, tooNear=1, tooFar=2
+NavigationLocationStatus: ready=0, serviceDisabled=1, permissionDenied=2, reducedAccuracy=3
+NavigationMapFrameKind: mini=0, overview=1
+NavigationMode: traditional=0, directional=1
+NavigationPresentationError: network=0, bluetooth=1
+NavigationUnitSystem: metric=0, imperial=1
+Navigation_Cmd_list: APP_SEND_HEARTBEAT_CMD=0
+NestedExecutorControl: beginTransaction=0, commit=1, rollback=2, startExclusive=3, endExclusive=4
+NetworkClientKind: evenApi=0, evenCdn=1, external=2
+NetworkFailureKind: timeout=0, tlsFailure=1, connectionFailure=2, httpStatus=3, responseParse=4, requestPreparation=5, downloadStorage=6
+NetworkFailureStage: prepare=0, connect=1, tlsHandshake=2, send=3, receive=4, response=5, parse=6, storage=7, unknown=8
+NetworkResponseContentType: json=0, html=1, text=2, other=3, missing=4
+NetworkSnapshotAvailability: known=0, unknown=1
+NewsGlassLocation: unknown=0, onNewsPage=1, awayFromNewsPage=2
+NewsNotifyEvent: WIDGET_EXPAND_LISTPAGE_EVENT=0, LISTPAGE_BACK_WIDGET_EVENT=1, LISTPAGE_SCROLL_EVENT=2, LISTPAGE_EXPAND_TEXTPAGE_EVENT=3, TEXTPAGE_BACK_LISTPAGE_EVENT=4
+NewsProtocolVersion: unknown=0, v2=1, v3=2
+NewsStaleRefreshResult: started=0, skippedFresh=1, skippedInFlight=2, skippedUnavailable=3, skippedOffline=4
+NoArgsRequest: terminateAll=0
+NoteAnalyticsView: list=0, search=1, recent=2, detail=3, conflictSheet=4, other=5
+NoteBackgroundPhase: unknown=0, inactive=1, active=2
+NoteBatchDir: NOTE_DIR_INIT=0, NOTE_DIR_UP=1, NOTE_DIR_DOWN=2
+NoteBatchStatus: NOTE_BATCH_OK=0, NOTE_BATCH_NO_MORE=1, NOTE_BATCH_FAILED=2
+NoteCommandId: NOTE_NONE=0, NOTE_LIST_ITEM=1, NOTE_DETAIL_META=2, NOTE_DETAIL_PAGE=3, NOTE_CONTROL=4, NOTE_DRAFT_ASR_RESULT=5, NOTE_STATUS_NOTIFY=161, NOTE_LIST_REQUEST=162, NOTE_DETAIL_REQUEST=163, NOTE_DETAIL_PAGE_REQUEST=164, NOTE_PAGE_LOAD_DONE=165, NOTE_COMM_RESP=166, NOTE_DRAFT_CONTROL=167, NOTE_DRAFT_VOICE_CONTROL=168
+NoteContentConflictState: none=0, waitingUserChoice=1
+NoteCtrlCmd: NOTE_CTRL_NONE=0, NOTE_CTRL_CLOSE=2, NOTE_CTRL_REFRESH=4, NOTE_CTRL_DETAIL_INVALID=5
+NoteDetailAction: edit=0, pin=1, unpin=2, share=3, delete=4
+NoteDraftControlAction: NOTE_DRAFT_CONTROL_NONE=0, NOTE_DRAFT_CONTROL_CREATE=1, NOTE_DRAFT_CONTROL_UNDO=2, NOTE_DRAFT_CONTROL_SAVE=3, NOTE_DRAFT_CONTROL_DISCARD=4
+NoteDraftVoiceAction: NOTE_DRAFT_VOICE_NONE=0, NOTE_DRAFT_VOICE_START=1, NOTE_DRAFT_VOICE_STOP_MANUAL=2, NOTE_DRAFT_VOICE_STOP_TIMEOUT=3
+NoteEditResult: saved=0, noChange=1, discarded=2, failed=3, conflict=4
+NoteEditType: create=0, update=1
+NoteEntry: NOTE_ENTRY_NONE=0, NOTE_ENTRY_SHORTCUT_FOREGROUND=1, NOTE_ENTRY_BACKGROUND=2
+NoteEntryName: homeCard=0, dashboardSettings=1
+NoteListAction: newNote=0, openNote=1, select=2, pin=3, unpin=4, share=5, delete=6, batchDelete=7
+NoteLocalMutationType: content=0, pin=1, delete=2
+NoteMoreMenuAction: pin=0, share=1, delete=2
+NoteOperation: pin=0, unpin=1, delete=2, batchDelete=3, conflictReplace=4, conflictCopy=5
+NoteOperationResult: success=0, failed=1, noChange=2, conflict=3
+NoteOsCommand: statusNotify=0, listRequest=1, detailRequest=2, detailPageRequest=3, pageLoadDone=4, commResponse=5, draftControl=6, draftVoiceControl=7
+NoteOutboxKind: create=0, update=1, pin=2, delete=3
+NoteRecordOrigin: localCreated=0, cloudRestored=1
+NoteSortDirection: ascending=0, descending=1
+NoteSortField: createdAt=0, updatedAt=1, title=2
+NoteUpdateType: NOTE_UPDATE_UNKNOWN=0, NOTE_UPDATE_FULL=1, NOTE_UPDATE_MODIFY=2
+NoteVoiceCompletionSource: userFlow=0, retry=1
+NoteVoiceCreateResult: saved=0, empty=1, cancelled=2, interrupted=3, saveFailed=4
+NoteVoicePhase: idle=0, ready=1, recording=2, finalizing=3
+NoteVoiceResultReason: none=0, emptyContent=1, userDiscard=2, featureClosed=3, disconnected=4, sessionInvalid=5, localSaveFailed=6
+NotificationContextReason: processAdmission=0, accountMissing=1, loggedOut=2, notificationDisabled=3, disconnected=4, deviceConfigMissing=5, endpointMissing=6, attemptMissing=7, ready=8
+NotificationDeliveryOutcome: received=0, held=1, disconnected=2, discarded=3, sent=4, failed=5
+NotificationDeliveryTerminalReason: delivered=0, filtered=1, ownerInvalid=2, evicted=3, cleared=4, busyExhausted=5, notAllowed=6, remoteRejected=7, outcomeUnknown=8
+NotificationDeliveryTerminalStatus: delivered=0, rejected=1, failed=2, cancelled=3, expired=4, busyNotStarted=5
+NotificationFileSendResult: heldForEvenHub=0, claimReleasedNotStarted=1, busyNotStarted=2, busyExhausted=3, notAllowed=4, transportConfirmed=5, remoteRejected=6, outcomeUnknown=7
+NotificationFormatOption: plain=0
+NotificationForwardingOutcome: idle=0, ignored=1, unauthorized=2, disconnected=3, whitelist=4, overflow=5, expired=6, busy=7, ota=8, revoked=9, failed=10, indeterminate=11, success=12, retired=13
+NotificationListenerConnectionRequest: unsupported=0, permissionDenied=1, alreadyConnected=2, requested=3, failed=4
+NotificationListenerConnectionState: unsupported=0, permissionDenied=1, disconnected=2, connected=3
+NotificationListenerEnsureStatus: permissionRequired=0, alreadyConnected=1, connectedAfterRebind=2, connectedAfterReset=3, needsUserAction=4
+NotificationResponseType: selectedNotificationAction=1
+NotificationType: non=0, show=1, hide=2
+ObserverAutoTriggerObserveType: scrollStart=0, scrollUpdate=1, scrollEnd=2
+ObserverTriggerOnObserveType: displayingItemsChange=1
+ObserverWidgetObserveResultType: success=0, interrupted=1
+OemAutoStartState: enabled=0, disabled=1, unknown=2
+OfflineDownloadPhase: idle=0, downloading=1, paused=2, cancelling=3, deleting=4, completed=5, failed=6, interrupted=7
+OnboardDeviceSourceType: none=0, signUp=1, g2User=2, r1User=3
+OnboardFlowEvent: started=0, completed=1, cancelled=2
+OnboardFlowStep: selectDevice=0, g2Connect=1, r1Connect=2, updateFirmware=3
+OpenMode: readWriteCreate=2
+OpenPluginResultCode: success=0, permissionDenied=1, notInstalled=2, permissionRequired=3, updating=4, launchFailed=5, appUpdateRequired=6
+OperatingSystem: android=0
+OptimizationMode: fastest=0
+OrderingMode: asc=0, desc=1
+Orientation: portrait=0, landscape=1
+OsEventTypeList: CLICK_EVENT=0, ABNORMAL_EXIT_EVENT=6, SYSTEM_EXIT_EVENT=7
+OtaFirmwareKind: g2=0, r1=1
+OtaFlowDebugScenario: success=0, failOnceThenSuccess=1, firmwareInfoLoading=2
+OtaFlowDebugTarget: glasses=0, ring=1
+OtaPostUpgradeDeviceFamily: g2=0, r1=1
+OtaPostUpgradeVerifyFailure: invalidExpectedVersion=0, staleAttempt=1, timeout=2, disconnected=3, commandUnavailable=4, versionMismatch=5
+OtaRebootWaitResult: connected=0, timedOut=1, stale=2, cancelled=3
+OverflowBarAlignment: end=1
+OverflowBoxFit: max=0, deferToChild=1
+OverlayChildLocation: nearestOverlay=0
+OverlayVisibilityMode: never=0, always=3
+PageState: idle=0, loading=1, success=2, fail=3
+PageType: PAGE_TYPE_UNKNOWN=0, PAGE_TYPE_DASHBOARD_MAIN=1, PAGE_TYPE_NEWS_EXPANDED=2, PAGE_TYPE_STOCK_EXPANDED=3, PAGE_TYPE_CALENDAR_EXPANDED=4, PAGE_TYPE_QUICKLIST_EXPANDED=5, PAGE_TYPE_HEALTH_EXPANDED=6, PAGE_TYPE_NOTE_EXPANDED=7, PAGE_TYPE_NOTE_DETAIL=8
+PageWidgetType: PAGE_WIDGET_UNKNOWN=0, PAGE_WIDGET_NEWS=1, PAGE_WIDGET_STOCK=2, PAGE_WIDGET_SCHEDULE=3, PAGE_WIDGET_QUICKLIST=4, PAGE_WIDGET_HEALTH=5, PAGE_WIDGET_NOTE=6
+PaintingStyle: fill=0, stroke=1
+PaletteType: hsvWithHue=1
+PathCommandType: move=0, line=1, cubic=2
+PathFillType: nonZero=0, evenOdd=1
+PathOperation: difference=0, intersect=1, union=2
+PendingInteractionType: permission=0, question=1
+PermissionStatus: denied=0, granted=1, restricted=2, limited=3, permanentlyDenied=4, provisional=5
+PhotoCameraError: permissionDenied=0, noAvailableCamera=1, initializationFailed=2
+PhotoControllerWarning: insufficientStorage=0, takePhotoFailed=1, videoPrepareFailed=2, videoStartFailed=3, videoRecordFailed=4
+PhotoEditControllerSuccess: savedToAlbum=0
+PhotoEditControllerWarning: missingEditMedia=0, insufficientStorage=2, composeFailed=3, saveAlbumFailed=4, fileNotReady=6
+PhotoEditMediaType: image=0, video=1
+PhotoGlassesDisconnectedAction: ignore=0, defer=1, toastOnly=2, stopRecording=3, popPage=4
+PhotoPageBackAction: pop=0, cancelRecording=1, disabled=2
+PlaceholderAlignment: baseline=0, aboveBaseline=1, belowBaseline=2, top=3, bottom=4, middle=5
+PlatformPlaybackState: buffering=1
+PlatformViewHitTestBehavior: opaque=0, transparent=2
+PlayerState: isStopped=0, isPlaying=1
+PluginState: needInstall=0, needUpdate=1, installed=2
+PluralCase: ZERO=0, ONE=1, TWO=2, FEW=3, MANY=4, OTHER=5
+PngBlendMode: source=0, over=1
+PngDisposeMode: background=1, previous=2
+PngFilter: none=0, paeth=4
+PnmFormat: pbm=1, pgm2=2, pgm5=3, ppm3=4, ppm6=5
+PointerDeviceKind: touch=0, mouse=1, stylus=2, invertedStylus=3, trackpad=4, unknown=5
+PointerSignalKind: unknown=4
+PointerType: down=0, move=1, up=2
+PortugueseVariant: brazil=0, portugal=1, unknown=2
+PortugueseVariantReason: matched=0, insufficientText=1, noEvidence=2, conflictingEvidence=3
+PortugueseVariantSource: rules=0, statistical=1, none=2
+Precedence: or=1, and=2, comparisonEq=3, comparison=4, plusMinus=6, unary=9, primary=11
+PreferredLaunchMode: platformDefault=0, inAppWebView=1, inAppBrowserView=2, externalApplication=3, externalNonBrowserApplication=4
+Priority: defaultPriority=2, high=3
+PrivacySettingKey: health=0, healthTracking=1, conversate=2, translate=3, teleprompt=4, note=5, aiMemory=6, evenHubForYou=7, usageData=8, audio=9
+PrivacyUpgradePromptAction: closeButton=0, mask=1, systemBack=2, enableAll=3, checkSettings=4
+PrivacyUpgradePromptPhase: idle=0, presenting=1, closing=2, childRoute=3
+ProcessAppState: foreground=0, background=1, headless=2, unknown=3
+ProcessLaunchOrigin: launcher=0, androidCdm=1, androidBlePendingIntent=2, iosBackground=3, unknown=4
+ProcessModule: bleLink=0, navigateLocation=1, converseAsr=2, translate=3, teleprompt=4, evenhubPlugin=6
+ProductivityEngine: v2Full=2
+ProtoFirmwareUpgradeConfiguration_FirmwareUpgradeMode: TEST_ONLY=0, CONFIRM_ONLY=1
+ProtoFirmwareUpgradeConfiguration_ImageUploadAlignment: DISABLED=0, FOUR_BYTE=2
+ProtoLogMessage_LogCategory: TRANSPORT=0, CONFIG=1, CRASH=2, DEFAULT=3, FS=4, IMAGE=5, LOG=6, RUN_TEST=7, STATS=8, DFU=9
+ProtoLogMessage_LogLevel: DEBUG=0, VERBOSE=1, INFO=2, APPLICATION=3, WARNING=4, ERROR=5
+ProtoUpdateStateChanges_FirmwareUpgradeState: NONE=0, VALIDATE=1, UPLOAD=2, TEST=3, RESET=4, CONFIRM=5, SUCCESS=6, REQUEST_MCU_MGR_PARAMETERS=7, ERASE_APP_SETTINGS=8, BOOTLOADER_INFO=9
+ProxySettingsProxyType: http=0, https=1, socks5=2
+PsdColorMode: grayscale=1, rgb=3, cmyk=4, lab=7
+QlCmd: osSetNoteStatus=5, osRequestUp=6, osRequestDown=7
+QuicklistAnalyticsView: list=0, search=1, recent=2, detail=3, conversate=4, other=5
+QuicklistCreationEntry: addButton=0, keyboardNext=1, evenAi=2, conversate=3
+QuicklistDetailAction: share=0, delete=1, showOriginal=2, showSummary=3
+QuicklistEditSurface: inline=0, detail=1
+QuicklistGlassesOutcome: applied=0, notVisible=1, deferred=2, failed=3, superseded=4
+QuicklistInteractionSource: app=0, unknown=2
+QuicklistListAction: newTask=0, openTask=1, select=2, complete=3, reopen=4, delete=5, batchDelete=6, clearCompleted=7
+QuicklistLocalStatus: changed=0, noChange=1
+QuicklistNoteSource: manual=0, ai=1
+QuicklistNotificationPermission: granted=0, denied=1, unknown=2, notChecked=3
+QuicklistOperation: complete=0, reopen=1, delete=2, batchDelete=3, clearCompleted=4, reorder=5, undoImport=6
+QuicklistReminderMode: off=0, dateOnly=1, dateTime=2
+QuicklistReminderOutcome: notRequired=0, expired=1, scheduled=2, denied=3, failed=4, superseded=5
+QuicklistReminderResult: saved=0, notSaved=1
+QuicklistReminderTrigger: control=0, create=1
+QuicklistSearchResultState: ready=0, pending=1, failed=2
+QuicklistSearchSegmentState: ready=0, pending=1, failed=2
+QuicklistServiceStatus: idle=0, ready=1, syncing=2, bleDisconnected=3, error=4
+QuicklistSortMode: manual=0, lastModified=1, creationDate=2
+QuicklistSortTrigger: menu=0, drag=1, undo=2
+QuicklistStatus: active=0, completed=1
+RainStatus: within24h=1, none=3
+ReceiveWatchdogAction: none=0, reconnect=1, scheduleReconnect=2
+RecognizerState: idle=0, starting=1, running=2, paused=3, stopping=4, error=5, closed=6
+RecordState: pause=0, record=1, stop=2
+RefreshIndicatorStatus: drag=0, armed=1, snap=2, refresh=3, done=4, canceled=5
+RefreshIndicatorTriggerMode: onEdge=1
+RefreshReason: coldStart=0, appResumed=1, networkRestored=2, periodic=3, loginChanged=4, accountMismatch=5, fetchLatest=6, manual=7
+RemoteConfigFetchStatus: noFetchYet=0, success=1, failure=2, throttle=3
+RenderAnimatedSizeState: start=0, stable=1, changed=2, unstable=3
+RenderComparison: identical=0, metadata=1, paint=2, layout=3
+RenderSizeUnit: pixels=0, densityIndependentPixels=1, meters=2
+RenderingStrategy: picture=1
+RequestStatus: idle=0, pending=1
+ResizeImagePolicy: exact=0
+ResolutionPreset: max=5
+ResponseType: json=0, stream=1, plain=2, bytes=3
+ReusableAudioAdmission: buffer=0, send=1, reject=2
+ReusableEndpointAction: segmentOnly=0, observe=1, settle=2
+ReusableTurnDecision: apply=0, duplicate=1, stale=2
+ReusableTurnEnd: finalized=0, finished=1, failed=2
+ReusableTurnPhase: disconnected=0, connecting=1, listening=2, finalizing=3, ready=4, closing=5, failed=6
+RingCmd: event=0, raw=1
+RingEventPointPullTrigger: connect=0, healthSyncSuccess=1, debugManual=2
+RingEventPointType: advStopped=0, advStarted=1, connected=2, disconnected=3, pairingFailed=8, lowpowerLegacy=13, chargeStarted=14, chargeCompleted=15, chargeStopped=16, batteryLevelChanged=17, bootChargeState=18, dfuEnter=19, pairManagerInitFailed=22, resetCause=23, accId=24, samePeerReconnect=25, sleepStateChanged=26, wearStateChanged=27, accFault=28, touchAtiError=29, powerRegulatorChanged=30, sleepPpgAnomaly=31, touchPowerChanged=32, bleModeChanged=33, logExportState=34, accPollState=35, connHandleConflict=36, bondDbAction=37
+RingExternalDfuRecoveryOwnership: matched=0, noCurrentOwner=1, noSelectedTransport=2, noMarker=3, invalidOwnerIdentity=4, notDfuAdvertisingName=5, identityMismatch=6, addressMismatch=7
+RingHandSyncOutcome: success=0, busy=1, revoked=2, failed=3, timeout=4
+RingHeartbeatDebugState: idle=0, invalidInterval=1, unavailable=2, queued=3, submitted=4, acknowledged=5, rejected=6, unconfirmed=7, failed=8, stale=9
+RingKeepAliveDebugCommand: heartbeatV2=0
+RingNvRecoverLogType: notify=0, upload=1, download=2, writeToRing=3
+RingOtaModeResolutionType: applicationConnected=0, dfuTransport=1, notFound=2, cancelled=3, stale=4
+RingOtaNotice: upgradeFailed=0, rebootTimedOut=1, bluetoothOff=2, missingTargetVersion=3, close=4, busy=5, reconnect=6, reconnectAfterReboot=7
+RingOtaResolvedAction: applicationNeedsOta=0, alreadyAtOrAboveTarget=1, dfuTransport=2, unavailable=3, stale=4
+RingPairDeleteOutcome: skipped=0, writeFailed=1, ackFailed=2, acknowledged=3
+RingRemovalTargetMatch: matched=0, invalidLiveEndpoint=1, invalidRequestedEndpoint=2, configMismatch=3, identityConflict=4, identityMissing=5, snOnly=6
+RoutePlaceType: place=0, chargingStation=1, indoor=2, station=3, accessPoint=4
+RoutePopDisposition: pop=0, doNotPop=1, bubble=2
+RouteType: typeUnknown=0, level1Road=1, level2Road=2, level3Road=3, level4Road=4, level5Road=5, level6Road=6
+RoutingError: internalError=0, invalidParameter=1, serverUnreachable=2, httpError=3, authenticationFailed=4, forbidden=5, exceededUsageLimit=6, parsingError=7, noRouteFound=8, timedOut=9, offline=10, noIsolineFound=11, noRouteHandle=12, operationCancelled=13, couldNotMatchDestination=14, couldNotMatchOrigin=15, failedRouteHandleCreation=16, importFailed=17, noReachableChargingStationFound=18, routeCalculationFailed=19, routeLengthLimitExceeded=20, violatedTransportModeInRouteHandleDecoding=21, proxyAuthenticationFailed=22, proxyServerUnreachable=23, activeMapUpdate=24
+RowStyle: none=3
+SDKOptionsActionOnCacheLock: noAction=0, waitLockingAppFinish=1, killLockingApp=2
+SID: UI_DEFAULT_APP_ID=0, UI_BACKGROUND_DASHBOARD_APP_ID=1, UI_FOREGROUND_MEUN_ID=3, UI_FOREGROUND_NOTIFICATION_ID=4, UI_TRANSLATE_APP_ID=5, UI_TELEPROMPT_APP_ID=6, UI_FOREGROUND_EVEN_AI_ID=7, UI_BACKGROUND_NAVIGATION_ID=8, UI_SETTING_APP_ID=9, UI_TRANSCRIBE_APP_ID=10, UI_CONVERSATE_APP_ID=11, UI_QUICKLIST_APP_ID=12, SERVICE_SYNC_INFO_APP_ID=13, UI_HEALTH_APP_ID=14, UI_LOGGER_APP_ID=15, UI_ONBOARDING_APP_ID=16, UI_TRACEPOINT_APP_ID=17, UI_NOTE_APP_ID=18, SERVICE_MODULE_DASHBOARD_EXT_APP_ID=31, SERVICE_MODULE_CONFIGURE_APP_ID=32, UI_TERMINAL_APP_ID=48, UX_DEVICE_SETTINGS_APP_ID=128, UX_GLASSES_CASE_APP_ID=129, UX_RING_DATA_RELAY_ID=145, UX_OTA_TRANSMIT_CMD_ID=192, UX_OTA_TRANSMIT_RAW_DATA_ID=193, UX_EVEN_FILE_SERVICE_CMD_SEND_ID=196, UX_EVEN_FILE_SERVICE_RAW_SEND_DATA_ID=197, UX_EVEN_FILE_SERVICE_CMD_EXPORT_ID=198, UI_BACKGROUND_EVENHUB_APP_ID=224
+SchedulerPhase: idle=0, transientCallbacks=1, midFrameMicrotasks=2, persistentCallbacks=3, postFrameCallbacks=4
+ScriptCategory: englishLike=0, dense=1, tall=2
+ScrollDecelerationRate: normal=0, fast=1
+ScrollDirection: idle=0, forward=1, reverse=2
+ScrollIncrementType: page=1
+ScrollPositionAlignmentPolicy: explicit=0, keepVisibleAtEnd=1, keepVisibleAtStart=2
+ScrollViewKeyboardDismissBehavior: manual=0, onDrag=1
+ScrollbarOrientation: left=0, right=1, top=2, bottom=3
+SearchError: authenticationFailed=0, maxItemsOutOfRange=1, parsingError=2, noResultsFound=3, httpError=4, serverUnreachable=5, forbidden=6, exceededUsageLimit=7, operationFailed=8, operationCancelled=9, timedOut=10, offline=11, queryTooLong=12, filterTooLong=13, proxyAuthenticationFailed=14, proxyServerUnreachable=15, queryEmpty=16, invalidArea=17, filterEmpty=18, invalidCorridorPolyline=19, invalidUrl=20, invalidCustomOptionFormat=21, invalidTruckClass=22, badRequest=23, mapNotReady=24, layersNotDownloaded=25
+SearchHistoryPeriod: today=0, yesterday=1, thisWeek=2, thisMonth=3, earlier=4
+SearchMatchKind: exact=0, normalized=1, transliterated=2, fuzzy=3
+SearchStatus: empty=0, searchingWithTypes=1, searching=2, submitted=3
+SelectableRegionSelectionStatus: changing=0, finalized=1
+SelectionChangedCause: tap=0, doubleTap=1, longPress=2, forcePress=3, keyboard=4, toolbar=5, drag=6, stylusHandwriting=7
+SelectionEventType: startEdgeUpdate=0, endEdgeUpdate=1, selectWord=4, selectParagraph=5, granularlyExtendSelection=6, directionallyExtendSelection=7
+SelectionExtendDirection: previousLine=0, nextLine=1, forward=2, backward=3
+SelectionMoveDirection: forward=0, backward=1
+SelectionMoveRange: character=0, word=1, line=2
+SelectionRange: character=0, word=1
+SelectionResult: next=0, previous=1, end=2, pending=3, none=4
+SelectionStatus: uncollapsed=0, collapsed=1, none=2
+SelectionType: inline=0, block=1
+SelectionUpdateReason: uiEvent=0, transaction=1, selectAll=3, searchHighlight=4
+SemanticsAction: tap=1, longPress=2, scrollLeft=4, scrollRight=8, scrollUp=16, scrollDown=32, increase=64, decrease=128, showOnScreen=256, moveCursorForwardByCharacter=512, moveCursorBackwardByCharacter=1024, setSelection=2048, copy=4096, cut=8192, paste=16384, didGainAccessibilityFocus=32768, didLoseAccessibilityFocus=65536, customAction=131072, dismiss=262144, moveCursorForwardByWord=524288, moveCursorBackwardByWord=1048576, setText=2097152, focus=4194304, scrollToOffset=8388608
+SemanticsHitTestBehavior: defer=0, opaque=1, transparent=2
+SemanticsInputType: none=0, text=1, url=2, phone=3, email=5
+SemanticsRole: none=0, tab=1, tabBar=2, tabPanel=3, dialog=4, alertDialog=5, table=6, cell=7, row=8, columnHeader=9, menu=14, menuItem=15, form=20, loadingSpinner=22, progressBar=23
+SemanticsValidationResult: none=0, valid=1, invalid=2
+SendNewsResult: success=0, failed=1, versionError=2
+ServiceStatus: disabled=0, enabled=1, notApplicable=2
+SessionInteractionState: idle=0, busy=1, awaitInput=2
+SessionSseState: disconnected=0, connecting=1, connected=2
+SessionType: toolStart=2, toolEnd=3, result=4, error=5, userPrompt=6, permissionRequest=7, permissionResult=8, userQuestion=9, questionAnswer=10, taskProgress=14, unknown=17
+SettingsCloudOutcome: notRequired=0, saved=1, failed=2, revoked=3
+ShapeTrimPathType: simultaneously=0, individually=1
+ShareResultStatus: success=0, dismissed=1, unavailable=2
+ShortcutApplicationType: SHORTCUT_APP_NONE=0, SHORTCUT_APP_EVEN_AI=1, SHORTCUT_APP_MENU=2, SHORTCUT_APP_QUICK_NOTE=3, SHORTCUT_APP_QUICKLIST=4, SHORTCUT_APP_NOTIFICATION=5, SHORTCUT_APP_CONVERSATE=6, SHORTCUT_APP_TRANSLATE=7, SHORTCUT_APP_TELEPROMPT=8, SHORTCUT_APP_NAVIGATE=9, SHORTCUT_APP_TERMINAL=10
+ShortcutFirmwareCapability: unknown=0, unsupported=1, supported=2
+Shortcut_Glasses_Target: SHORTCUT_GLASSES_NONE=0
+ShowValueIndicator: onlyForDiscrete=0, onlyForContinuous=1, always=2, onDrag=3, alwaysVisible=4, never=5
+SideOfDestination: undefined=0, left=1, right=2
+SilenceEvent: none=0, silenceBegan=1, silenceEnded=2
+SleepDiffMetric: score=0, tst=1, wake=2, rem=3, light=4, deep=5, latency=6, rhythm=7, debt=8
+SleepHrvSource: daytimeDmh=0, overnightProxy=1
+SleepStage: awake=0, rem=1, core=2, deep=3
+SleepStatus: unavailable=0, available=1, partial=2, reference=3
+SliderInteraction: tapAndSlide=0, slideOnly=2
+SliderType: horizontal=0
+SliverPaintOrder: firstIsTop=0
+SmartAllDialogType: custom=0, attach=1, notify=2, loading=3, toast=4
+SmartAnimationType: fade=0, scale=1, centerFade_otherSlide=2, centerScale_otherSlide=3
+SmartAwaitOverType: dialogDismiss=0, dialogAppear=1, none=2
+SmartBackType: normal=0, block=1, ignore=2
+SmartDashesType: disabled=0, enabled=1
+SmartInitType: custom=0, attach=1, notify=2, loading=3, toast=4
+SmartManagement: full=0
+SmartMaskTriggerType: up=2
+SmartNonAnimationType: openDialog_nonAnimation=0, closeDialog_nonAnimation=1, routeClose_nonAnimation=2, maskClose_nonAnimation=3, continueLoading_nonAnimation=6, continueKeepSingle=7
+SmartQuotesType: disabled=0, enabled=1
+SmartStatus: smart=0, toast=1, allToast=2, loading=3, custom=4, attach=5, dialog=6, notify=7, allCustom=8, allAttach=9, allDialog=10, allNotify=11
+SnackBarBehavior: fixed=0, floating=1
+SnackBarClosedReason: dismiss=1, swipe=2, hide=3, timeout=5
+SnackPosition: TOP=0, BOTTOM=1
+SnackStyle: FLOATING=0
+SnackbarStatus: OPEN=0, CLOSED=1, OPENING=2, CLOSING=3
+SnapshotMode: permissive=0
+SolidFlutterRenderer: flutter=0
+SolidFlutterRouteMode: embedded=0
+SolidFlutterSurfaceState: active=0
+SonioxDebugAudioKind: input=0, leadingSilence=1, finalizeSilence=2
+SonioxErrorCode: configurationError=2, socketException=5, websocketReceiveMessageException=8, websocketReceiveMessageError=9, reconnectAttemptsExceeded=10
+SonioxManualTurnPhase: disconnected=0, connecting=1, listening=2, finalizing=3, ready=4, closing=5, failed=6
+SortOrder: newestFirst=0, oldestFirst=1
+SortType: dateModified=0, dateCreated=1, fileName=2
+SourceCamera: rear=0
+SourceType: camera=0, gallery=1
+SqlDialect: sqlite=0, postgres=2, mariadb=3
+StackFit: loose=0, expand=1, passthrough=2
+StandardComponentType: backButton=0, closeButton=1, moreButton=2
+StandbyType: normal=0, processInterruption=1, systemError=2
+StateType: idle=0, wakeUp=1, asr=2, ai=3, cmdDispatch=4, standby=5
+StatementMethod: custom=0, deleteOrUpdate=1, insert=2, select=3
+StatusCode: SUCCESS=0
+StatusType: STATUS_UNKNOWN=0, STATUS_WEATHER=1, STATUS_MESSAGE=2, STATUS_Power=3
+StocksSearchStatus: idle=0, loading=1, completed=2
+StretchMode: zoomBackground=0, blurBackground=1
+StrokeCap: butt=0, round=1, square=2
+StrokeJoin: miter=0, round=1, bevel=2
+SubscriberAudioState: ready=0, recording=1, paused=2, pausedBySystem=3
+SunMomentType: sunrise=0, sunset=1, nextSunrise=2, polarDay=3, polarNight=4
+SvgPathSegType: unknown=0, close=1, moveToAbs=2, moveToRel=3, lineToAbs=4, lineToRel=5, cubicToAbs=6, cubicToRel=7, quadToAbs=8, quadToRel=9, smoothCubicToAbs=16, smoothCubicToRel=17, smoothQuadToAbs=18, smoothQuadToRel=19
+SwipeEdge: left=0, right=1
+Sync_Info_Cmd_list: APP_REQUEST_SYNC_INFO=0, OS_NOTIFY_SYNC_INFO=1
+SystemMemoryCategory: javaHeap=0, nativeHeap=1, graphics=2, code=3, stack=4, privateOther=5, system=6
+SystemSoundType: click=0, alert=2
+SystmEventCommandList: SYSTEM_ENTER_TIMEOUT_PAGE_EVENT=0
+TabAlignment: startOffset=1, fill=2
+TabBarIndicatorSize: tab=0, label=1
+TabIndicatorAnimation: linear=0
+TableCellVerticalAlignment: middle=1
+TalkerLogType: error=0, info=2, verbose=4, warning=5, exception=6
+TargetPlatform: android=0, fuchsia=1, iOS=2, linux=3, macOS=4, windows=5
+TaskLifecycleChangeType: active=0, terminated=1
+TaskLifecycleEvent: active=0, terminated=1
+TaskListItemState: checked=0, unchecked=1
+TaskPermissionCapability: display=0, conversate=1, translate=2, teleprompt=3, quicklist=4, navigate=5, notify=6, calendar=7, hub=8, terminal=9
+TaskPriority: high=1, parallel=3
+TelepromptCloudWriteAck: synchronized=0, pendingNewerContent=1, documentMissing=2
+TelepromptCommandId: TELEPROMPT_NONE=0
+TelepromptCtrlCmd: CMD_NONE=0, START=1, PAUSE=2, RESUME=3, CLOSE=4
+TelepromptDefaultDocumentPhase: creating=2, creationReportPending=3
+TelepromptDeletionIntent: localOnly=0, localAndCloud=1
+TelepromptErrorCode: TELEPROMPT_SUCCESS=0, TELEPROMPT_ERR_FAIL=1, TELEPROMPT_ERR_DICTATION_ACCESS_REQUIRED=6
+TelepromptLocalMutationType: upsert=0, delete=1
+TelepromptMode: MODE_AI=0, MODE_MANUAL=1, MODE_AUTO=2
+TelepromptRecordOrigin: localCreated=0, cloudRestored=1
+TelepromptScrollMode: SCROLL_MODE_CONTINUOUS=0
+TeleprompterDiagLevel: debug=0, info=1, warn=2, error=3
+TeleprompterEndingPhase: aiDelay=0, autoDelay=1, countdown=2
+TeleprompterMode: ai=0, manual=1, auto=2, no=3
+TeleprompterModeSwitchFeedback: switching=0, success=1, failed=2
+TeleprompterScrollBehaviour: continuous=0, pagination=1
+TeleprompterStartSource: app=0, glasses=1, evenAi=2
+TeleprompterStatus: autoWorking=0, manualWorking=1, aiWorking=2, notWorking=3
+TeleprompterVoiceToTextType: soniox=0, azure=1
+TemperatureChartState: normal=0, collectingBaseline=1, empty=2
+TemperatureUnit: TEMP_UNIT_UNKNOWN=0, celsius=0, TEMP_UNIT_CELSIUS=1, fahrenheit=1, TEMP_UNIT_FAHRENHEIT=2
+TencentCloudErrorCode: configurationError=2, reconnectAttemptsExceeded=9, stopTranslationException=11
+TencentErrorCode: connectionFailed=5, receiveMessageError=8, serverError=9, reconnectAttemptsExceeded=10
+TermStateType: idle=0, agentIdle=1, asr=2, agentInteraction=3
+TerminalCommandId: TERMINAL_NONE=0, TERMINAL_OPEN=1, TERMINAL_CLOSE=2, TERMINAL_ASR_RESULT=3, TERMINAL_SESSION_STATE_UPDATE=4, TERMINAL_CONTENT_UPSERT=5, TERMINAL_QUERY=6, TERMINAL_ERROR_MSG=7, TERMINAL_SESSION_LIST_UPDATE=8, TERMINAL_SESSION_SWITCH_RESULT=9, TERMINAL_SESSION_CHANGE=10, TERMINAL_NEW_SESSION_RESULT=11, TERMINAL_CONTENT_SYNC=12, TERMINAL_NEW_SESSION_START=13, TERMINAL_START_REQUEST=161, TERMINAL_VOICE_INPUT=162, TERMINAL_QUERY_REPLY=163, TERMINAL_AGENT_INTERRUPT=164, TERMINAL_SESSION_SWITCH_REQUEST=165, TERMINAL_NEW_SESSION_REQUEST=166, TERMINAL_DISPLAY_STATE_NOTIFY=167, TERMINAL_NEW_SESSION_CANCEL=168, TERMINAL_LIST_FOCUS=169, TERMINAL_OVERLAY_FOCUS=170, TERMINAL_EXIT_NOTIFY=171, TERMINAL_AGENT_FILTER_SYNC=172, TERMINAL_AWAIT_USER_DISMISS=173, TERMINAL_THINKING_WORD_SYNC=174, TERMINAL_COMM_RESP=240, TERMINAL_HEART_BEAT=255
+TerminalConnectionStopReason: userEnd=0, glassesExit=1, replacedByGlassesStart=2, accountExit=3, glassesDisconnected=4, hostInvalidated=5, featureHandoff=6, other=7
+TerminalContentKind: CONTENT_KIND_UNSPECIFIED=0, CONTENT_KIND_USER_INPUT=1, CONTENT_KIND_AGENT_RESULT=2, CONTENT_KIND_TOOL_ACTIVITY=3, CONTENT_KIND_QUERY=4, CONTENT_KIND_ANSWER=5
+TerminalContentSyncPhase: CONTENT_SYNC_PHASE_UNSPECIFIED=0, CONTENT_SYNC_PHASE_BEGIN=1, CONTENT_SYNC_PHASE_END=2
+TerminalDisplayStateNotify: DISPLAY_STATE_NONE=0, DISPLAY_STATE_OFF=1, DISPLAY_STATE_SESSION_LIST=2, DISPLAY_STATE_SESSION_ACTIVE=3, DISPLAY_STATE_NEW_SESSION_PENDING=4
+TerminalErrorCode: TERMINAL_SUCCESS=0, TERMINAL_ERR_FAIL=1, TERMINAL_ERR_ASR_FAILED=2, TERMINAL_ERR_NO_HOST=3, TERMINAL_ERR_HOST_OFFLINE=4
+TerminalFirmwareCapability: unknown=0, supported=1, unsupported=2
+TerminalGlassVoicePhase: idle=0, recording=1, waitingForResult=2, confirming=3
+TerminalHostProbeFailureKind: auth=0, server=1, transport=2
+TerminalHostRecoveryCause: networkChanged=0, hostConnectionLost=1
+TerminalHostRecoveryState: lost=0, recovered=1
+TerminalHostSetupSaveStatus: success=0, invalidInput=1, hostLimitReached=2, duplicateName=3, invalidEndpoint=4, probeFailed=5, probeRequired=6, runtimeActive=7, configUnavailable=8
+TerminalMsgType: normal=0, clear=1
+TerminalNewSessionOrigin: app=0, glasses=1
+TerminalNewSessionPhase: awaitingVoice=0, committing=1
+TerminalNewSessionRejectReason: none=0
+TerminalOperationResultCode: OPERATION_RESULT_UNSPECIFIED=0, OPERATION_RESULT_SUCCESS=1, OPERATION_RESULT_FAILED=2
+TerminalOverlayKind: OVERLAY_NONE=0, OVERLAY_INTERRUPT_CONFIRM=1, OVERLAY_VOICE_INPUT=2, OVERLAY_QUERY=3
+TerminalRenderEmphasis: highlighted=0, dimmed=1
+TerminalRenderType: agent=0, tool=1, user=2, query=3, answer=4
+TerminalRuntimeEntry: app=0, glasses=1
+TerminalRuntimePhase: idle=0, connecting=1, running=2, reconnecting=3, stopping=4, failed=5
+TerminalSessionState: SESSION_STATE_UNSPECIFIED=0, SESSION_STATE_IDLE=1, SESSION_STATE_THINKING=2, SESSION_STATE_TOOL=3, SESSION_STATE_RESPONDING=4, SESSION_STATE_AWAIT_USER=5
+TerminalSessionStateSendResult: sent=0, duplicate=1, deferred=2, failed=3
+TerminalSessionSyncResult: sent=0, deferred=1, failed=2
+TerminalStartFailureReason: terminalDisabled=0, glassesNotConnected=1, firmwareUnsupported=2, hostNotConfigured=3, hostUnavailable=4, terminalBusy=5
+TerminalVoiceCmd: VOICE_CMD_NONE=0, VOICE_START=1, VOICE_STOP_MANUAL=2, VOICE_STOP_TIMEOUT=3, VOICE_CONFIRM=4, VOICE_CANCEL=5
+TerminalVoicePhase: recording=0, finalizing=1, confirming=2
+TerminalWidgetBodyMode: welcome=0, sessionList=1, content=2
+TerminalWidgetOverlayKind: none=0, voiceRecording=1, voiceWaitingForResult=2, voiceConfirming=3, interruptConfirm=4, query=5
+TerminalWidgetSessionIconKind: thinking=0, idle=1, question=2
+TextAffinity: upstream=0, downstream=1
+TextAlign: left=0, right=1, center=2, justify=3, start=4, end=5
+TextBaseline: alphabetic=0, ideographic=1
+TextCapitalization: words=0, sentences=1, none=3
+TextDecorationStyle: solid=0, double=1, dotted=2, dashed=3, wavy=4
+TextDirection: rtl=0, ltr=1
+TextDisplayMode: auto=0, append=1, forceReplace=2, immediateReplace=3
+TextGranularity: character=0, word=1, paragraph=2, line=3, document=4
+TextInputAction: none=0, unspecified=1, done=2, go=3, search=4, send=5, next=6, previous=7, continueAction=8, join=9, route=10, emergencyCall=11, newline=12
+TextLeadingDistribution: proportional=0, even=1
+TextNotificationType: maneuver=0, safetyCameraWarning=1, trafficMergeWarning=2, laneDecreaseWarning=3
+TextOverflow: clip=0, fade=1, ellipsis=2, visible=3
+TextScript: latin=0, greek=1, cyrillic=2, arabic=3, devanagari=4, bengali=5, hangul=6, kana=7, han=8, other=9
+TextSelectionHandleType: left=0, right=1, collapsed=2
+TextStreamSpeed: normal=2
+TextWidthBasis: parent=0, longestLine=1
+TgaImageType: none=0, palette=1, rgb=2, paletteRle=9, rgbRle=10
+ThemeMode: system=0, light=1, dark=2
+TiffFormat: uint=1, int=2, float=3
+TiffImageType: bilevel=0, gray4bit=1, gray=2, grayAlpha=3, palette=4, rgb=5, rgba=6, yCbCrSub=7, generic=8, invalid=9
+TiffPhotometricType: whiteIsZero=0, palette=3, cmyk=5, unknown=16
+TileMode: clamp=0, repeated=1, mirror=2
+TimeFormat: yearMonthDayAndTime=0, timeAndSeconds=1
+Toast: LENGTH_LONG=1
+ToastGravity: center=0, bottom=1
+ToastType: normal=0, warning=1, success=2
+Token: beginArray=0, endArray=1, beginObject=2, endObject=3, name=4, string=5, number=6, boolean=7, nullToken=8, endDocument=9
+TonePolarity: darker=0, lighter=1, nearer=2
+TooltipTriggerMode: longPress=1
+TracepointBatchDisposition: delete=0, retry=1
+TracepointDiagnosticCode: badMagic=0, shortBuffer=1, badHeaderLength=2, crcMismatch=3, formatVersionMismatch=4, truncatedRecord=5, corruptRecord=6, unknownEventId=7
+TracepointDiagnosticSeverity: error=0, warning=1
+TrackType: hue=0, saturation=1, saturationForHSL=2, value=3, lightness=4, red=5, green=6, blue=7, alpha=8
+TrafficOptimizationMode: timeDependent=0
+TransactionTime: before=0, after=1
+TranscribeBoundary: none=0, endpoint=1, finalized=2, finished=3
+TranscribeCmd: CMD_NONE=0
+TranscribeEventType: recognizing=0, recognized=1, synthesizing=2, sessionStarted=3, sessionStopped=4, speechStartDetected=5, speechEndDetected=6, canceled=7, error=8
+TranscribeRecognizerType: soniox=0, azure=1, tencent=2, systemLocal=3, deployLocal=4, qwen=5
+TranscribeTurnEndMode: endpoint=0, deferredEndpoint=1, manualFinalize=2
+Transition: fade=0, fadeIn=1, rightToLeft=2, leftToRight=3, upToDown=4, downToUp=5, rightToLeftWithFade=6, leftToRightWithFade=7, zoom=8, topLevel=9, noTransition=10, cupertino=11, size=13, circularReveal=14, native=15
+TranslateCmd: CMD_NONE=0, OPEN=1, CLOSE=2, PAUSE=3, RESUME=4
+TranslateErrorCode: TRANSLATE_SUCCESS=0, TRANSLATE_ERR_FAIL=1, TRANSLATE_ERR_NETWORK=2, TRANSLATE_ERR_NOT_SUPPORT=3, TRANSLATE_ERR_FALLBACK_FAIL=4
+TranslationAiExecutionMode: foreground=0, background=1
+TranslationAiTargetKind: open=0, close=1
+TranslationBtErrorReason: bleGraceExpired=0, startFailed=1, glassSyncFailed=2
+TranslationContinuityLifecycle: starting=0, active=1, paused=2, terminating=3, terminal=4
+TranslationDisconnectScope: singleLeg=0, bothLegs=1
+TranslationEndFrom: app=0, glasses=1
+TranslationEndResult: success=0, btError=1, networkError=2, providerError=4
+TranslationEventType: recognizing=0, recognized=1, synthesizing=2, sessionStarted=3, sessionStopped=4, speechStartDetected=5, speechEndDetected=6, canceled=7, error=8
+TranslationFromPage: running=0, settings=1, main=2
+TranslationGlassesLanguageSwitchResult: switched=0, rejected=1, busy=2, failed=3, fallbackFailed=4
+TranslationGlassesSourceSwitchOutcome: switched=0, restoredPrevious=1, fallbackFailed=2, cancelled=3
+TranslationHistoryAction: editTitle=0, language=1, more=2
+TranslationHistoryItemType: normal=0, editing=1
+TranslationHistorySearchField: original=0, translated=1
+TranslationLanguageSwitchFeedback: switching=0, success=1, failed=2
+TranslationMainAction: back=0, settings=1, file=2, delete=3, sort=4, sortByDateUpdated=5, sortByTitleName=6, ascendingOrder=7, descendingOrder=8, translate=9, translateSwitch=10, longPress=11, select=12, rename=13, export=14
+TranslationMainSearchAction: back=0, file=1, delete=2, sort=3, sortByDateUpdated=4, sortByTitleName=5, longPress=6, rename=8, export=9
+TranslationMainSelectAction: selectAll=0, select=1, done=2, delete=3
+TranslationOsPushType: start=0, pause=1, resume=2, stop=3, config=4
+TranslationPageState: normal=0, editing=1
+TranslationRecognizerType: soniox=0, azure=1, tencentCloud=2
+TranslationReconnectPhase: requested=0, attempt=1, ready=2, exhausted=3, cancelled=4, failed=5, restarted=6, stopFailed=7, restartFailed=8, cancellationIgnored=9
+TranslationReconnectReason: missingTranslation=0, serverError=1, socketError=2, connectionLost=3, configTimeout=4, receiveTimeout=5, semanticTimeout=6, noneWithoutTranslationTimeout=7, noTranslationResult=8, unknown=9
+TranslationRecoveryOutcome: recovering=0, requiresUserAction=1, failed=2
+TranslationRunningAction: language=0, fontSize=1, scroll=2, resumePause=3, minimize=4, settings=5
+TranslationRuntimeSwitchResult: switched=0, restoredPrevious=1, failed=2, cancelled=3
+TranslationSettingsName: settings=0, voiceInput=1
+TranslationStartFrom: app=0, evenAi=1, glasses=2
+TranslationStartResult: success=0, btError=1, networkError=2, langNotSupport=3
+TranslationStatus: idle=0, running=1, paused=2, failed=3, stopping=4, bleDisconnected=5, syncOpenAudioFailed=10, pluginError=19
+TranslationTitleAiCode: success=0, failed=1
+TranslationType: none=0, original=1, translation=2
+TransportExceptionKind: timeout=0, tlsFailure=1, connectionFailure=2
+TransportFailureStage: connect=0, tlsHandshake=1, send=2, receive=3, unknown=4
+TransportMode: car=0, truck=1, pedestrian=2, scooter=3, bicycle=4, publicTransit=5, taxi=6, bus=7, privateBus=8
+TravelDirection: positive=0, negative=1, bidirectional=2
+TraversalDirection: up=0, right=1, down=2, left=3
+TraversalEdgeBehavior: closedLoop=0, parentScope=2, stop=3
+Tristate: none=0, isTrue=1, isFalse=2
+TroubleshootCardVisual: none=0, removeBluetooth=1, resetCase=2, resetTouchpad=3, battery=4
+TruckCategory: straight=0, tractor=1
+TruckClass: lightClass=0, mediumClass=1, heavyClass=2
+TruckFuelType: cng=0, diesel=1, hydrogen=2, lng=3
+TunnelCategory: b=0, c=1, d=2, e=3
+UiActionType: tap=0, longPress=1
+UiDwellEnd: leave=0, background=1, gate=2
+UiElementSource: id=0, untagged=1
+UiJourneyOwnerKind: account=0, anonymous=1, expired=2
+UiPageSource: id=0, route=1
+UiViewTrigger: enter=0, returned=1, start=2, resume=3
+UintType: uint8=0, uint16=1, uint32=2
+UndoDirection: undo=0, redo=1
+UnfocusDisposition: scope=0, previouslyFocusedChild=1
+UnicodeBlock: unicodeBasicLatin=0, unicodeLatin1Supplement=1, unicodeLatinExtendedB=3, unicodeArabic=12, unicodeLatinExtendedAdditional=65, unicodeGeneralPunctuation=67, unicodeHiragana=103, unicodeKatakana=104, unicodeBopomofo=105, unicodeBopomofoExtended=108, unicodeCjkUnifiedIdeographs=115, unicodeHangulSyllables=139
+UnitSystem: metric=0, imperialUs=2
+UpdateKind: insert=0, update=1, delete=2
+UserGender: female=1, hide=2
+UserHealthMetric: metric=0, imperial=1
+VP8LImageTransformType: predictor=0, colorIndexing=3
+ValueSource: valueStatic=0, valueDefault=1, valueRemote=2
+Variant: monochrome=0, tonalSpot=2, content=5, fidelity=6
+VectorTileGeomType: UNKNOWN=0, POINT=1, LINESTRING=2, POLYGON=3
+VectorTile_GeomType: UNKNOWN=0, POINT=1, LINESTRING=2, POLYGON=3
+VerticalDirection: down=1
+VideoEventType: initialized=0, completed=1, bufferingUpdate=2, bufferingStart=3, bufferingEnd=4, isPlayingStateUpdate=5
+VideoQuality: highest=5
+VideoViewType: textureView=0
+VoiceInputSource: glasses=0, phone=1
+WaitCallbackResult: stopped=0, hasIncoming=1
+WatchfaceSheetDimFocus: none=0, clockStyle=1, alignment=2, largeClockLeftSlot=3, largeClockRightSlot=4, smallClockWidget0=5, smallClockWidget1=6, smallClockWidget2=7
+WaypointType: stopover=0
+WearerGateEnabledOverride: followConfig=0
+WearerGateValueSource: remote=0, local=1, fallback=2
+WeatherTemperatureUnit: celsius=0, fahrenheit=1
+WeatherType: WEATHER_UNKNOWN=0
+WebPFormat: undefined=0, lossy=1, lossless=2, animated=3
+WheelDatePickerOrder: dmy=1
+WheelMonthDisplay: enLong=2
+WidgetState: hovered=0, focused=1, pressed=2, dragged=3, selected=4, scrolledUnder=5, disabled=6, error=7
+WidgetType: WIDGET_UNKNOWN=0, WIDGET_NEWS=1, WIDGET_STOCK=2, WIDGET_SCHEDULE=3
+WindowStrategy: everyEvent=0, eventAfterLastWindow=1
+WrapAlignment: start=0, end=1, center=2, spaceBetween=3, spaceAround=4, spaceEvenly=5
+WrapCrossAlignment: start=0, end=1, center=2
+WyswygType: dashboard=0, translate=1, note=6
+XAsrThermalState: nominal=0
+XmlAttributeType: SINGLE_QUOTE=0, DOUBLE_QUOTE=1
+XmlNodeType: ATTRIBUTE=0, CDATA=1, COMMENT=2, DECLARATION=3, DOCUMENT_TYPE=4, DOCUMENT=5, DOCUMENT_FRAGMENT=6, ELEMENT=7, PROCESSING=10, TEXT=11
+ZipEncryptionMode: none=0, zipCrypto=1, aes=2
+_ActivityIndicatorType: material=0
+_AiMenuAction: selectText=0, copy=1, like=2, dislike=3, delete=4
+_AndroidViewState: waitingForSize=0, creating=1, created=2, disposed=3
+_AnimationDirection: forward=0, reverse=1
+_AuthenticationScheme: Unknown=0
+_BadgeType: plugin=0, beta=1, update=2, install=3, progress=4
+_BaselineAlignedStackSlot: placeholder=0, editableText=1
+_BleEndpointEpochPhase: pendingPhysical=0, contacted=1, terminal=2
+_BleStablePowerState: poweredOn=0, poweredOff=1
+_BrowseSort: auto=0, popular=1
+_ButtonFeedback: base=0, border=1, opacity=2
+_CalendarRefreshOutcome: refreshed=0, failed=1
+_CardVariant: elevated=0
+_ChangeFailure: navigation=0, other=1
+_CompareState: idle=0, starting=1, listening=2, recognizing=3, paused=4, ending=5, ended=6
+_ComparisonOperator: less=0, lessOrEqual=1, equal=2, moreOrEqual=3, more=4
+_ConversateStartOutcome: started=0, failed=1, timedOut=2, notAttempted=3
+_CupertinoButtonStyle: plain=0
+_CupertinoTextSelectionToolbarItemsSlot: backButton=0, nextButton=1
+_CurrentSection: size=0, images=1, shaders=2, paints=3, paths=4, textPositions=5, text=6, commands=7
+_DebugPlayState: ready=0, recording=1, pause=2
+_DecorationSlot: icon=0, input=1, label=2, hint=3, prefix=4, suffix=5, prefixIcon=6, suffixIcon=7, helperError=8, counter=9, container=10
+_DetailAction: translate=0, share=1
+_DevicePermissionFailure: none=0, bluetooth=1, location=2
+_DeviceTimeSyncTarget: g2=0, ring=1
+_DialogAction: takeTutorial=0, updateNow=0, skip=1, notNow=1
+_DialogVariant: glassesAndRing=0, glassesStandard=1, glassesIncompatible=2, ringStandard=3, ringIncompatible=4
+_DownloadExecutionState: idle=0, queued=1, running=2
+_DownloadInterrupt: paused=0, cancelled=1
+_DraftExitAction: save=0, discard=1
+_DragDirection: horizontal=0, vertical=1
+_DragEndKind: dropped=0, canceled=1
+_DragState: ready=0, possible=1, accepted=2
+_EditCommitOutcome: saved=0, empty=1
+_EditorKind: boolean=0, number=1, text=2, json=3
+_ElementLifecycle: initial=0, active=1, inactive=2, failed=3, defunct=4
+_EvenHubExitSource: app=0, glasses=1, webViewProcessTerminated=2, jsException=3, timeoutDisconnect=4, cleanup=5
+_FeatureGuideKind: longPress=0, note=1
+_FileAsrState: idle=0, reading=1, selected=2, converting=3, connecting=4, sending=5, finalizing=6, done=7, cancelled=8, noAppAudio=9, noTranscript=10, error=11
+_FileReceiveAttemptPhase: awaitingStart=0, active=1, closed=2
+_FilledButtonVariant: filled=0
+_Firmware: legacy=0, proOnly=1, unified=2, unknown=3
+_FlingGestureKind: none=0, forward=1, reverse=2
+_FlutterRendererMode: automatic=0
+_FooterIconKind: thinking=0
+_ForceState: ready=0, possible=1, accepted=2, started=3, peaked=4
+_GlassesReconnectWaitResult: connected=0, resetGuidanceShown=1, timeout=2
+_GlassesResetImage: plugIn=0, caseLight=1
+_GlowState: idle=0, absorb=1, pull=2, recede=3
+_HighlightType: pressed=0, hover=1, focus=2
+_HoleShadowSide: top=0, bottom=1
+_HostProbeFeedback: idle=0, saving=1, success=2, failed=3
+_IconButtonVariant: standard=0, filled=1
+_IndicatorType: material=0, noSpinner=2
+_InterruptionEventKind: begin=0, end=1, framesResumed=2
+_IntrinsicDimension: minWidth=0, maxWidth=1, minHeight=2, maxHeight=3
+_JoinType: inner=0
+_KbLanguageSyncPhase: saving=0, awaitingStart=1
+_KbMoreAction: manageSources=0, chatHistory=1, updateHistory=2, settings=3
+_KbSheetForm: idle=0, node=1, global=2
+_KbSheetPhase: rest=0, morphIn=1, morphOut=2
+_LayoutSyncResult: synced=0, deferred=1, failed=2
+_LegacyMigrationState: completed=1
+_Level: debug=1, info=2
+_ListTileSlot: leading=0, title=1, subtitle=2, trailing=3
+_MapEvent: mapLoaded=0, mapLoadingError=1, styleLoaded=2, styleDataLoaded=3, cameraChanged=4, mapIdle=5, sourceAdded=6, sourceRemoved=7, sourceDataLoaded=8, styleImageMissing=9, styleImageRemoveUnused=10, renderFrameStarted=11, renderFrameFinished=12, resourceRequest=13
+_MediaQueryAspect: size=0, width=1, height=2, orientation=3, devicePixelRatio=4, textScaler=6, platformBrightness=7, padding=8, viewInsets=9, viewPadding=11, accessibleNavigation=13, invertColors=14, highContrast=15, onOffSwitchLabels=16, disableAnimations=17, boldText=18, supportsAnnounce=19, navigationMode=20, gestureSettings=21, lineHeightScaleFactorOverride=24, letterSpacingOverride=25, wordSpacingOverride=26
+_MicSessionOperationResult: success=0, superseded=1, failed=2
+_MockFlowStage: idle=0, glassesPrompt=1, glassesOta=2, ringPrompt=3, ringOta=4, onboardingPrompt=5, onboardingTutorial=6, waitingRingConnection=7, upgradeFailed=8, completed=9, skipped=10, tutorialSkipped=11, cancelled=12
+_ModalRouteAspect: isCurrent=0, opaque=5
+_NestedBallisticScrollActivityMode: outer=0, inner=1, independent=2
+_NewsFetchTrigger: update=0, forceRetry=1, syncTopUp=2, deviceRequest=3, staleRefresh=4
+_NormalizeMode: NFKD=1, NFC=2
+_NoteDetailPushResult: handled=0, cancelled=1
+_NoteListAction: pin=0, select=1, share=2, delete=3
+_NotificationPermissionRequestResult: granted=0, denied=1, hostDetached=2
+_NullAsDefault: value=0
+_OnboardingDialogVariant: glassesAndRingGesture=0, glassesGesture=1, ringDisconnectedGesture=2, glassesAndRingFeatures=3, glassesFeatures=4
+_OtaButtonTone: disabled=0, highlight=1, accent=2
+_OtaOutcome: off=0, success=1, fail=2, disconnect=3
+_Part: scrim=0, barrier=1, sheet=2
+_PlaceholderType: none=0, static=1, progress=2
+_PlatformViewState: uninitialized=0, resizing=1, ready=2
+_PopMenuRevealAxis: uniform=0, vertical=1, horizontal=2
+_PredictiveBackPhase: idle=0, start=1, update=2, commit=3, cancel=4
+_PreviewPhase: idle=0, waiting=1, finishing=2, success=3
+_QwenTurnPhase: disconnected=0, connecting=1, listening=2, finalizing=3, ready=4
+_RecoveryTrigger: startup=0, manual=1, networkRestored=2
+_ResvgFallbackReason: unavailable=0, availabilityException=1, nullOutput=2, invalidRgbaLength=3, renderException=4
+_RouteLifecycle: staging=0, add=1, adding=2, push=3, pushReplace=4, pushing=5, replace=6, idle=7, pop=8, complete=9, remove=10, popping=11, removing=12, dispose=13, disposing=14, disposed=15
+_RouteRestorationType: named=0, anonymous=1
+_SamplerState: idle=0, starting=1, uploading=2, finishing=3, done=4
+_SaveStatus: none=0, saved=1, invalid=2, failed=3
+_ScaffoldSlot: body=0, appBar=1, bodyScrim=2, bottomSheet=3, snackBar=4, persistentFooter=6, bottomNavigationBar=7, floatingActionButton=8, drawer=9, endDrawer=10, statusBar=11
+_SearchPreviewBoundaryKind: chinese=0, grapheme=1, spaceDelimited=2
+_SearchResultsChild: window=0, indicator=1
+_SendKind: random=0, noData=1, allNormal=2
+_SliderType: material=0
+_SliverAppVariant: small=0
+_StockSyncRoundResult: success=0, interrupted=1, failed=2
+_SupportedInteractionType: longTap=1
+_TextSelectionToolbarItemPosition: first=0, middle=1, last=2, only=3
+_ToolbarSlot: leading=0, middle=1, trailing=2
+_TrainHoppingMode: minimize=0, maximize=1
+_TranslationDetailRetryMode: incrementalUpload=0, fullSync=1
+_TranslationRuntimeRecognizerStartResult: started=0, failed=1, cancelled=2, authorityRevoked=3, timedOut=4
+_TurnStopReason: external=0, pcmGapTimeout=1, noSpeechTimeout=2
+_UnsupportedContentAction: review=0, continueAnyway=1
+_ValueOrigin: override=0, snapshot=1, defaults=2
+_ViewportStateType: idle=0, overview=1, camera=4
+_WordWrapParseMode: inSpace=0, inWord=1, atBreak=2
+dashboard_ext_cmd_list: APP_REQUEST_PB_FILE_INFO=0, OS_NOTIFY_PB_FILE_TRANSMIT_START=4, OS_NOITFY_PB_FILE_UPDATE_SUCCESS=7
+eAudCmd: AUD_CMD_NONE=0
+eConnParamState: SLOW=0
+eDashboardCommandId: NONE_COMMAND=0, DEV_REQUEST_NEWS_UPGRADE=11, DEV_NOTIFY_NEWS_EVENT=12
+eDevCfgCommandId: NONE_COMMAND=0, HEARTBEAT_REPORT=132
+eDevice: RING=0, GLASSES=1, RING_GLASSES=2, PHONE_ANDROID=4
+eDeviceConfigInfoItem: ALL_INFO=0
+eErrorCode: SUCCESS=0, NULL=6, FAIL=7, INVALID_LENGTH=11
+eEvenAICommandId: NONE_COMMAND=0, CTRL=1, VAD_INFO=2, SKILL=6, EVENT=8, HEARTBEAT=9, CONFIG=10, HOME=11, HISTORY=12
+eEvenAIDisplayLayer: DISPLAY_LAYER_UNKNOWN=0, DISPLAY_LAYER_FOREGROUND=1, DISPLAY_LAYER_BACKGROUND=2
+eEvenAIEvent: EVENT_NONE=0, SCROLL=1, STREAM_COMPLETE=2, DOUBLE_CLICK=4, LONG_PRESS=5, SKILL_ACTION_CONFIRM=6, SKILL_ACTION_CONFIRM_TIMEOUT=7, SKILL_ACTION_CANCEL=8, SUGGESTION_CONFIRM=9, HOME_REQUEST=10
+eEvenAIHistoryDirection: HISTORY_DIRECTION_UNKNOWN=0, HISTORY_LATEST=1, HISTORY_NEWER=3
+eEvenAIHistoryPacketType: HISTORY_PACKET_UNKNOWN=0, HISTORY_PAGE_REQUEST=1, HISTORY_PAGE_ITEM=2, HISTORY_PAGE_END=3
+eEvenAIHistoryStatus: HISTORY_STATUS_OK=0, HISTORY_STATUS_ERROR=1
+eEvenAILongPressDuration: LONG_PRESS_DURATION_UNKNOWN=0, LONG_PRESS_DURATION_SHORT=1, LONG_PRESS_DURATION_LONG=2
+eEvenAIPrompt: PROMPT_NONE=0, NETWORK_ERR=1, TROUBLE_UNDERSTAND=4, ASR_SERVER_ERR=7, AI_SERVER_ERR=8
+eEvenAISkill: SKILL_NONE=0, BRIGHTNESS=1, TRANSLATE_CTRL=2, NOTIFICATION=3, TELEPROMPT=4, NAVIGATE=5, CONVERSATE=6, QUICKLIST=7, AUTO_BRIGHTNESS=8, NOTE=9, CALENDAR=10, EVENHUB=11, TERMINAL=12, EVEN_AI=13
+eEvenAISkillDistance: DISTANCE_NEAR=0
+eEvenAISkillFeature: FEATURE_NONE=0, FEATURE_CONVERSATE=1, FEATURE_TRANSLATE=2, FEATURE_NAVIGATE=3, FEATURE_TELEPROMPT=4, FEATURE_EVENHUB=5, FEATURE_TERMINAL=6, FEATURE_EVEN_AI=7
+eEvenAISkillSelectionMode: SELECTION_SINGLE=0
+eEvenAIStatus: STATUS_UNKNOWN=0, EVEN_AI_WAKE_UP=1, EVEN_AI_EXIT=3, EVEN_AI_STANDBY=4
+eEvenAITriggerSource: TRIGGER_SOURCE_UNKNOWN=0, TRIGGER_SOURCE_VOICE=1, TRIGGER_SOURCE_LONG_PRESS=2, TRIGGER_SOURCE_MENU=3
+eEvenAIVADStatus: VAD_STATUS_UNKNOWN=0, VAD_START=1, VAD_END=2, VAD_TIMEOUT=3
+eEvenFileExportServiceCID: EVEN_FILE_SERVICE_CMD_EXPORT_START=0, EVEN_FILE_SERVICE_CMD_EXPORT_DATA=1, EVEN_FILE_SERVICE_CMD_EXPORT_RESULT_CHECK=2, EVEN_FILE_SERVICE_CMD_EXPORT_CANCEL=3
+eEvenFileSendServiceCID: EVEN_FILE_SERVICE_CMD_SEND_START=0, EVEN_FILE_SERVICE_CMD_SEND_DATA=1, EVEN_FILE_SERVICE_CMD_SEND_RESULT_CHECK=2
+eEvenFileServiceRsp: EVEN_FILE_SERVICE_RSP_SUCCESS=0, EVEN_FILE_SERVICE_RSP_START_ERR=1, EVEN_FILE_SERVICE_RSP_DATA_CRC_ERR=2, EVEN_FILE_SERVICE_RSP_FLASH_WRITE_ERR=3, EVEN_FILE_SERVICE_RSP_TIMEOUT=4, EVEN_FILE_SERVICE_RSP_NO_RESOURCES=5, EVEN_FILE_SERVICE_RSP_RESULT_CHECK_FAIL=6, EVEN_FILE_SERVICE_RSP_FAIL=7, EVEN_FILE_SERVICE_RSP_CANCEL=8
+eEvenFileServiceType: NOTIFICATION_JSON_WHITELIST=0, ANDROID_MSG_JSON_NOTIFICATION=1, TRACEPOINT_FILE=3, OTHER_FILE=170
+eGlassesCaseCommandId: NONE_COMMAND=0
+eGlassesLR: BOTH=0, RIGHT=1
+eHealthCommandId: NONE_COMMAND=0, SINGLE_DATA=1, MULT_DATA=2, SINGLE_HIGHLIGHT=3, MULT_HIGHLIGHT=4
+eHealthDataTrend: UNKNOWN_TREND=0, UP_TREND=1, STEADY_TREND=2, DOWN_TREND=3
+eHealthDataType: UNKNOWN_TYPE=0, ALL=1, STEPS=2, CALORIES=3, SLEEP=4, HEART_RATE=5, BLOOD_OXYGEN=6, TEMPERATURE=7, HRV=8, PRODUCTIVITY=9
+eHealthHighlightStatus: HL_UNKNOWN=0, HL_HAS_ITEMS=1, HL_ALL_NORMAL=2, HL_NO_DATA=3
+eNotificationCommandId: NONE_COMMAND=0, NOTIFICATION_WHITELIST_CHK=4
+eOTATransmitCID: OTA_TRANSMIT_START=0, OTA_TRANSMIT_INFORMATION=1, OTA_TRANSMIT_FILE=2, OTA_TRANSMIT_RESULT_CHECK=3, OTA_TRANSMIT_NOTIFY=4
+eOTATransmitRsp: OTA_RECV_RSP_SUCCESS=0, OTA_RECV_RSP_CRC_ERR=3, OTA_RECV_RSP_TIMEOUT=4, OTA_RECV_RSP_NO_RESOURCES=5, OTA_RECV_RSP_UPDATING=8, OTA_RECV_RSP_SYS_RESTART=9, OTA_RECV_RSP_FAIL=10
+eOnboardingCommandId: NONE_COMMAND=0
+eOnboardingEvent: UNKNOWN_EVENT=0, GLS_WEAR_STATUS=1
+eOnboardingProcessId: UNKNOWN_PROCESS=0, START_UP=1, TOUCH=2, HEAD_UP=3, FINISH=4
+eOnboardingTouchSubProcessId: TOUCH_UNKNOWN_SUB_PROCESS=0, TOUCH_ACCESS_MENU=5, TOUCH_FULL_TUTORIAL=9
+eQuicklistCommandId: NONE_COMMAND=0, ITEM=1, MULT_ITEMS=2, EVENT=3
+eQuicklistDataType: UNKNOWN_TYPE=0, FULL_UPDATE=1, ADD=2
+eQuicklistEvent: NONE_EVENT=0, UPDATE_DATA_UP=1, UPDATE_DATA_DOWN=2
+eQuicklistTsType: DATETIME=0, DATE=1, TIME=2
+eRingCommandId: NONE_COMMAND=0, EVENT=1, RAW_DATA=2
+eRingEvent: UNKNOWN_EVENT=0, BLE_ADV=1
+eSwitchState: CLOSE=0
+eTranscribeCommandId: NONE_COMMAND=0
+eTranslateCommandId: NONE_COMMAND=0, TRANSLATE_CTRL=1, TRANSLATE_RESULT=2, TRANSLATE_NOTIFY=161, TRANSLATE_MODE_SWITCH=163, TRANSLATE_OS_REQUEST_LANG_SWITCH=164, TRANSLATE_APP_RESPONSE_LANG_SWITCH=165, TRANSLATE_HEARTBEAT=255
+eWhitelistCheckStatus: UNKNOWN_STATUS=0, FILE_INEXIST=1, CHECK_SUCCESS=2, CHECK_FAIL=3
+g2_settingCommandId: NONE_COMMAND=0, DeviceReceiveInfo=1, DeviceReceiveRequest=2, DeviceRespondToAPP=4
+logger_Cmd_list: CONNECT_HEART_PACKET=0
+module_configure_Cmd_list: SYSTEM_GENERAL_SETTING_PACKET=0
+tracepoint_Cmd_list: TRACEPOINT_CONNECT_HEART_PACKET=0
+watchfaceComponentList: WATCHFACE_NONE=0, WATCHFACE_TEMPERATURE=1, WATCHFACE_SUNSET=2, WATCHFACE_NEXTRAIN=3, WATCHFACE_NOTIFICATION=4, WATCHFACE_HEARTRATE=5, WATCHFACE_STEPS=6, WATCHFACE_CALORIES=7, WATCHFACE_BLOOD_OXYGEN=8, WATCHFACE_SLEEP=9
+watchface_pos: DASHBOARD_WATCHFACE_POS_LEFT=0, DASHBOARD_WATCHFACE_POS_CENTER=1, DASHBOARD_WATCHFACE_POS_RIGHT=2
+widget_component_seq: WIDGET_COMPONENT_NEWS=0, WIDGET_COMPONENT_STOCK=1, WIDGET_COMPONENT_SCHEDULE=2, WIDGET_COMPONENT_HEALTH=3, WIDGET_COMPONENT_QUICKLIST=4, WIDGET_COMPONENT_NOTE=6

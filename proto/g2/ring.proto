@@ -1,0 +1,44 @@
+// ring.proto  (decoded from ring_pb.ts)
+syntax = "proto3";
+package g2.ring;
+import "common.proto";
+message RingRawData {
+  uint32 battery = 1;
+  uint32 chargeStates = 2;
+  uint32 hr = 3;
+  uint32 hrTimestamp = 4;
+  uint32 spo2 = 5;
+  uint32 spo2Timestamp = 6;
+  uint32 hrv = 7;
+  uint32 hrvTimestamp = 8;
+  uint32 temp = 9;
+  uint32 tempTimestamp = 10;
+  uint32 actKcal = 11;
+  uint32 actKcalTimestamp = 12;
+  uint32 allKcal = 13;
+  uint32 allKcalTimestamp = 14;
+  uint32 steps = 15;
+  uint32 stepsTimestamp = 16;
+  g2.common.eErrorCode errorCode = 17;
+}
+message RingEvent {
+  bytes ringMac = 1;
+  g2.ring.eRingEvent eventId = 2;
+  uint32 eventParam = 3;
+  g2.common.eErrorCode errorCode = 4;
+}
+message RingDataPackage {
+  g2.ring.eRingCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.ring.RingEvent event = 3;
+  g2.ring.RingRawData rawData = 4;
+}
+enum eRingEvent {
+  UNKNOWN_EVENT = 0;
+  BLE_ADV = 1;
+}
+enum eRingCommandId {
+  NONE_COMMAND = 0;
+  EVENT = 1;
+  RAW_DATA = 2;
+}

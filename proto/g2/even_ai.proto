@@ -1,0 +1,128 @@
+// even_ai.proto  (decoded from even_ai_pb.ts)
+syntax = "proto3";
+package g2.even_ai;
+import "common.proto";
+message EvenAIConfig {
+  uint32 voiceSwitch = 1;
+  uint32 streamSpeed = 2;
+  g2.common.eErrorCode errorCode = 3;
+  uint32 duplexMode = 4;
+}
+message EvenAICommRsp {
+  g2.common.eErrorCode errorCode = 1;
+}
+message EvenAIHeartbeat {
+  uint32 hbCnt = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message EvenAIEvent {
+  g2.even_ai.eEvenAIEvent event = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message EvenAIPromptInfo {
+  g2.even_ai.eEvenAIPrompt promptType = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message EvenAISkillInfo {
+  uint32 streamEnable = 1;
+  g2.even_ai.eEvenAISkill skillId = 2;
+  uint32 skillParam = 3;
+  bytes text = 4;
+  g2.common.eErrorCode errorCode = 5;
+  uint32 fTextEnd = 6;
+}
+message EvenAIReplyInfo {
+  uint32 cmdCnt = 1;
+  uint32 streamEnable = 2;
+  uint32 textMode = 3;
+  bytes text = 4;
+  g2.common.eErrorCode errorCode = 5;
+  uint32 fTextEnd = 6;
+}
+message EvenAIAnalyseInfo {
+  g2.common.eErrorCode errorCode = 1;
+}
+message EvenAIAskInfo {
+  uint32 cmdCnt = 1;
+  uint32 streamEnable = 2;
+  uint32 textMode = 3;
+  bytes text = 4;
+  g2.common.eErrorCode errorCode = 5;
+}
+message EvenAIVADInfo {
+  g2.even_ai.eEvenAIVADStatus vadStatus = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message EvenAIControl {
+  g2.even_ai.eEvenAIStatus status = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message EvenAIDataPackage {
+  g2.even_ai.eEvenAICommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.even_ai.EvenAIControl ctrl = 3;
+  g2.even_ai.EvenAIVADInfo vadInfo = 4;
+  g2.even_ai.EvenAIAskInfo askInfo = 5;
+  g2.even_ai.EvenAIAnalyseInfo analyseInfo = 6;
+  g2.even_ai.EvenAIReplyInfo replyInfo = 7;
+  g2.even_ai.EvenAISkillInfo skillInfo = 8;
+  g2.even_ai.EvenAIPromptInfo promptInfo = 9;
+  g2.even_ai.EvenAIEvent event = 10;
+  g2.even_ai.EvenAIHeartbeat heartbeat = 11;
+  g2.even_ai.EvenAICommRsp resp = 12;
+  g2.even_ai.EvenAIConfig config = 13;
+}
+enum eEvenAIEvent {
+  EVENT_NONE = 0;
+  SCROLL = 1;
+  STREAM_COMPLETE = 2;
+}
+enum eEvenAIPrompt {
+  PROMPT_NONE = 0;
+  NETWORK_ERR = 1;
+  BLE_DISCONNECT = 2;
+  SERVER_ERR = 3;
+  TROUBLE_UNDERSTAND = 4;
+  COMMAND_UNSUPPORT = 5;
+  AUDIO_ERROR = 6;
+  ASR_SERVER_ERR = 7;
+  AI_SERVER_ERR = 8;
+  COMMAND_EXE_FAIL = 9;
+}
+enum eEvenAISkill {
+  SKILL_NONE = 0;
+  BRIGHTNESS = 1;
+  TRANSLATE_CTRL = 2;
+  NOTIFICATION = 3;
+  TELEPROMPT = 4;
+  NAVIGATE = 5;
+  CONVERSATE = 6;
+  QUICKLIST = 7;
+  AUTO_BRIGHTNESS = 8;
+}
+enum eEvenAIVADStatus {
+  VAD_STATUS_UNKNOWN = 0;
+  VAD_START = 1;
+  VAD_END = 2;
+  VAD_TIMEOUT = 3;
+}
+enum eEvenAIStatus {
+  STATUS_UNKNOWN = 0;
+  EVEN_AI_WAKE_UP = 1;
+  EVEN_AI_ENTER = 2;
+  EVEN_AI_EXIT = 3;
+}
+enum eEvenAICommandId {
+  NONE_COMMAND = 0;
+  CTRL = 1;
+  VAD_INFO = 2;
+  ASK = 3;
+  ANALYSE = 4;
+  REPLY = 5;
+  SKILL = 6;
+  PROMPT = 7;
+  EVENT = 8;
+  HEARTBEAT = 9;
+  CONFIG = 10;
+  COMM_RSP = 161;
+}

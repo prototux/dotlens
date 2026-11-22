@@ -1,0 +1,54 @@
+// quicklist.proto  (decoded from quicklist_pb.ts)
+syntax = "proto3";
+package g2.quicklist;
+import "common.proto";
+message QuicklistEvent {
+  g2.quicklist.eQuicklistEvent event = 1;
+  uint32 uid = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+message QuicklistMultItems {
+  g2.quicklist.eQuicklistDataType dataType = 1;
+  uint32 totalCount = 2;
+  repeated g2.quicklist.QuicklistItem items = 3;
+  g2.common.eErrorCode errorCode = 4;
+}
+message QuicklistItem {
+  uint32 uid = 1;
+  uint32 index = 2;
+  uint32 isCompleted = 3;
+  int64 timestamp = 4;
+  bytes title = 5;
+  g2.common.eErrorCode errorCode = 6;
+  g2.quicklist.eQuicklistTsType tsType = 7;
+}
+message QuicklistDataPackage {
+  g2.quicklist.eQuicklistCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.quicklist.QuicklistItem item = 3;
+  g2.quicklist.QuicklistMultItems multItems = 4;
+  g2.quicklist.QuicklistEvent event = 5;
+}
+enum eQuicklistEvent {
+  NONE_EVENT = 0;
+  UPDATE_DATA_UP = 1;
+  UPDATE_DATA_DOWN = 2;
+}
+enum eQuicklistDataType {
+  UNKNOWN_TYPE = 0;
+  FULL_UPDATE = 1;
+  ADD = 2;
+  MODIFY = 3;
+  DELETE = 4;
+}
+enum eQuicklistTsType {
+  DATETIME = 0;
+  DATE = 1;
+  TIME = 2;
+}
+enum eQuicklistCommandId {
+  NONE_COMMAND = 0;
+  ITEM = 1;
+  MULT_ITEMS = 2;
+  EVENT = 3;
+}

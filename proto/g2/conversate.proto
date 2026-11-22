@@ -1,0 +1,112 @@
+// conversate.proto  (decoded from conversate_pb.ts)
+syntax = "proto3";
+package g2.conversate;
+message ConversateHeartBeat {
+}
+message ConversateCommResp {
+  g2.conversate.ConversateErrorCode errCode = 1;
+}
+message ConversateTagTrackingData {
+  uint32 tagId = 1;
+  uint32 openType = 2;
+  uint32 closeType = 3;
+  uint32 durationTimeMs = 4;
+}
+message ConversateStatusNotify {
+  g2.conversate.ConversateCtrlCmd cmd = 1;
+  g2.conversate.ConversateErrorCode errCode = 2;
+}
+message ConversateTranscribeData {
+  bytes transcribeText = 1;
+  uint32 transcribeEndFlag = 2;
+}
+message ConversateTagData {
+  g2.conversate.ConversateTagType tagType = 1;
+  bytes tagText = 2;
+  bytes tagTextExtend = 3;
+  uint32 tagId = 4;
+}
+message ConversateControl {
+  g2.conversate.ConversateCtrlCmd cmd = 1;
+  g2.conversate.ConversateSettings settings = 2;
+  g2.conversate.ConversatePrepNote noteInfo = 3;
+  g2.conversate.ConversateErrorCode errCode = 4;
+}
+message ConversatePrepNotePacket {
+  uint32 packetIndex = 1;
+  bytes text = 2;
+}
+message ConversatePrepNote {
+  bytes title = 1;
+  uint32 totalPackets = 2;
+}
+message ConversatePrepNoteSelect {
+  uint32 isSkip = 1;
+  uint32 selectId = 2;
+}
+message ConversatePrepNoteListRequest {
+}
+message ConversatePrepNoteList {
+  repeated g2.conversate.ConversatePrepNoteListItem list = 1;
+  uint32 selectId = 2;
+}
+message ConversatePrepNoteListItem {
+  uint32 id = 1;
+  bytes title = 2;
+}
+message ConversateSettings {
+  uint32 aiCue = 1;
+  uint32 transcribe = 2;
+  uint32 autoPopEn = 3;
+  uint32 useAudio = 4;
+  uint32 cueDuration = 5;
+}
+message ConversateDataPackage {
+  g2.conversate.ConversateCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.conversate.ConversateControl ctrl = 3;
+  g2.conversate.ConversatePrepNoteListRequest prepNoteListRequest = 4;
+  g2.conversate.ConversatePrepNoteList prepNoteList = 5;
+  g2.conversate.ConversatePrepNoteSelect prepNoteSelect = 6;
+  g2.conversate.ConversateTagData tagData = 7;
+  g2.conversate.ConversateTranscribeData transcribeData = 8;
+  g2.conversate.ConversateStatusNotify statusNotify = 9;
+  g2.conversate.ConversateCommResp commResp = 10;
+  g2.conversate.ConversateHeartBeat heartBeat = 11;
+  g2.conversate.ConversateTagTrackingData tagTrackingData = 12;
+  g2.conversate.ConversatePrepNotePacket prepNotePacket = 13;
+}
+enum ConversateTagType {
+  TAG_TYPE_NONE = 0;
+  TAG_TYPE_KNOWLEDGE = 1;
+  TAG_TYPE_QUESTION = 2;
+  TAG_TYPE_PEOPLEWIKI = 3;
+  TAG_TYPE_SUGGEST = 4;
+}
+enum ConversateErrorCode {
+  CONVERSATE_SUCCESS = 0;
+  CONVERSATE_ERR_FAIL = 1;
+  CONVERSATE_ERR_NETWORK = 2;
+}
+enum ConversateCtrlCmd {
+  CMD_NONE = 0;
+  START = 1;
+  CLOSE = 2;
+  PAUSE = 3;
+  RESUME = 4;
+  CONFIG = 5;
+}
+enum ConversateCommandId {
+  CONVERSATE_NONE = 0;
+  CONVERSATE_CONTROL = 1;
+  CONVERSATE_PREP_NOTE_LIST_REQUEST = 2;
+  CONVERSATE_PREP_NOTE_LIST = 3;
+  CONVERSATE_PREP_NOTE_SELECT = 4;
+  CONVERSATE_TAG_DATA = 5;
+  CONVERSATE_TRANSCRIBE_DATA = 6;
+  CONVERSATE_PREP_NOTE_PACKET = 7;
+  CONVERSATE_STATUS_NOTIFY = 161;
+  CONVERSATE_COMM_RESP = 162;
+  CONVERSATE_TAG_TRACKING_DATA = 163;
+  CONVERSATE_HEART_BEAT = 255;
+}

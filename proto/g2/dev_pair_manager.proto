@@ -1,0 +1,53 @@
+// dev_pair_manager.proto  (decoded from dev_pair_manager_pb.ts)
+syntax = "proto3";
+package g2.dev_pair_manager;
+import "common.proto";
+message UnpairInfo {
+  g2.dev_pair_manager.eDevice dev = 1;
+  bytes ringMac = 2;
+  g2.common.eErrorCode result = 3;
+}
+message DisconnectInfo {
+  g2.dev_pair_manager.eDevice dev = 1;
+  bytes ringMac = 2;
+  g2.common.eErrorCode result = 3;
+}
+message PipeRoleChange {
+  g2.dev_pair_manager.eGlassesLR asCmdRole = 1;
+  g2.common.eErrorCode result = 2;
+}
+message BleConnectParam {
+  uint32 MTU = 1;
+  uint32 connInterval = 2;
+  g2.dev_pair_manager.eConnParamState setSpeed = 3;
+  bytes setSpeedRet = 4;
+  g2.common.eErrorCode result = 5;
+}
+message RingInfo {
+  bytes connectRing = 1;
+  bytes ringMac = 2;
+  bytes ringName = 3;
+  uint32 connRet = 4;
+  g2.common.eErrorCode result = 5;
+}
+message AuthMgr {
+  bytes secAuth = 1;
+  g2.dev_pair_manager.eDevice phoneType = 2;
+  g2.common.eErrorCode result = 3;
+}
+enum eDevice {
+  RING = 0;
+  GLASSES = 1;
+  RING_GLASSES = 2;
+  PHONE_IOS = 3;
+  PHONE_ANDROID = 4;
+}
+enum eGlassesLR {
+  BOTH = 0;
+  RIGHT = 1;
+  LEFT = 2;
+}
+enum eConnParamState {
+  SLOW = 0;
+  FAST = 1;
+}

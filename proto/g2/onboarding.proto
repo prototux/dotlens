@@ -1,0 +1,40 @@
+// onboarding.proto  (decoded from onboarding_pb.ts)
+syntax = "proto3";
+package g2.onboarding;
+import "common.proto";
+message OnboardingEvent {
+  g2.onboarding.eOnboardingEvent event = 1;
+  uint32 eventParam = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+message OnboardingHeartbeat {
+  g2.common.eErrorCode errorCode = 1;
+}
+message OnboardingConfig {
+  g2.onboarding.eOnboardingProcessId processId = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message OnboardingDataPackage {
+  g2.onboarding.eOnboardingCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.onboarding.OnboardingConfig config = 3;
+  g2.onboarding.OnboardingHeartbeat heartbeat = 4;
+  g2.onboarding.OnboardingEvent event = 5;
+}
+enum eOnboardingEvent {
+  UNKNOWN_EVENT = 0;
+  GLS_WEAR_STATUS = 1;
+}
+enum eOnboardingProcessId {
+  UNKNOWN_PROCESS = 0;
+  START_UP = 1;
+  TOUCH = 2;
+  HEAD_UP = 3;
+  FINISH = 4;
+}
+enum eOnboardingCommandId {
+  NONE_COMMAND = 0;
+  CONFIG = 1;
+  HEARTBEAT = 2;
+  EVENT = 3;
+}

@@ -1,0 +1,134 @@
+// g2_setting.proto  (decoded from g2_setting_pb.ts)
+syntax = "proto3";
+package g2.g2_setting;
+message APP_Control_Device {
+  uint32 turnOnDevice = 1;
+}
+message App_Respond_To_Device {
+  uint32 packageId = 1;
+  g2.g2_setting.App_Respond_Flag receiveFlag = 2;
+}
+message Device_Respond_To_App {
+  uint32 packageId = 1;
+  g2.g2_setting.Device_Respond_Flag receiveFlag = 2;
+}
+message APP_Send_Dominant_Hand {
+  uint32 dominantHand = 1;
+}
+message APP_Send_Gesture_Control_List {
+  repeated g2.g2_setting.APP_Send_Gesture_Control gestureControlList = 1;
+}
+message APP_Send_Gesture_Control {
+  uint32 screenOn = 1;
+  uint32 operationType = 2;
+  g2.g2_setting.ApplicationType apptype = 3;
+}
+message APP_Send_Universe_Setting {
+  uint32 unitFormat = 1;
+  uint32 distanceUnit = 2;
+  uint32 timeFormat = 3;
+  uint32 dateFormat = 4;
+  uint32 temperatureUnit = 5;
+}
+message DeviceSendInfoToAPP {
+  uint32 currentRecalibrationStatus = 1;
+  uint32 silentModeSwitch = 2;
+}
+message DeviceReceiveRequestFromAPP {
+  g2.g2_setting.APPRequestSettingType settingInfoType = 1;
+  uint32 autoBrightnessLevel = 2;
+  uint32 yCoordinateLevelRestored = 3;
+  uint32 xCoordinateLevelRestored = 4;
+  string leftSoftwareVersion = 5;
+  string rightSoftwareVersion = 6;
+  uint32 headUpSwitchRestored = 7;
+  uint32 headUpAngleRestored = 8;
+  uint32 headUpAngleCalibrationRestored = 9;
+  uint32 wearDetectionSwitchRestored = 10;
+  uint32 deviceRunningStatus = 11;
+  uint32 battery = 12;
+  uint32 chargingStatus = 13;
+  uint32 silentModeSwitchRestored = 14;
+  uint32 leftCalibrationRestored = 15;
+  uint32 rightCalibrationRestored = 16;
+  uint32 headUpRecalibrationSuccess = 17;
+  uint32 autoBrightnessSwitchRestored = 18;
+  uint32 unreadMessageCount = 19;
+}
+message DeviceReceiveInfoFromAPP {
+  g2.g2_setting.DeviceReceive_Brightness deviceReceiveBrightness = 1;
+  g2.g2_setting.DeviceReceive_Y_Coordinate deviceReceiveYCoordinate = 2;
+  g2.g2_setting.DeviceReceive_X_Coordinate deviceReceiveXCoordinate = 3;
+  g2.g2_setting.DeviceReceive_Head_UP_Setting deviceReceiveHeadUpSetting = 4;
+  g2.g2_setting.Wear_Detection_Setting deviceReceiveWearDetection = 5;
+  g2.g2_setting.DeviceReceive_Silent_Mode_Setting deviceReceiveSilentMode = 6;
+  g2.g2_setting.DeviceReceive_APP_PAGE deviceReceiveAppPage = 7;
+  g2.g2_setting.DeviceReceive_Advanced_Setting deviceReceiveAdvancedSetting = 8;
+  g2.g2_setting.APP_Send_Universe_Setting appSendUniverseSetting = 9;
+  g2.g2_setting.APP_Send_Gesture_Control_List appSendGestureControlList = 10;
+  g2.g2_setting.APP_Send_Dominant_Hand appSendDominantHand = 11;
+  g2.g2_setting.APP_Control_Device appControlDevice = 12;
+}
+message DeviceReceive_Advanced_Setting {
+  uint32 killAllFeature = 1;
+}
+message DeviceReceive_APP_PAGE {
+  uint32 appPage = 1;
+}
+message DeviceReceive_Silent_Mode_Setting {
+  uint32 silentModeSwitch = 1;
+}
+message Wear_Detection_Setting {
+  uint32 wearDetectionSwitch = 1;
+}
+message DeviceReceive_Head_UP_Setting {
+  uint32 headUpSwitch = 1;
+  uint32 headUpAngle = 2;
+  uint32 headUpCalibrationSwitch = 3;
+  uint32 headUpCalibration = 4;
+}
+message DeviceReceive_X_Coordinate {
+  uint32 xCoordinateLevel = 1;
+}
+message DeviceReceive_Y_Coordinate {
+  uint32 yCoordinateLevel = 1;
+}
+message DeviceReceive_Brightness {
+  uint32 autoAdjust = 1;
+  uint32 brightnessLevel = 2;
+  uint32 leftCalibration = 3;
+  uint32 rightCalibration = 4;
+}
+message G2SettingPackage {
+  g2.g2_setting.g2_settingCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.g2_setting.DeviceReceiveInfoFromAPP deviceReceiveInfoFromApp = 3;
+  g2.g2_setting.DeviceReceiveRequestFromAPP deviceReceiveRequestFromApp = 4;
+  g2.g2_setting.DeviceSendInfoToAPP deviceSendInfoToApp = 5;
+  g2.g2_setting.Device_Respond_To_App deviceRespondToApp = 6;
+  g2.g2_setting.App_Respond_To_Device appRespondToDevice = 7;
+}
+enum App_Respond_Flag {
+  APP_RESPOND_SUCCESS = 0;
+  APP_RESPOND_PARAMETER_ERROR = 1;
+}
+enum Device_Respond_Flag {
+  DEVICE_RESPOND_SUCCESS = 0;
+  DEVICE_RESPOND_PARAMETER_ERROR = 1;
+}
+enum ApplicationType {
+  app_unable = 0;
+  app_menu = 1;
+}
+enum APPRequestSettingType {
+  APP_REQUIRE_BRIGHTNESS_INFO = 0;
+  APP_REQUIRE_BASIC_SETTING = 1;
+}
+enum g2_settingCommandId {
+  NONE_COMMAND = 0;
+  DeviceReceiveInfo = 1;
+  DeviceReceiveRequest = 2;
+  DeviceSendToAPP = 3;
+  DeviceRespondToAPP = 4;
+  AppRespondToDevice = 5;
+}

@@ -1,0 +1,60 @@
+// health.proto  (decoded from health_pb.ts)
+syntax = "proto3";
+package g2.health;
+import "common.proto";
+message HealthMultHighlight {
+  repeated g2.health.HealthSingleHighlight Highlight = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message HealthSingleHighlight {
+  g2.health.eHealthDataType dataType = 1;
+  bytes text = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+message HealthMultData {
+  g2.health.eHealthDataType dataType = 1;
+  repeated g2.health.HealthSingleData dataSet = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+message HealthSingleData {
+  g2.health.eHealthDataType dataType = 1;
+  uint32 goal = 2;
+  double value = 3;
+  double avgValue = 4;
+  uint32 duration = 5;
+  g2.common.eErrorCode errorCode = 6;
+  g2.health.eHealthDataTrend trend = 7;
+}
+message HealthDataPackage {
+  g2.health.eHealthCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.health.HealthSingleData singleData = 3;
+  g2.health.HealthMultData multData = 4;
+  g2.health.HealthSingleHighlight singleHighlight = 5;
+  g2.health.HealthMultHighlight multHighlight = 6;
+}
+enum eHealthDataTrend {
+  UNKNOWN_TREND = 0;
+  UP_TREND = 1;
+  STEADY_TREND = 2;
+  DOWN_TREND = 3;
+}
+enum eHealthDataType {
+  UNKNOWN_TYPE = 0;
+  ALL = 1;
+  STEPS = 2;
+  CALORIES = 3;
+  SLEEP = 4;
+  HEART_RATE = 5;
+  BLOOD_OXYGEN = 6;
+  TEMPERATURE = 7;
+  HRV = 8;
+  PRODUCTIVITY = 9;
+}
+enum eHealthCommandId {
+  NONE_COMMAND = 0;
+  SINGLE_DATA = 1;
+  MULT_DATA = 2;
+  SINGLE_HIGHLIGHT = 3;
+  MULT_HIGHLIGHT = 4;
+}

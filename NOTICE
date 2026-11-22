@@ -1,0 +1,16 @@
+NothingEven
+Copyright (C) 2026 jason <jason@prototux.net>
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version. See LICENSE.
+
+Third-party material included in this repository:
+- tools/re/{pbschema,enums,extract_i18n,dump,callers}.py and code ported from evenapp v1
+  (MIT, same author).
+- Icons from even-realities/everything-evenhub and JustinasLa/evenhub-app-ui (MIT), with their
+  licence files, when added under assets/.
+- Protocol definitions in proto/g2 were decoded from the Even Realities app for interoperability;
+  see docs/provenance.md.
+
+Dependencies and their licences are listed in docs/licences.md.

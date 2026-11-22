@@ -1,0 +1,30 @@
+// dev_settings.proto  (decoded from dev_settings_pb.ts)
+syntax = "proto3";
+package g2.dev_settings;
+import "common.proto";
+message AudControl {
+  g2.dev_settings.eAudCmd cmd = 1;
+  uint32 status = 2;
+  g2.common.eErrorCode result = 3;
+}
+message TimeSync {
+  uint32 timestamp = 1;
+  int32 timezone = 2;
+  g2.common.eErrorCode result = 3;
+}
+message BaseConnHeartBeat {
+  g2.common.eErrorCode result = 1;
+}
+message QuickRestart {
+  g2.common.eErrorCode result = 1;
+}
+message RestoreFactory {
+  g2.common.eErrorCode result = 1;
+}
+enum eAudCmd {
+  AUD_CMD_NONE = 0;
+  AUD_CMD_OPEN = 1;
+  AUD_CMD_CLOSE = 2;
+  AUD_CMD_PAUSE = 3;
+  AUD_CMD_RESUME = 4;
+}

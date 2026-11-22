@@ -1,0 +1,26 @@
+// menu.proto  (decoded from menu_pb.ts)
+syntax = "proto3";
+package g2.menu;
+message meun_main_msg_ctx {
+  g2.menu.Menu_Cmd_List Cmd = 1;
+  uint32 MagicRandom = 2;
+  g2.menu.MenuInfoSend sendData = 3;
+  g2.menu.ResponseMenuInfo resData = 4;
+}
+message ResponseMenuInfo {
+  uint32 respValue = 1;
+}
+message MenuInfoSend {
+  uint32 itemTotalNum = 1;
+  repeated g2.menu.Menu_Item_Ctx item = 2;
+}
+message Menu_Item_Ctx {
+  uint32 itemType = 1;
+  uint32 iconNum = 2;
+  string itemName = 3;
+  uint32 itemAppId = 4;
+}
+enum Menu_Cmd_List {
+  APP_SEND_MENU_INFO = 0;
+  OS_RESPONSE_MENU_INFO = 1;
+}

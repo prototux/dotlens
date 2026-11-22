@@ -1,0 +1,55 @@
+// translate.proto  (decoded from translate_pb.ts)
+syntax = "proto3";
+package g2.translate;
+import "common.proto";
+message TranslateHeartBeat {
+}
+message TranslateResult {
+  bytes srcText = 1;
+  bytes dstText = 2;
+  g2.common.eErrorCode errorCode = 3;
+  uint32 endFlag = 4;
+  bytes speaker = 5;
+}
+message TranslateControl {
+  g2.translate.TranslateCmd cmd = 1;
+  bytes languagePair = 2;
+  uint32 useAudio = 3;
+  g2.common.eErrorCode errorCode = 4;
+}
+message TranslateResp {
+  g2.common.eErrorCode errorCode = 1;
+}
+message TranslateModeSwitch {
+  uint32 mode = 1;
+}
+message TranslateNotify {
+  g2.translate.TranslateCmd cmd = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message TranslateDataPackage {
+  g2.translate.eTranslateCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.translate.TranslateControl ctrl = 3;
+  g2.translate.TranslateResult result = 4;
+  g2.translate.TranslateNotify notify = 5;
+  g2.translate.TranslateModeSwitch modeSwitch = 6;
+  g2.translate.TranslateResp resp = 7;
+  g2.translate.TranslateHeartBeat heartbeat = 8;
+}
+enum TranslateCmd {
+  CMD_NONE = 0;
+  OPEN = 1;
+  CLOSE = 2;
+  PAUSE = 3;
+  RESUME = 4;
+}
+enum eTranslateCommandId {
+  NONE_COMMAND = 0;
+  TRANSLATE_CTRL = 1;
+  TRANSLATE_RESULT = 2;
+  TRANSLATE_NOTIFY = 161;
+  COMM_RESP = 162;
+  TRANSLATE_MODE_SWITCH = 163;
+  TRANSLATE_HEARTBEAT = 255;
+}

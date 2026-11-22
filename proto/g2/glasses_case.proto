@@ -1,0 +1,20 @@
+// glasses_case.proto  (decoded from glasses_case_pb.ts)
+syntax = "proto3";
+package g2.glasses_case;
+import "common.proto";
+message GlassesCaseInfo {
+  uint32 soc = 1;
+  uint32 chargeStatus = 2;
+  uint32 lidStatus = 3;
+  uint32 inCaseStatus = 4;
+  g2.common.eErrorCode errorCode = 5;
+}
+message GlassesCaseDataPackage {
+  g2.glasses_case.eGlassesCaseCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.glasses_case.GlassesCaseInfo caseInfo = 3;
+}
+enum eGlassesCaseCommandId {
+  NONE_COMMAND = 0;
+  CASE_INFO = 1;
+}

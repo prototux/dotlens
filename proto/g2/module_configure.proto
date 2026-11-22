@@ -1,0 +1,20 @@
+// module_configure.proto  (decoded from module_configure_pb.ts)
+syntax = "proto3";
+package g2.module_configure;
+message module_configure_main_msg_ctx {
+  g2.module_configure.module_configure_Cmd_list cmd = 1;
+  uint32 magicRandom = 2;
+  g2.module_configure.send_system_general_setting SysGeneralSetting = 3;
+  g2.module_configure.dashboard_general_setting DashboardGeneralSetting = 4;
+}
+message dashboard_general_setting {
+  uint32 autoCloseValue = 1;
+}
+message send_system_general_setting {
+  uint32 languageIndex = 1;
+}
+enum module_configure_Cmd_list {
+  SYSTEM_GENERAL_SETTING_PACKET = 0;
+  APP_INQUIRE_DASHBOARD_AUTO_CLOSE_VALUE = 1;
+  APP_SET_DASHBOARD_AUTO_CLOSE_VALUE = 2;
+}

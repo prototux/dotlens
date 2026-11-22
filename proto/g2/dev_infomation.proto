@@ -1,0 +1,56 @@
+// dev_infomation.proto  (decoded from dev_infomation_pb.ts)
+syntax = "proto3";
+package g2.dev_infomation;
+import "common.proto";
+message BleMac {
+  bytes mac = 1;
+  g2.common.eErrorCode result = 2;
+}
+message HeadAngle {
+  uint32 angle = 1;
+  uint32 offset = 2;
+  g2.common.eErrorCode result = 3;
+}
+message SnInfo {
+  bytes snId = 1;
+  g2.common.eErrorCode result = 2;
+}
+message Mode {
+  uint32 mode = 1;
+  g2.common.eErrorCode result = 2;
+}
+message ALSInfo {
+  uint32 brightness = 1;
+  g2.dev_infomation.eSwitchState autoOC = 2;
+  g2.common.eErrorCode result = 3;
+}
+message DeviceInfoValue {
+  g2.dev_infomation.eDeviceConfigInfoItem cfgInfoItem = 1;
+  g2.dev_infomation.ALSInfo alsState = 2;
+  g2.dev_infomation.eSwitchState antiShakeEnable = 3;
+  g2.dev_infomation.Mode displayMode = 4;
+  g2.dev_infomation.Mode wakeMode = 5;
+  g2.dev_infomation.HeadAngle wakeupAngle = 6;
+  g2.dev_infomation.SnInfo glassesSN = 7;
+  g2.dev_infomation.SnInfo deviceSN = 8;
+  g2.dev_infomation.BleMac bleMac = 9;
+}
+message DeviceInfo {
+  repeated g2.dev_infomation.DeviceInfoValue infoValue = 1;
+  g2.common.eErrorCode result = 2;
+}
+enum eDeviceConfigInfoItem {
+  ALL_INFO = 0;
+  DEVICE_BRIGHTNESS = 1;
+  DEVICE_ANTI_SHAKE_ENABLE = 2;
+  DEVICE_DISPLAY_MODE = 3;
+  DEVICE_WORK_MODE = 4;
+  DEVICE_WAKEUP_ANGLE = 5;
+  DEVICE_GLASSES_SN = 6;
+  DEVICE_DEVICE_SN = 7;
+  DEVICE_BLE_MAC = 8;
+}
+enum eSwitchState {
+  CLOSE = 0;
+  OPEN = 1;
+}

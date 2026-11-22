@@ -1,0 +1,50 @@
+// dev_config_protocol.proto  (decoded from dev_config_protocol_pb.ts)
+syntax = "proto3";
+package g2.dev_config_protocol;
+import "common.proto";
+import "dev_infomation.proto";
+import "dev_pair_manager.proto";
+import "dev_settings.proto";
+message DevCfgCmdException {
+  g2.dev_config_protocol.eDevCfgCommandId commandId = 1;
+  g2.common.eErrorCode result = 2;
+}
+message DevCfgDataPackage {
+  g2.dev_config_protocol.eDevCfgCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.dev_pair_manager.AuthMgr authMgr = 3;
+  g2.dev_pair_manager.PipeRoleChange roleChange = 4;
+  g2.dev_pair_manager.RingInfo ringInfo = 5;
+  g2.dev_pair_manager.BleConnectParam connParam = 6;
+  g2.dev_pair_manager.DisconnectInfo disconnectInfo = 7;
+  g2.dev_pair_manager.UnpairInfo unpairInfo = 8;
+  g2.dev_config_protocol.DevCfgCmdException commandException = 9;
+  g2.dev_infomation.DeviceInfo setDeviceInfo = 10;
+  g2.dev_infomation.DeviceInfo getDeviceInfo = 11;
+  g2.dev_settings.RestoreFactory restoreFactory = 12;
+  g2.dev_settings.BaseConnHeartBeat baseHeartBeat = 13;
+  g2.dev_settings.QuickRestart quickRestart = 14;
+  g2.dev_settings.TimeSync timeSync = 128;
+  g2.dev_settings.AudControl AudControl = 129;
+}
+enum eDevCfgCommandId {
+  NONE_COMMAND = 0;
+  CONNECT_PRO = 1;
+  SERVICE_PRO = 2;
+  COMMAND_PRO = 3;
+  AUTHENTICATION = 4;
+  PIPE_ROLE_CHANGE = 5;
+  RING_CONNECT_INFO = 6;
+  BLE_CONNECT_PARAM = 7;
+  DISCONNECT_INFO = 8;
+  UNPAIR_INFO = 9;
+  COMMAND_EXCEPTION = 10;
+  SET_DEVICE_INFO = 11;
+  GET_DEVICE_INFO = 12;
+  RESTORE_TO_FACTORY_SETTINGS = 13;
+  BASE_CONNECT_HEART_BEAT = 14;
+  QUICK_RESTART = 15;
+  TIME_SYNC = 128;
+  AUD_CONTROL = 129;
+  COMMAND_ERROR = 255;
+}

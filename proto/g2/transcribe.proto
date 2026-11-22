@@ -1,0 +1,50 @@
+// transcribe.proto  (decoded from transcribe_pb.ts)
+syntax = "proto3";
+package g2.transcribe;
+import "common.proto";
+message TranscribeHeartBeat {
+  g2.common.eErrorCode errorCode = 1;
+}
+message TranscribeResp {
+  g2.common.eErrorCode errorCode = 1;
+}
+message TranscribeNotify {
+  g2.transcribe.TranscribeCmd cmd = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message TranscribeResult {
+  bytes text = 1;
+  g2.common.eErrorCode errorCode = 2;
+  uint32 endFlag = 3;
+  bytes speaker = 4;
+}
+message TranscribeControl {
+  g2.transcribe.TranscribeCmd cmd = 1;
+  uint32 noteIdx = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+message TranscribeDataPackage {
+  g2.transcribe.eTranscribeCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.transcribe.TranscribeControl ctrl = 3;
+  g2.transcribe.TranscribeResult result = 4;
+  g2.transcribe.TranscribeNotify notify = 5;
+  g2.transcribe.TranscribeResp resp = 6;
+  g2.transcribe.TranscribeHeartBeat heartbeat = 7;
+}
+enum TranscribeCmd {
+  CMD_NONE = 0;
+  OPEN = 1;
+  CLOSE = 2;
+  PAUSE = 3;
+  RESUME = 4;
+  CONFIG = 5;
+}
+enum eTranscribeCommandId {
+  NONE_COMMAND = 0;
+  TRANSCRIBE_CTRL = 1;
+  TRANSCRIBE_RESULT = 2;
+  TRANSCRIBE_NOTIFY = 161;
+  COMM_RESP = 162;
+  TRANSCRIBE_HEARTBEAT = 255;
+}

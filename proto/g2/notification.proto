@@ -1,0 +1,39 @@
+// notification.proto  (decoded from notification_pb.ts)
+syntax = "proto3";
+package g2.notification;
+import "common.proto";
+message NotificationWhitelistCtrl {
+  uint32 whitelistDisable = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message NotificationCommRsp {
+  g2.notification.eNotificationCommandId commandId = 1;
+  g2.common.eErrorCode errorCode = 2;
+}
+message NotificationIOS {
+  bytes appID = 1;
+  bytes displayName = 2;
+  g2.common.eErrorCode errorCode = 3;
+}
+message NotificationControl {
+  uint32 notifEnable = 1;
+  uint32 autoDispEnable = 2;
+  uint32 dispTime = 3;
+  g2.common.eErrorCode errorCode = 4;
+  uint32 avoidDisturbEnable = 5;
+}
+message NotificationDataPackage {
+  g2.notification.eNotificationCommandId commandId = 1;
+  uint32 magicRandom = 2;
+  g2.notification.NotificationControl ctrl = 3;
+  g2.notification.NotificationIOS IOS = 4;
+  g2.notification.NotificationCommRsp resp = 5;
+  g2.notification.NotificationWhitelistCtrl whitelistCtrl = 6;
+}
+enum eNotificationCommandId {
+  NONE_COMMAND = 0;
+  NOTIFICATION_CTRL = 1;
+  NOTIFICATION_IOS = 2;
+  NOTIFICATION_WHITELIST_CTRL = 3;
+  NOTIFICATION_COMM_RSP = 161;
+}

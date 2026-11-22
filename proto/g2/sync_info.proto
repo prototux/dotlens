@@ -1,0 +1,16 @@
+// sync_info.proto  (decoded from sync_info_pb.ts)
+syntax = "proto3";
+package g2.sync_info;
+message sync_info_main_msg_ctx {
+  g2.sync_info.Sync_Info_Cmd_list cmdList = 1;
+  uint32 magicRandom = 2;
+  g2.sync_info.sync_info_data_msg dataMsg = 3;
+}
+message sync_info_data_msg {
+  uint32 backgroundAppID = 1;
+  uint32 foregroundAppID = 2;
+}
+enum Sync_Info_Cmd_list {
+  APP_REQUEST_SYNC_INFO = 0;
+  OS_NOTIFY_SYNC_INFO = 1;
+}

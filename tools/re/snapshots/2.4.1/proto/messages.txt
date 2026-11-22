@@ -1,0 +1,326 @@
+ConversateCommResp: errCode=1
+ConversateTagTrackingData: tagId=1, openType=2, closeType=3, durationTimeMs=4
+ConversateStatusNotify: cmd=1, errCode=2
+ConversateTranscribeData: transcribeText=1, transcribeEndFlag=2
+ConversateTagData: tagType=1, tagText=2, tagTextExtend=3, tagId=4
+ConversateLangSwitchResponse: errCode=1
+ConversateLangSwitchRequest: langKey=1
+ConversateInterfaceSwitchResponse: errCode=1, transcribe=2, aiCue=3
+ConversateInterfaceSwitchRequest: transcribe=1, aiCue=2
+ConversateMenuConfig: transcribe=1, aiCue=2, langList=3, curLangKey=4
+ConversateLangItem: key=1, text=2
+ConversateControl: cmd=1, settings=2, noteInfo=3, errCode=4, langList=5, curLangKey=6
+ConversatePrepNotePacket: packetIndex=1, text=2
+ConversatePrepNote: title=1, totalPackets=2
+ConversatePrepNoteSelect: isSkip=1, selectId=2
+ConversatePrepNoteList: list=1, selectId=2, menuConfig=3
+ConversatePrepNoteListItem: id=1, title=2
+ConversateSettings: aiCue=1, transcribe=2, autoPopEn=3, useAudio=4, cueDuration=5
+ConversateDataPackage: commandId=1, magicRandom=2, ctrl=3, prepNoteListRequest=4, prepNoteList=5, prepNoteSelect=6, tagData=7, transcribeData=8, statusNotify=9, commResp=10, heartBeat=11, tagTrackingData=12, prepNotePacket=13, interfaceSwitchReq=14, interfaceSwitchRsp=15, langSwitchReq=16, langSwitchRsp=17, endSessionReq=18
+sPageStateSync: currentPageType=1, dashboardMain=2, newsExpanded=3, stockExpanded=4, calendarExpanded=5, quicklistExpanded=6, healthExpanded=7, noteExpanded=8
+NoteExpandedPageState: currentNoteIndex=1, currentNoteId=2
+HealthExpandedPageState: currentPageIndex=1
+QuicklistExpandedPageState: displayedUidCount=1, displayedUidList=2, borderState=3, focusedUidIndex=4, focusedUidCompleted=5
+CalendarExpandedPageState: currentPageIndex=1
+StockExpandedPageState: currentPageIndex=1
+NewsExpandedPageState: currentNewsIndex=1
+DashboardMainPageState: activeTileIndex=1, activeWidgetType=2
+DashboardSendToApp: packageId=1, reset=2, statusComponents=3, widgetComponents=4, pageStateSync=5
+AppRespondToDashboard: packageId=1, flag=2
+DashboardContent: statusComponents=1, widgetComponents=2
+DashboardDisplaySetting: displayMode=1, statusDisplayCount=2, statusDisplayOrder=3, widgetDisplayCount=4, widgetDisplayOrder=5, halfDayFormat=6, temperatureUnit=7
+DashboardReceiveFromApp: packageId=1, bashboardDisplaySetting=2, bashboardConfig=3, appRequest=4
+DashboardRespondToApp: packageId=1, flag=2
+AppRequest: appRequestNewsInfo=1
+sWidgetComponent: news=1, stock=2, schedule=3
+rWidgetComponent: news=1, stock=2, schedule=3
+sScheduleWidget: syncScheduleId=1, syncScheduleLine=2
+Schedule: scheduleId=1, title=2, location=3, time=4, endTimestamp=5
+rScheduleWidget: scheduleTotal=1, scheduleNum=2, schedule=3, scheduleAuthority=4
+sStockWidget: syncStockCode=1
+Stock: stockCode=1, marketSuffix=2, marketCap=3, priceChangePercent=4, currentPrice=5, companyName=6, dayHigh=7, dayLow=8, openPrice=9, volume=10, marketValue=11, peRatio=12, changingTrend=13, pointTotal=14, darkPrice=15, brightPrice=16
+rStockWidget: stockTotal=1, stockNum=2, stock=3
+sNewsWidget: applyEvent=1, syncEvent=2
+sNewsWidgetSync: syncNewsId=1, syncNewsBytesRead=2
+sNewsWidgetApplyNews: requiredCount=1, requiredStartId=2
+News: newsId=1, title=2, reportTime=3, source=4, content=5
+rNewsWidget: newsTotal=1, newsNum=2, news=3, newsForceUpgrade=4
+sStatusComponent: notification=1, power=2
+rStatusComponent: weather=1
+sPowerStatus: powerLeft=1, powerRight=2
+sNotificationStatus: unreadCount=1
+rWeatherStatus: temperature=1, unit=2, type=3, updateTime=4, weatherStatusString=5, rainfallProbabilityIcon=6, rainfallProbabilityHintString=7, sunsetSelect=8, sunsetStringHint=9
+DashboardDataPackage: commandId=1, magicRandom=2, dashboardRespond=3, dashboardReceive=4, appRespond=5, appReceive=6, ReqNewsCmd=7, ResNewsMsg=8, ReqNewsInfo=9, ResNewsInfo=10, SendNewsData=11, ResNewsData=12, ReqNewsUpgrade=13, NotifyNewsEvent=14, ResClearAllData=15, RespClearAllData=16
+DeviceResponseClearAllDataMsg: cmd=1
+AppResetClearAllDataMsg: cmd=1
+DeviceNotifyNewsEvent: eventID=1, value=2
+DeviceRequestNewsUpgrade: cmd=1
+DeviceResponseNewData: sessionId=1, sessionTotalCount=2, sessionNewsIndex=3, newsId=4, newsStatus=5
+AppSendNewsData: sessionId=1, sessionStatus=2, sessionTotalCount=3, sessionNewsIndex=4, newsId=5, title=6, reportTime=7, source=8, content=9
+DeviceResponseNewsInfo: totalNewsCount=1, newsId=2
+AppRequestDeviceNewsInfo: cmd=1
+ResponseNewsFifoMsg: count=1
+RequestNewsFifoCountCmd: cmd=1
+DashboardExtPackage: cmdId=1, magicRandom=2, ReqPbInfoMsg=3, ResPbInfoMsg=4, ReqPbUpgrade=5, ResPbupgrade=6, NotifyPbTransStart=7, SendPbFile=8, ResPbFile=9, NotifyPbUpdate=10
+OsNotifyPbFileUpdate: cmd=1
+OsResponsePbFileData: sessionId=1, totalSize=2, compressMode=3, fragmentIndex=4, fragmentPacketSize=5, OsStatus=6
+AppSendPbFileData: sessionId=1, totalSize=2, compressMode=3, fragmentIndex=4, fragmentPacketSize=5, rawData=6
+OsNotifyPbFileTransmitStart: cmd=1
+OsResponseUpgradePbFile: status=1
+AppRequestUpgradePbFile: cmd=1
+OsResponsePbFileInfo: isPbFileExist=1, pbFileVersion=2, pbFileHashCode=3
+AppRequestPbFileInfo: cmd=1
+DashboardExtLayoutConfigureFile: pbFileVersion=1, pbFileHashCode=2, pos=3, widgetCount=4, widgetSeq=6, watchfaceLayout=7
+watchfaceLayoutConfigure: layout1Msg=1, layout2Msg=2, layout3Msg=3, layout4Msg=4
+WatchfaceLayout4Cfg: alignIndex=1, worldClockCnt=2, worldClockName=3, timezoneOffset=4
+WatchfaceLayout3Cfg: alignIndex=1, dateEn=2, temperatureEn=3
+WatchfaceLayout2Cfg: alignIndex=1, clockType=2, dateEn=3, list=4
+WatchfaceLayout1Cfg: clockType=1, leftSelect=2, rightSelect=3
+DevCfgCmdException: commandId=1, result=2
+DevCfgDataPackage: commandId=1, magicRandom=2, authMgr=3, roleChange=4, ringInfo=5, connParam=6, disconnectInfo=7, unpairInfo=8, commandException=9, setDeviceInfo=10, getDeviceInfo=11, restoreFactory=12, baseHeartBeat=13, quickRestart=14, timeSync=128, AudControl=129, heartbeatCfg=130, heartbeatReport=132
+BleMac: mac=1, result=2
+HeadAngle: angle=1, offset=2, result=3
+SnInfo: snId=1, result=2
+Mode: mode=1, result=2
+ALSInfo: brightness=1, autoOC=2, result=3
+DeviceInfoValue: cfgInfoItem=1, alsState=2, antiShakeEnable=3, displayMode=4, wakeMode=5, wakeupAngle=6, glassesSN=7, deviceSN=8, bleMac=9
+DeviceInfo: infoValue=1, result=2
+UnpairInfo: dev=1, ringMac=2, result=3
+DisconnectInfo: dev=1, ringMac=2, result=3
+PipeRoleChange: asCmdRole=1, result=2
+BleConnectParam: MTU=1, connInterval=2, setSpeed=3, setSpeedRet=4, result=5
+RingInfo: connectRing=1, ringMac=2, ringName=3, connRet=4, result=5
+AuthMgr: secAuth=1, phoneType=2, result=3
+AudControl: cmd=1, status=2, result=3
+HeartbeatReport: utc=1, rightSoc=2, leftSoc=3
+HeartbeatCfg: enable=1, intervalS=2, result=3
+TimeSync: timestamp=1, timezone=2, result=3
+BaseConnHeartBeat: result=1
+QuickRestart: result=1
+RestoreFactory: result=1
+EvenAIConfig: voiceSwitch=1, streamSpeed=2, errorCode=3, duplexMode=4, streamEnable=5, autoExitTimeoutS=6
+EvenAICommRsp: errorCode=1
+EvenAIHeartbeat: hbCnt=1, errorCode=2
+EvenAIEvent: event=1, errorCode=2, longPressInfo=3, skillActionInfo=4, skillActionConfirmTimeoutInfo=5, skillActionCancelInfo=6, suggestionConfirmInfo=7
+EvenAIPromptInfo: promptType=1, errorCode=2, turnId=3, id=4
+EvenAISkillInfo: streamEnable=1, skillId=2, skillParam=3, text=4, errorCode=5, fTextEnd=6, skillInstanceId=7, actionUi=8, itemListUi=9, valueUi=10, featureUi=11, turnId=13, id=14
+EvenAISkillActionCancelInfo: skillInstanceId=1
+EvenAISkillActionConfirmTimeoutInfo: skillInstanceId=1
+EvenAISkillActionInfo: skillInstanceId=1, selectedActionIds=2
+EvenAISkillFeatureUI: feature=1, primaryText=2, secondaryText=3
+EvenAISkillValueUI: brightnessPercent=1, distance=2, heightLevel=3, resultText=4
+EvenAISkillItemListUI: resultText=1, textList=2, todoList=3, calendarList=4
+EvenAISkillCalendarList: items=1
+EvenAISkillCalendarItem: title=1, timeText=2, locationText=3
+EvenAISkillTodoList: items=1
+EvenAISkillTodoItem: title=1, dueTimeText=2, completed=3
+EvenAISkillTextList: items=1, secondaryTexts=2
+EvenAISkillActionUI: primaryText=1, secondaryText=2, actions=3, focusedActionId=4, selectionMode=5, selectedActionIds=6, minSelectionCount=7, maxSelectionCount=8
+EvenAISkillActionItem: actionId=1, text=2
+EvenAIReplyInfo: cmdCnt=1, streamEnable=2, textMode=3, text=4, errorCode=5, fTextEnd=6, turnId=8, id=9
+EvenAIAnalyseInfo: errorCode=1
+EvenAIAskInfo: cmdCnt=1, streamEnable=2, textMode=3, text=4, errorCode=5, replaceFrom=6, turnId=7, id=8
+EvenAIVADInfo: vadStatus=1, errorCode=2
+EvenAIControl: status=1, errorCode=2, triggerInfo=3
+EvenAIHistory: packetType=1, pageRequest=2, pageItem=3, pageEnd=4, topic=5, deleteRecord=6, errorCode=7, deleteTopic=8
+EvenAIHistoryDeleteTopic: topicId=1, anchorId=2, startAtUtcS=3, endAtUtcS=4, recordCount=5
+EvenAIHistoryDeleteRecord: id=1, createdAtUtcS=2
+EvenAIHistoryPageEnd: requestId=1, direction=2, status=3, itemCount=4, hasOlder=5, hasNewer=6
+EvenAIHistoryPageItem: requestId=1, direction=2, itemIndex=3, topic=4, record=5
+EvenAIHistoryRecord: createdAtUtcS=1, ask=2, reply=3, skill=4, prompt=5
+EvenAIHistoryTopic: topicId=1, anchorId=2, title=3, startAtUtcS=4, endAtUtcS=5, recordCount=6, timeText=7
+EvenAIHistoryPageRequest: requestId=1, direction=2, anchorId=3, maxRecords=4
+EvenAISuggestionConfirmInfo: suggestionId=1
+EvenAIHomeInfo: greeting=1, suggestions=2, errorCode=3
+EvenAISuggestion: suggestionId=1, text=2
+EvenAILongPressInfo: durationType=1
+EvenAITriggerInfo: source=1, displayLayer=2
+EvenAIDataPackage: commandId=1, magicRandom=2, ctrl=3, vadInfo=4, askInfo=5, analyseInfo=6, replyInfo=7, skillInfo=8, promptInfo=9, event=10, heartbeat=11, resp=12, config=13, sessionId=14, homeInfo=15, history=16
+evenhub_main_msg_ctx: Cmd=1, MagicRandom=2, CreateMessage=3, StartupResCmd=4, ImgRawMsg=5, ImgResCmd=6, RebuildContainer=7, RebuildResCmd=8, TextUpgrade=9, TextResCmd=10, ShutDownCmd=11, ShutDownResCmd=12, DevEvent=13, HeartPacketCmd=14, DevResHeartPacket=15, DevPrivateEvent=16, DevSysEvent=17, AudioCtrCommand=18, AudioResCommand=19, MenuStartEv=20, MenuRes=21, ImuCtrl=22, IMURes=23, MenuItemClick=24, MenuSubReq=25, MenuSubRes=26
+IMU_CtrlCmd_Response: IMUReportEnStatus=1
+IMU_CtrlCmd: IMUReportEn=1, reportFrq=2
+MenuSubItemSwitchResponse: ParentItemID=1, SubItemID=2, Status=3
+MenuSubItemSwitchRequest: ParentItemID=1, SubItemID=2, SubItemIndex=3
+MenuItemClickEvent: ItemID=1
+MenuContainerProperty: MenuItems=1
+MenuItemProperty: ItemName=1, ItemID=2, Position=3, SubItems=4, CheckedIndex=5
+MenuSubItemProperty: ItemName=1, ItemID=2
+MenuStartUpResPonse: errorCode=1, errorString=2
+MenuStartUpEvent: widgetId=1
+AudioResCmd: AudioStat=1
+AudioCtrCmd: AudoFuncEn=1
+CommonDevicePrivateSystemEvent: EventCmd=1, EventValue=2
+ResponseHeartBeatCmd: Cnt=1, ResCmdMsg=2
+HeartBeatPacket: Cnt=1
+CommonDevicePrivateEvent: ContainerID=1, ContainerName=2, eventId=3, eventData=4
+ResponseShutDownCmd: ResCmdMsg=1
+ShutDownContaniner: exitMode=1
+ResponseRebuildCmd: ResCmdMsg=1
+RebuildPageContainer: ContainerTotalNum=1, ListObject=2, TextObject=3, ImageObject=4, MenuObject=5
+ResponseCreateStartupCmd: ResCmdMsg=1
+CreateStartUpPageContainer: ContainerTotalNum=1, ListObject=2, TextObject=3, ImageObject=4, widgetId=5, MenuObject=6, sessionId=7
+ImageContainerProperty: XPosition=1, YPosition=2, Width=3, Height=4, ContainerID=5, ContainerName=6, zOrderIndex=7
+ResponseImageRawDataCmd: ContainerID=1, ContainerName=2, MapSessionId=3, MapTotalSize=4, CompressMode=5, MapFragmentIndex=6, MapFragmentPacketSize=7, ErrorCode=8
+ImageRawDataUpdate: ContainerID=1, ContainerName=2, MapSessionId=3, MapTotalSize=4, CompressMode=5, MapFragmentIndex=6, MapFragmentPacketSize=7, MapRawData=8
+TextContainerProperty: XPosition=1, YPosition=2, Width=3, Height=4, BorderWidth=5, BorderColor=6, BorderRadius=7, PaddingLength=8, ContainerID=9, ContainerName=10, IsEventCapture=11, Content=12, zOrderIndex=13, TextColor=14
+ResponseTextUpgradeCmd: ResCmdMsg=1
+TextContainerUpgrade: ContainerID=1, ContainerName=2, ContentOffset=3, ContentLength=4, Content=5, TextColor=6
+ListContainerProperty: XPosition=1, YPosition=2, Width=3, Height=4, BorderWidth=5, BorderColor=6, BorderRadius=7, PaddingLength=8, ContainerID=9, ContainerName=10, ItemContainer=11, IsEventCapture=12, zOrderIndex=13
+List_ItemContainerProperty: ItemCount=1, ItemWidth=2, IsItemSelectBorderEn=3, ItemName=4
+SendDeviceEvent: ListEvent=1, TextEvent=2, SysEvent=3
+Sys_ItemEvent: EventType=1, EventSource=2, IMUData=3, systemExitReasonCode=4, widgetId=5, sessionId=6
+IMU_Report_Data: x=1, y=2, z=3
+Text_ItemEvent: ContainerID=1, ContainerName=2, EventType=3
+List_ItemEvent: ContainerID=1, ContainerName=2, CurrentSelectItemName=3, CurrentSelectItemIndex=4, EventType=5
+APP_Control_Device: turnOnDevice=1
+App_Respond_To_Device: packageId=1, receiveFlag=2
+Device_Respond_To_App: packageId=1, receiveFlag=2
+APP_Send_Dominant_Hand: dominantHand=1, ringMac=2
+APP_Send_Shortcut_Setting: glasses=1, ring=2
+Shortcut_Ring_Setting: application=1, displayOffEnable=2
+Shortcut_Glasses_Setting: target=1, application=2
+APP_Send_Gesture_Control_List: gestureControlList=1
+APP_Send_Gesture_Control: screenOn=1, operationType=2, apptype=3
+APP_Send_Universe_Setting: unitFormat=1, distanceUnit=2, timeFormat=3, dateFormat=4, temperatureUnit=5
+DeviceSendInfoToAPP: currentRecalibrationStatus=1, silentModeSwitch=2
+DeviceReceiveRequestFromAPP: settingInfoType=1, autoBrightnessLevel=2, yCoordinateLevelRestored=3, xCoordinateLevelRestored=4, leftSoftwareVersion=5, rightSoftwareVersion=6, headUpSwitchRestored=7, headUpAngleRestored=8, headUpAngleCalibrationRestored=9, wearDetectionSwitchRestored=10, deviceRunningStatus=11, battery=12, chargingStatus=13, silentModeSwitchRestored=14, leftCalibrationRestored=15, rightCalibrationRestored=16, headUpRecalibrationSuccess=17, autoBrightnessSwitchRestored=18, unreadMessageCount=19
+DeviceReceiveInfoFromAPP: deviceReceiveBrightness=1, deviceReceiveYCoordinate=2, deviceReceiveXCoordinate=3, deviceReceiveHeadUpSetting=4, deviceReceiveWearDetection=5, deviceReceiveSilentMode=6, deviceReceiveAppPage=7, deviceReceiveAdvancedSetting=8, appSendUniverseSetting=9, appSendGestureControlList=10, appSendDominantHand=11, appControlDevice=12, appSendShortcutSetting=13
+DeviceReceive_Advanced_Setting: killAllFeature=1
+DeviceReceive_APP_PAGE: appPage=1
+DeviceReceive_Silent_Mode_Setting: silentModeSwitch=1
+Wear_Detection_Setting: wearDetectionSwitch=1
+DeviceReceive_Head_UP_Setting: headUpSwitch=1, headUpAngle=2, headUpCalibrationSwitch=3, headUpCalibration=4
+DeviceReceive_X_Coordinate: xCoordinateLevel=1
+DeviceReceive_Y_Coordinate: yCoordinateLevel=1
+DeviceReceive_Brightness: autoAdjust=1, brightnessLevel=2, leftCalibration=3, rightCalibration=4
+G2SettingPackage: commandId=1, magicRandom=2, deviceReceiveInfoFromApp=3, deviceReceiveRequestFromApp=4, deviceSendInfoToApp=5, deviceRespondToApp=6, appRespondToDevice=7
+GlassesCaseInfo: soc=1, chargeStatus=2, lidStatus=3, inCaseStatus=4, errorCode=5
+GlassesCaseDataPackage: commandId=1, magicRandom=2, caseInfo=3
+HealthMultHighlight: Highlight=1, errorCode=2, status=3
+HealthSingleHighlight: dataType=1, text=2, errorCode=3
+HealthMultData: dataType=1, dataSet=2, errorCode=3
+HealthSingleData: dataType=1, goal=2, value=3, avgValue=4, duration=5, errorCode=6, trend=7
+HealthDataPackage: commandId=1, magicRandom=2, singleData=3, multData=4, singleHighlight=5, multHighlight=6
+logger_main_msg_ctx: cmd=1, magicRandom=2, bleTransEn=3, levelMsg=4, logStr=5, requestMsg=6, delMsg=7
+ble_trans_level_msg: bleTransLevel=1
+delete_file_msg: fileName=1
+request_filelist_msg: fileName=1
+meun_main_msg_ctx: Cmd=1, MagicRandom=2, sendData=3, resData=4
+ResponseMenuInfo: respValue=1
+MenuInfoSend: itemTotalNum=1, item=2
+Menu_Item_Ctx: itemType=1, iconNum=2, itemName=3, itemAppId=4
+module_configure_main_msg_ctx: cmd=1, magicRandom=2, SysGeneralSetting=3, DashboardGeneralSetting=4
+dashboard_general_setting: autoCloseValue=1
+send_system_general_setting: languageIndex=1
+navigation_main_msg_ctx: cmd=1, magicRandom=2, extMsg=3, list=4, info=5, miniMapData=6, maxMapData=7, selectIndex=8, viewMsg=9, compassMsg=10, swtichTransportMethodMsg=11, responseInfoMsg=12
+switch_transport_method_response_info_msg: status=1
+switch_transport_method_info_msg: navigateMethod=1
+compass_info_msg: compassIndex=1
+view_info_msg: viewIndex=1
+extend_info_msg: errorCode=1, errorMessage=2, errorIndex=3
+max_map_msg: mapSessionId=1, mapTotalSize=2, compressMode=3, mapFragmentIndex=4, mapFragmentPacketSize=5, mapRawData=6, errorCode=7
+mini_map_msg: mapSize=1, compressMode=2, mapRawData=3, errorCode=4, rotationAngle=5, miniMapBorderEn=6, mapSessionId=7, mapFragmentIndex=8, mapFragmentPacketSize=9
+basic_info_msg: directionSignIndex=1, distance=2, roadName=3, spendTime=4, remainDistance=5, etaTime=6, speed=7, navigateWorkMethod=8, errorCode=9, basicInfoIndex=10
+os_select_location_msg: locationName=1, errorCode=2, locationIndex=3, navigateMethod=4
+LocationList_msg: listNum=1, locationName=2, locationIconIndex=3, errorCode=4
+NoteDraftAsrResult: replaceFrom=1, text=2, lineCount=3, isFinal=4
+NoteDraftVoiceControl: action=1
+NoteDraftControl: action=1, entry=2
+NoteCommResp: ackedCommand=1, errorCode=2
+NoteStatusNotify: cmd=1, entry=2, errorCode=3
+NoteNetworkStatus: disconnected=1
+NoteControl: cmd=1, entry=2, errorCode=3, noteId=4
+NotePageLoadDone: noteId=1, startPageId=2, endPageId=3
+NoteDetailPage: noteId=1, pageId=2, pageLineCount=3, pageText=4, startLine=5, requestId=6, errorCode=7
+NoteDetailPageRequest: noteId=1, pageId=2, requestId=3
+NoteDetailMeta: noteId=1, title=2, displayTime=3, isPinned=4, totalPages=5, totalLines=6, errorCode=7, requestId=8
+NoteDetailRequest: noteId=1, requestId=2
+NoteListRequest: dir=1, fromNoteId=2, requestId=3
+NoteListItem: sessionId=1, updateType=2, dir=3, batchStatus=4, items=7, errorCode=8, fromNoteId=9, requestId=10
+NoteItem: noteId=1, displayTime=2, isPinned=3, title=4, summary=5
+NoteDataPackage: commandId=1, magicRandom=2, listItem=3, detailMeta=4, detailPage=5, ctrl=6, listReq=7, detailReq=8, pageReq=9, loadDone=10, statusNotify=11, commResp=12, draftAsrResult=13, draftControl=14, draftVoiceControl=15, networkStatus=16
+NotificationWhitelistChk: whitelistCrc=1, checkStatus=2, errorCode=3
+NotificationWhitelistCtrl: whitelistDisable=1, errorCode=2
+NotificationCommRsp: commandId=1, errorCode=2
+NotificationIOS: appID=1, displayName=2, errorCode=3
+NotificationControl: notifEnable=1, autoDispEnable=2, dispTime=3, errorCode=4, avoidDisturbEnable=5
+NotificationDataPackage: commandId=1, magicRandom=2, ctrl=3, IOS=4, resp=5, whitelistCtrl=6, whitelistChk=7
+OnboardingEvent: event=1, eventParam=2, errorCode=3
+OnboardingHeartbeat: errorCode=1
+OnboardingConfig: processId=1, errorCode=2, touchProcess=3
+OnboardingTouchProcess: subProcessId=1
+OnboardingDataPackage: commandId=1, magicRandom=2, config=3, heartbeat=4, event=5
+QuicklistEvent: event=1, uid=2, errorCode=3
+QuicklistMultItems: dataType=1, totalCount=2, items=3, errorCode=4
+QuicklistItem: uid=1, index=2, isCompleted=3, timestamp=4, title=5, errorCode=6, tsType=7
+QuicklistDataPackage: commandId=1, magicRandom=2, item=3, multItems=4, event=5
+RingRawData: battery=1, chargeStates=2, hr=3, hrTimestamp=4, spo2=5, spo2Timestamp=6, hrv=7, hrvTimestamp=8, temp=9, tempTimestamp=10, actKcal=11, actKcalTimestamp=12, allKcal=13, allKcalTimestamp=14, steps=15, stepsTimestamp=16, errorCode=17
+RingEvent: ringMac=1, eventId=2, eventParam=3, errorCode=4
+RingDataPackage: commandId=1, magicRandom=2, event=3, rawData=4
+sync_info_main_msg_ctx: cmdList=1, magicRandom=2, dataMsg=3
+sync_info_data_msg: backgroundAppID=1, foregroundAppID=2
+TelepromptHeartBeat: appPageId=1, appLineId=2, osPageId=3, osLineId=4
+TelepromptModeSwitchResponse: errCode=1
+TelepromptModeSwitchRequest: mode=1
+TelepromptPageLoadDone: startPageId=1, endPageId=2
+TelepromptScrollSync: pageId=1, lineId=2
+TelepromptCommResp: errCode=1
+TelepromptPageDataRequest: pageId=1
+TelepromptFileSelect: fileId=1
+TelepromptStatusNotify: cmd=1, errCode=2
+TelepromptAISync: pageId=1, lineId=2, charId=3
+TelepromptPageData: pageId=1, pageLineCount=2, pageText=3
+TelepromptGlobalModeUpdate: mode=1
+TelepromptFileList: files=1, menuConfig=2
+TelepromptMenuConfig: mode=1
+TelepromptControl: cmd=1, startSettings=2, errCode=3
+TelepromptSetting: mode=1, startPageId=2, startLineId=3, totalPages=4, totalLines=5, displayWidth=6, scrollIntervalMs=7, countdownSeconds=8, displayLines=9, scrollMode=10
+TelepromptFileInfo: fileId=1, filename=2
+TelepromptDataPackage: commandId=1, magicRandom=2, ctrl=3, fileList=4, pageData=5, aiSync=6, statusNotify=7, fileListReq=8, fileSelect=9, pageDataReq=10, scrollSync=11, commResp=12, heartBeat=13, loadDone=14, modeSwitchReq=15, modeSwitchRsp=16, endSessionReq=17, globalModeUpdate=18
+TerminalCommResp: errCode=1
+TerminalThinkingWordSync: sessionId=1, text=2
+TerminalAwaitUserDismiss: sessionId=1
+TerminalOverlayFocus: overlay=1, focusedIndex=2
+TerminalListFocus: focusedIndex=1
+TerminalAgentFilterSync: agentId=1
+TerminalDisplayState: state=1, sessionId=2, overlay=3
+TerminalNewSessionRequest: agentId=1
+TerminalSessionSwitchRequest: sessionId=1, fromNotification=2
+TerminalAgentInterrupt: sessionId=1
+TerminalQueryReply: queryId=1, optionId=2
+TerminalVoiceInput: cmd=1
+TerminalNewSessionStart: agentId=1
+TerminalSessionChange: sessionId=1
+TerminalOperationResult: result=1
+TerminalQuery: queryId=1, question=2, options=3, sessionId=4
+TerminalQueryOption: optionId=1, optionText=2
+TerminalContentSync: sessionId=1, phase=2
+TerminalContentUpsert: sessionId=1, contentId=2, kind=3, text=4
+TerminalSessionStateUpdate: sessionId=1, state=2
+TerminalErrorMsg: errCode=1
+TerminalAsrResult: text=1, sentenceFinal=2, allFinal=3
+TerminalClose: errCode=1
+TerminalSessionList: currentSessionId=1, sessions=2
+TerminalOpenContext: agents=1, sessionList=2
+TerminalSessionListItem: sessionId=1, title=2, agentId=3, state=4
+TerminalAgent: agentId=1, displayName=2
+TerminalDataPackage: commandId=1, magicRandom=2, open=3, close=4, asrResult=5, sessionStateUpdate=6, contentUpsert=7, query=8, sessionListUpdate=10, sessionSwitchResult=11, sessionChange=12, newSessionResult=13, contentSync=14, errorMsg=15, newSessionStart=16, startRequest=20, exitNotify=21, voiceInput=22, queryReply=23, agentInterrupt=24, sessionSwitchRequest=25, newSessionRequest=26, newSessionCancel=27, displayStateNotify=28, agentFilterSync=29, listFocus=30, overlayFocus=31, awaitUserDismiss=32, thinkingWordSync=33, commResp=40, heartBeat=41
+tracepoint_main_msg_ctx: cmd=1, magicRandom=2, requestMsg=3, delMsg=4, rspMsg=5
+tracepoint_common_rsp_msg: result=1
+tracepoint_delete_file_msg: fileName=1
+tracepoint_filelist_msg: fileName=1
+TranscribeHeartBeat: errorCode=1
+TranscribeResp: errorCode=1
+TranscribeNotify: cmd=1, errorCode=2
+TranscribeResult: text=1, errorCode=2, endFlag=3, speaker=4
+TranscribeControl: cmd=1, noteIdx=2, errorCode=3
+TranscribeDataPackage: commandId=1, magicRandom=2, ctrl=3, result=4, notify=5, resp=6, heartbeat=7
+TranslateResult: srcText=1, dstText=2, errorCode=3, endFlag=4, speaker=5
+TranslateLangSwitchResponse: errorCode=1
+TranslateLangSwitchRequest: langKey=1
+TranslateLangItem: key=1, text=2
+TranslateControl: cmd=1, languagePair=2, useAudio=3, errorCode=4, langList=5, srcKey=6, dstKey=7
+TranslateResp: errorCode=1
+TranslateModeSwitch: mode=1
+TranslateNotify: cmd=1, errorCode=2
+TranslateDataPackage: commandId=1, magicRandom=2, ctrl=3, result=4, notify=5, modeSwitch=6, resp=7, heartbeat=8, langSwitchReq=9, langSwitchRsp=10
