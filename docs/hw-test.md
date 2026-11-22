@@ -104,7 +104,9 @@ Apps > Dashboard (or the dashboard part of Home). Look up (head-up) or use your 
 
 ## Phase 3: notifications
 
-Allow Notification access when asked (system page). Notifications screen: pick which apps go to the glasses.
+Allow Notification access when asked (system page). If its switch is greyed out ("Restricted setting", an APK
+opened from the Files app on Android 13+): Settings > Apps > NothingEven > menu (three dots) > Allow restricted
+settings, then try again. Notifications screen: pick which apps go to the glasses.
 
 | # | Do | Expect | Capture | Result |
 |---|---|---|---|---|
@@ -148,14 +150,14 @@ failure. Tap-then-long-press is fixed to the menu in this version.
 | Left temple | single tap | fixed | select | yes (click) | |
 | Left temple | double tap | fixed | return, wake display | yes (double click) | |
 | Left temple | triple tap | fixed | firmware default | no | |
-| Left temple | long press | configurable | the action you set (default: Even AI) | maybe (unverified) | |
+| Left temple | long press | configurable (one temple at a time) | the action you set (default: Even AI) | maybe (unverified) | |
 | Left temple | tap, then long press | fixed | menu | no | |
 | Left temple | press & hold left | fixed | firmware default | maybe | |
 | Left temple | swipe forward / back | firmware | scroll | yes on a phone-drawn page | |
 | Right temple | single tap | fixed | select | yes | |
 | Right temple | double tap | fixed | return, wake display | yes | |
 | Right temple | triple tap | fixed | firmware default | no | |
-| Right temple | long press | configurable | the action you set | maybe | |
+| Right temple | long press | configurable (one temple at a time) | the action you set | maybe | |
 | Right temple | tap, then long press | fixed | menu | no | |
 | Right temple | press & hold right | fixed | firmware default | maybe | |
 | Right temple | swipe forward / back | firmware | scroll | yes on a phone-drawn page | |
@@ -168,9 +170,10 @@ failure. Tap-then-long-press is fixed to the menu in this version.
 
 | # | Do | Expect | Capture | Result |
 |---|---|---|---|---|
-| 6.1 | Set right temple long press = QuickList, left = Even AI, ring = Quick note | each opens its app | S (shortcut matrix), B, H | |
-| 6.2 | "Reset to default" | long presses go back to their defaults | B | |
-| 6.3 | Try to set a fixed cell | the app refuses with a plain reason | S | |
+| 6.1 | Set right temple long press = QuickList and ring long press = Quick note, Apply | each opens its app | S (shortcut matrix), B, H | |
+| 6.2 | Set left temple long press = Even AI | the right temple's long press goes back to Default by itself (only one temple carries a shortcut); Apply: left opens Even AI, right does the firmware default | S, B | |
+| 6.3 | Pick Default on every long press, Apply | long presses go back to their firmware defaults | B | |
+| 6.4 | Look at a fixed cell (single or double tap) | it shows its function and has no picker | S | |
 
 For every "no" or "maybe" that turns out different, write what you saw: these rows come from the app strings,
 not from a capture.
@@ -358,6 +361,15 @@ the most likely cause, and naming it in the result saves a capture.
   outside the operation queue; app labels under package visibility.
 - Android keeping a pending autoConnect forever; 15 s hand-off wake lock after the last link drops and 60 s when a
   pending autoConnect completes (I57); 2 min reconnect wake lock (I32).
+- Address type (unverified, release review): the app never bonds and stores only the addresses. A link dials the
+  device a scan saw since the app started (it carries the public/random type); otherwise it dials by address,
+  which Android 13+ takes for a public address, and the log says "dialling by address only". If the lenses or
+  the ring use random addresses (the captured 02:00:... and C2:00:... could be), a reconnect with no scan since
+  the app started may never complete once the Bluetooth stack restarted: 1.7 right after 1.6's force-stop, or
+  after a phone reboot. If 1.7 fails: note it with the log line; then, while the glasses are still not
+  connected, Devices > "Check with a scan" (it must list them), Bluetooth off and on once more, and note whether
+  they reconnect this time. The lasting fix (store the address type, or scan before such a
+  reconnect) is pending the architect.
 - The microphone and location foreground-service types started from the background.
 - MediaStore keeping `.jsonl` exports; the 10 MB link-metrics cap.
 
