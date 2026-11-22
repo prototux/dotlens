@@ -1,7 +1,11 @@
 package net.prototux.nothingeven.device.g2.ports
 
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.prototux.nothingeven.core.device.GlassesNotification
@@ -30,15 +34,18 @@ class G2NotificationPort(
     private val transport: G2Transport,
     private val utcOffset: (Instant) -> Duration,
     private val timeout: Duration,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : NotificationPort {
     private val lock = Mutex()
     private var whitelist: ByteArray? = null
 
     /**
      * File acks carry no transaction id, so after a timed-out phase a late ack could be taken for the next
-     * transfer's. Transfers stop until the link is revived (v1 `G2Session.fileTransfer` reconnected instead).
+     * transfer's. The next transfer therefore starts only [LATE_ACK_WINDOW] after the timeout; a late ack in
+     * between matches nothing and is dropped by the host. A revive (a new connection) ends the wait at once.
+     * (v1 `G2Session.fileTransfer` reconnected instead; blocking until a revive stalled a stable link for good.)
      */
-    private var ambiguous = false
+    private var timedOutAt: TimeMark? = null
 
     override suspend fun notify(n: GlassesNotification): PortResult {
         val content = NotificationJson.Content(
@@ -67,7 +74,7 @@ class G2NotificationPort(
 
     /** Revive step: re-push the last whitelist on the new connection. */
     val reviveWhitelist: StepAction = revive@{ lens ->
-        lock.withLock { ambiguous = false }
+        lock.withLock { timedOutAt = null }
         val file = whitelist ?: return@revive StepOutcome.Skipped("no whitelist set")
         if (lens != Lens.Right) return@revive StepOutcome.Skipped("file service is on the right lens")
         when (val r = transfer(FileService.TYPE_WHITELIST, file, FramePurpose.Init)) {
@@ -78,10 +85,11 @@ class G2NotificationPort(
 
     private suspend fun transfer(type: Int, content: ByteArray, purpose: FramePurpose = FramePurpose.Content): PortResult =
         lock.withLock {
-            if (ambiguous) return PortResult.Rejected(null, "file service state unknown after a timeout; waiting for a reconnect")
+            timedOutAt?.let { delay(LATE_ACK_WINDOW - it.elapsedNow()) }
+            timedOutAt = null
             for (request in phases(type, content, purpose)) {
                 val reply = transport.send(request)
-                if (reply == G2Reply.TimedOut) ambiguous = true
+                if (reply == G2Reply.TimedOut) timedOutAt = timeSource.markNow()
                 val result = reply.toPortResult()
                 if (result != PortResult.Ok) return result
             }
@@ -99,7 +107,13 @@ class G2NotificationPort(
         )
     }
 
-    private companion object {
-        const val GROUP = "file-transfer"
+    companion object {
+        /**
+         * How long after a timed-out phase its ack may still arrive: a body block of up to ~5 s (g2cc fix 4).
+         * Our value, unverified on hardware.
+         */
+        val LATE_ACK_WINDOW = 5.seconds
+
+        private const val GROUP = "file-transfer"
     }
 }

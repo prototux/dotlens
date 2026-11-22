@@ -79,15 +79,29 @@ class PortsTest {
     }
 
     @Test
-    fun timeoutBlocksTransfersUntilRevive() = runTest {
+    fun aTimeoutHoldsTheNextTransferOnlyUntilLateAcksAreOver() = runTest {
         val t = FakeTransport { G2Reply.TimedOut }
-        val port = G2NotificationPort(t, utc, timeout)
+        val port = G2NotificationPort(t, utc, timeout, testScheduler.timeSource)
         assertIs<PortResult.Rejected>(port.notify(note))
         t.respond = { FakeTransport.ack(it) }
-        assertIs<PortResult.Rejected>(port.notify(note), "acks carry no id: a late one could be mistaken")
-        assertEquals(1, t.sent.size)
-        assertEquals(StepOutcome.Skipped("no whitelist set"), port.reviveWhitelist(Lens.Right))
+        val before = testScheduler.currentTime
+        // A stable link never reconnects, so waiting for a revive would block notifications for good.
         assertEquals(PortResult.Ok, port.notify(note))
+        assertEquals(1 + 4, t.sent.size)
+        val waited = testScheduler.currentTime - before
+        assertEquals(G2NotificationPort.LATE_ACK_WINDOW.inWholeMilliseconds, waited, "acks carry no id: a late one must have passed first")
+    }
+
+    @Test
+    fun aReviveEndsTheLateAckWaitAtOnce() = runTest {
+        val t = FakeTransport { G2Reply.TimedOut }
+        val port = G2NotificationPort(t, utc, timeout, testScheduler.timeSource)
+        assertIs<PortResult.Rejected>(port.notify(note))
+        t.respond = { FakeTransport.ack(it) }
+        assertEquals(StepOutcome.Skipped("no whitelist set"), port.reviveWhitelist(Lens.Right))
+        val before = testScheduler.currentTime
+        assertEquals(PortResult.Ok, port.notify(note))
+        assertEquals(before, testScheduler.currentTime, "a new connection has no late acks")
     }
 
     @Test
