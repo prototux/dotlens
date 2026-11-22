@@ -1,0 +1,148 @@
+[
+  {
+    "name": "evenhub.keepalive",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_single_frame_layout",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "aa2105080101e020080c104f720079cc",
+    "decoded": {
+      "kind": "aa",
+      "type": 33,
+      "seq": 5,
+      "sid": 224,
+      "flags": 32,
+      "packets": 1,
+      "payload": "080c104f7200",
+      "reencode": "exact",
+      "message": "EvenHub keepalive, msgId 0x4f"
+    }
+  },
+  {
+    "name": "g2_setting.device_info",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_real_devinfo_packet",
+    "dir": "rx",
+    "lens": "R",
+    "hex": "aa12532b010109010802100222230801102318062a08322e302e372e31363208322e302e372e3136401e500160649001019d86",
+    "decoded": {
+      "kind": "aa",
+      "type": 18,
+      "seq": 83,
+      "sid": 9,
+      "flags": 1,
+      "packets": 1,
+      "payload": "0802100222230801102318062a08322e302e372e31363208322e302e372e3136401e50016064900101",
+      "reencode": "decode",
+      "message": "device info notify: battery 100, firmware 2.0.7.16 / 2.0.7.16, head-up angle 30"
+    }
+  },
+  {
+    "name": "dashboard.clear_all",
+    "source": "evenapp-v1 docs/PROTOCOL_NATIVE.md \u00a72.5",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "aa21010a01010120080d104a7a0208019a55",
+    "decoded": {
+      "kind": "aa",
+      "type": 33,
+      "seq": 1,
+      "sid": 1,
+      "flags": 32,
+      "packets": 1,
+      "payload": "080d104a7a020801",
+      "reencode": "exact",
+      "message": "CLEAR_ALL_DATA, msgId 0x4a"
+    }
+  },
+  {
+    "name": "dashboard.schedule_clear",
+    "source": "evenapp-v1 docs/PROTOCOL_NATIVE.md \u00a72.5 (VERIFIED on hardware)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "aa210116010101200802104b220e08011a0a12081a060800100020018bc4",
+    "decoded": {
+      "kind": "aa",
+      "type": 33,
+      "seq": 1,
+      "sid": 1,
+      "flags": 32,
+      "packets": 1,
+      "payload": "0802104b220e08011a0a12081a06080010002001",
+      "reencode": "semantic",
+      "message": "schedule clear: total=0, num=0 written explicitly, authority=1"
+    }
+  },
+  {
+    "name": "dashboard.weather",
+    "source": "evenapp-v1 docs/PROTOCOL_NATIVE.md \u00a72.5 (schema-exact, untested)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "aa210123010101200802104c221b08021a170a150a130900000000008035401001180120d08bcab706b5fd",
+    "decoded": {
+      "kind": "aa",
+      "type": 33,
+      "seq": 1,
+      "sid": 1,
+      "flags": 32,
+      "packets": 1,
+      "payload": "0802104c221b08021a170a150a130900000000008035401001180120d08bcab706",
+      "reencode": "decode",
+      "message": "weather 21.5 C (double; v1 found the firmware wants float, as 2.4.1 types it), sunny",
+      "schema_mismatch": true
+    }
+  },
+  {
+    "name": "dashboard.stock",
+    "source": "evenapp-v1 docs/PROTOCOL_NATIVE.md \u00a72.5 (schema-exact, untested)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "aa210161010101200802104d225908031a5512531251080110001a4b0a044141504c1202555321ae47e17a14aef33f290000000000706c4032054170706c6568017003796666666666166c408201180000000000206c403333333333436c400000000000706c402511",
+    "decoded": {
+      "kind": "aa",
+      "type": 33,
+      "seq": 1,
+      "sid": 1,
+      "flags": 32,
+      "packets": 1,
+      "payload": "0802104d225908031a5512531251080110001a4b0a044141504c1202555321ae47e17a14aef33f290000000000706c4032054170706c6568017003796666666666166c408201180000000000206c403333333333436c400000000000706c40",
+      "reencode": "decode",
+      "message": "stock AAPL 1 of 1 (prices as double; the firmware wants float, PROTOCOL_NATIVE.md \u00a72.5)",
+      "schema_mismatch": true
+    }
+  },
+  {
+    "name": "dashboard.news",
+    "source": "evenapp-v1 docs/PROTOCOL_NATIVE.md \u00a72.5 (schema-exact, untested)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "aa21013c010101200802104e223408041a30122e0a2c080110001a2608011208486561646c696e6518d08bcab7062207526575746572732a09426f64792074657874f3cc",
+    "decoded": {
+      "kind": "aa",
+      "type": 33,
+      "seq": 1,
+      "sid": 1,
+      "flags": 32,
+      "packets": 1,
+      "payload": "0802104e223408041a30122e0a2c080110001a2608011208486561646c696e6518d08bcab7062207526575746572732a09426f64792074657874",
+      "reencode": "decode",
+      "message": "news widget 1 of 1: Headline / Reuters / Body text"
+    }
+  },
+  {
+    "name": "dashboard.app_receive",
+    "source": "evenapp-v1 docs/PROTOCOL_NATIVE.md \u00a72.5",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "aa21010c01010120080410502a0408011000326b",
+    "decoded": {
+      "kind": "aa",
+      "type": 33,
+      "seq": 1,
+      "sid": 1,
+      "flags": 32,
+      "packets": 1,
+      "payload": "080410502a0408011000",
+      "reencode": "semantic",
+      "message": "APP_RECEIVE answering glasses cmd 3 with their magic 0x50; flag=0 written explicitly"
+    }
+  }
+]

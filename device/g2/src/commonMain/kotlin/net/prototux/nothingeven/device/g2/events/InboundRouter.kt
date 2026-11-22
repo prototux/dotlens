@@ -1,0 +1,136 @@
+package net.prototux.nothingeven.device.g2.events
+
+import g2.dashboard.DashboardDataPackage
+import g2.dashboard.eDashboardCommandId
+import g2.even_ai.EvenAIDataPackage
+import g2.even_ai.eEvenAIStatus
+import g2.evenhub.EvenHub_Cmd_List
+import g2.evenhub.evenhub_main_msg_ctx
+import g2.g2_setting.G2SettingPackage
+import g2.onboarding.OnboardingDataPackage
+import g2.onboarding.eOnboardingEvent
+import g2.sync_info.Sync_Info_Cmd_list
+import g2.sync_info.sync_info_main_msg_ctx
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import net.prototux.nothingeven.core.device.AiTrigger
+import net.prototux.nothingeven.core.device.ForwardedInput
+import net.prototux.nothingeven.core.device.GlassesEvent
+import net.prototux.nothingeven.core.device.GlassesModel
+import net.prototux.nothingeven.core.device.GlassesStatus
+import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.UnknownFrame
+import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.nothingeven.core.link.LinkMode
+import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
+import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
+import net.prototux.nothingeven.device.g2.ports.G2TextPort
+import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
+import net.prototux.nothingeven.device.g2.protocol.HubMessages
+import net.prototux.nothingeven.device.g2.protocol.Inbound
+import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+import net.prototux.nothingeven.device.g2.transport.G2Reply
+
+/**
+ * Turns decoded frames into driver state and [GlassesEvent]s. Frames no decoder claims go to the
+ * [UnknownLog] and out as [GlassesEvent.Unknown]. Called from one coroutine, in arrival order.
+ */
+class InboundRouter(
+    private val status: MutableStateFlow<GlassesStatus>,
+    private val settings: G2SettingsPort,
+    private val text: G2TextPort,
+    private val dashboard: G2DashboardPort,
+    private val unknownLog: UnknownLog,
+    private val emit: suspend (GlassesEvent) -> Unit,
+    private val setMode: (LinkMode) -> Unit,
+    private val wallClock: Clock,
+    private val monotonic: Clock,
+    private val log: (String) -> Unit,
+) {
+    private var lastInput: Pair<ForwardedInput, Instant>? = null
+
+    suspend fun route(lens: Lens, inbound: Inbound) {
+        when (inbound) {
+            is Inbound.Unknown -> unknown(inbound)
+            is Inbound.Rejected -> log("[$lens] ${ServiceTable.key(inbound.message.sid)} rejected, result ${inbound.message.resultCode}")
+            // File-service acks are matched by the link host; nothing else binary is decoded yet.
+            is Inbound.Binary -> {}
+            is Inbound.Decoded -> decoded(lens, inbound)
+        }
+    }
+
+    private suspend fun decoded(lens: Lens, inbound: Inbound.Decoded) {
+        when (val body = inbound.body) {
+            is evenhub_main_msg_ctx -> hub(body)
+            is G2SettingPackage -> DeviceInfoReply.parse(inbound.message.payload)?.let { deviceInfo(lens, it) }
+            is OnboardingDataPackage -> body.event?.takeIf { it.event == eOnboardingEvent.GLS_WEAR_STATUS }?.let {
+                // eventParam != 0 meaning "worn" is inferred from the name, unverified on hardware.
+                val on = it.eventParam != 0
+                status.update { s -> s.copy(wearing = on) }
+                emit(GlassesEvent.Wear(on))
+            }
+            is EvenAIDataPackage -> if (body.ctrl?.status == eEvenAIStatus.EVEN_AI_WAKE_UP) {
+                // v1 verified the wake-up ctrl; long press (2.4.1 eEvenAIEvent 5) needs the updated proto.
+                emit(AiTrigger(AiTrigger.Kind.WakeUp))
+            }
+            is sync_info_main_msg_ctx -> if (body.cmdList == Sync_Info_Cmd_list.OS_NOTIFY_SYNC_INFO) {
+                val foreground = body.dataMsg?.foregroundAppID ?: 0
+                if (foreground != ServiceTable.EVENHUB && text.pageUp) {
+                    // A native app or the dashboard took the display from our page (v1 G2Session.onPacket).
+                    text.pageClosed()
+                    setMode(LinkMode.Native)
+                }
+            }
+            is DashboardDataPackage -> if (inbound.message.isNotify && body.commandId == eDashboardCommandId.APP_Respond) {
+                val reply = dashboard.answer(inbound.msgId ?: 0, body.appReceive?.packageId ?: 0)
+                if (reply is G2Reply.Failed) log("dashboard answer failed: ${reply.result}")
+            }
+            else -> {}
+        }
+    }
+
+    private suspend fun hub(body: evenhub_main_msg_ctx) {
+        if (body.Cmd != EvenHub_Cmd_List.OS_NOITY_EVENT_TO_APP_PACKET) return
+        val input = body.DevEvent?.let(HubMessages::input) ?: return
+        if (input == ForwardedInput.SystemExit) {
+            text.pageClosed()
+            setMode(LinkMode.Native)
+        }
+        // Both lenses can report one gesture; drop the copy (v1 G2Session.onPacket, 250 ms window).
+        val now = monotonic.now()
+        val last = lastInput
+        if (last != null && last.first == input && now - last.second < DUPLICATE_WINDOW) return
+        lastInput = input to now
+        emit(input)
+    }
+
+    private fun deviceInfo(lens: Lens, info: DeviceInfoReply) {
+        settings.onDeviceInfo(info)
+        status.update { s ->
+            val firmware = s.firmware.toMutableMap()
+            info.firmwareLeft?.let { firmware[Lens.Left] = it }
+            info.firmwareRight?.let { firmware[Lens.Right] = it }
+            s.copy(
+                // One battery value per reply; it is attributed to the lens that sent it.
+                battery = info.battery?.let { s.battery + (lens to it) } ?: s.battery,
+                charging = info.charging ?: s.charging,
+                firmware = firmware,
+            )
+        }
+    }
+
+    private suspend fun unknown(inbound: Inbound.Unknown) {
+        val m = inbound.message
+        log("unknown frame ${ServiceTable.key(m.sid)} cmd=${inbound.command}: ${inbound.reason}")
+        val firmware = status.value.firmware[Lens.Right]
+        unknownLog.record(UnknownFrame(wallClock.now(), GlassesModel.G2, m.sid, inbound.command, firmware, m.payload))
+        emit(GlassesEvent.Unknown(m.sid, inbound.command, m.payload))
+    }
+
+    companion object {
+        val DUPLICATE_WINDOW = 250.milliseconds
+    }
+}

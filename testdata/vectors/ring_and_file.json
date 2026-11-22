@@ -1,0 +1,45 @@
+[
+  {
+    "name": "ring.device_status",
+    "source": "evenapp-v1 python/tests/test_ring_frame.py::test_frame_roundtrip_and_batch_reassembly (bytes from v1 rf.build)",
+    "dir": "tx",
+    "lens": null,
+    "hex": "64016434120001000c00b74f",
+    "decoded": {
+      "kind": "ring_frame",
+      "module": 1,
+      "command": 1,
+      "sub": 0,
+      "status": 0,
+      "seq": 4660
+    }
+  },
+  {
+    "name": "ring.device_status.fragments",
+    "source": "evenapp-v1 python/tests/test_ring_frame.py::test_frame_roundtrip_and_batch_reassembly (v1 rf.fragment, chunk 7)",
+    "dir": "tx",
+    "lens": null,
+    "hex": "64016434120001000c00b74f",
+    "decoded": {
+      "kind": "ring_fragments",
+      "chunk": 7,
+      "fragments": [
+        "01e964c4c464016434120001",
+        "00e964c4c4000c00b74f"
+      ]
+    }
+  },
+  {
+    "name": "file.start.check",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_file_service (layout; bytes from v1 native.file_start)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "000100000009000000c8a852c0757365722f6e6f746966795f77686974656c6973742e6a736f6e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "decoded": {
+      "kind": "file_start",
+      "file_type": 1,
+      "content": "313233343536373839",
+      "file_name": "user/notify_whitelist.json"
+    }
+  }
+]

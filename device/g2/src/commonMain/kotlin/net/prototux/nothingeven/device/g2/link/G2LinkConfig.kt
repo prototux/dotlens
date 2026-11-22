@@ -1,0 +1,99 @@
+package net.prototux.nothingeven.device.g2.link
+
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.link.ConnPriority
+import net.prototux.nothingeven.core.link.ConnectOpts
+import net.prototux.nothingeven.core.link.HeartbeatBeat
+import net.prototux.nothingeven.core.link.HeartbeatKind
+import net.prototux.nothingeven.core.link.HeartbeatPlan
+import net.prototux.nothingeven.core.link.LinkId
+import net.prototux.nothingeven.core.link.LinkMode
+import net.prototux.nothingeven.core.link.LinkPolicy
+import net.prototux.nothingeven.core.link.PhyPref
+import net.prototux.nothingeven.core.link.ProbeKind
+import net.prototux.nothingeven.core.link.ProbePlan
+import net.prototux.nothingeven.device.g2.frame.AaFrame
+import net.prototux.nothingeven.device.g2.protocol.G2Gatt
+
+/** The two G2 links. The right lens is primary: all display, input, init and settings (`G2_BLE_PROTOCOL.md` §1.1). */
+object G2Links {
+    val LEFT = LinkId("L")
+    val RIGHT = LinkId("R")
+
+    fun id(lens: Lens): LinkId = if (lens == Lens.Left) LEFT else RIGHT
+
+    fun lens(id: LinkId): Lens? = when (id) {
+        LEFT -> Lens.Left
+        RIGHT -> Lens.Right
+        else -> null
+    }
+}
+
+object G2Heartbeats {
+    /** `e0-20 f1=12`, acked: only while an EvenHub page is up. */
+    val HUB_KEEPALIVE = HeartbeatKind("evenhub.keepalive")
+
+    /** `80` BASE_CONNECT_HEART_BEAT, the official per-lens sync keepalive. */
+    val SYNC = HeartbeatKind("dev_config.heartbeat")
+}
+
+object G2Probes {
+    /** Hub mode: an acked text re-push to a live container (PLAN §2.2 fix 12; g2cc's probe). */
+    val HUB_TEXT = ProbeKind("evenhub.text_repush")
+
+    /**
+     * Native mode: an acked, side-effect-free native request. The basic-info request is answered on every
+     * firmware seen so far (`G2_BLE_PROTOCOL.md` §10, LIVE-CONFIRMED). PLAN fix 12 wants the probe chosen from
+     * the acked requests in capture C1; until then this is the candidate, unverified as a liveness signal.
+     */
+    val DEVICE_INFO = ProbeKind("g2_setting.basic_info")
+}
+
+/** The G2 values for the generic link engine (PLAN §2.2 fixes 1-4, 6, 12, 13, 15, 17). */
+object G2LinkConfig {
+    /** The official app asks for 247 (`G2_BLE_PROTOCOL.md` §1.2). */
+    const val REQUEST_MTU = 247
+
+    /** The largest AA packet plus the 3-byte ATT header must fit (fix 1). */
+    const val MIN_MTU = AaFrame.MAX_PACKET_LEN + 3
+
+    /**
+     * Gap between ATT writes on one lens (fix 6). Official fragments are a median 14 ms apart, minimum < 1 ms
+     * (§9), so this sits in between. Unverified on hardware with this app.
+     */
+    val PACKET_GAP = 10.milliseconds
+
+    /** EvenHub keepalive period while a page is up (§9: 5.000 s, n=38). */
+    val HUB_KEEPALIVE_PERIOD = 5.seconds
+
+    /** Sync keepalive per lens (§9: 15.00 s) and the L -> R stagger (§9: ~2 s). */
+    val SYNC_PERIOD = 15.seconds
+    val SYNC_STAGGER = 2.seconds
+
+    val connect = ConnectOpts(notify = setOf(G2Gatt.MAIN_NOTIFY, G2Gatt.FILE_NOTIFY))
+
+    val policy = LinkPolicy(
+        connect = connect,
+        requestMtu = REQUEST_MTU,
+        minMtu = MIN_MTU,
+        // g2cc fix 2: BALANCED, not LOW_POWER. Fix 3: 2M is only a hint; captures show the G2 on 1M.
+        priority = ConnPriority.Balanced,
+        phy = PhyPref.Le2M,
+        packetGap = PACKET_GAP,
+        initSteps = G2Steps.INIT,
+        reviveSteps = G2Steps.REVIVE,
+    )
+
+    val heartbeat = HeartbeatPlan(
+        listOf(
+            HeartbeatBeat(G2Heartbeats.HUB_KEEPALIVE, G2Links.RIGHT, HUB_KEEPALIVE_PERIOD, mode = LinkMode.Hub),
+            HeartbeatBeat(G2Heartbeats.SYNC, G2Links.LEFT, SYNC_PERIOD),
+            HeartbeatBeat(G2Heartbeats.SYNC, G2Links.RIGHT, SYNC_PERIOD, offset = SYNC_STAGGER),
+        ),
+    )
+
+    /** g2cc's 6 bad ticks of 3 s before probing (the ProbePlan defaults). */
+    val probe = ProbePlan(mapOf(LinkMode.Hub to G2Probes.HUB_TEXT, LinkMode.Native to G2Probes.DEVICE_INFO))
+}

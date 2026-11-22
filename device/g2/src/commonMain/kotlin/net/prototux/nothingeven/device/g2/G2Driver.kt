@@ -1,0 +1,162 @@
+package net.prototux.nothingeven.device.g2
+
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import net.prototux.nothingeven.core.device.Capabilities
+import net.prototux.nothingeven.core.device.DashboardPort
+import net.prototux.nothingeven.core.device.GlassesDriver
+import net.prototux.nothingeven.core.device.GlassesEvent
+import net.prototux.nothingeven.core.device.GlassesModel
+import net.prototux.nothingeven.core.device.GlassesStatus
+import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.NotificationPort
+import net.prototux.nothingeven.core.device.OpenResult
+import net.prototux.nothingeven.core.device.PairingStore
+import net.prototux.nothingeven.core.device.Port
+import net.prototux.nothingeven.core.device.PortKey
+import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.SettingsPort
+import net.prototux.nothingeven.core.device.SurfaceSpec
+import net.prototux.nothingeven.core.device.TextPort
+import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.link.BleCentral
+import net.prototux.nothingeven.core.link.LinkEngine
+import net.prototux.nothingeven.core.link.LinkMode
+import net.prototux.nothingeven.core.link.MonotonicClock
+import net.prototux.nothingeven.device.g2.events.InboundRouter
+import net.prototux.nothingeven.device.g2.link.G2LinkConfig
+import net.prototux.nothingeven.device.g2.link.G2Steps
+import net.prototux.nothingeven.device.g2.link.InitSequence
+import net.prototux.nothingeven.device.g2.link.StepRunner
+import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
+import net.prototux.nothingeven.device.g2.ports.G2NotificationPort
+import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
+import net.prototux.nothingeven.device.g2.ports.G2TextPort
+import net.prototux.nothingeven.device.g2.transport.G2Host
+import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.nothingeven.device.g2.transport.G2Request
+import net.prototux.nothingeven.device.g2.transport.G2Transport
+
+class G2DriverConfig(
+    /** The platform's UTC offset at an instant (time sync, notification dates, schedule times). */
+    val utcOffset: (Instant) -> Duration,
+    /** Feeds the link engine; must never jump (watchdog, rate limits). */
+    val engineClock: Clock = MonotonicClock(),
+    /** Wall time for what the glasses display or store. */
+    val wallClock: Clock = Clock.System,
+    /** How long a port call waits for the glasses' reply. Unverified on hardware; official acks take < 0.6 s. */
+    val portTimeout: Duration = 5.seconds,
+    val log: (String) -> Unit = {},
+)
+
+/**
+ * [GlassesDriver] for the Even G2: two lenses on one [LinkEngine], right lens primary. Ports so far: text
+ * (one EvenHub page), notifications, dashboard (calendar) and settings; the others return null and
+ * [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
+ */
+class G2Driver(
+    private val central: BleCentral,
+    private val pairing: PairingStore,
+    private val unknownLog: UnknownLog,
+    private val config: G2DriverConfig,
+) : GlassesDriver {
+    override val model: GlassesModel = GlassesModel.G2
+
+    private val capsState = MutableStateFlow(Capabilities(GlassesModel.G2, ports = PORT_KEYS))
+    override val caps: StateFlow<Capabilities> = capsState.asStateFlow()
+
+    private val statusState = MutableStateFlow(GlassesStatus())
+    override val status: StateFlow<GlassesStatus> = statusState.asStateFlow()
+
+    private val eventFlow = MutableSharedFlow<GlassesEvent>(extraBufferCapacity = EVENT_BUFFER)
+    override val events: Flow<GlassesEvent> = eventFlow.asSharedFlow()
+
+    @kotlin.concurrent.Volatile
+    private var host: G2Host? = null
+
+    @kotlin.concurrent.Volatile
+    private var ring: BdAddr? = null
+
+    /** Routes port and step traffic to the running host; fails fast while [run] is not active. */
+    private val transport = object : G2Transport {
+        override suspend fun send(request: G2Request): G2Reply =
+            host?.send(request) ?: G2Reply.Failed(PortResult.NotConnected)
+    }
+
+    private val settingsPort = G2SettingsPort(transport, config.portTimeout)
+    private val notificationPort = G2NotificationPort(transport, config.utcOffset, config.portTimeout)
+    private val dashboardPort = G2DashboardPort(transport, config.wallClock, config.utcOffset, config.portTimeout)
+    private val textPort = G2TextPort(transport, config.portTimeout) { mode -> host?.setMode(mode) }
+
+    private val ports: Map<PortKey<*>, Port> = mapOf(
+        TextPort to textPort,
+        NotificationPort to notificationPort,
+        DashboardPort to dashboardPort,
+        SettingsPort to settingsPort,
+    )
+
+    private val steps = StepRunner(
+        InitSequence(transport, config.wallClock, config.utcOffset) { ring }.actions() + mapOf(
+            G2Steps.NOTIFICATION_WHITELIST to notificationPort.reviveWhitelist,
+            G2Steps.DASHBOARD to dashboardPort.reviveDashboard,
+            G2Steps.HUB_RELAYOUT to textPort.reviveLayout,
+        ),
+        config.log,
+    )
+
+    private val router = InboundRouter(
+        status = statusState,
+        settings = settingsPort,
+        text = textPort,
+        dashboard = dashboardPort,
+        unknownLog = unknownLog,
+        emit = { eventFlow.emit(it) },
+        setMode = { mode: LinkMode -> host?.setMode(mode) },
+        wallClock = config.wallClock,
+        monotonic = config.engineClock,
+        log = config.log,
+    )
+
+    /** Returns at once when no G2 is paired: pairing a freshly reset G2 is the onboarding flow's job (D12). */
+    override suspend fun run() {
+        val p = pairing.load()
+        val left = p?.lenses?.get(Lens.Left)
+        val right = p?.lenses?.get(Lens.Right)
+        if (p == null || p.model != GlassesModel.G2 || left == null || right == null) {
+            config.log("G2: nothing paired, not connecting")
+            return
+        }
+        ring = p.ring
+        val engine = LinkEngine(G2LinkConfig.policy, G2LinkConfig.heartbeat, G2LinkConfig.probe)
+        val h = G2Host(central, config.engineClock, engine, G2HostDelegate(statusState, router, steps, textPort, config.log))
+        host = h
+        try {
+            h.run(mapOf(Lens.Left to left, Lens.Right to right))
+        } finally {
+            host = null
+            statusState.update { it.copy(links = emptyMap()) }
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <P : Port> port(key: PortKey<P>): P? = ports[key] as P?
+
+    override suspend fun openSurface(spec: SurfaceSpec): OpenResult = OpenResult.Failed(PortResult.Unsupported)
+
+    private companion object {
+        val PORT_KEYS: Set<PortKey<*>> = setOf(TextPort, NotificationPort, DashboardPort, SettingsPort)
+
+        /** Events beyond this wait for a slow collector (emit suspends; nothing is dropped). */
+        const val EVENT_BUFFER = 64
+    }
+}

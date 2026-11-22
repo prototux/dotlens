@@ -1,0 +1,61 @@
+[
+  {
+    "name": "crc16_ccitt.keepalive",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_crc_matches_doc_keepalive",
+    "dir": "none",
+    "lens": null,
+    "hex": "080c104f7200",
+    "decoded": {
+      "kind": "crc",
+      "algorithm": "crc16_ccitt",
+      "value": 52345
+    }
+  },
+  {
+    "name": "crc32c.check",
+    "source": "evenapp-v1 python/tests/test_ring_frame.py::test_crc32c_is_the_canonical_one",
+    "dir": "none",
+    "lens": null,
+    "hex": "313233343536373839",
+    "decoded": {
+      "kind": "crc",
+      "algorithm": "crc32c",
+      "value": 3808858755
+    }
+  },
+  {
+    "name": "crc16_modbus.check",
+    "source": "evenapp-v1 python/tests/test_ring_frame.py::test_crc16_modbus_check_value",
+    "dir": "none",
+    "lens": null,
+    "hex": "313233343536373839",
+    "decoded": {
+      "kind": "crc",
+      "algorithm": "crc16_modbus",
+      "value": 19255
+    }
+  },
+  {
+    "name": "crc32c_msb.check",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_file_service (value computed with v1 native.crc32c_msb)",
+    "dir": "none",
+    "lens": null,
+    "hex": "313233343536373839",
+    "decoded": {
+      "kind": "crc",
+      "algorithm": "crc32c_msb",
+      "value": 3226642632
+    }
+  },
+  {
+    "name": "varint.minus20",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_varint_negative",
+    "dir": "none",
+    "lens": null,
+    "hex": "ecffffffffffffffff01",
+    "decoded": {
+      "kind": "varint",
+      "value": -20
+    }
+  }
+]

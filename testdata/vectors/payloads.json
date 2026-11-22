@@ -1,0 +1,317 @@
+[
+  {
+    "name": "dev_config.auth",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_isoxi_auth_bytes",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "0804100c1a0408011004",
+    "decoded": {
+      "kind": "payload",
+      "sid": 128,
+      "command": 4,
+      "msg_id": 12,
+      "reencode": "exact",
+      "fields": "AUTHENTICATION authMgr{secAuth=true, phoneType=4 ANDROID}"
+    }
+  },
+  {
+    "name": "dev_config.pipe_role.left",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_isoxi_auth_bytes (capability_response)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "0805100e22020802",
+    "decoded": {
+      "kind": "payload",
+      "sid": 128,
+      "command": 5,
+      "msg_id": 14,
+      "reencode": "exact",
+      "fields": "PIPE_ROLE_CHANGE roleChange{asCmdRole=2 LEFT}"
+    }
+  },
+  {
+    "name": "dev_config.pipe_role.right",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "0805100e22020801",
+    "decoded": {
+      "kind": "payload",
+      "sid": 128,
+      "command": 5,
+      "msg_id": 14,
+      "reencode": "exact",
+      "fields": "PIPE_ROLE_CHANGE roleChange{asCmdRole=1 RIGHT}"
+    }
+  },
+  {
+    "name": "dev_config.time_sync",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_isoxi_auth_bytes (full bytes from v1 system.time_sync)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "088001100f8208110880e2cfaa0610e8ffffffffffffffff01",
+    "decoded": {
+      "kind": "payload",
+      "sid": 128,
+      "command": 128,
+      "msg_id": 15,
+      "reencode": "exact",
+      "fields": "TIME_SYNC timeSync{timestamp=1700000000, timezone=-24 quarter hours}"
+    }
+  },
+  {
+    "name": "dev_config.heartbeat",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_isoxi_auth_bytes",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080e10106a00",
+    "decoded": {
+      "kind": "payload",
+      "sid": 128,
+      "command": 14,
+      "msg_id": 16,
+      "reencode": "exact",
+      "fields": "BASE_CONNECT_HEART_BEAT baseHeartBeat{}"
+    }
+  },
+  {
+    "name": "dev_config.ring_connect_info",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_ring_connect_info",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080610182a0a08011206c20000c3f0b8",
+    "decoded": {
+      "kind": "payload",
+      "sid": 128,
+      "command": 6,
+      "msg_id": 24,
+      "reencode": "exact",
+      "fields": "RING_CONNECT_INFO ringInfo{connectRing=true, ringMac=C2:00:00:C3:F0:B8}"
+    }
+  },
+  {
+    "name": "g2_setting.brightness",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080110031a060a040801102a",
+    "decoded": {
+      "kind": "payload",
+      "sid": 9,
+      "command": 1,
+      "msg_id": 3,
+      "reencode": "decode",
+      "fields": "DeviceReceiveInfo brightness{autoAdjust=1, level=42}: two members of a 2.4.1 oneof, so a decoder keeps level=42 only; we send one member per message"
+    }
+  },
+  {
+    "name": "g2_setting.head_up_off",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080110011a0422020800",
+    "decoded": {
+      "kind": "payload",
+      "sid": 9,
+      "command": 1,
+      "msg_id": 1,
+      "reencode": "exact",
+      "fields": "DeviceReceiveInfo headUp{switch=0 (a oneof member, so written explicitly)}"
+    }
+  },
+  {
+    "name": "g2_setting.head_up_angle",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080110011a042202101e",
+    "decoded": {
+      "kind": "payload",
+      "sid": 9,
+      "command": 1,
+      "msg_id": 1,
+      "reencode": "exact",
+      "fields": "DeviceReceiveInfo headUp{angle=30}"
+    }
+  },
+  {
+    "name": "g2_setting.hud_height",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080110011a041202080c",
+    "decoded": {
+      "kind": "payload",
+      "sid": 9,
+      "command": 1,
+      "msg_id": 1,
+      "reencode": "exact",
+      "fields": "DeviceReceiveInfo yCoordinate{level=12 (99 clamped)}"
+    }
+  },
+  {
+    "name": "g2_setting.basic_info_request",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "0802100522020801",
+    "decoded": {
+      "kind": "payload",
+      "sid": 9,
+      "command": 2,
+      "msg_id": 5,
+      "reencode": "exact",
+      "fields": "DeviceReceiveRequest{settingInfoType=APP_REQUIRE_BASIC_SETTING}"
+    }
+  },
+  {
+    "name": "onboarding.finish",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080110071a020804",
+    "decoded": {
+      "kind": "payload",
+      "sid": 16,
+      "command": 1,
+      "msg_id": 7,
+      "reencode": "exact",
+      "fields": "CONFIG config{processId=FINISH}"
+    }
+  },
+  {
+    "name": "sync_info.request",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_setting_and_init_messages (gesture_ctrl_init)",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "08001009",
+    "decoded": {
+      "kind": "payload",
+      "sid": 13,
+      "command": 0,
+      "msg_id": 9,
+      "reencode": "semantic",
+      "fields": "APP_REQUEST_SYNC_INFO (command 0 written explicitly)"
+    }
+  },
+  {
+    "name": "even_ai.config.off",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_dashboard_and_ai",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080a10056a06080010202000",
+    "decoded": {
+      "kind": "payload",
+      "sid": 7,
+      "command": 10,
+      "msg_id": 5,
+      "reencode": "decode",
+      "fields": "CONFIG config{voiceSwitch=0, streamSpeed=32, duplexMode=0}"
+    }
+  },
+  {
+    "name": "even_ai.config.on",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_dashboard_and_ai",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080a10056a06080110202001",
+    "decoded": {
+      "kind": "payload",
+      "sid": 7,
+      "command": 10,
+      "msg_id": 5,
+      "reencode": "decode",
+      "fields": "CONFIG config{voiceSwitch=1, streamSpeed=32, duplexMode=1}"
+    }
+  },
+  {
+    "name": "even_ai.ctrl.enter",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_dashboard_and_ai",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080110061a020802",
+    "decoded": {
+      "kind": "payload",
+      "sid": 7,
+      "command": 1,
+      "msg_id": 6,
+      "reencode": "decode",
+      "fields": "CTRL ctrl{status=EVEN_AI_ENTER}"
+    }
+  },
+  {
+    "name": "even_ai.heartbeat",
+    "source": "evenapp-v1 python/tests/test_native.py::test_native_message_layouts",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080910465a020801",
+    "decoded": {
+      "kind": "payload",
+      "sid": 7,
+      "command": 9,
+      "msg_id": 70,
+      "reencode": "decode",
+      "fields": "HEARTBEAT heartbeat{hbCnt=1}"
+    }
+  },
+  {
+    "name": "even_ai.analyse",
+    "source": "evenapp-v1 python/tests/test_native.py::test_native_message_layouts",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080410433200",
+    "decoded": {
+      "kind": "payload",
+      "sid": 7,
+      "command": 4,
+      "msg_id": 67,
+      "reencode": "decode",
+      "fields": "ANALYSE analyseInfo{}"
+    }
+  },
+  {
+    "name": "evenhub.audio_on",
+    "source": "evenapp-v1 python/tests/test_protocol.py::test_v2_evenhub_audio_and_menu_event",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080f10079201020801",
+    "decoded": {
+      "kind": "payload",
+      "sid": 224,
+      "command": 15,
+      "msg_id": 7,
+      "reencode": "decode",
+      "fields": "APP_REQUEST_AUDIO_CTR_PACKET AudioCtrCommand{AudoFuncEn=1}"
+    }
+  },
+  {
+    "name": "evenhub.keepalive",
+    "source": "evenapp-v1 python/tests/test_native.py::test_native_app_builders",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080c104f7200",
+    "decoded": {
+      "kind": "payload",
+      "sid": 224,
+      "command": 12,
+      "msg_id": 79,
+      "reencode": "exact",
+      "fields": "APP_REQUEST_HEARTBEAT_PACKET HeartPacketCmd{}"
+    }
+  },
+  {
+    "name": "dashboard.clear_all",
+    "source": "evenapp-v1 python/tests/test_native.py::test_native_message_layouts",
+    "dir": "tx",
+    "lens": "R",
+    "hex": "080d104a7a020801",
+    "decoded": {
+      "kind": "payload",
+      "sid": 1,
+      "command": 13,
+      "msg_id": 74,
+      "reencode": "exact",
+      "fields": "APP_REQUEST_CLEAR_ALL_DATA ResClearAllData{cmd=1}"
+    }
+  }
+]

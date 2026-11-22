@@ -1,0 +1,406 @@
+# G2 protocol manifest: service id (AA header byte 6) -> proto package -> top-level message -> command enum.
+#
+# Source of truth for the G2 driver's dispatch table (device/g2 ServiceTable.kt mirrors it; the jvmTest
+# ManifestConsistencyTest fails when the two drift). Sources: service_id_def.proto (SID enum), evenapp v1
+# Services.kt / services.py (wire use), PROTOCOL_NATIVE.md §0.1, G2_BLE_PROTOCOL.md §4/§5/§12, the 2.4.1
+# schema snapshot (tools/re/snapshots/2.4.1/proto).
+#
+# Fields
+#   sid               service id, 0..255
+#   name              SID enum name in service_id_def.proto ("" when the SID is not in the enum)
+#   key               short name used in logs and vectors
+#   proto_package     protobuf package; "" when the service is not protobuf (OTA, file service)
+#   data_package      top-level message of every frame on this SID ("" = not protobuf)
+#   command_enum      enum of field 1 of data_package
+#   heartbeat_command command id of the service's own heartbeat, or "" when it has none
+#   min_firmware      oldest firmware known to implement the service; "" = unknown. No capture so far ties a
+#                     service to a firmware version (captures: 2.0.7.16, 2.2.2.20x, 2.2.6.10), so all are "".
+#   note              provenance and caveats
+
+schema_version = 1
+snapshot = "2.4.1"
+
+[[service]]
+sid = 1
+name = "UI_BACKGROUND_DASHBOARD_APP_ID"
+key = "dashboard"
+proto_package = "g2.dashboard"
+data_package = "DashboardDataPackage"
+command_enum = "eDashboardCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "Native dashboard widgets. Schedule + display setting VERIFIED (PROTOCOL_NATIVE.md §2.5); rWeatherStatus.temperature is float on the wire per v1 live test; float in proto/g2 since the 2.4.1 types."
+
+[[service]]
+sid = 3
+name = "UI_FOREGROUND_MEUN_ID"
+key = "menu"
+proto_package = "g2.menu"
+data_package = "meun_main_msg_ctx"
+command_enum = "Menu_Cmd_List"
+heartbeat_command = ""
+min_firmware = ""
+note = "The 03-20 'app enumeration' of the official prelude (G2_BLE_PROTOCOL.md §4 step 5)."
+
+[[service]]
+sid = 4
+name = "UI_FOREGROUND_NOTIFICATION_ID"
+key = "notification"
+proto_package = "g2.notification"
+data_package = "NotificationDataPackage"
+command_enum = "eNotificationCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "Control only; content travels over the file service (sid 196/197). 2.4.1 adds whitelistChk = 7."
+
+[[service]]
+sid = 5
+name = "UI_TRANSLATE_APP_ID"
+key = "translate"
+proto_package = "g2.translate"
+data_package = "TranslateDataPackage"
+command_enum = "eTranslateCommandId"
+heartbeat_command = "TRANSLATE_HEARTBEAT"
+min_firmware = ""
+note = ""
+
+[[service]]
+sid = 6
+name = "UI_TELEPROMPT_APP_ID"
+key = "teleprompt"
+proto_package = "g2.teleprompt"
+data_package = "TelepromptDataPackage"
+command_enum = "TelepromptCommandId"
+heartbeat_command = "TELEPROMPT_HEART_BEAT"
+min_firmware = ""
+note = ""
+
+[[service]]
+sid = 7
+name = "UI_FOREGROUND_EVEN_AI_ID"
+key = "even_ai"
+proto_package = "g2.even_ai"
+data_package = "EvenAIDataPackage"
+command_enum = "eEvenAICommandId"
+heartbeat_command = "HEARTBEAT"
+min_firmware = ""
+note = "2.4.1 adds sessionId = 14, homeInfo = 15, history = 16 (DELTA_2.3.2_2.4.1.md §1; not in proto/g2 yet)."
+
+[[service]]
+sid = 8
+name = "UI_BACKGROUND_NAVIGATION_ID"
+key = "navigation"
+proto_package = "g2.navigation"
+data_package = "navigation_main_msg_ctx"
+command_enum = "Navigation_Cmd_list"
+heartbeat_command = "APP_SEND_HEARTBEAT_CMD"
+min_firmware = ""
+note = ""
+
+[[service]]
+sid = 9
+name = "UI_SETTING_APP_ID"
+key = "g2_setting"
+proto_package = "g2.g2_setting"
+data_package = "G2SettingPackage"
+command_enum = "g2_settingCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "Settings and the device-info/battery reply (G2_BLE_PROTOCOL.md §10, LIVE-CONFIRMED)."
+
+[[service]]
+sid = 10
+name = "UI_TRANSCRIBE_APP_ID"
+key = "transcribe"
+proto_package = "g2.transcribe"
+data_package = "TranscribeDataPackage"
+command_enum = "eTranscribeCommandId"
+heartbeat_command = "TRANSCRIBE_HEARTBEAT"
+min_firmware = ""
+note = "No firmware handler found (PROTOCOL_NATIVE.md §0.1)."
+
+[[service]]
+sid = 11
+name = "UI_CONVERSATE_APP_ID"
+key = "conversate"
+proto_package = "g2.conversate"
+data_package = "ConversateDataPackage"
+command_enum = "ConversateCommandId"
+heartbeat_command = "CONVERSATE_HEART_BEAT"
+min_firmware = ""
+note = ""
+
+[[service]]
+sid = 12
+name = "UI_QUICKLIST_APP_ID"
+key = "quicklist"
+proto_package = "g2.quicklist"
+data_package = "QuicklistDataPackage"
+command_enum = "eQuicklistCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "The '0c-20 tasks one-shot' of older captures. Never send the MentraOS 'ui_setting' init: it wipes the QuickList."
+
+[[service]]
+sid = 13
+name = "SERVICE_SYNC_INFO_APP_ID"
+key = "sync_info"
+proto_package = "g2.sync_info"
+data_package = "sync_info_main_msg_ctx"
+command_enum = "Sync_Info_Cmd_list"
+heartbeat_command = ""
+min_firmware = ""
+note = "Foreground/background app announcements (PROTOCOL_NATIVE.md §11); MentraOS 'gesture_ctrl'."
+
+[[service]]
+sid = 14
+name = "UI_HEALTH_APP_ID"
+key = "health"
+proto_package = "g2.health"
+data_package = "HealthDataPackage"
+command_enum = "eHealthCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "The '0e-20 display config' of older captures is a health push."
+
+[[service]]
+sid = 15
+name = "UI_LOGGER_APP_ID"
+key = "logger"
+proto_package = "g2.logger"
+data_package = "logger_main_msg_ctx"
+command_enum = "logger_Cmd_list"
+heartbeat_command = "CONNECT_HEART_PACKET"
+min_firmware = ""
+note = ""
+
+[[service]]
+sid = 16
+name = "UI_ONBOARDING_APP_ID"
+key = "onboarding"
+proto_package = "g2.onboarding"
+data_package = "OnboardingDataPackage"
+command_enum = "eOnboardingCommandId"
+heartbeat_command = "HEARTBEAT"
+min_firmware = ""
+note = "CONFIG FINISH stops the firmware keeping taps for its onboarding UI (v1). GLS_WEAR_STATUS events."
+
+[[service]]
+sid = 17
+name = "UI_TRACEPOINT_APP_ID"
+key = "tracepoint"
+proto_package = "g2.tracepoint"
+data_package = "tracepoint_main_msg_ctx"
+command_enum = "tracepoint_Cmd_list"
+heartbeat_command = "TRACEPOINT_CONNECT_HEART_PACKET"
+min_firmware = ""
+note = "Added in 2.4.1 (snapshot only); never seen on the wire."
+
+[[service]]
+sid = 18
+name = "UI_NOTE_APP_ID"
+key = "note"
+proto_package = "g2.note"
+data_package = "NoteDataPackage"
+command_enum = "NoteCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "Added in 2.4.1 (snapshot only); never seen on the wire."
+
+[[service]]
+sid = 31
+name = "SERVICE_MODULE_DASHBOARD_EXT_APP_ID"
+key = "dashboard_ext"
+proto_package = "g2.dashboard_ext"
+data_package = "DashboardExtPackage"
+command_enum = "dashboard_ext_cmd_list"
+heartbeat_command = ""
+min_firmware = ""
+note = "Added in 2.4.1 (snapshot only, watch faces); never seen on the wire."
+
+[[service]]
+sid = 32
+name = "SERVICE_MODULE_CONFIGURE_APP_ID"
+key = "module_configure"
+proto_package = "g2.module_configure"
+data_package = "module_configure_main_msg_ctx"
+command_enum = "module_configure_Cmd_list"
+heartbeat_command = ""
+min_firmware = ""
+note = "The '20-20 commit' of the official prelude (G2_BLE_PROTOCOL.md §4 step 14); semantics unverified."
+
+[[service]]
+sid = 33
+name = "UI_FOREGROUND_SYSTEM_ALERT_APP_ID"
+key = "system_alert"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "No schema."
+
+[[service]]
+sid = 34
+name = "UI_FOREGROUND_SYSTEM_CLOSE_APP_ID"
+key = "system_close"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "No schema."
+
+[[service]]
+sid = 48
+name = "UI_TERMINAL_APP_ID"
+key = "terminal"
+proto_package = "g2.terminal"
+data_package = "TerminalDataPackage"
+command_enum = "TerminalCommandId"
+heartbeat_command = "TERMINAL_HEART_BEAT"
+min_firmware = ""
+note = "Added to the SID enum in 2.4.1. The '30-20' small init of the official prelude (G2_BLE_PROTOCOL.md §4 step 9) is on this SID; v1 also used 48 as a menu item id. What 30-20 does is unverified on hardware."
+
+[[service]]
+sid = 128
+name = "UX_DEVICE_SETTINGS_APP_ID"
+key = "dev_config"
+proto_package = "g2.dev_config_protocol"
+data_package = "DevCfgDataPackage"
+command_enum = "eDevCfgCommandId"
+heartbeat_command = "BASE_CONNECT_HEART_BEAT"
+min_firmware = ""
+note = "Auth, pipe role, time sync, ring info, heartbeat. 2.4.1 adds heartbeatCfg = 130, heartbeatReport = 132. AuthMgr.secAuth and RingInfo.connectRing are varints on the wire, bytes in the proto."
+
+[[service]]
+sid = 129
+name = "UX_GLASSES_CASE_APP_ID"
+key = "glasses_case"
+proto_package = "g2.glasses_case"
+data_package = "GlassesCaseDataPackage"
+command_enum = "eGlassesCaseCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "v1 called 81-20 'display trigger' (G2_BLE_PROTOCOL.md §4 step 13); the SID enum says glasses case."
+
+[[service]]
+sid = 144
+name = "UX_RING_ROW_DATA_ID"
+key = "ring_raw"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "No schema."
+
+[[service]]
+sid = 145
+name = "UX_RING_DATA_RELAY_ID"
+key = "ring_relay"
+proto_package = "g2.ring"
+data_package = "RingDataPackage"
+command_enum = "eRingCommandId"
+heartbeat_command = ""
+min_firmware = ""
+note = "'91-00' ring-state pokes on the right lens. Mapping to RingDataPackage is inferred, unverified on hardware."
+
+[[service]]
+sid = 192
+name = "UX_OTA_TRANSMIT_CMD_ID"
+key = "ota_cmd"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary (ota_transmit.proto has enums only)."
+
+[[service]]
+sid = 193
+name = "UX_OTA_TRANSMIT_RAW_DATA_ID"
+key = "ota_data"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary."
+
+[[service]]
+sid = 194
+name = "UX_OTA_EXPORT_FILE_CMD_ID"
+key = "export_cmd"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary."
+
+[[service]]
+sid = 195
+name = "UX_OTA_EXPORT_FILE_RAW_DATA_ID"
+key = "export_data"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary."
+
+[[service]]
+sid = 196
+name = "UX_EVEN_FILE_SERVICE_CMD_SEND_ID"
+key = "file_cmd"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary file service (c4): START 93 B, DATA [01], CHECK [02]; acks [phase, status] (efs_transmit.proto enums)."
+
+[[service]]
+sid = 197
+name = "UX_EVEN_FILE_SERVICE_RAW_SEND_DATA_ID"
+key = "file_data"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary file content (c5)."
+
+[[service]]
+sid = 198
+name = "UX_EVEN_FILE_SERVICE_CMD_EXPORT_ID"
+key = "file_export_cmd"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary."
+
+[[service]]
+sid = 199
+name = "UX_EVEN_FILE_SERVICE_RAW_EXPORT_DATA_ID"
+key = "file_export_data"
+proto_package = ""
+data_package = ""
+command_enum = ""
+heartbeat_command = ""
+min_firmware = ""
+note = "Binary."
+
+[[service]]
+sid = 224
+name = "UI_BACKGROUND_EVENHUB_APP_ID"
+key = "evenhub"
+proto_package = "g2.evenhub"
+data_package = "evenhub_main_msg_ctx"
+command_enum = "EvenHub_Cmd_List"
+heartbeat_command = "APP_REQUEST_HEARTBEAT_PACKET"
+min_firmware = ""
+note = "Phone-drawn pages (G2_BLE_PROTOCOL.md §5). Keepalive every 5 s while a page is up."
