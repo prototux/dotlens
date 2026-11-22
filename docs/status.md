@@ -122,12 +122,74 @@ Verified: `:core:sim:jvmTest` 29, `:device:g2:jvmTest` 102, `:core:link:jvmTest`
 Not verified: on hardware (Native keepalive need, whether the BT stack reconnects while the CPU sleeps); the
 sim does not model "no keepalive -> SID 0x01 refused".
 
+## P3: R1 ring, input matrix, wear (integrated, 2026-11-22)
+
+Tests (JVM, all green, run one module at a time through heavy.sh): :core:link 59, :core:device 3, :device:g2 127,
+:core:sim 48, :core:features 33, :ui 87, :platform:android 54 (testDebugUnitTest), :platform:desktop 37,
+:app:desktop 6 (454 in these nine modules; :core:net 23, :core:data 26 and :core:providers 34 are unchanged and were
+not re-run). Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `:tools:cli:installDist`.
+Headless smoke: `ne sim-ring`, `ne sim-demo` and `ne sim-features` each exit 0. The GUI was not started (no display).
+
+Done
+- :device:g2 ring: `R1Driver` (paired address only, 5-60 s back-off, never rescans; battery + DIS, pairAuth, health
+  metrics 1-5 decoded, sleep (6) raw; diagnosis: not paired / online / unreachable / held by another app / Bluetooth
+  off / no command channel), `RingHealthStore` (+ `NONE`), `G2RingPort` (RING_CONNECT_INFO, re-sent on every init
+  and revive, I33).
+- :device:g2 input: `G2Gestures` (21 cells, configurable / fixed / n/a, forwarded or configure-only), `ShortcutPlan`
+  (full matrix, `problem()`), decoders for every 2.4.1 input event code and source, Even AI triggers, wear (I35).
+- :core:device: `ShortcutPattern` + TripleTap, PressHoldLeft/Right; `AiTrigger.Kind` + ShortLongPress, LongLongPress,
+  Menu. :core:link: `ScanFilter.nameContains`, `R1Scan`, `LinkMetricJson` + `LinkMetricRecorder` (I38).
+- :core:features: `InputFeature` owns the shortcut matrix and dominant hand and relays input; registered (I34).
+- :core:sim: ring command protocol (pairAuth gate, health, MTU fragments, held session, sleep while connected),
+  simulated firmware gestures (`FirmwareGestures`, `GlassesInput`, custom-firmware mode), 80-20 cmd 6 recorded,
+  Doze end to end (`DozeOnSimTest`, fix 11 through `G2DriverConfig.sleep`).
+- :platform:android: ring supervised next to the glasses, `WakePolicy` (swap point for I32), capped metrics file and
+  Downloads export (I36, I38). :platform:desktop: capped metrics file; BlueZ lens + ring on one central (fake bus).
+- :ui: ring card + diagnosis, Health screen (in-memory history), full shortcut matrix, wear line, live input,
+  simulator controls. Apps: R1 driver per backend in both graphs; desktop records link metrics.
+- `ne sim-ring`: pair, register, sleep + wake (0 scans), matrix (fixed cell refused), all 21 cells with the firmware
+  action per context and what the driver decodes on a Hub page, wear off/on.
+- Integration fixes found by building/running: Android supervisor's first summary came after an immediate driver
+  failure and hid it (I39); `ne sim-ring` needed a ring idle time above the first back-off (I40); the sim now
+  models 80-20 cmd 6, so registration is tested end to end including the re-send after a reconnect.
+
+Stubbed / not done
+- `GattLink` has no read: on Android and BlueZ the ring's battery and DIS stay null (only the sim has reads).
+- Ring: `dfu()` null (P7); device-status (charging, wearing) and device-info answers and sleep stages not decoded
+  (logged as "not decoded"); systemTime not sent; Battery Level notifications not subscribed.
+- Health is not persisted (`RingHealthStore.NONE`, UI history in memory; D7 table is the architect's).
+- Tap-then-long-press stays fixed to the menu (the gesture-control message's numbering is unknown, capture C6);
+  the ring's "while display off" flag is sent off (no field in `ShortcutConfig`).
+- No "Export link metrics" action in the UI (Android `AndroidGraph.exportLinkMetrics()` exists); no desktop export.
+  `LinkMetricsFile` is duplicated in both platform modules (belongs in :core:data).
+- Android stops the ring with the glasses session (nothing paired); the desktop `GlassesSession.run` keeps it.
+- Not modelled: whether the wear-detection setting stops wear reports; `EvenAiRequest.LongPressRelease` overlaps the
+  new `AiTrigger` release kinds (Even AI port, P4).
+
+Unverified on hardware (named constants or KDoc in code)
+- Ring timing: 3 s session timeout, 30 s held retry, 30 min sync, 30 s connect window, 5-60 s back-off, MTU 247;
+  advertised name and services (`R1Scan`: "R1" in the name only).
+- Ring data: HRV records 7 bytes wide (v1's 6-byte step misreads every record after the first), "local midnight",
+  temperature (°C) and HRV units, dropping all-zero buckets, sleep header, requesting metric 6, the answer's status
+  ack with seq echo, the R1 sleeping while connected, a held ring not advertising.
+- Registration on 80-20 cmd 6 (vs 0x91), its ack, MAC byte order (I20).
+- Input: default long press opens Even AI; the 2.4.1 Even AI trigger fields; press & hold as a held long press;
+  which patterns stock firmware forwards (only taps are relied on); `ShortcutAction.None` = firmware default.
+- Android/desktop: MediaStore keeping `.jsonl` (`application/x-ndjson`); BlueZ connecting three LE devices at once;
+  the 10 MB metrics cap (ours).
+
+Pending the architect
+- Health table (D7); JSONL metrics format v1 (I38); whether the ring holds the wake lock like a lens (I36); the I32
+  alternatives; moving `RingRegistrationPort`, `RingHealthStore` + `SleepRecord` and `R1Details` (model, serial,
+  diagnosis into `RingStatus`) to :core:device; `ForwardedInput.LongPress`/`LongPressRelease` (still `Other(9)`/
+  `Other(10)`), a source on system events and a standalone dominant-hand `SettingChange`.
+
 ## P1 interface requests
 
-- NOTE (:core:sim): `GattLink` has no read. The R1 Battery (`2a19`) and Device Information (`2a24`-`2a28`) values are GATT reads (`RING.md`). Proposal: `suspend fun read(ch: CharId): ReadResult` (`Value(bytes)` | `Failed(WriteStatus)`). `SimGattLink.read` already has this shape as `SimRead`.
-- NOTE (:core:sim): To reproduce fix 11 (Doze), the driver loop that sleeps until `LinkEngine.nextDeadline()` needs an injectable `sleep: suspend (Duration) -> Unit`. The sim provides `DozeTimer.sleep`.
+- OPEN (still blocks real ring battery/DIS in P3) (:core:sim): `GattLink` has no read. The R1 Battery (`2a19`) and Device Information (`2a24`-`2a28`) values are GATT reads (`RING.md`). Proposal: `suspend fun read(ch: CharId): ReadResult` (`Value(bytes)` | `Failed(WriteStatus)`). `SimGattLink.read` already has this shape as `SimRead`.
+- DONE in P3: injectable `G2DriverConfig.sleep` (fix 11 reproduced in `DozeOnSimTest`).
 - NOTE (:device:g2): `ConnectOpts.notify` is one set per `LinkPolicy`, but the G2 lenses may differ: the file service (7402) is used on the right lens only. If the left lens lacks it, its connect returns `MissingCharacteristics`. Proposal: `LinkPolicy.connectFor: Map<LinkId, ConnectOpts>` (default: `connect` for every link). Unverified which lenses expose 7450.
-- NOTE (:device:g2): No sink for `LinkMetric`s and `TuneStatus` beyond the driver's log callback. Proposal: `GlassesDriver.metrics: Flow<LinkMetric>` (or a `MetricsSink` passed to drivers) so :core:data can store them for the H2 checks.
+- DONE in P3 for `LinkMetric` (`G2DriverConfig.metrics`, I38); `TuneStatus` still goes to the log only.
 
 ## P2 dependency requests
 
