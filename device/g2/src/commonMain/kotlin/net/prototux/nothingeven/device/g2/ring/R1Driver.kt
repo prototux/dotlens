@@ -4,6 +4,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -41,14 +42,17 @@ class R1DriverConfig(
     /** Battery and Device Information reads; see [GattRead]. */
     val read: GattRead = NO_GATT_READ,
     val log: (String) -> Unit = {},
+    /** Tells a connect window that ran out from a quick failure; tests pass their virtual time. */
+    val timeSource: TimeSource = TimeSource.Monotonic,
 )
 
 /**
  * [RingDriver] for the Even R1 on its own [GattLink] (`RING.md`): battery and DIS by GATT read, then the
  * command session (pairAuth) and a health sync every [SYNC_PERIOD]. The ring serves one central at a time:
  * a refused connect is reported as [RingDiagnosis.Unreachable], a connection without answers as
- * [RingDiagnosis.HeldByAnotherApp]. A sleeping ring neither advertises nor connects; the driver keeps
- * reconnecting to the paired address (no rescan, fix 14), so it is back shortly after the ring wakes on motion.
+ * [RingDiagnosis.HeldByAnotherApp] (link [LinkState.Recovering] while pairAuth is retried). A sleeping ring
+ * neither advertises nor connects; the driver keeps a connect to the paired address pending (no rescan, fix 14),
+ * so it is back shortly after the ring wakes on motion.
  *
  * Health records go to [store] and to [health]; sleep, not decodable yet, to [store] and [sleep].
  */
@@ -114,11 +118,10 @@ class R1Driver(
         while (true) {
             while (inbox.tryReceive().isSuccess) {} // left over from the previous connection
             setLink(LinkState.Connecting)
-            when (val r = link.connect(CONNECT)) {
-                is ConnectResult.Connected -> {
-                    serve(link, r.mtu, inbox)
-                    backoff = RECONNECT_MIN
-                }
+            val started = config.timeSource.markNow()
+            val r = link.connect(CONNECT)
+            when (r) {
+                is ConnectResult.Connected -> serve(link, r.mtu, inbox)
                 is ConnectResult.MissingCharacteristics -> {
                     diagnose(RingDiagnosis.NoCommandChannel(r.missing))
                     setLink(LinkState.Error)
@@ -129,8 +132,13 @@ class R1Driver(
                 is ConnectResult.AdapterUnavailable -> diagnose(RingDiagnosis.AdapterUnavailable(r.detail))
             }
             setLink(LinkState.Recovering)
-            delay(backoff)
-            backoff = (backoff * 2).coerceAtMost(RECONNECT_MAX)
+            // A window that ran out means the ring is asleep: listen again at once, or a short wake is missed.
+            val quiet = r is ConnectResult.Failed && started.elapsedNow() >= CONNECT_WINDOW
+            if (quiet || r is ConnectResult.Connected) backoff = RECONNECT_MIN
+            if (!quiet) {
+                delay(backoff)
+                backoff = (backoff * 2).coerceAtMost(RECONNECT_MAX)
+            }
         }
     }
 
@@ -164,6 +172,8 @@ class R1Driver(
         readBattery(link)
         setLink(LinkState.Reviving)
         while (!session.open(SESSION_TIMEOUT)) {
+            // Waiting, not in setup: on Android, Reviving would hold the wake lock as long as the other app.
+            setLink(LinkState.Recovering)
             diagnose(RingDiagnosis.HeldByAnotherApp)
             config.log("R1: no answer to pairAuth; another app holds the ring? Retrying in $HELD_RETRY")
             delay(HELD_RETRY)
@@ -250,12 +260,16 @@ class R1Driver(
 
     companion object {
         /**
-         * One background connect per attempt (autoConnect, so Android waits for the ring's adverts cheaply).
-         * Only the command channel is subscribed: whether Battery Level notifies is unverified.
+         * One background connect per attempt (autoConnect, so Android waits for the ring's adverts cheaply); a
+         * window that runs out is followed by the next at once, so a connect is always pending. Only the command
+         * channel is subscribed: whether Battery Level notifies is unverified.
          */
         val CONNECT_WINDOW: Duration = 30.seconds
 
-        /** Pause after a failed connect, doubling up to [RECONNECT_MAX]: how long a woken ring waits at most. Ours. */
+        /**
+         * Pause after a lost link or a connect that failed before its window ran out (refused, adapter off),
+         * doubling up to [RECONNECT_MAX]. Ours. A quiet window gets no pause: the R1's idle timeout is unknown.
+         */
         val RECONNECT_MIN: Duration = 5.seconds
         val RECONNECT_MAX: Duration = 1.minutes
 

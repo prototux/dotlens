@@ -85,7 +85,8 @@ class R1DriverOnSimTest {
             override suspend fun save(pairing: Pairing) {}
             override suspend fun clear() {}
         }
-        return Rig(world, ring, central, store, R1Driver(central, pairing, store, R1DriverConfig(read = simGattRead)))
+        val config = R1DriverConfig(read = simGattRead, timeSource = testScheduler.timeSource)
+        return Rig(world, ring, central, store, R1Driver(central, pairing, store, config))
     }
 
     private fun TestScope.start(r: Rig) = backgroundScope.launch { r.driver.run() }
@@ -150,7 +151,9 @@ class R1DriverOnSimTest {
         start(r)
 
         r.driver.diagnoses { it == RingDiagnosis.HeldByAnotherApp }
-        assertEquals(LinkState.Reviving, r.driver.status.value.link)
+        testScheduler.advanceTimeBy(1.seconds)
+        // Waiting to retry, not in setup: Reviving would hold Android's wake lock for as long as the other app.
+        assertEquals(LinkState.Recovering, r.driver.status.value.link)
         assertEquals(80, r.driver.status.value.battery, "the standard services answer without a session")
 
         r.ring.holdSession(false)
@@ -174,6 +177,25 @@ class R1DriverOnSimTest {
         r.driver.reaches(LinkState.Ready, R1Driver.RECONNECT_MAX + R1Driver.CONNECT_WINDOW + 10.seconds)
         assertEquals(0, r.central.scans)
         assertEquals(listOf(r.ring.addr), r.central.links)
+    }
+
+    @Test
+    fun aRingAwakeOnlyBrieflyIsCaughtWhateverTheReconnectPhase() = runTest {
+        // The R1's idle timeout is unknown: a ring picked up for a few seconds must find a connect pending,
+        // even after the driver has been retrying for a long time. Wakes spread over a whole retry cycle.
+        val awake = 12.seconds
+        val cycle = R1Driver.CONNECT_WINDOW + R1Driver.RECONNECT_MAX
+        for (offset in 0 until cycle.inWholeSeconds.toInt() step 10) {
+            val r = rig(RingSimConfig(sleepAfterIdle = awake))
+            testScheduler.advanceTimeBy(awake + 1.seconds)
+            assertTrue(r.ring.isAsleep())
+            val run = start(r)
+            testScheduler.advanceTimeBy(10.minutes + offset.seconds)
+
+            r.ring.motion()
+            r.driver.reaches(LinkState.Ready, awake)
+            run.cancel()
+        }
     }
 
     @Test

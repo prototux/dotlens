@@ -6,6 +6,9 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.nothingeven.device.g2.ring.R1Driver
+import net.prototux.nothingeven.device.g2.ring.RingDiagnosis
+import net.prototux.nothingeven.device.g2.ring.RingHealthStore
 import net.prototux.nothingeven.platform.android.link.FakeDriver.Step
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -119,6 +122,23 @@ class LinkSupervisorTest {
         job.cancel()
         runCurrent()
         assertFalse(ring.running)
+    }
+
+    @Test
+    fun aRingHeldByAnotherAppDoesNotKeepTheCpuAwake() = runTest {
+        // The official app holding the ring is the usual case (RING.md): the driver retries pairAuth forever,
+        // which must get the bounded budget, not an all-night wake lock with the glasses off.
+        val ring = R1Driver(SilentRingCentral(), RingPairing(), RingHealthStore.NONE)
+        val driver = FakeDriver(Step.Hang)
+        val job = launch { LinkSupervisor(driver, lock, { summaries += it }, ring = ring).run() }
+        driver.links(LinkState.Recovering, LinkState.Recovering)
+        advanceTimeBy(R1Driver.SESSION_TIMEOUT + 1.seconds)
+        assertEquals(RingDiagnosis.HeldByAnotherApp, ring.details.value.diagnosis)
+
+        advanceTimeBy(BoundedWakePolicy.RECONNECT_AWAKE + R1Driver.HELD_RETRY * 3)
+        assertFalse(lock.held, "a held ring gets the same bounded budget as unreachable glasses")
+        assertEquals(RingDiagnosis.HeldByAnotherApp, ring.details.value.diagnosis, "and is still retried")
+        job.cancel()
     }
 
     @Test

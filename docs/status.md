@@ -131,7 +131,7 @@ not re-run). Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, 
 Headless smoke: `ne sim-ring`, `ne sim-demo` and `ne sim-features` each exit 0. The GUI was not started (no display).
 
 Done
-- :device:g2 ring: `R1Driver` (paired address only, 5-60 s back-off, never rescans; battery + DIS, pairAuth, health
+- :device:g2 ring: `R1Driver` (paired address only, a connect always pending, 5-60 s back-off after failures (I41), never rescans; battery + DIS, pairAuth, health
   metrics 1-5 decoded, sleep (6) raw; diagnosis: not paired / online / unreachable / held by another app / Bluetooth
   off / no command channel), `RingHealthStore` (+ `NONE`), `G2RingPort` (RING_CONNECT_INFO, re-sent on every init
   and revive, I33).
@@ -167,7 +167,7 @@ Stubbed / not done
   new `AiTrigger` release kinds (Even AI port, P4).
 
 Unverified on hardware (named constants or KDoc in code)
-- Ring timing: 3 s session timeout, 30 s held retry, 30 min sync, 30 s connect window, 5-60 s back-off, MTU 247;
+- Ring timing: 3 s session timeout, 30 s held retry, 30 min sync, 30 s connect window, 5-60 s back-off, MTU 247, the R1 idle timeout;
   advertised name and services (`R1Scan`: "R1" in the name only).
 - Ring data: HRV records 7 bytes wide (v1's 6-byte step misreads every record after the first), "local midnight",
   temperature (°C) and HRV units, dropping all-zero buckets, sleep header, requesting metric 6, the answer's status
@@ -183,6 +183,22 @@ Pending the architect
   alternatives; moving `RingRegistrationPort`, `RingHealthStore` + `SleepRecord` and `R1Details` (model, serial,
   diagnosis into `RingStatus`) to :core:device; `ForwardedInput.LongPress`/`LongPressRelease` (still `Other(9)`/
   `Other(10)`), a source on system events and a standalone dominant-hand `SettingChange`.
+
+## P3 review fixes (2026-11-22)
+
+Two review findings, both confirmed and fixed with a test that failed before (decisions I41, I42):
+- Ring reconnect was deaf 60 of every 90 s once the back-off reached its maximum (a pause after every quiet 30 s
+  window): a quiet window is now followed by the next at once; back-off only after a lost link or a fast failure
+  (I41). Test: `R1DriverOnSimTest.aRingAwakeOnlyBrieflyIsCaughtWhateverTheReconnectPhase` (ring awake 12 s, wakes at
+  9 offsets over a 90 s cycle after 10 min of retries; failed before with a 12 s timeout).
+- A ring held by another app stayed `Reviving` while pairAuth was retried, which holds Android's wake lock without
+  bound: it is now `Recovering` (I42). Tests: `LinkSupervisorTest.aRingHeldByAnotherAppDoesNotKeepTheCpuAwake` (real
+  `R1Driver` on a silent fake ring, failed before: lock still held), the held-session sim test now expects
+  `Recovering`.
+Verified: `:core:sim:jvmTest` 49, `:device:g2:jvmTest --tests '*ring*'` 16, `:platform:android:testDebugUnitTest
+--tests '*.link.*'` 13, `:app:desktop:compileKotlin`, `:app:android:assembleDebug`.
+Not verified: on hardware (R1 idle timeout, Android autoConnect re-armed back to back, BlueZ discovery cost);
+`ne sim-ring` not re-run. The I36 question (does a Ready ring hold the lock) is unchanged and still the architect's.
 
 ## P1 interface requests
 
