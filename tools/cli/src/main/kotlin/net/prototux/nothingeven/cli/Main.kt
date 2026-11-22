@@ -1,6 +1,16 @@
 package net.prototux.nothingeven.cli
 
+import kotlin.system.exitProcess
+
+private const val USAGE = "usage: ne <sim-demo [-v]|capture|guide|hwcheck|replay|scrub|proto-sync> ..."
+
 fun main(args: Array<String>) {
-    System.err.println("usage: ne <capture|guide|hwcheck|replay|scrub|proto-sync> ...")
-    if (args.isEmpty()) kotlin.system.exitProcess(2)
+    val code = when (args.firstOrNull()) {
+        "sim-demo" -> SimDemo(verbose = "-v" in args).run()
+        else -> {
+            System.err.println(USAGE)
+            2
+        }
+    }
+    exitProcess(code)
 }
