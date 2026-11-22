@@ -52,7 +52,6 @@ import net.prototux.nothingeven.core.sim.SimWorld
 import net.prototux.nothingeven.core.sim.input.FirmwareAction
 import net.prototux.nothingeven.core.sim.input.GlassesInput
 import net.prototux.nothingeven.core.sim.input.InputContext
-import net.prototux.nothingeven.core.sim.ring.simGattRead
 import net.prototux.nothingeven.device.g2.G2Driver
 import net.prototux.nothingeven.device.g2.G2DriverConfig
 import net.prototux.nothingeven.device.g2.input.CellSetting
@@ -99,7 +98,7 @@ class SimRing(private val verbose: Boolean) {
         val r = Rig(
             world, glasses, ring, ringCentral,
             G2Driver(world.central(), pairing, QuietUnknownLog, g2Config()),
-            R1Driver(ringCentral, pairing, RingHealthStore.NONE, R1DriverConfig(read = simGattRead, log = ::driverLog)),
+            R1Driver(ringCentral, pairing, RingHealthStore.NONE, R1DriverConfig(log = ::driverLog)),
         )
         val jobs = listOf(launch { r.g2.run() }, launch { r.r1.run() })
 
