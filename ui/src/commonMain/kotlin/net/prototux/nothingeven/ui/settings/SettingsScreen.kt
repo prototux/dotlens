@@ -1,0 +1,72 @@
+package net.prototux.nothingeven.ui.settings
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import net.prototux.nothingeven.ui.common.NoticeBar
+import net.prototux.nothingeven.ui.common.ScreenColumn
+import net.prototux.nothingeven.ui.common.SectionCard
+import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.common.SwitchRow
+import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.DarkMode
+import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.nothingeven.ui.theme.supportsDynamicColor
+
+@Composable
+fun SettingsScreen(model: SettingsModel) {
+    val ui by model.state.collectAsState()
+    ScreenColumn("Settings") {
+        NoticeBar(ui.actions, model::dismissNotice)
+        AppearanceCard(ui.settings, model)
+        EvenCloudCard(ui, model)
+        FeaturesCard(ui.settings, model)
+        EndpointsCard(ui, model)
+        SectionCard("Configuration") {
+            SupportingText("Export or import every setting above. API keys are not part of the export.")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { model.exportConfig() }) { Text("Export") }
+                OutlinedButton(onClick = { model.importConfig() }) { Text("Import") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppearanceCard(s: AppSettings, model: SettingsModel) {
+    SectionCard("Appearance") {
+        SupportingText("Theme changes only the look; the glasses stay connected.")
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ThemeId.entries.forEach { t ->
+                FilterChip(selected = s.theme == t, onClick = { model.setTheme(t) }, label = { Text(t.label) })
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DarkMode.entries.forEach { m ->
+                FilterChip(selected = s.darkMode == m, onClick = { model.setDarkMode(m) }, label = { Text(m.label) })
+            }
+        }
+        if (supportsDynamicColor && s.theme == ThemeId.Material) {
+            SwitchRow("Wallpaper colours", s.dynamicColor, model::setDynamicColor)
+        }
+    }
+}
+
+@Composable
+private fun FeaturesCard(s: AppSettings, model: SettingsModel) {
+    SectionCard("Features") {
+        SupportingText("Turn off what you do not use; its glasses app then gets no data from this phone.")
+        s.features.keys.sortedBy { it.ordinal }.forEach { f ->
+            SwitchRow(f.label, s.feature(f).enabled, { model.setFeatureEnabled(f, it) })
+        }
+    }
+}

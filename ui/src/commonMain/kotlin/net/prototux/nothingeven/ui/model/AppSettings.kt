@@ -1,0 +1,71 @@
+package net.prototux.nothingeven.ui.model
+
+import net.prototux.nothingeven.core.device.NotificationApp
+
+enum class ThemeId(val label: String) { Material("Material 3"), Nothing("Nothing"), Even("Even-style") }
+
+enum class DarkMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
+
+/**
+ * The app's settings as the screens edit them. This is the UI model; the persisted form (TOML with the v1
+ * keys, D5) belongs to :core:data, which maps to and from it.
+ */
+data class AppSettings(
+    val theme: ThemeId = ThemeId.Material,
+    val darkMode: DarkMode = DarkMode.System,
+    /** Android 12+ wallpaper colours for the Material theme. */
+    val dynamicColor: Boolean = true,
+    /** The Even-cloud master switch (D8): OFF by default; when off no feature may reach Even's servers. */
+    val evenCloud: Boolean = false,
+    val features: Map<Feature, FeatureSettings> = Feature.entries.associateWith { FeatureSettings() },
+    val endpoints: Map<EndpointKind, Endpoint> = emptyMap(),
+    val dashboard: DashboardSettings = DashboardSettings(),
+    val notifications: NotificationSettings = NotificationSettings(),
+) {
+    fun feature(f: Feature): FeatureSettings = features[f] ?: FeatureSettings()
+
+    /** Both switches are needed: the master switch and the feature's own Even-cloud toggle. */
+    fun mayUseEvenCloud(f: Feature): Boolean = evenCloud && f.evenCloudCapable && feature(f).evenCloud
+
+    fun endpoint(kind: EndpointKind): Endpoint = endpoints[kind] ?: Endpoint(kind)
+
+    /** Per-feature toggles are kept while the master switch is off, for when it comes back on. */
+    fun withEvenCloud(on: Boolean): AppSettings = copy(evenCloud = on).normalized()
+
+    fun withFeature(f: Feature, change: (FeatureSettings) -> FeatureSettings): AppSettings =
+        copy(features = features + (f to change(feature(f)))).normalized()
+
+    /**
+     * Moves every widget off an Even-cloud provider once the dashboard may no longer use Even cloud, so
+     * nothing is left pointing at a provider that is now hidden.
+     */
+    fun normalized(): AppSettings =
+        if (mayUseEvenCloud(Feature.Dashboard)) this else copy(dashboard = dashboard.withoutEvenCloud())
+}
+
+data class FeatureSettings(val enabled: Boolean = true, val evenCloud: Boolean = false)
+
+/** One per native glasses app plus firmware updates; [evenCloudCapable] marks those Even's cloud can serve. */
+enum class Feature(val label: String, val evenCloudCapable: Boolean) {
+    EvenAi("Even AI", true),
+    Conversate("Conversate", true),
+    Translate("Translate", true),
+    Transcribe("Transcribe", true),
+    Navigate("Navigate", false),
+    Teleprompt("Teleprompt", false),
+    QuickList("QuickList", false),
+    Notes("Notes", false),
+    Terminal("Terminal", false),
+    Dashboard("Dashboard", true),
+    Notifications("Notifications", false),
+    Firmware("Firmware updates", true),
+}
+
+data class NotificationSettings(
+    /** Master switch: off sends an empty allow-list to the glasses. */
+    val enabled: Boolean = true,
+    val apps: List<NotificationApp> = emptyList(),
+) {
+    /** What the glasses get: every app disabled while the master switch is off. */
+    fun effectiveApps(): List<NotificationApp> = if (enabled) apps else apps.map { it.copy(enabled = false) }
+}

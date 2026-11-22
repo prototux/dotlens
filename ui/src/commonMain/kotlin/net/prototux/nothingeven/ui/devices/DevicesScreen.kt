@@ -1,0 +1,126 @@
+package net.prototux.nothingeven.ui.devices
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.Pairing
+import net.prototux.nothingeven.core.link.Advert
+import net.prototux.nothingeven.ui.common.InfoRow
+import net.prototux.nothingeven.ui.common.NoticeBar
+import net.prototux.nothingeven.ui.common.ScreenColumn
+import net.prototux.nothingeven.ui.common.SectionCard
+import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.graph.BackendMode
+
+@Composable
+fun DevicesScreen(model: DevicesModel) {
+    val ui by model.state.collectAsState()
+    ScreenColumn("Devices") {
+        NoticeBar(ui.actions, model::dismissNotice)
+        if (ui.modes.size > 1) BackendCard(ui, model)
+        ui.backendError?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
+        PairedCard(ui.pairing, ui.actions.running.isNotEmpty(), model)
+        ScanCard(ui.scan, model)
+    }
+}
+
+@Composable
+private fun BackendCard(ui: DevicesUi, model: DevicesModel) {
+    SectionCard("Backend") {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ui.modes.sortedBy { it.ordinal }.forEach { mode ->
+                FilterChip(selected = ui.mode == mode, onClick = { model.setMode(mode) }, label = { Text(modeLabel(mode)) })
+            }
+        }
+        SupportingText("The simulator runs a virtual G2 and R1 inside the app; switching restarts the link.")
+    }
+}
+
+private fun modeLabel(mode: BackendMode) = when (mode) {
+    BackendMode.Bluetooth -> "Bluetooth"
+    BackendMode.Simulator -> "Simulator"
+}
+
+@Composable
+private fun PairedCard(pairing: Pairing?, busy: Boolean, model: DevicesModel) {
+    SectionCard("Paired") {
+        val lenses = pairing?.lenses.orEmpty()
+        if (lenses.isEmpty()) {
+            SupportingText("No glasses paired.")
+        } else {
+            Lens.entries.forEach { lens -> InfoRow("${lens.name} lens", lenses[lens]?.toString() ?: "missing") }
+            TextButton(onClick = { model.forgetGlasses() }, enabled = !busy) { Text("Forget glasses") }
+        }
+        HorizontalDivider()
+        val ring = pairing?.ring
+        if (ring == null) {
+            SupportingText("No ring paired.")
+        } else {
+            InfoRow("Ring", ring.toString())
+            TextButton(onClick = { model.forgetRing() }, enabled = !busy) { Text("Forget ring") }
+        }
+        SupportingText("Pairing is app-level: the addresses are remembered, no system Bluetooth bond is made.")
+    }
+}
+
+@Composable
+private fun ScanCard(scan: ScanUi, model: DevicesModel) {
+    SectionCard("Scan") {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (scan.running) {
+                OutlinedButton(onClick = { model.stopScan() }) { Text("Stop") }
+            } else {
+                Button(onClick = { model.startScan() }) { Text("Scan") }
+            }
+            SupportingText("Close the official Even app first: each lens and the ring serve one phone at a time.")
+        }
+        if (scan.running) LinearProgressIndicator(Modifier.fillMaxWidth())
+        scan.error?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
+        val r = scan.results
+        if (!scan.running && r.glasses.isEmpty() && r.rings.isEmpty() && scan.error == null) SupportingText("Nothing found yet.")
+        r.glasses.forEach { GlassesRow(it, model) }
+        r.rings.forEach { RingRow(it, model) }
+        if (r.other.isNotEmpty()) SupportingText("${r.other.size} other device(s) nearby.")
+    }
+}
+
+@Composable
+private fun GlassesRow(c: GlassesCandidate, model: DevicesModel) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Even G2 (${c.pairKey})", style = MaterialTheme.typography.bodyLarge)
+            SupportingText("L: ${c.left.describe()}")
+            SupportingText("R: ${c.right.describe()}")
+        }
+        Button(onClick = { model.pair(c) }, enabled = c.complete) { Text("Pair") }
+    }
+}
+
+@Composable
+private fun RingRow(a: Advert, model: DevicesModel) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(a.name ?: "Ring", style = MaterialTheme.typography.bodyLarge)
+            SupportingText(a.describe())
+        }
+        Button(onClick = { model.pairRing(a) }) { Text("Use as ring") }
+    }
+}
+
+private fun Advert?.describe(): String = if (this == null) "not found yet" else "$addr, $rssi dBm"

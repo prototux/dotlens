@@ -1,0 +1,106 @@
+package net.prototux.nothingeven.ui.graph
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import net.prototux.nothingeven.core.device.Capabilities
+import net.prototux.nothingeven.core.device.GlassesSettings
+import net.prototux.nothingeven.core.device.GlassesStatus
+import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.Pairing
+import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.RingStatus
+import net.prototux.nothingeven.core.device.SettingChange
+import net.prototux.nothingeven.core.device.UnknownFrame
+import net.prototux.nothingeven.core.link.Advert
+import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.Endpoint
+import kotlin.time.Instant
+
+/**
+ * Everything the screens use, wired by each app (Android, desktop) to the real stack or the simulator.
+ * State is exposed as [StateFlow]s; actions return a status and never throw.
+ */
+interface AppGraph {
+    val devices: DeviceBackend
+    val settings: SettingsStore
+    val endpoints: EndpointTester
+    val diagnostics: Diagnostics
+
+    /** Apps that can post notifications on this platform (Android: installed apps; desktop: none). */
+    val installedApps: StateFlow<List<NotificationApp>>
+}
+
+enum class BackendMode { Bluetooth, Simulator }
+
+/** The glasses and ring as the app sees them. Switching [mode] restarts the link; nothing else does. */
+interface DeviceBackend {
+    val mode: StateFlow<BackendMode>
+
+    /** Modes this build offers; the simulator may be absent from a release build. */
+    val modes: Set<BackendMode>
+
+    /** Why the current backend cannot run (Bluetooth off, BlueZ missing), or null. */
+    val backendError: StateFlow<String?>
+
+    val pairing: StateFlow<Pairing?>
+    val glasses: StateFlow<GlassesStatus>
+
+    /** Null while no driver runs. */
+    val capabilities: StateFlow<Capabilities?>
+
+    /** Null when no ring is paired. */
+    val ring: StateFlow<RingStatus?>
+
+    /** As last read from the glasses; null when not reported yet or the settings port is missing. */
+    val glassesSettings: StateFlow<GlassesSettings?>
+
+    /** Cold: collecting scans, cancelling stops. May fail with an exception when the adapter is unavailable. */
+    fun scan(): Flow<Advert>
+
+    suspend fun setMode(mode: BackendMode): Outcome
+    suspend fun pairGlasses(left: BdAddr, right: BdAddr): Outcome
+    suspend fun forgetGlasses(): Outcome
+    suspend fun pairRing(addr: BdAddr): Outcome
+    suspend fun forgetRing(): Outcome
+
+    suspend fun applySetting(change: SettingChange): PortResult
+    suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult
+    suspend fun sendTestNotification(): PortResult
+
+    /** Fetches every enabled dashboard widget from its provider and pushes it now. */
+    suspend fun refreshDashboard(): PortResult
+}
+
+/** The app's own settings. Pure app state: changing it never touches the link. */
+interface SettingsStore {
+    val settings: StateFlow<AppSettings>
+
+    suspend fun update(transform: (AppSettings) -> AppSettings): Outcome
+
+    /** Writes the config to a place the platform chooses and says where in [Outcome.Ok.detail]. */
+    suspend fun export(): Outcome
+
+    /** Reads a config the platform lets the user pick; the current one stays on failure. */
+    suspend fun import(): Outcome
+}
+
+fun interface EndpointTester {
+    /** One request through the app's HTTP client, so the Even-cloud policy applies to the test too. */
+    suspend fun test(endpoint: Endpoint): Outcome
+}
+
+data class LogLine(val at: Instant, val text: String)
+
+interface Diagnostics {
+    /** Oldest first, capped by the implementation. */
+    val log: StateFlow<List<LogLine>>
+
+    /** Link metric counts by metric name (BadTick, Recovery, ...). */
+    val metrics: StateFlow<Map<String, Int>>
+
+    /** Oldest first, capped by the implementation. */
+    val unknownFrames: StateFlow<List<UnknownFrame>>
+
+    fun clear()
+}
