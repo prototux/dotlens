@@ -5,7 +5,7 @@ desktop, built on one Kotlin Multiplatform core. The glasses draw their own nati
 Conversate, Translate, Navigate, Teleprompt, QuickList, Dashboard, Notifications); this app feeds them
 from **your** servers. Even's cloud is off by default.
 
-Status: P0 (skeleton). See [docs/PLAN.md](docs/PLAN.md), [docs/decisions.md](docs/decisions.md) and
+Status: P5 integrated (simulator and JVM tests; nothing verified on hardware yet). See [docs/PLAN.md](docs/PLAN.md), [docs/decisions.md](docs/decisions.md) and
 [docs/status.md](docs/status.md).
 
 ## Layout
@@ -24,6 +24,8 @@ platform/*       Bluetooth, mic, keystore: Android and Linux (BlueZ)
 app/*            thin entry points
 tools/*          capture decoding and the `ne` CLI; tools/re holds the APK schema extraction
 proto/g2         protocol definitions (source of truth for the generated code)
+server/*         small self-hosted services the app can use (stocks-proxy: Flask cache of Stooq/yfinance)
+testdata/*       golden vectors and sample inputs (a labelled Conversate transcript for `ne conversate-eval`)
 ```
 
 ## Building

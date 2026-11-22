@@ -273,6 +273,62 @@ Not verified: a real keyring prompt or Android Keystore; the link-attempt messag
 generic "no device identity: SecretStoreUnavailableException"; turning `save_history` over mid-session applies to
 the next session; v1 files without `save_history` still set it back to true (v1's default).
 
+## P5: Conversate+, Translate, Transcribe, Navigate, Teleprompt, QuickList, Notes, Terminal (integrated, 2026-11-22)
+
+Tests (JVM, all green, one module at a time through heavy.sh): :core:link 62, :core:device 7, :core:net 23,
+:core:data 70, :core:providers 144, :core:features 186, :device:g2 223, :core:sim 82, :ui 185, :platform:android 88
+(testDebugUnitTest), :platform:desktop 59, :app:desktop 6 (1135). server/stocks-proxy: pytest 12 passed (scratchpad
+venv). Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `:tools:cli:installDist`. Headless:
+`ne sim-apps` (all eight apps, below), `ne sim-demo`, `ne sim-features`, `ne sim-ai` exit 0; `ne conversate-eval
+testdata/conversate/standup.json` prints a report (rules: 2 cards, precision 100%, recall 67%). Not run: `ne
+sim-ring`, the GUIs (no display), anything on hardware or against real servers.
+
+Done
+- Every app: G2 port (:device:g2, ports in :core:device, I61), sim model (:core:sim), feature (:core:features),
+  config section (I62), wiring in both apps (`NativeAppsGraph`, I64). `ne sim-apps` shows each on the simulated G2:
+  Conversate (prep note, captions, a Laya-decided question cue, closing card, action item into QuickList),
+  Translate (two lines), Transcribe (captions, then a note), Teleprompt (AI follow syncs), Navigate (own route,
+  guidance, 120x120 4-bit mini map, arrival; then an OsmAnd hand-off mirrored), QuickList (list, tick back to the
+  database), Notes (voice draft saved), Terminal (sessions, agent output, permission answered from the glasses).
+- Conversate: v1's rule engine and tests, Laya/Jev decision models (answer_confidence/route only), deadline and
+  fallback, cue writer with KB citations, dwell feedback, insights, eval harness + `ne conversate-eval`.
+- Navigate: Nominatim/OSRM/Valhalla, raster tiles with OSM fallback and rate cap, renderer and dither, OsmAnd AIDL and
+  CoMaps notification hand-off (Android). QuickList: CalDAV VTODO, OpenTasks/Tasks.org, local. Notes: Markdown folder
+  (SAF/directory), CalDAV VJOURNAL, local; conflicts kept for the user. Terminal: even-terminal HTTP + SSE (D34).
+  Search: OpenSERP. Stocks: the proxy (D33) and its client.
+- Database schema 2 by migration (I63); dump/restore carries the P5 tables. P4 review minors all fixed (I66-I71).
+
+Stubbed / not done
+- UI: only app secrets and Teleprompt are live (I65); Conversate, Transcribe history (no table: transcripts go to
+  Notes), Navigate, QuickList, Notes and Terminal screens show "not wired". No file or folder picker (script
+  import, Markdown folder; `SafNoteFolder.persist()` is not called). Android runtime requests for location and the
+  tasks permissions are not in the permission flow.
+- Even AI's Teleprompter, Conversation and Translator tools are not wired (QuickList, notes, Navigate are).
+- Desktop gpsd (no line socket in :core:net); diarisation (talk ratio); `laya-train`; v1 import of `[conversate]`
+  and the new `[navigation]` keys; the glasses' language lists (keys unknown); `StocksProxy.intraday()` has no
+  route to the glasses; recurring CalDAV tasks are read-only.
+
+Unverified on hardware (named constants with citations in code): every P5 wire mapping read from the 2.4.1
+schema (notes app SID 18, Terminal's inferred mapping, Conversate 2.4.1 card tags, Transcribe SID 10), heartbeats
+(Conversate/Terminal/Navigate 5 s, Translate 4 s), text caps (Conversate 480 B, notes 30x6 pages, Terminal 512 B,
+SKILL cards I69), map sizes and fragments, road-sign numbering, error 66 retries, OsmAnd AIDL transaction ids, the
+CoMaps notification layout and icon fingerprints, dwell thresholds.
+
+Pending the architect
+- I61 (ports in :core:device), I63 (FTS index at run time, not in the schema).
+- CoMaps' `NavigationContentProvider` (structured guidance, behind READ_NAVIGATION_DATA) would beat notification
+  parsing under D28, if a CoMaps release ships it.
+- Laya: does laya-serve have `/health` and `/v1/models` (research found only `GET /models`)? The connection test
+  runs a one-question decision instead.
+- Terminal's inferred constants (5 s heartbeat, 512 B items, option id = index + 1, 45 s dead stream, 1-60 s
+  back-off, new-session order); PLAN §4b still routes Terminal to lapin (superseded by D34).
+- `[stocks] provider` stays `custom` for the JSON endpoint (renaming to `json` needs a migration).
+- `[navigation]` names and defaults that differ from v1 (`fix_timeout_s` 30 s vs v1's 6 s; `origin_default` only
+  without a fix); the UI's favourites are `Place`s, config's `name=destination` strings.
+- Duplicated settings: Translate/Transcribe app settings vs the provider forms; Navigate's place-search URL vs the
+  Endpoints card's Maps URL; LiveCaptions (Transcribe) vs Conversate's caption pipeline.
+- Which P5 screens to wire first (I65), and a transcript table for Transcribe's history.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
@@ -292,3 +348,10 @@ Pending the user's decision (the integrator did not approve it; the line is in t
 unit tests cannot compile without it).
 
 - P2 dependency request (:platform:android, test only): `org.jetbrains.kotlin:kotlin-test-junit` (Apache-2.0, part of kotlin.test) and through it `junit:junit` 4 (EPL-1.0, test classpath only, never shipped; already in the Gradle cache). Android unit tests run on JUnit 4. Added to `platform/android/build.gradle.kts` as `testImplementation(kotlin("test-junit"))`; remove it if not approved and the JVM tests of the Android adapter cannot run.
+
+## P5 dependency requests
+
+- P5 dependency request (server/stocks-proxy, D33, not shipped in the apps): Python `flask` 3.1.3 (BSD-3-Clause),
+  `yfinance` 1.8.0 (Apache-2.0; pulls pandas BSD-3, numpy BSD-3, requests Apache-2.0), `gunicorn` 27.0.1 (MIT, the
+  production server in the Dockerfile and systemd example), `pytest` 9.2.0 (MIT, tests only). Pinned in
+  `server/stocks-proxy/requirements*.txt`; Stooq is read with the standard library.
