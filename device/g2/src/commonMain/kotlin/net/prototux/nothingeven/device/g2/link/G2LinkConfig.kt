@@ -32,8 +32,15 @@ object G2Links {
 }
 
 object G2Heartbeats {
-    /** `e0-20 f1=12`, acked: only while an EvenHub page is up. */
+    /** `e0-20 f1=12`, acked, while an EvenHub page is up: its ack is the Hub slot's liveness signal (fix 12). */
     val HUB_KEEPALIVE = HeartbeatKind("evenhub.keepalive")
+
+    /**
+     * The same `e0-20 f1=12` in Native mode, not waiting for an ack: while it is quiet the firmware drops the
+     * EvenHub session and refuses SID 0x01 dashboard pushes (`PROTOCOL_NATIVE.md` §2.2; v1 `session.py`
+     * `_hub_keepalive_loop`, `wait_ack=False`). Decision I31; unverified on hardware with this app.
+     */
+    val HUB_SESSION = HeartbeatKind("evenhub.session_keepalive")
 
     /** `80` BASE_CONNECT_HEART_BEAT, the official per-lens sync keepalive. */
     val SYNC = HeartbeatKind("dev_config.heartbeat")
@@ -66,7 +73,7 @@ object G2LinkConfig {
      */
     val PACKET_GAP = 10.milliseconds
 
-    /** EvenHub keepalive period while a page is up (§9: 5.000 s, n=38). */
+    /** EvenHub keepalive period, page up or not (§9: 5.000 s, n=38). */
     val HUB_KEEPALIVE_PERIOD = 5.seconds
 
     /** Sync keepalive per lens (§9: 15.00 s) and the L -> R stagger (§9: ~2 s). */
@@ -89,7 +96,9 @@ object G2LinkConfig {
 
     val heartbeat = HeartbeatPlan(
         listOf(
+            // Same period and link in both modes, so a mode change keeps the 5 s cadence on the shared grid (I7).
             HeartbeatBeat(G2Heartbeats.HUB_KEEPALIVE, G2Links.RIGHT, HUB_KEEPALIVE_PERIOD, mode = LinkMode.Hub),
+            HeartbeatBeat(G2Heartbeats.HUB_SESSION, G2Links.RIGHT, HUB_KEEPALIVE_PERIOD, mode = LinkMode.Native),
             HeartbeatBeat(G2Heartbeats.SYNC, G2Links.LEFT, SYNC_PERIOD),
             HeartbeatBeat(G2Heartbeats.SYNC, G2Links.RIGHT, SYNC_PERIOD, offset = SYNC_STAGGER),
         ),

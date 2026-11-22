@@ -16,11 +16,15 @@ import net.prototux.nothingeven.device.g2.link.G2Steps
 /** The G2 values handed to the link engine (PLAN §2.2 fixes 1, 12, 15, 17; `G2_BLE_PROTOCOL.md` §9). */
 class G2LinkConfigTest {
     @Test
-    fun hubKeepaliveRunsOnlyWithAPageUpOnTheRightLens() {
-        val hub = G2LinkConfig.heartbeat.beatsFor(LinkMode.Hub).filter { it.kind == G2Heartbeats.HUB_KEEPALIVE }.single()
-        assertEquals(5.seconds, hub.period)
-        assertEquals(G2Links.RIGHT, hub.link)
-        assertTrue(G2LinkConfig.heartbeat.beatsFor(LinkMode.Native).none { it.kind == G2Heartbeats.HUB_KEEPALIVE })
+    fun hubKeepaliveRunsEvery5sOnTheRightLensInBothModes() {
+        // PROTOCOL_NATIVE.md §2.2: the native dashboard needs the EvenHub keepalive too (decision I31).
+        val kinds = mapOf(LinkMode.Hub to G2Heartbeats.HUB_KEEPALIVE, LinkMode.Native to G2Heartbeats.HUB_SESSION)
+        for ((mode, kind) in kinds) {
+            val beat = G2LinkConfig.heartbeat.beatsFor(mode).filter { it.kind in kinds.values }.single()
+            assertEquals(kind, beat.kind, "$mode")
+            assertEquals(5.seconds, beat.period)
+            assertEquals(G2Links.RIGHT, beat.link)
+        }
     }
 
     @Test

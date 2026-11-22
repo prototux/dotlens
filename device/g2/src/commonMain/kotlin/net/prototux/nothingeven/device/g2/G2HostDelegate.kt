@@ -48,6 +48,9 @@ internal class G2HostDelegate(
 
     override fun heartbeat(lens: Lens, kind: HeartbeatKind): G2Request? = when (kind) {
         G2Heartbeats.HUB_KEEPALIVE -> keepalive(lens, FramePurpose.Heartbeat)
+        G2Heartbeats.HUB_SESSION -> G2Request(ServiceTable.EVENHUB, lens, ReplyKey.None, purpose = FramePurpose.Heartbeat) {
+            HubMessages.keepalive(it)
+        }
         // The official app does not wait for an answer to the sync keepalive (§9); whether one comes is unverified.
         G2Heartbeats.SYNC -> G2Request(ServiceTable.DEV_CONFIG, lens, ReplyKey.None, purpose = FramePurpose.Heartbeat) {
             DevCfgMessages.heartbeat(it)

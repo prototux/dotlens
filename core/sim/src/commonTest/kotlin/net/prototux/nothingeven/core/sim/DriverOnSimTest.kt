@@ -3,6 +3,7 @@ package net.prototux.nothingeven.core.sim
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -48,7 +49,7 @@ import kotlin.time.Instant
 /** The real G2 driver and link engine against the sim, in virtual time: P2's native apps end to end. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DriverOnSimTest {
-    private class Rig(val glasses: GlassesSim, val driver: G2Driver, val clock: MonotonicClock)
+    private class Rig(val world: SimWorld, val glasses: GlassesSim, val driver: G2Driver, val clock: MonotonicClock)
 
     private suspend fun TestScope.connected(): Rig {
         val world = SimWorld(backgroundScope, testScheduler.timeSource)
@@ -57,7 +58,7 @@ class DriverOnSimTest {
         val driver = G2Driver(world.central(), pairing(glasses), NO_UNKNOWN_LOG, G2DriverConfig({ Duration.ZERO }, clock, clock))
         backgroundScope.launch { driver.run() }
         withTimeout(STEP) { driver.status.first { s -> Lens.entries.all { s.links[it] == LinkState.Ready } } }
-        return Rig(glasses, driver, clock)
+        return Rig(world, glasses, driver, clock)
     }
 
     @Test
@@ -121,6 +122,22 @@ class DriverOnSimTest {
         withTimeout(STEP) { r.glasses.view.first { it.dashboard.newsSlotRequests > asked } }
     }
 
+    @Test
+    fun nativeModeKeepsTheEvenHubSessionAliveWithoutWaitingForAcks() = runTest {
+        // PROTOCOL_NATIVE.md §2.2: without `e0-20` the firmware refuses SID 0x01 dashboard pushes (decision I31).
+        val r = connected()
+        r.world.faults.wedgeKeepaliveAcks(r.glasses)
+        val from = r.world.env.now()
+        delay(KEEPALIVE_WINDOW)
+        val right = r.world.env.log().filterIsInstance<SimRecord.Received>()
+            .filter { it.at > from && it.peer == r.glasses.right.addr }
+        val keepalives = right.count { G2Svc.sid(it.service) == G2Svc.EVENHUB && it.command == HubService.CMD_KEEPALIVE }
+        assertTrue(keepalives >= KEEPALIVE_WINDOW.inWholeSeconds / 5 - 1, "e0-20 every 5 s, got $keepalives")
+        // Unacked: the wedged acks must not make the watchdog probe (the Native probe is a time sync).
+        assertTrue(right.none { G2Svc.sid(it.service) == G2Svc.DEV_SETTINGS && it.command == TIME_SYNC_CMD }, "no probe")
+        assertTrue(Lens.entries.all { r.driver.status.value.links[it] == LinkState.Ready })
+    }
+
     private fun pairing(glasses: GlassesSim) = object : PairingStore {
         private val p = Pairing(
             GlassesModel.G2,
@@ -136,6 +153,10 @@ class DriverOnSimTest {
     private companion object {
         /** Virtual time; generous because the engine paces init and ack-gated frames. */
         val STEP = 60.seconds
+
+        /** Longer than the watchdog's 6 bad ticks of 3 s plus the 5 s request timeout. */
+        val KEEPALIVE_WINDOW = 60.seconds
+        const val TIME_SYNC_CMD = 128 // eDevCfgCommandId.TIME_SYNC
 
         val NO_UNKNOWN_LOG = object : UnknownLog {
             override suspend fun record(frame: UnknownFrame) = Unit
