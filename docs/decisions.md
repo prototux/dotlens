@@ -103,3 +103,11 @@ recommendations (PLAN.md §8) until the phase that needs them.
 | I40 | `ne sim-ring` runs in real time (I14) with a ring idle time of 8 s, above the driver's first 5 s back-off | With 3 s the woken ring was asleep again before the reconnect, which is the sim's model, not a driver bug | Shortening the driver's back-off for the demo |
 | I41 | `R1Driver` keeps a connect pending: a 30 s window that runs out (measured with `R1DriverConfig.timeSource`) is followed by the next at once; the 5-60 s back-off applies only after a lost link or a connect that failed before its window ran out | With a pause after every quiet window the driver was deaf 60 s in every 90 s, so a ring awake for less than that was never caught (review finding); the R1's idle timeout is unknown. On BlueZ a ring unknown to the adapter now gets back-to-back discovery windows | Capping the pause at a few seconds (still deaf, and still guessing the wake time); an unbounded connect (needs the adapters to keep their client open, I32) |
 | I42 | While pairAuth goes unanswered (another app holds the ring) `R1Driver` reports `Recovering`, not `Reviving` | `wakeNeed` counts `Reviving` as setup and holds Android's wake lock, so the official app holding the ring kept the CPU awake all night (review finding); `Recovering` gets the bounded budget. The notification then reads "ring reconnecting"; the details keep `HeldByAnotherApp` | Making `WakePolicy` ignore the ring's `Reviving` (the ring's state would still claim setup) |
+
+## 2026-11-22 Architect decisions after P2
+
+| # | Decision | Why | Rejected |
+|---|---|---|---|
+| D25 | App settings persist in config.toml through ConfigStore (screens read and write it); no separate settings file | One human-editable file, export/import between phone and desktop | Settings in the database; a separate settings.json |
+| D26 | Android reconnect: hand a pending autoConnect connection to the Bluetooth stack while the glasses or ring are unreachable; no wake lock while waiting, wake lock only while linked. Replaces I32's 2-minute bound | Best battery; the stack reconnects while the CPU sleeps | 2-minute bounded wake lock; alarm-driven retry |
+| D27 | JUnit 4 (EPL-1.0) approved as a test-only dependency | Never shipped; Android unit tests need it | Rewriting the tests without it |
