@@ -105,6 +105,14 @@ object G2LinkConfig {
         ),
     )
 
-    /** g2cc's 6 bad ticks of 3 s before probing (the ProbePlan defaults). */
-    val probe = ProbePlan(mapOf(LinkMode.Hub to G2Probes.HUB_TEXT, LinkMode.Native to G2Probes.TIME_SYNC))
+    /**
+     * g2cc's 6 bad ticks of 3 s before probing (the ProbePlan defaults), on the right lens only. The left lens is
+     * judged by its GATT link and heartbeat writes alone (I110): on fw 2.4.0.24 it answers auth itself but its
+     * time sync comes back on the right link, and only the master (right) lens sends service replies
+     * (`PROTOCOL_NATIVE.md` §0.2); G2CC and MentraOS run no ack watchdog on it either.
+     */
+    val probe = ProbePlan(
+        mapOf(LinkMode.Hub to G2Probes.HUB_TEXT, LinkMode.Native to G2Probes.TIME_SYNC),
+        unwatched = setOf(G2Links.LEFT),
+    )
 }

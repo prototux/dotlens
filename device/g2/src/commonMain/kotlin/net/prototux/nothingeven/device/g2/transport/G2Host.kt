@@ -2,6 +2,8 @@ package net.prototux.nothingeven.device.g2.transport
 
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -86,7 +88,13 @@ internal class G2Host(
     /** Which reply completes a request: (lens, service id or [FILE_CHANNEL], msgId or file phase). */
     private data class Match(val lens: Lens, val channel: Int, val key: Int)
 
-    private class Pending(val request: G2Request, val done: CompletableDeferred<G2Reply>, val match: Match?, val group: String?) {
+    private class Pending(
+        val request: G2Request,
+        val done: CompletableDeferred<G2Reply>,
+        val match: Match?,
+        val group: String?,
+        val msgId: Int?,
+    ) {
         var reply: Inbound? = null
         var expired = false
     }
@@ -98,6 +106,11 @@ internal class G2Host(
     private val controls = HashMap<LinkId, Channel<LinkOutput>>()
     private val pending = HashMap<FrameToken, Pending>()
     private val awaiting = HashMap<Match, FrameToken>()
+    private val ledger = SentLedger()
+
+    /** Quiet echoes per kind since the last summary line (they are expected, so not one log line each). */
+    private val echoes = HashMap<EchoKind, Int>()
+    private var echoesLoggedAt: Instant? = null
 
     /**
      * 1..255, wrapping 255 -> 1. A msgId of 0 is omitted by proto3 encoding, so its reply carries no f2 and
@@ -215,7 +228,8 @@ internal class G2Host(
         }
         // A timed request gets its own group so expiry cancels exactly this frame.
         val group = if (request.timeout != null) "timeout-${token.value}" else request.group
-        pending[token] = Pending(request, done, match, group)
+        pending[token] = Pending(request, done, match, group, msgId.takeIf { !file })
+        if (!file) ledger.sent(request.sid, msgId, request.lens, writeOnly = match == null, now = clock.now())
         val frame = OutFrame(
             token = token,
             link = G2Links.id(request.lens),
@@ -242,13 +256,34 @@ internal class G2Host(
         val id = G2Links.id(lens)
         val token = awaiting.remove(match)
         if (token == null) {
+            val echo = if (match.channel == FILE_CHANNEL) null else ledger.classify(match.channel, match.key, lens, clock.now())
             // Unsolicited frames (ring pokes, 09-00 device info) carry f2 from the glasses' own counter (§10, §11):
             // acking the engine with it could release an unrelated frame or answer the probe.
-            delegate.onMetric(LinkMetric.UnmatchedAck(id, ackKey(match)))
+            if (echo == null) delegate.onMetric(LinkMetric.UnmatchedAck(id, ackKey(match))) else echoed(lens, match, echo)
             return emptyList()
         }
+        if (match.channel != FILE_CHANNEL) ledger.answered(match.channel, match.key)
         pending[token]?.reply = frame
         return engine.handle(LinkInput.Ack(id, ackKey(match)), clock.now())
+    }
+
+    /**
+     * An expected reply nothing waits for (see [EchoKind]): dropped without an UnmatchedAck. A late reply is
+     * logged each time (a timeout that was too short); the others in one summary line per [ECHO_SUMMARY].
+     */
+    private fun echoed(lens: Lens, m: Match, kind: EchoKind) {
+        if (kind == EchoKind.Late) {
+            delegate.log("[$lens] late reply ${ServiceTable.key(m.channel)} msgId ${m.key}, after its request timed out")
+            return
+        }
+        echoes[kind] = (echoes[kind] ?: 0) + 1
+        val now = clock.now()
+        val last = echoesLoggedAt
+        if (last == null || now - last >= ECHO_SUMMARY) {
+            echoesLoggedAt = now
+            delegate.log("replies nothing waits for (expected): ${echoes.entries.joinToString { "${it.key} ${it.value}" }}")
+            echoes.clear()
+        }
     }
 
     private fun execute(scope: CoroutineScope, outputs: List<LinkOutput>) {
@@ -268,8 +303,13 @@ internal class G2Host(
                 }
                 is LinkOutput.Probe -> withLens(o.link) { lens ->
                     val probe = delegate.probe(lens, o.kind)
-                    if (probe == null) delegate.log("[$lens] no probe frame for ${o.kind.name}")
-                    else execute(scope, submit(probe, CompletableDeferred()))
+                    if (probe == null) {
+                        // The engine stays Ready: a probe that was never sent cannot fail (I110).
+                        delegate.log("[$lens] no probe frame for ${o.kind.name}; the link stays up")
+                        post(Cmd.Input(LinkInput.ProbeUnavailable(o.link)))
+                    } else {
+                        execute(scope, submit(probe, CompletableDeferred()))
+                    }
                 }
                 is LinkOutput.Revive -> withLens(o.link) { lens ->
                     scope.launch { post(Cmd.Input(LinkInput.ReviveDone(o.link, delegate.revive(lens, o.steps)))) }
@@ -306,6 +346,7 @@ internal class G2Host(
             // The glasses never answered although the link is alive: the same as a request timeout for callers.
             FrameOutcome.AckLost -> G2Reply.TimedOut
         }
+        if (reply == G2Reply.TimedOut) p.msgId?.let { ledger.expired(p.request.sid, it) }
         if (reply is G2Reply.Failed && p.request.purpose != FramePurpose.Content) {
             delegate.log("${p.request} failed: ${reply.result}")
         }
@@ -356,6 +397,9 @@ internal class G2Host(
 
         /** File acks are keyed apart from (sid shl 8) or msgId (0..0xFFFF) in the engine's per-link ack space. */
         const val FILE_ACK_BASE = 0x10000
+
+        /** At most one summary line of expected echoes per this interval. */
+        val ECHO_SUMMARY: Duration = 60.seconds
 
         /** §1.3 lists the file characteristic as "Write" (with response), the main one as "Write, no-response". */
         val FILE_WRITE_MODE = WriteMode.WithResponse

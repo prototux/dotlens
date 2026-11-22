@@ -39,7 +39,9 @@ class G2LensSim internal constructor(
             return
         }
         val replies = if (ch == G2Gatt.FILE_WRITE) firmware.handleFile(lens, addr, msg) else firmware.handle(lens, addr, msg)
-        send(conn, replies)
+        val (here, elsewhere) = replies.partition { it.lens == null || it.lens == lens }
+        send(conn, here)
+        elsewhere.groupBy { it.lens!! }.forEach { (other, r) -> firmware.relay(other, r) }
     }
 
     override fun onDisconnected(conn: SimConnection) {
@@ -57,6 +59,9 @@ class G2LensSim internal constructor(
             notifyAfter(conn, key.second, packets, key.first)
         }
     }
+
+    /** Sends [replies] (with their delays) to every central connected to this lens. */
+    internal fun sendAll(replies: List<Reply>) = connections.forEach { send(it, replies) }
 
     /** Sends an unsolicited frame to every central connected to this lens; false when none is. */
     internal fun push(service: Int, payload: ByteArray): Boolean {

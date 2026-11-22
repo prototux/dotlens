@@ -60,7 +60,8 @@ internal class G2HostDelegate(
         G2Heartbeats.HUB_SESSION -> G2Request(ServiceTable.EVENHUB, lens, ReplyKey.None, purpose = FramePurpose.Heartbeat) {
             HubMessages.keepalive(it)
         }
-        // The official app does not wait for an answer to the sync keepalive (§9); whether one comes is unverified.
+        // The official app does not wait for an answer to the sync keepalive (§9). On fw 2.4.0.24 both lenses answer
+        // it with its msgId; the host drops those replies as expected echoes, never as a liveness gate (I111).
         G2Heartbeats.SYNC -> G2Request(ServiceTable.DEV_CONFIG, lens, ReplyKey.None, purpose = FramePurpose.Heartbeat) {
             DevCfgMessages.heartbeat(it)
         }

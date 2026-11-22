@@ -26,8 +26,19 @@ internal class Request(val lens: Lens, val peer: BdAddr, val service: Int, val f
     val msgId: Long? = fields.varint(2)
 }
 
-/** A frame the glasses send back [after] the request arrived. */
-internal class Reply(val service: Int, val payload: ByteArray, val after: Duration, val ch: CharId = G2Gatt.NOTIFY)
+/**
+ * A frame the glasses send back [after] the request arrived, on [lens] (null: the lens the request came in on).
+ * Hardware test 1 (fw 2.4.0.24) saw left-lens requests answered on the right link.
+ */
+internal class Reply(
+    val service: Int,
+    val payload: ByteArray,
+    val after: Duration,
+    val ch: CharId = G2Gatt.NOTIFY,
+    val lens: Lens? = null,
+) {
+    fun on(lens: Lens): Reply = Reply(service, payload, after, ch, lens)
+}
 
 /**
  * The firmware model shared by both lenses: request rules, per-service handlers and the [view] state.
@@ -46,6 +57,9 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
 
     /** What the news FIFO offers on the next slot request (`PROTOCOL_NATIVE.md` §2.2 step 2). */
     var newsSlots = config.newsSlots
+
+    /** Delivers replies meant for the other lens's link ([Reply.lens]); set by [GlassesSim]. */
+    var relay: (Lens, List<Reply>) -> Unit = { _, _ -> }
 
     private var deviceMagic = 0
     private var hubWatchdog: Job? = null

@@ -42,7 +42,7 @@ class FeatureHostTest {
     private val id = FeatureId("probe")
 
     @Test
-    fun featuresStartWhenBothLensesAreReadyAndRestartAfterARevive() = runTest {
+    fun featuresStartWhenThePrimaryLensIsReadyAndRestartAfterItsRevive() = runTest {
         val probe = Probe()
         val h = Harness(this, emptyMap(), probe)
         h.start()
@@ -56,13 +56,31 @@ class FeatureHostTest {
         assertEquals(FeatureState.Running, h.host.states.value[id])
 
         // A watchdog probe keeps writes flowing: no restart.
-        h.driver.links(LinkState.Probing, LinkState.Ready)
+        h.driver.links(LinkState.Ready, LinkState.Probing)
         testScheduler.runCurrent()
         assertEquals(1, probe.runs)
 
         h.reconnect()
         assertEquals(1, probe.cancels)
         assertEquals(2, probe.runs)
+    }
+
+    @Test
+    fun aLeftLensReconnectRestartsNothing() = runTest {
+        // Hardware test 1: every left revive relaunched all 14 features and re-pushed the right lens's state (I110).
+        val probe = Probe()
+        val h = Harness(this, emptyMap(), probe)
+        h.start()
+        h.driver.links(LinkState.Connecting, LinkState.Ready)
+        testScheduler.runCurrent()
+        assertEquals(1, probe.runs, "the primary lens alone starts the features")
+        for (left in listOf(LinkState.Probing, LinkState.Recovering, LinkState.Connecting, LinkState.Reviving, LinkState.Ready)) {
+            h.driver.links(left, LinkState.Ready)
+            testScheduler.runCurrent()
+        }
+        assertEquals(1, probe.runs)
+        assertEquals(0, probe.cancels)
+        assertEquals(FeatureState.Running, h.host.states.value[id])
     }
 
     @Test

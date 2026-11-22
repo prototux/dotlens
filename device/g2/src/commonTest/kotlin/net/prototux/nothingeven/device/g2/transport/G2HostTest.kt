@@ -147,6 +147,27 @@ class G2HostTest {
         assertTrue(LinkState.Recovering in r.recorder.states, "an unanswered probe recovers the link")
     }
 
+    @Test
+    fun withoutAProbeFrameTheLinkStaysReady() = runTest {
+        // Hardware test 1: "[Left] no probe frame" was followed by "probe not acked" and a teardown (I110).
+        val r = rig(probe = ProbePlan(mapOf(LinkMode.Native to ProbeKind("test"))))
+        r.recorder.probe = { null }
+        val replies = List(8) { r.host.send(hub(timeout = 5.seconds)) }
+        assertTrue(replies.all { it is G2Reply.TimedOut }, "$replies")
+        assertFalse(LinkState.Probing in r.recorder.states, "states: ${r.recorder.states}")
+        assertFalse(LinkState.Recovering in r.recorder.states)
+    }
+
+    @Test
+    fun aReplyToAWriteOnlyRequestIsNotUnmatched() = runTest {
+        val r = rig()
+        r.link.respond = { listOf(FakeG2Link.echo(it)) }
+        val reply = r.host.send(G2Request(ServiceTable.DEV_CONFIG, Lens.Right, ReplyKey.None) { id -> FakeG2Link.head(14, id) })
+        runCurrent()
+        assertEquals(G2Reply.Written, reply)
+        assertTrue(r.recorder.metrics.none { it is LinkMetric.UnmatchedAck }, "${r.recorder.metrics}")
+    }
+
     private companion object {
         val ADDR = BdAddr.of("02:00:00:B2:CD:50")
 

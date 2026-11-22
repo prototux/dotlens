@@ -32,9 +32,9 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 /**
- * Runs the registry's features against one pair of glasses. Every feature starts when both lenses are ready,
- * is cancelled when a lens drops and starts again from scratch after the reconnect and revive (PLAN §2.2
- * fix 15: the firmware may have lost what a feature pushed). A feature also waits for valid settings and its
+ * Runs the registry's features against one pair of glasses. Every feature starts when the primary lens is ready
+ * ([isReady]), is cancelled when it drops and starts again from scratch after the reconnect and revive (PLAN §2.2
+ * fix 15: the firmware may have lost what a feature pushed); the left lens coming and going restarts nothing. A feature also waits for valid settings and its
  * `enabled` flag, and one that throws is restarted after [restartDelay].
  *
  * While [paused] is true (a firmware update or its simulator run, D47: `firmware.FlashActivity`) every feature is
@@ -130,8 +130,11 @@ class FeatureHost(
 }
 
 /**
- * Both lenses up. Probing counts as ready: writes still flow while the watchdog's probe is out
- * (`LinkState.Probing`), so a probe must not restart every feature.
+ * The primary (right) lens is up: it carries all display, input and settings traffic (`G2_BLE_PROTOCOL.md`
+ * §1.1), so only its revive is a glasses-level revive that restarts features. A left-lens drop and reconnect only
+ * changes that lens's status (I110): on the first hardware run every left reconnect restarted all 14 features and
+ * re-pushed the right lens's state. Probing counts as ready: writes still flow while the watchdog's probe is out
+ * (`LinkState.Probing`), so a probe must not restart every feature either.
  */
 internal fun GlassesStatus.isReady(): Boolean =
-    Lens.entries.all { links[it] == LinkState.Ready || links[it] == LinkState.Probing }
+    links[Lens.Right] == LinkState.Ready || links[Lens.Right] == LinkState.Probing

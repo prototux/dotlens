@@ -154,11 +154,11 @@ class Harness(
         scope.testScheduler.runCurrent()
     }
 
-    /** A link loss, the reconnect and the revive. */
+    /** A loss of the primary (right) lens, the reconnect and the revive: a glasses-level revive. */
     fun reconnect() {
-        driver.links(LinkState.Recovering, LinkState.Ready)
+        driver.links(LinkState.Ready, LinkState.Recovering)
         scope.testScheduler.runCurrent()
-        driver.links(LinkState.Reviving, LinkState.Ready)
+        driver.links(LinkState.Ready, LinkState.Reviving)
         scope.testScheduler.runCurrent()
         ready()
     }

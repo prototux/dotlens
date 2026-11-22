@@ -17,6 +17,7 @@ import net.prototux.nothingeven.device.g2.protocol.SystemMessages
 import net.prototux.nothingeven.device.g2.transport.G2Reply
 import net.prototux.nothingeven.device.g2.transport.G2Request
 import net.prototux.nothingeven.device.g2.transport.G2Transport
+import net.prototux.nothingeven.device.g2.transport.ReplyKey
 
 /**
  * The status-checked prelude (fix 10): one [StepAction] per protocol step of [G2Steps.INIT]. The state
@@ -31,7 +32,9 @@ class InitSequence(
     fun actions(): Map<ReviveStep, StepAction> = mapOf(
         G2Steps.AUTH to step(ServiceTable.DEV_CONFIG, BOTH, Reply.Required) { DevCfgMessages.auth(it) },
         G2Steps.PIPE_ROLE to step(ServiceTable.DEV_CONFIG, RIGHT, Reply.Required) { DevCfgMessages.pipeRole(it) },
-        G2Steps.TIME_SYNC to step(ServiceTable.DEV_CONFIG, BOTH, Reply.Required) { timeSync(it) },
+        // The left lens's time sync is answered on the right link (hardware test 1, fw 2.4.0.24), so on the left
+        // it is write-only, as G2CC and MentraOS send it (I110).
+        G2Steps.TIME_SYNC to step(ServiceTable.DEV_CONFIG, BOTH, Reply.Required, writeOnlyOnLeft = true) { timeSync(it) },
         // v1 sent these two with an 800 ms timeout and went on without a reply.
         G2Steps.ONBOARDING_FINISH to step(ServiceTable.ONBOARDING, RIGHT, Reply.BestEffort) {
             SystemMessages.onboardingFinish(it)
@@ -63,9 +66,21 @@ class InitSequence(
 
     private enum class Reply { Required, BestEffort }
 
-    private fun step(sid: Int, lenses: Set<Lens>, reply: Reply, build: (Int) -> ByteArray): StepAction = action@{ lens ->
+    private fun step(
+        sid: Int,
+        lenses: Set<Lens>,
+        reply: Reply,
+        writeOnlyOnLeft: Boolean = false,
+        build: (Int) -> ByteArray,
+    ): StepAction = action@{ lens ->
         if (lens !in lenses) return@action StepOutcome.Skipped("not sent to the $lens lens")
-        val request = G2Request(sid, lens, timeout = STEP_TIMEOUT, purpose = FramePurpose.Init, build = build)
+        val writeOnly = writeOnlyOnLeft && lens == Lens.Left
+        val request = if (writeOnly) {
+            // Passes once written; a write failure still fails the step.
+            G2Request(sid, lens, ReplyKey.None, purpose = FramePurpose.Init, build = build)
+        } else {
+            G2Request(sid, lens, timeout = STEP_TIMEOUT, purpose = FramePurpose.Init, build = build)
+        }
         // Only the right (master) lens is known to answer service requests (PROTOCOL_NATIVE.md §0.2), and the
         // official prelude runs on the right lens only (G2_BLE_PROTOCOL.md §4): a silent left lens is no failure.
         val required = reply == Reply.Required && lens == Lens.Right

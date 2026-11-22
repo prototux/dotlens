@@ -95,6 +95,7 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
         firmware.teleprompter.push = { right.push(G2Svc.notify(TeleprompterService.SID), it) }
         firmware.terminal.push = { right.push(G2Svc.notify(TerminalService.SID), it) }
         firmware.mic.attach(left, right)
+        firmware.relay = { target, replies -> lens(target).sendAll(replies) }
         firmware.ota.push = { right.push(G2Svc.notify(OtaService.CMD_SID), it) }
         firmware.ota.reboot = { downtime -> restart(downtime) }
     }

@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.core.sim
 
+import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.link.BdAddr
 
 /**
@@ -10,22 +11,33 @@ import net.prototux.nothingeven.core.link.BdAddr
 internal class PreludeService(private val fw: G2Firmware) {
     private val timings get() = fw.timings
 
+    /**
+     * The `80` service as hardware test 1 saw it on fw 2.4.0.24 (bundle `link-metrics.jsonl`, all 70 left
+     * connections): the left lens answers its auth itself and the right link echoes it; its time sync is answered
+     * on the right link only; every sync heartbeat, to either lens, is answered with its msgId on both links.
+     */
     fun devSettings(req: Request): List<Reply> = when (req.command) {
         AUTH -> {
             fw.update { it.copy(authenticated = it.authenticated + req.lens) }
             // §4 step 1: `80-00` ack, then `80-01 {f1=1}`.
-            listOf(fw.ack(req), Reply(G2Svc.notify(G2Svc.DEV_SETTINGS), PbWriter().varint(1, 1).toByteArray(), timings.nativeAck))
+            val ack = fw.ack(req)
+            listOf(ack, Reply(G2Svc.notify(G2Svc.DEV_SETTINGS), PbWriter().varint(1, 1).toByteArray(), timings.nativeAck)) +
+                listOfNotNull(if (req.lens == Lens.Left) ack.on(Lens.Right) else null)
         }
         TIME_SYNC -> {
             req.fields.message(TIME_SYNC_FIELD)?.let { t ->
                 val sync = TimeSync(t.varint(1) ?: 0L, (t.varint(2) ?: 0L).toInt())
                 fw.update { it.copy(timeSync = sync) }
             }
-            listOf(fw.ack(req))
+            listOf(fw.ack(req).let { if (req.lens == Lens.Left) it.on(Lens.Right) else it })
         }
         SYNC_TRIGGER ->
-            if (fw.keepaliveWedged) fw.drop(req.peer, req.service, DropReason.KeepaliveWedged)
-            else listOf(fw.ack(req, timings.keepaliveAck))
+            if (fw.keepaliveWedged) {
+                fw.drop(req.peer, req.service, DropReason.KeepaliveWedged)
+            } else {
+                val ack = fw.ack(req, timings.keepaliveAck)
+                listOf(ack, ack.on(if (req.lens == Lens.Left) Lens.Right else Lens.Left))
+            }
         CAPABILITY -> listOf(fw.ack(req))
         RING_CONNECT_INFO -> ringConnectInfo(req)
         else -> fw.unmodelled(req)

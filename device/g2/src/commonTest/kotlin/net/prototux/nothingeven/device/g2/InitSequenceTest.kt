@@ -55,6 +55,21 @@ class InitSequenceTest {
     }
 
     @Test
+    fun theLeftTimeSyncPassesOnItsWrite() = runTest {
+        // Hardware test 1 (fw 2.4.0.24): the reply to the left's time sync comes back on the right link (I110).
+        val t = FakeTransport { s -> if (s.request.lens == Lens.Left && s.command == 128) G2Reply.Written else FakeTransport.ack(s) }
+        assertNull(runner(t).run(Lens.Left, G2Steps.INIT))
+        val sync = t.sent.single { it.command == 128 }.request
+        assertEquals(ReplyKey.None, sync.reply)
+        assertNull(sync.timeout, "nothing to wait for")
+        assertEquals(ReplyKey.MsgId, t.sent.single { it.command == 4 }.request.reply, "the left auth still waits for its reply")
+        // The right lens's time sync still waits for its reply.
+        val right = FakeTransport()
+        runner(right).run(Lens.Right, G2Steps.INIT)
+        assertEquals(ReplyKey.MsgId, right.sent.single { it.command == 128 }.request.reply)
+    }
+
+    @Test
     fun ringIsRegisteredWhenPaired() = runTest {
         val t = FakeTransport()
         assertNull(runner(t, BdAddr.of("C2:00:00:C3:F0:B8")).run(Lens.Right, G2Steps.INIT))
