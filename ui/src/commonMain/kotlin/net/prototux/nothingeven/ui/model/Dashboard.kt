@@ -27,7 +27,12 @@ enum class WidgetKind(val label: String, val providers: List<ProviderChoice>) {
     News("News", listOf(ProviderChoice("rss", "RSS feeds", factoryId = "rss"), ProviderChoice("even", "Even cloud", evenCloud = true))),
     Stocks(
         "Stocks",
-        listOf(ProviderChoice("json", "JSON endpoint", factoryId = "json"), ProviderChoice("even", "Even cloud", evenCloud = true)),
+        listOf(
+            ProviderChoice("json", "JSON endpoint", factoryId = "json"),
+            // D33: the self-hosted caching proxy (server/stocks-proxy); its factory id is the providers writer's.
+            ProviderChoice("proxy", "Stocks proxy (self-hosted)", factoryId = "stocks_proxy"),
+            ProviderChoice("even", "Even cloud", evenCloud = true),
+        ),
     ),
     ;
 

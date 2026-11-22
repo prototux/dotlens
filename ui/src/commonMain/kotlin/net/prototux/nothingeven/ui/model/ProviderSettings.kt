@@ -41,7 +41,7 @@ data class ProviderSettings(
  * hosts") come from the `http://` and `ws://` ones among these.
  */
 fun AppSettings.userUrls(): List<String> =
-    endpoints.values.map { it.url } + providers.urls() + listOf(evenAi.searchEngineUrl).filter { it.isNotBlank() }
+    endpoints.values.map { it.url } + providers.urls() + listOf(evenAi.searchEngineUrl).filter { it.isNotBlank() } + apps.urls()
 
 /** The D9 warning for an unencrypted URL, or null for TLS and non-URLs. */
 fun cleartextWarning(url: String): String? {

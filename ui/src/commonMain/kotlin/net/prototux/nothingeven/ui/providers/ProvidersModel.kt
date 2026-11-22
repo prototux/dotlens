@@ -19,13 +19,19 @@ import net.prototux.nothingeven.ui.model.DashboardOwned
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.SecretRef
 
-data class ProvidersUi(val forms: List<ProviderFormUi> = emptyList(), val actions: ActionStatus = ActionStatus())
+data class ProvidersUi(
+    val forms: List<ProviderFormUi> = emptyList(),
+    val actions: ActionStatus = ActionStatus(),
+    /** Kinds asked for that no implementation in this build provides yet. */
+    val missing: List<String> = emptyList(),
+)
 
 /**
  * The Providers screen: per kind, which implementation answers and its settings. Edits stay drafts until
  * Save; Test checks the drafts as typed. Secrets are written to the SecretStore on Save and never shown.
+ * With [kinds], only those kinds, in that order (an app's own section, e.g. Translate's `translate`).
  */
-class ProvidersModel(private val graph: AppGraph, scope: CoroutineScope) {
+class ProvidersModel(private val graph: AppGraph, scope: CoroutineScope, private val kinds: List<String>? = null) {
     private val actions = ActionTracker(scope)
     private val editor = SettingsEditor(graph.settings, actions, scope)
     private val builder = FormBuilder(graph.providers.registry)
@@ -34,7 +40,9 @@ class ProvidersModel(private val graph: AppGraph, scope: CoroutineScope) {
 
     val state: StateFlow<ProvidersUi> =
         combine(graph.settings.settings, graph.providers.storedSecrets, drafts, tests, actions.status) { s, secrets, d, t, a ->
-            ProvidersUi(builder.forms(s, secrets, d, t), a)
+            val all = builder.forms(s, secrets, d, t)
+            val wanted = kinds ?: return@combine ProvidersUi(all, a)
+            ProvidersUi(wanted.mapNotNull { k -> all.firstOrNull { it.kind == k } }, a, wanted.filter { k -> all.none { it.kind == k } })
         }.stateIn(scope, SharingStarted.Eagerly, ProvidersUi())
 
     /** Ignored for kinds the Dashboard picks, and for an implementation not available (Even cloud off). */

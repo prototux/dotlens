@@ -52,8 +52,26 @@ private val TYPED: List<TypedField> =
         endpointFields("stt", "openai", "base_url", { it.stt }) { copy(stt = it) } +
         endpointFields("tts", "openai", "base_url", { it.tts }) { copy(tts = it) } +
         endpointFields("translate", "libretranslate", "base_url", { it.translate }) { copy(translate = it) }.take(1) +
-        endpointFields("search", "searxng", "url", { it.search }) { copy(search = it) }.take(1) +
         listOf(
+            TypedField(ProviderRef("search", "searxng"), "url", { text(it.search.baseUrl) }) { c, v ->
+                c.copy(search = c.search.copy(baseUrl = v.textOr()))
+            },
+            TypedField(ProviderRef("search", "openserp"), "url", { text(it.search.openserpUrl) }) { c, v ->
+                c.copy(search = c.search.copy(openserpUrl = v.textOr()))
+            },
+            TypedField(ProviderRef("search", "openserp"), "engine", { text(it.search.openserpEngine) }) { c, v ->
+                c.copy(search = c.search.copy(openserpEngine = v.textOr().ifEmpty { "google" }))
+            },
+            // The pairing URL's ?token= never reaches config.toml (it is the secret `providers.terminal.even_terminal.token`).
+            TypedField(ProviderRef("terminal", "even_terminal"), "url", { text(it.terminal.url) }) { c, v ->
+                c.copy(terminal = c.terminal.copy(url = v.textOr().substringBefore('?')))
+            },
+            TypedField(ProviderRef("terminal", "even_terminal"), "default_provider", { text(it.terminal.defaultProvider) }) { c, v ->
+                c.copy(terminal = c.terminal.copy(defaultProvider = v.textOr().ifEmpty { "claude" }))
+            },
+            TypedField(ProviderRef("stocks", "stocks_proxy"), "proxy_url", { text(it.stocks.proxyUrl) }) { c, v ->
+                c.copy(stocks = c.stocks.copy(proxyUrl = v.textOr()))
+            },
             TypedField(ProviderRef("assistant", "lapin"), "url", { text(it.lapin.url) }) { c, v -> c.copy(lapin = c.lapin.copy(url = v.textOr())) },
             TypedField(ProviderRef("assistant", "lapin"), "name", { text(it.lapin.name) }) { c, v ->
                 c.copy(lapin = c.lapin.copy(name = v.textOr().ifEmpty { "Even G2" }))
@@ -65,6 +83,8 @@ private val TYPED: List<TypedField> =
                 c.copy(lapin = c.lapin.copy(tools = v.flagOr(true)))
             },
         )
+
+private const val SEARCH_KIND = "search"
 
 private val TYPED_KEYS: Set<Pair<ProviderRef, String>> = TYPED.mapTo(mutableSetOf()) { it.ref to it.key }
 
@@ -80,7 +100,9 @@ internal fun AppConfig.providerSettings(): ProviderSettings {
         decodeValue(json)?.let { values.getOrPut(ref) { mutableMapOf() }[parts[2]] = it }
     }
     for (f in TYPED) f.get(this)?.let { values.getOrPut(f.ref) { mutableMapOf() }[f.key] = it }
-    val selected = providers.selected.mapNotNull { e -> e.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
+    val selected = providers.selected.mapNotNull { e -> e.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap() +
+        // `[search] provider` (D31) is the typed home of the search pick.
+        (SEARCH_KIND to search.provider)
     return ProviderSettings(selected, values.mapValues { it.value.toMap() })
 }
 
@@ -91,7 +113,9 @@ internal fun AppConfig.withProviders(p: ProviderSettings): AppConfig {
     val extra = p.values.flatMap { (ref, fields) ->
         fields.filterKeys { ref to it !in TYPED_KEYS }.mapNotNull { (key, v) -> encodeValue(v)?.let { "${ref.kind}.${ref.id}.$key=$it" } }
     }.sorted()
-    return c.copy(providers = ProvidersConfig(selected = p.selected.map { (k, id) -> "$k=$id" }.sorted(), values = extra))
+    val search = p.selected[SEARCH_KIND]?.let { c.search.copy(provider = it) } ?: c.search
+    val selected = p.selected.filterKeys { it != SEARCH_KIND }.map { (k, id) -> "$k=$id" }.sorted()
+    return c.copy(search = search, providers = ProvidersConfig(selected = selected, values = extra))
 }
 
 /** The values the user typed into provider fields that are URLs, for the cleartext allow-list (D9). */

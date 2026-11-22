@@ -35,6 +35,7 @@ fun AppConfig.toSettings(): AppSettings = AppSettings(
     notifications = NotificationSettings(enabled = notifications.enabled, apps = notificationApps()),
     evenAi = evenAiSettings(),
     providers = providerSettings(),
+    apps = appsSettings(),
 ).normalized()
 
 /** [this] config with what [s] holds written over it. */
@@ -49,6 +50,7 @@ fun AppConfig.withSettings(s: AppSettings): AppConfig {
         ),
         evenCloud = evenCloud.copy(enabled = s.evenCloud, features = evenCloud.features.filter { it !in knownIds } + evenCloudIds),
     ).withProviders(s.providers).withEndpoints(s, was = this).withDashboard(s.dashboard).withNotifications(s.notifications).withEvenAi(s.evenAi)
+        .withApps(s.apps)
 }
 
 private fun AppConfig.endpoint(kind: EndpointKind): Endpoint = when (kind) {
@@ -56,7 +58,7 @@ private fun AppConfig.endpoint(kind: EndpointKind): Endpoint = when (kind) {
     EndpointKind.Stt -> stt.toEndpoint(kind)
     EndpointKind.Tts -> tts.toEndpoint(kind)
     EndpointKind.Translate -> translate.toEndpoint(kind)
-    EndpointKind.Search -> search.toEndpoint(kind)
+    EndpointKind.Search -> Endpoint(kind, search.baseUrl)
     EndpointKind.Lapin -> Endpoint(kind, lapin.url)
     EndpointKind.Weather -> Endpoint(kind, weather.baseUrl)
     EndpointKind.News -> Endpoint(kind, news.feeds.firstOrNull().orEmpty())
@@ -87,7 +89,8 @@ private fun AppConfig.withEndpoints(s: AppSettings, was: AppConfig): AppConfig {
         stt = server(EndpointKind.Stt, stt, was.stt),
         tts = server(EndpointKind.Tts, tts, was.tts),
         translate = server(EndpointKind.Translate, translate, was.translate),
-        search = server(EndpointKind.Search, search, was.search),
+        // The Endpoints card's search URL is SearXNG's (`[search] base_url`); OpenSERP has its own key.
+        search = search.copy(baseUrl = changed(EndpointKind.Search, search.baseUrl, was.search.baseUrl)),
         lapin = lapin.copy(url = changed(EndpointKind.Lapin, lapin.url, was.lapin.url)),
         weather = weather.copy(baseUrl = url(EndpointKind.Weather)),
         news = news.copy(feeds = news.feeds.withFirst(url(EndpointKind.News))),

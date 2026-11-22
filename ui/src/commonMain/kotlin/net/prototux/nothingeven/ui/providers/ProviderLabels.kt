@@ -19,6 +19,10 @@ internal object ProviderLabels {
         "news" to "News",
         "stocks" to "Stocks",
         "calendar" to "Calendar",
+        "decision" to "Conversate decision model",
+        "diarisation" to "Speaker separation",
+        "geocoder" to "Place search (geocoder)",
+        "terminal" to "Terminal server",
     )
 
     private val FACTORIES = mapOf(
@@ -34,6 +38,12 @@ internal object ProviderLabels {
         "libretranslate" to "LibreTranslate",
         "llm" to "Your language model",
         "caldav" to "CalDAV",
+        "openserp" to "OpenSERP",
+        "stocks_proxy" to "Stocks proxy (self-hosted)",
+        "nominatim" to "Nominatim",
+        "laya" to "Laya",
+        "jev" to "Jev",
+        "even_terminal" to "even-terminal",
     )
 
     fun kind(name: String): String = KINDS[name] ?: readable(name)
@@ -48,6 +58,8 @@ internal object ProviderLabels {
     fun feature(kind: String): Feature = when {
         WidgetKind.entries.any { it.providerKindName == kind } -> Feature.Dashboard
         kind == "translate" -> Feature.Translate
+        kind == "terminal" -> Feature.Terminal
+        kind == "decision" || kind == "diarisation" -> Feature.Conversate
         else -> Feature.EvenAi
     }
 

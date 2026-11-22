@@ -35,6 +35,9 @@ interface AppGraph {
 
     /** The simulated wearer's hands, when this build has the simulator; acts only in [BackendMode.Simulator]. */
     val simulator: SimulatorControls? get() = null
+
+    /** The P5 native apps (Conversate, Teleprompt, Navigate, QuickList, Notes, Terminal...). */
+    val apps: NativeApps get() = NoNativeApps
 }
 
 enum class BackendMode { Bluetooth, Simulator }

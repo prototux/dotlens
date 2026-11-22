@@ -15,6 +15,8 @@ import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.core.device.ShortcutAction
 import net.prototux.nothingeven.core.device.ShortcutConfig
 import net.prototux.nothingeven.core.device.ShortcutPattern
+import net.prototux.nothingeven.core.features.evenai.EvenAiConfigs
+import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
 import net.prototux.nothingeven.core.features.input.InputFeature
 import net.prototux.nothingeven.core.features.settings.SettingsFeature
 import net.prototux.nothingeven.core.providers.settings.SettingValue
@@ -116,6 +118,13 @@ class SettingsMappingTest {
         val off = config.copy(evenCloud = config.evenCloud.copy(enabled = false))
         assertEquals("open-meteo", off.toSettings().dashboard.widget(WidgetKind.Weather).provider)
         assertEquals(listOf("dashboard"), off.evenCloud.features, "the feature toggle is kept while the master is off")
+    }
+
+    @Test
+    fun theHeyEvenWakeWordFollowsTheConfig() {
+        val off = AppConfig(evenAi = EvenAiConfig(heyEven = false))
+        assertEquals(SettingValue.Flag(false), featureValues(off, EvenAiFeature.ID)[EvenAiConfigs.WAKE_WORD])
+        assertEquals(SettingValue.Flag(true), featureValues(AppConfig(), EvenAiFeature.ID)[EvenAiConfigs.WAKE_WORD])
     }
 
     @Test

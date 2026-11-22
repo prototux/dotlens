@@ -92,6 +92,10 @@ class SettingsProviders(
                 put("max_items", SettingValue.Integer(c.news.maxItems.toLong()))
             }
             "ics" -> list("ics_urls", c.calendar.icsUrls)
+            "stocks_proxy" -> {
+                text("proxy_url", c.stocks.proxyUrl)
+                list("symbols", c.stocks.symbols)
+            }
             "json" -> {
                 text("custom_url", c.stocks.customUrl)
                 list("symbols", c.stocks.symbols)
@@ -106,7 +110,7 @@ class SettingsProviders(
         /** The screens' provider ids (`WidgetKind.providers`) to the registry's factory ids; CalDAV is not built yet. */
         val PROVIDER_IDS = mapOf(
             "open-meteo" to "open_meteo", "openweathermap" to "openweather", "rss" to "rss",
-            "json" to "json", "ics" to "ics", "device" to "phone",
+            "json" to "json", "proxy" to "stocks_proxy", "ics" to "ics", "device" to "phone",
         )
     }
 }

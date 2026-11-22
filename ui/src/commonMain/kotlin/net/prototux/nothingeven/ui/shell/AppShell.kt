@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import net.prototux.nothingeven.ui.apps.AppsScreen
 import net.prototux.nothingeven.ui.console.ConsoleScreen
 import net.prototux.nothingeven.ui.dashboard.DashboardScreen
 import net.prototux.nothingeven.ui.devices.DevicesScreen
@@ -78,6 +79,7 @@ private fun Content(screen: Screen, models: ScreenModels, navigate: (Screen) -> 
         Screen.Glasses -> GlassesSettingsScreen(models.glasses)
         Screen.Health -> HealthScreen(models.health)
         Screen.EvenAi -> EvenAiScreen(models.evenAi)
+        Screen.Apps -> AppsScreen(models.apps)
         Screen.Dashboard -> DashboardScreen(models.dashboard)
         Screen.Notifications -> NotificationsScreen(models.notifications)
         Screen.Providers -> ProvidersScreen(models.providers)

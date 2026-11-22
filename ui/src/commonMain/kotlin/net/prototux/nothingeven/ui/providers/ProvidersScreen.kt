@@ -29,7 +29,16 @@ fun ProvidersScreen(model: ProvidersModel) {
             "The services behind Even AI, the dashboard and the other features. Fields marked * are required; " +
                 "API keys are kept in the system's secret store.",
         )
-        ui.forms.forEach { ProviderCard(it, ui.actions.isRunning(it.ref?.let { r -> ProvidersModel.saveName(r) }.orEmpty()), model) }
+        ProviderCards(ui, model)
+    }
+}
+
+/** The provider forms of [ui], one card per kind; kinds with no implementation yet get one line each. */
+@Composable
+fun ProviderCards(ui: ProvidersUi, model: ProvidersModel) {
+    ui.forms.forEach { ProviderCard(it, ui.actions.isRunning(it.ref?.let { r -> ProvidersModel.saveName(r) }.orEmpty()), model) }
+    ui.missing.forEach { kind ->
+        SectionCard(ProviderLabels.kind(kind)) { SupportingText("No provider for this is built yet.", MaterialTheme.colorScheme.error) }
     }
 }
 

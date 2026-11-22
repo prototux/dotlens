@@ -1,0 +1,15 @@
+package net.prototux.nothingeven.ui.graph
+
+import kotlin.time.Instant
+
+/** An even-terminal session (`GET /api/sessions`). */
+data class TerminalSession(val id: String, val title: String, val at: Instant?, val provider: String, val status: String?)
+
+/**
+ * The even-terminal server the glasses' Terminal app talks to (D34). Its URL, token and agent are the `terminal`
+ * provider's fields (Providers forms); this lists what the configured server holds.
+ */
+interface TerminalBackend {
+    /** The configured server's recent sessions, newest first. */
+    suspend fun sessions(): Loaded<List<TerminalSession>>
+}

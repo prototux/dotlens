@@ -23,6 +23,8 @@ data class AppSettings(
     val notifications: NotificationSettings = NotificationSettings(),
     val evenAi: EvenAiSettings = EvenAiSettings(),
     val providers: ProviderSettings = ProviderSettings(),
+    /** Conversate, Translate, Navigate and the other P5 apps. */
+    val apps: AppsSettings = AppsSettings(),
 ) {
     fun feature(f: Feature): FeatureSettings = features[f] ?: FeatureSettings()
 

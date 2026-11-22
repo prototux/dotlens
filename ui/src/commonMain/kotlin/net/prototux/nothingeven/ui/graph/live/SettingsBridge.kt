@@ -6,12 +6,20 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.features.FeatureConfigSource
+import net.prototux.nothingeven.core.features.conversate.ConversateFeature
 import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
 import net.prototux.nothingeven.core.features.evenai.EvenAiConfigs
 import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
 import net.prototux.nothingeven.core.features.input.InputFeature
+import net.prototux.nothingeven.core.features.navigate.NavigateFeature
 import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
+import net.prototux.nothingeven.core.features.notes.NotesFeature
+import net.prototux.nothingeven.core.features.quicklist.QuickListFeature
 import net.prototux.nothingeven.core.features.settings.SettingsFeature
+import net.prototux.nothingeven.core.features.teleprompt.TeleprompterFeature
+import net.prototux.nothingeven.core.features.transcribe.TranscribeFeature
+import net.prototux.nothingeven.core.features.translate.TranslateConfigs
+import net.prototux.nothingeven.core.features.translate.TranslateFeature
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.NetSettings
 import net.prototux.nothingeven.core.providers.settings.SettingValue
@@ -51,12 +59,45 @@ internal fun featureValues(c: AppConfig, id: FeatureId): Map<String, SettingValu
         put(RunnableFeature.ENABLED, SettingValue.Flag(c.enabled(id)))
         put(EvenAiConfigs.BACKEND, SettingValue.Text(c.evenAi.backend))
         put(EvenAiConfigs.FALLBACK, SettingValue.Text(c.evenAi.lapinFallback))
+        put(EvenAiConfigs.WAKE_WORD, SettingValue.Flag(c.evenAi.heyEven))
         put(EvenAiConfigs.AUTO_EXIT_S, SettingValue.Integer(c.evenAi.autoExitS.toLong()))
         put(EvenAiConfigs.SUGGESTION_SOURCES, SettingValue.TextList(c.evenAi.suggestionSources))
         put(EvenAiConfigs.SPEAK_REPLIES, SettingValue.Flag(c.evenAi.speakReplies))
         put(EvenAiConfigs.SEARCH_ENGINE_URL, SettingValue.Text(c.evenAi.searchEngineUrl))
         c.evenAi.systemPrompt.takeIf { it.isNotBlank() }?.let { put(EvenAiConfigs.SYSTEM_PROMPT, SettingValue.Text(it)) }
     }
+    // `[quicklist] native_sync` is v1's switch for the glasses' list; the feature's poll range is 30 s to a day.
+    QuickListFeature.ID -> mapOf(
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id) && c.quicklist.nativeSync),
+        "backend" to SettingValue.Text(c.quicklist.backend),
+        "show_done" to SettingValue.Flag(c.quicklist.showDone),
+        "poll_s" to SettingValue.Integer(c.quicklist.pollS.coerceIn(30, 86_400).toLong()),
+    )
+    NotesFeature.ID -> mapOf(
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
+        "backend" to SettingValue.Text(c.notes.backend),
+    )
+    NavigateFeature.ID -> navigateValues(c.navigation) + (RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)))
+    ConversateFeature.ID -> conversateValues(c.conversate) + (RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)))
+    TranslateFeature.ID -> mapOf(
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
+        // The Providers screen's translate choice (`[providers] selected`), so the two never disagree.
+        TranslateConfigs.PROVIDER to SettingValue.Text(c.providerSettings().selected["translate"] ?: "llm"),
+        TranslateConfigs.SOURCE to SettingValue.Text(c.translation.sourceLang),
+        TranslateConfigs.TARGET to SettingValue.Text(c.translation.targetLang),
+        TranslateConfigs.SHOW_ORIGINAL to SettingValue.Flag(c.translation.showOriginal),
+    )
+    TranscribeFeature.ID -> mapOf(
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
+        TranscribeFeature.LANGUAGE to SettingValue.Text(c.transcribe.language),
+        TranscribeFeature.SAVE_TO_NOTES to SettingValue.Flag(c.transcribe.saveToNotes),
+    )
+    TeleprompterFeature.ID -> mapOf(
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
+        TeleprompterFeature.MODE to SettingValue.Text(c.teleprompter.mode),
+        // The feature's range; the config allows more, which would disable the feature.
+        TeleprompterFeature.WPM to SettingValue.Integer(c.teleprompter.wpm.coerceIn(MIN_WPM, MAX_WPM).toLong()),
+    )
     else -> mapOf(RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)))
 }
 
@@ -85,6 +126,8 @@ private fun AppConfig.appName(id: String): String? =
 private const val MIN_REFRESH_S = 60
 private const val MAX_REFRESH_S = 86_400
 private const val MAX_DAYS_AHEAD = 31
+private const val MIN_WPM = 30
+private const val MAX_WPM = 400
 
 /** The dashboard feature's widget key (`WidgetKind` in :core:features). */
 internal val WidgetKind.featureKey: String get() = name.lowercase()
@@ -112,7 +155,7 @@ fun AppConfig.netSettings(): NetSettings = NetSettings(
 
 private fun AppConfig.userUrls(): List<String> =
     listOf(llm.baseUrl, stt.baseUrl, tts.baseUrl, translate.baseUrl, search.baseUrl, lapin.url, weather.baseUrl, stocks.customUrl, navigation.geocoderUrl) +
-        news.feeds + calendar.icsUrls + evenAi.searchEngineUrl + providerUrls()
+        news.feeds + calendar.icsUrls + evenAi.searchEngineUrl + providerUrls() + appsSettings().urls()
 
 internal fun cleartextHost(url: String): String? {
     val u = url.trim()
