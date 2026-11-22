@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import net.prototux.nothingeven.ui.providers.summaries
 import net.prototux.nothingeven.ui.settings.EVEN_CLOUD_OFF_EXPLANATION
 import net.prototux.nothingeven.ui.theme.AppTheme
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 private fun ThemeId.blurb(): String = when (this) {
     ThemeId.Nothing -> "Monochrome, one red accent, dot-matrix figures"
@@ -81,7 +81,7 @@ internal fun PermissionsStep(ui: FirstRunUi, model: FirstRunModel) {
             SupportingText(p.why)
             when {
                 p.granted -> Text("Allowed", style = MaterialTheme.typography.bodyLarge, color = LocalThemeSpec.current.tokens.success)
-                else -> OutlinedButton(onClick = { model.request(p) }, enabled = !ui.actions.isRunning(FirstRunModel.askName(p))) {
+                else -> ThemedOutlinedButton(onClick = { model.request(p) }, enabled = !ui.actions.isRunning(FirstRunModel.askName(p))) {
                     Text(if (p.required) "Allow (needed)" else "Allow")
                 }
             }
@@ -90,7 +90,7 @@ internal fun PermissionsStep(ui: FirstRunUi, model: FirstRunModel) {
     if (ui.missingRequired.isNotEmpty()) {
         SupportingText("Without ${ui.missingRequired.joinToString { it.label }} the glasses cannot connect.", MaterialTheme.colorScheme.error)
     }
-    OutlinedButton(onClick = model::refreshPermissions) { Text("Check again") }
+    ThemedOutlinedButton(onClick = model::refreshPermissions) { Text("Check again") }
 }
 
 /** Pairing starts from a reset state: no other phone (or the official app) may hold the lenses. */
@@ -153,7 +153,7 @@ internal fun ProvidersStep(model: FirstRunModel, onOpenProviders: () -> Unit) {
             val ready = s.readiness == ProviderReadiness.Ready
             Text("${s.label}: ${if (ready) "set up" else s.detail ?: "not set up"}", style = MaterialTheme.typography.bodyLarge)
         }
-        OutlinedButton(onClick = onOpenProviders) { Text("Set up providers now") }
+        ThemedOutlinedButton(onClick = onOpenProviders) { Text("Set up providers now") }
         SupportingText("This ends the setup and opens Providers. You can also do it later from Settings.")
     }
 }

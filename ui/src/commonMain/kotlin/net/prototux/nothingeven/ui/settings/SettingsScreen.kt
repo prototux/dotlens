@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -23,6 +22,7 @@ import net.prototux.nothingeven.ui.model.ThemeId
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.shell.RouteLink
 import net.prototux.nothingeven.ui.theme.supportsDynamicColor
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** The Settings tab: the look, Even cloud, features, the config file, and the way to Providers and the Console. */
 @Composable
@@ -43,13 +43,13 @@ fun SettingsScreen(model: SettingsModel, onOpen: (Route) -> Unit, onRunSetup: ()
                     "replaces it. API keys stay in the secret store and are never exported.",
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { model.exportConfig() }) { Text("Export") }
-                OutlinedButton(onClick = { model.importConfig() }) { Text("Import") }
+                ThemedOutlinedButton(onClick = { model.exportConfig() }) { Text("Export") }
+                ThemedOutlinedButton(onClick = { model.importConfig() }) { Text("Import") }
             }
         }
         SectionCard("Setup") {
             SupportingText("Walk through the first-run steps again: theme, permissions, pairing and providers.")
-            OutlinedButton(onClick = onRunSetup) { Text("Run setup again") }
+            ThemedOutlinedButton(onClick = onRunSetup) { Text("Run setup again") }
         }
     }
 }

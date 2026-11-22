@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +19,7 @@ import net.prototux.nothingeven.core.device.ShortcutPattern
 import net.prototux.nothingeven.ui.common.ChoiceButton
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.theme.ThemedButton
 
 /**
  * Every pattern on every source (left/right temple, ring), with Apply/Revert for the whole matrix. Fixed
@@ -48,7 +48,7 @@ internal fun ShortcutMatrixCard(ui: GlassesSettingsUi, model: GlassesSettingsMod
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = model::applyShortcuts, enabled = ui.shortcutsEdited && !ui.actions.isRunning(GlassesSettingsModel.SHORTCUTS)) {
+            ThemedButton(onClick = model::applyShortcuts, enabled = ui.shortcutsEdited && !ui.actions.isRunning(GlassesSettingsModel.SHORTCUTS)) {
                 Text("Apply")
             }
             TextButton(onClick = model::revertShortcuts, enabled = ui.shortcutsEdited) { Text("Revert") }

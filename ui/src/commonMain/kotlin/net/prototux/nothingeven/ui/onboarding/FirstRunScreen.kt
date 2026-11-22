@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.devices.DevicesModel
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.ThemedButton
 
 /**
  * The first-run flow, full screen: one step at a time with Back, Skip setup and Next. [onOpen] leaves the flow for
@@ -73,7 +73,7 @@ private fun StepBar(ui: FirstRunUi, model: FirstRunModel) {
         if (ui.index > 0) TextButton(onClick = model::back) { Text("Back") }
         Spacer(Modifier.weight(1f))
         if (!ui.last) TextButton(onClick = model::finish) { Text("Skip setup") }
-        Button(onClick = model::next) { Text(nextLabel(ui)) }
+        ThemedButton(onClick = model::next) { Text(nextLabel(ui)) }
     }
 }
 

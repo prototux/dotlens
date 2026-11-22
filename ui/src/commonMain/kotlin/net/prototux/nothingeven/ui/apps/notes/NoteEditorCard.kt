@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.common.SwitchRow
 import net.prototux.nothingeven.ui.graph.NoteDraft
+import net.prototux.nothingeven.ui.theme.ThemedButton
 
 /** Writes or edits one note (Markdown as typed); the draft stays here until Save or Cancel. */
 @Composable
@@ -36,7 +36,7 @@ internal fun NoteEditorCard(saved: NoteDraft, actions: ActionStatus, model: Note
         SupportingText("Markdown works: the glasses show the text, the folder back-end keeps it as a .md file.")
         SwitchRow("Pinned", pinned, { pinned = it }, supporting = "Pinned notes come first on the glasses")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { model.saveNote(NoteDraft(saved.id, title, text, pinned)) }, enabled = !saving) { Text(if (saving) "Saving…" else "Save") }
+            ThemedButton(onClick = { model.saveNote(NoteDraft(saved.id, title, text, pinned)) }, enabled = !saving) { Text(if (saving) "Saving…" else "Save") }
             TextButton(onClick = model::closeNote) { Text("Cancel") }
             val id = saved.id
             if (id != null) {

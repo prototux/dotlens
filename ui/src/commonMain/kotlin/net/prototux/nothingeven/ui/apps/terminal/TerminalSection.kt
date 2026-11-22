@@ -2,7 +2,6 @@ package net.prototux.nothingeven.ui.apps.terminal
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +19,7 @@ import net.prototux.nothingeven.ui.common.OutcomeLine
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.providers.ProviderLinkCard
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun TerminalSection(model: TerminalModel) {
@@ -33,7 +33,7 @@ fun TerminalSection(model: TerminalModel) {
             "serves plain HTTP; prefer a Tailscale address over the LAN.",
     )
     SectionCard("Sessions") {
-        OutlinedButton(onClick = model::listSessions, enabled = !ui.actions.isRunning(TerminalModel.SESSIONS)) { Text("List sessions") }
+        ThemedOutlinedButton(onClick = model::listSessions, enabled = !ui.actions.isRunning(TerminalModel.SESSIONS)) { Text("List sessions") }
         OutcomeLine(ui.sessions.result)
         ui.sessions.sessions.forEach { s ->
             Text(s.title.ifBlank { s.id }, style = MaterialTheme.typography.bodyLarge)

@@ -3,7 +3,6 @@ package net.prototux.nothingeven.ui.providers
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.common.label
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.model.ProviderRef
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun ProvidersScreen(model: ProvidersModel) {
@@ -83,7 +83,7 @@ private fun FormActions(form: ProviderFormUi, ref: ProviderRef, saving: Boolean,
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = { model.save(ref) }, enabled = canSave) { Text(if (saving) "Saving…" else "Save") }
         TextButton(onClick = { model.discard(ref) }, enabled = form.edited) { Text("Discard") }
-        OutlinedButton(onClick = { model.test(ref) }, enabled = !form.test.testing) {
+        ThemedOutlinedButton(onClick = { model.test(ref) }, enabled = !form.test.testing) {
             Text(if (form.test.testing) "Testing…" else "Test connection")
         }
     }

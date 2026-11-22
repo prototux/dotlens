@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +16,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** A list or screen with nothing in it yet: what is missing and, when there is one, the way to fill it. */
 @Composable
@@ -28,7 +28,7 @@ fun EmptyState(text: String, glyph: Glyph? = null, action: String? = null, onAct
     ) {
         if (glyph != null) GlyphIcon(glyph, null, size = 32.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (action != null && onAction != null) OutlinedButton(onClick = onAction) { Text(action) }
+        if (action != null && onAction != null) ThemedOutlinedButton(onClick = onAction) { Text(action) }
     }
 }
 
@@ -50,6 +50,6 @@ fun LoadingRow(text: String) {
 fun ErrorState(text: String, retry: String? = null, onRetry: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-        if (retry != null && onRetry != null) OutlinedButton(onClick = onRetry) { Text(retry) }
+        if (retry != null && onRetry != null) ThemedOutlinedButton(onClick = onRetry) { Text(retry) }
     }
 }

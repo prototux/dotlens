@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +29,8 @@ import net.prototux.nothingeven.ui.graph.NoteConflict
 import net.prototux.nothingeven.ui.graph.UnsyncedChoice
 import net.prototux.nothingeven.ui.graph.UnsyncedNote
 import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun NotesSection(model: NotesModel) {
@@ -61,7 +61,7 @@ fun NotesSection(model: NotesModel) {
 private fun FolderCard(ui: NotesUi, model: NotesModel) {
     SectionCard("Folder") {
         SupportingText(ui.settings.folderLabel.ifEmpty { "No folder picked yet." })
-        OutlinedButton(onClick = model::pickFolder, enabled = !ui.actions.isRunning(NotesModel.PICK)) {
+        ThemedOutlinedButton(onClick = model::pickFolder, enabled = !ui.actions.isRunning(NotesModel.PICK)) {
             Text(if (ui.settings.folder.isEmpty()) "Pick a folder" else "Pick another folder")
         }
         SupportingText("A file changed here and elsewhere since the last sync shows up as a conflict above; nothing is overwritten.")
@@ -79,7 +79,7 @@ private fun NotesListCard(ui: NotesUi, model: NotesModel) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = model::newNote) { Text("New note") }
+            ThemedButton(onClick = model::newNote) { Text("New note") }
             TextButton(onClick = model::refresh, enabled = !ui.actions.isRunning(NotesModel.REFRESH)) { Text("Refresh") }
         }
     }
@@ -95,7 +95,7 @@ private fun UnsyncedCard(notes: List<UnsyncedNote>, sending: Boolean, model: Not
             if (i > 0) HorizontalDivider()
             UnsyncedRow(n, sending, model)
         }
-        if (notes.count { it.theirs == null } > 1) OutlinedButton(onClick = model::sendAllAgain, enabled = !sending) { Text("Send all again") }
+        if (notes.count { it.theirs == null } > 1) ThemedOutlinedButton(onClick = model::sendAllAgain, enabled = !sending) { Text("Send all again") }
     }
 }
 

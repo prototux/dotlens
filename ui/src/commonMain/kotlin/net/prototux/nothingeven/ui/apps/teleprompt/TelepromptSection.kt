@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,6 +27,7 @@ import net.prototux.nothingeven.ui.model.TelepromptMode
 import net.prototux.nothingeven.ui.model.TelepromptSettings
 import net.prototux.nothingeven.ui.model.readingMinutes
 import net.prototux.nothingeven.ui.model.wordCount
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun TelepromptSection(model: TelepromptModel) {
@@ -46,8 +46,8 @@ fun TelepromptSection(model: TelepromptModel) {
 private fun ScriptList(ui: TelepromptUi, model: TelepromptModel) {
     SectionCard("Scripts") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = model::newScript) { Text("New script") }
-            OutlinedButton(onClick = model::import, enabled = !ui.actions.isRunning(TelepromptModel.IMPORT)) { Text("Import files") }
+            ThemedOutlinedButton(onClick = model::newScript) { Text("New script") }
+            ThemedOutlinedButton(onClick = model::import, enabled = !ui.actions.isRunning(TelepromptModel.IMPORT)) { Text("Import files") }
             if (ui.showing != null) TextButton(onClick = model::stop) { Text("Stop on glasses") }
         }
         if (ui.scripts.isEmpty()) EmptyState("No scripts yet. Import .txt or .md files, or write one.", Glyph.Teleprompt)

@@ -2,7 +2,6 @@ package net.prototux.nothingeven.ui.providers
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -11,6 +10,7 @@ import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.shell.LocalNavigator
 import net.prototux.nothingeven.ui.shell.Route
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** One line per provider kind an app uses: what is picked and whether it still needs setting up. */
 enum class ProviderReadiness { Ready, NeedsSetup, Unavailable }
@@ -39,7 +39,7 @@ fun ProviderLinkCard(model: ProvidersModel, why: String) {
         summaries(ui).forEach { SummaryRow(it) }
         val navigator = LocalNavigator.current
         if (navigator != null) {
-            OutlinedButton(onClick = { navigator.open(Route.Providers) }) { Text("Set up in Providers") }
+            ThemedOutlinedButton(onClick = { navigator.open(Route.Providers) }) { Text("Set up in Providers") }
         } else {
             SupportingText("Set these up on the Providers screen.")
         }

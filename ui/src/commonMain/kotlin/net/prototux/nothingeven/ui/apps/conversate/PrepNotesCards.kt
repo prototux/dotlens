@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,6 +18,7 @@ import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.graph.PrepNote
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 internal fun PrepNotesCards(model: PrepNotesModel) {
@@ -33,7 +33,7 @@ internal fun PrepNotesCards(model: PrepNotesModel) {
 private fun PrepNoteList(ui: PrepNotesUi, model: PrepNotesModel) {
     SectionCard("Prep notes") {
         SupportingText("Pick one on the glasses before a conversation; its points guide the cues.")
-        OutlinedButton(onClick = model::newNote) { Text("New prep note") }
+        ThemedOutlinedButton(onClick = model::newNote) { Text("New prep note") }
         ui.notes.forEach { note ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(note.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
@@ -61,7 +61,7 @@ private fun PrepNoteEditor(draft: PrepNote, model: PrepNotesModel) {
 private fun KnowledgeCard(ui: PrepNotesUi, model: PrepNotesModel) {
     SectionCard("Knowledge base") {
         SupportingText("Your files, prep notes and past sessions, searched on this device; cues cite what they used.")
-        OutlinedButton(onClick = model::addFiles, enabled = !ui.actions.isRunning(PrepNotesModel.ADD_FILES)) { Text("Add files") }
+        ThemedOutlinedButton(onClick = model::addFiles, enabled = !ui.actions.isRunning(PrepNotesModel.ADD_FILES)) { Text("Add files") }
         ui.knowledge.forEach { f ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

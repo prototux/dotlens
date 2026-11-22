@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,6 +27,7 @@ import net.prototux.nothingeven.ui.graph.BackendMode
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.theme.Figure
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.ThemedButton
 
 /**
  * Home: the glasses and ring at a glance, what runs on the glasses now, quick starts, a question for Even AI and
@@ -63,7 +63,7 @@ private fun DevicesCard(ui: HomeUi, onOpen: (Route) -> Unit) {
         }
         if (ui.glasses == Connection.NotPaired) {
             SupportingText("No glasses paired yet. Reset them, then pair them here.")
-            Button(onClick = { onOpen(Route.GlassesHub) }) { Text("Pair glasses") }
+            ThemedButton(onClick = { onOpen(Route.GlassesHub) }) { Text("Pair glasses") }
         } else {
             GlassesLines(ui)
         }

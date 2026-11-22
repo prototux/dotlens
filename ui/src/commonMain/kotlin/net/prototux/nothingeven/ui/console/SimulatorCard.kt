@@ -4,7 +4,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,6 +12,7 @@ import net.prototux.nothingeven.core.device.ForwardedInput
 import net.prototux.nothingeven.core.device.InputSource
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** The simulated wearer: gestures, wear and battery, so the input list and Home can be watched change. */
 @Composable
@@ -43,6 +43,6 @@ private const val HIGH_BATTERY = 90
 @Composable
 private fun ButtonRow(vararg buttons: Pair<String, () -> Unit>) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        buttons.forEach { (label, onClick) -> OutlinedButton(onClick = onClick) { Text(label) } }
+        buttons.forEach { (label, onClick) -> ThemedOutlinedButton(onClick = onClick) { Text(label) } }
     }
 }

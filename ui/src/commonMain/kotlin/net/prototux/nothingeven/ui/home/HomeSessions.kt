@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.graph.SessionApp
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** The app screen of each session app. */
 internal val SessionApp.route: Route get() = when (this) {
@@ -67,7 +67,7 @@ internal fun StartCard(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             idle.forEach { app ->
                 val off = app in ui.sessions.off
-                OutlinedButton(
+                ThemedOutlinedButton(
                     onClick = { if (app.startsFromHome) model.start(app) else onOpen(app.route) },
                     enabled = !off && (!app.startsFromHome || (ui.connected && !ui.actions.isRunning(HomeModel.startName(app)))),
                 ) {
@@ -90,14 +90,14 @@ internal fun StartCard(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit) {
 internal fun QuickActions(ui: HomeUi, model: HomeModel) {
     SectionCard("Quick actions") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { model.sendTestNotification() }, enabled = ui.connected) { Text("Test notification") }
-            OutlinedButton(onClick = { model.refreshDashboard() }, enabled = ui.connected) { Text("Refresh dashboard") }
+            ThemedOutlinedButton(onClick = { model.sendTestNotification() }, enabled = ui.connected) { Text("Test notification") }
+            ThemedOutlinedButton(onClick = { model.refreshDashboard() }, enabled = ui.connected) { Text("Refresh dashboard") }
             val silent = when (ui.silentMode) {
                 true -> "Silent mode: on"
                 false -> "Silent mode: off"
                 null -> "Silent mode: unknown"
             }
-            OutlinedButton(onClick = { model.toggleSilentMode() }, enabled = ui.connected && ui.silentMode != null) { Text(silent) }
+            ThemedOutlinedButton(onClick = { model.toggleSilentMode() }, enabled = ui.connected && ui.silentMode != null) { Text(silent) }
         }
         if (!ui.connected) SupportingText("These need both lenses connected.")
     }

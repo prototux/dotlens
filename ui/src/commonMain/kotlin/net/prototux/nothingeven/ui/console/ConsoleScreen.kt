@@ -1,6 +1,5 @@
 package net.prototux.nothingeven.ui.console
 
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,6 +15,7 @@ import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.ThemedButton
 
 @Composable
 fun ConsoleScreen(model: ConsoleModel) {
@@ -56,7 +56,7 @@ private fun DebugBundleCard(ui: ConsoleUi, model: ConsoleModel) {
         SupportingText("Link metrics, unknown frames, the logs and the app and firmware versions in one file, to attach to a hardware test report. No keys, passwords or tokens are in it.")
         if (ui.debugBundle) {
             val running = ui.actions.isRunning(ConsoleModel.EXPORT)
-            Button(onClick = model::exportDebugBundle, enabled = !running) { Text(if (running) "Exporting…" else "Export debug bundle") }
+            ThemedButton(onClick = model::exportDebugBundle, enabled = !running) { Text(if (running) "Exporting…" else "Export debug bundle") }
         } else {
             SupportingText("This build cannot write a debug bundle yet.", MaterialTheme.colorScheme.error)
         }

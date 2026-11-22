@@ -43,7 +43,8 @@ import org.jetbrains.skia.EncodedImageFormat
  * Renders every screen on the pre-paired simulator offscreen (no display needed), in each theme, light and dark,
  * at a phone size (412x915 dp) and a desktop size (1280x800 dp), as `<theme>-<mode>-<screen>-<size>.png` under
  * the directory in `NE_SCREENS`. Without that variable it does nothing, so the normal test run stays fast:
- * `NE_SCREENS=/some/dir ./gradlew :app:desktop:test --tests '*ScreenshotsTest*'`.
+ * `NE_SCREENS=/some/dir ./gradlew :app:desktop:test --tests '*ScreenshotsTest*'`. `NE_SCREENS_THEMES=even,material`
+ * renders only those themes (a whole run can outgrow a 5 GB build cap).
  */
 @OptIn(ExperimentalComposeUiApi::class)
 class ScreenshotsTest {
@@ -63,7 +64,7 @@ class ScreenshotsTest {
         try {
             runBlocking(ui) {
                 withTimeout(READY) { graph.devices.glasses.first { s -> Lens.entries.all { s.links[it] == LinkState.Ready } } }
-                for (theme in ThemeId.entries) for (mode in listOf(DarkMode.Light, DarkMode.Dark)) for (size in Size.entries) {
+                for (theme in themes()) for (mode in listOf(DarkMode.Light, DarkMode.Dark)) for (size in Size.entries) {
                     assertTrue(shootAll(graph, out, theme, mode, size, ui) > Route.entries.size)
                 }
             }
@@ -119,6 +120,11 @@ class ScreenshotsTest {
         return written
     }
 
+    private fun themes(): List<ThemeId> {
+        val picked = System.getenv(THEMES_ENV)?.split(',')?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() } ?: return ThemeId.entries
+        return ThemeId.entries.filter { it.name.lowercase() in picked }
+    }
+
     private suspend fun set(graph: SimGraph, edit: (AppSettings) -> AppSettings) {
         val r = graph.settings.update(edit)
         assertTrue(r is Outcome.Ok, "settings: $r")
@@ -142,6 +148,7 @@ class ScreenshotsTest {
 
     private companion object {
         const val ENV = "NE_SCREENS"
+        const val THEMES_ENV = "NE_SCREENS_THEMES"
         const val PROGRESS = "progress.log"
         val READY = 30.seconds
         val SETTLE = 5.seconds

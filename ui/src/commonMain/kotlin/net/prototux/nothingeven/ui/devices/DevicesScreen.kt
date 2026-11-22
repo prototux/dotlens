@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +30,8 @@ import net.prototux.nothingeven.ui.graph.BackendMode
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.shell.RouteLink
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** The Glasses tab: pairing of the glasses and ring, the backend, and the way to their settings and health. */
 @Composable
@@ -102,8 +102,8 @@ private fun RingCard(ui: DevicesUi, model: DevicesModel) {
         InfoRow("Link", ui.ring?.link?.name ?: "not running")
         val busy = ui.actions.running.isNotEmpty()
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { model.startScan() }, enabled = !ui.scan.running) { Text("Check with a scan") }
-            OutlinedButton(onClick = { model.registerRing() }, enabled = !busy) { Text("Register with glasses") }
+            ThemedOutlinedButton(onClick = { model.startScan() }, enabled = !ui.scan.running) { Text("Check with a scan") }
+            ThemedOutlinedButton(onClick = { model.registerRing() }, enabled = !busy) { Text("Register with glasses") }
             TextButton(onClick = { model.forgetRing() }, enabled = !busy) { Text("Forget ring") }
         }
         SupportingText("The glasses take ring gestures only from a ring they were told about; registering tells them again.")
@@ -125,9 +125,9 @@ internal fun ScanCard(scan: ScanUi, model: DevicesModel, title: String = "Scan",
     SectionCard(title) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (scan.running) {
-                OutlinedButton(onClick = { model.stopScan() }) { Text("Stop") }
+                ThemedOutlinedButton(onClick = { model.stopScan() }) { Text("Stop") }
             } else {
-                Button(onClick = { model.startScan() }) { Text("Scan") }
+                ThemedButton(onClick = { model.startScan() }) { Text("Scan") }
             }
             SupportingText("Close the official Even app first: each lens and the ring serve one phone at a time.")
         }
@@ -152,7 +152,7 @@ private fun GlassesRow(c: GlassesCandidate, model: DevicesModel) {
             SupportingText("L: ${c.left.describe()}")
             SupportingText("R: ${c.right.describe()}")
         }
-        Button(onClick = { model.pair(c) }, enabled = c.complete) { Text("Pair") }
+        ThemedButton(onClick = { model.pair(c) }, enabled = c.complete) { Text("Pair") }
     }
 }
 
@@ -163,7 +163,7 @@ private fun RingRow(a: Advert, model: DevicesModel) {
             Text(a.name ?: "Ring", style = MaterialTheme.typography.bodyLarge)
             SupportingText(a.describe())
         }
-        Button(onClick = { model.pairRing(a) }) { Text("Use as ring") }
+        ThemedButton(onClick = { model.pairRing(a) }) { Text("Use as ring") }
     }
 }
 

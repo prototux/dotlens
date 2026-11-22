@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +30,7 @@ import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.graph.TaskItem
 import net.prototux.nothingeven.ui.model.QuickListBackendId
 import net.prototux.nothingeven.ui.model.TaskProviderApp
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun QuickListSection(model: QuickListModel) {
@@ -99,7 +99,7 @@ private fun TaskAppCard(ui: QuickListUi, model: QuickListModel) {
         }, model::setTaskApp)
         val picked = ui.taskApps.firstOrNull { it.app == ui.settings.taskApp }
         if (picked != null && picked.installed && !picked.permitted) {
-            OutlinedButton(onClick = { model.requestAccess(picked.app) }) { Text("Allow access to ${picked.app.label}") }
+            ThemedOutlinedButton(onClick = { model.requestAccess(picked.app) }) { Text("Allow access to ${picked.app.label}") }
         }
     }
 }

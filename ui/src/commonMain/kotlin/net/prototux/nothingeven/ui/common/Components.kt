@@ -17,7 +17,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
 import net.prototux.nothingeven.ui.theme.Themed
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** A scrolling screen with its title and the theme's margins and section spacing. */
 @Composable
@@ -92,12 +92,7 @@ fun SupportingText(text: String, color: Color = MaterialTheme.colorScheme.onSurf
 fun <T> ChoiceButton(label: String, options: List<T>, optionLabel: (T) -> String, onPick: (T) -> Unit, enabled: Boolean = true) {
     var open by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(
-            onClick = { open = true },
-            enabled = enabled,
-            colors = Themed.outlinedButtonColors(),
-            border = Themed.outlinedButtonBorder(enabled),
-        ) { Text(label) }
+        ThemedOutlinedButton(onClick = { open = true }, enabled = enabled) { Text(label) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option ->
                 DropdownMenuItem(text = { Text(optionLabel(option)) }, onClick = {

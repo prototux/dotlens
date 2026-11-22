@@ -3,7 +3,6 @@ package net.prototux.nothingeven.ui.apps.conversate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import net.prototux.nothingeven.ui.graph.EvalReport
 import net.prototux.nothingeven.ui.model.ConversateSettings
 import net.prototux.nothingeven.ui.model.DecisionBackendId
 import net.prototux.nothingeven.ui.providers.ProviderLinkCard
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** Conversate's settings, prep notes and knowledge base, past sessions and the eval runner. */
 @Composable
@@ -74,7 +74,7 @@ private fun EvalCard(ui: ConversateUi, model: ConversateModel) {
         SupportingText("Replays labelled transcript windows through a decision backend and scores its cues.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DecisionBackendId.entries.forEach { id ->
-                OutlinedButton(onClick = { model.runEval(id) }, enabled = e.running == null) { Text(id.label) }
+                ThemedOutlinedButton(onClick = { model.runEval(id) }, enabled = e.running == null) { Text(id.label) }
             }
         }
         e.running?.let { id ->

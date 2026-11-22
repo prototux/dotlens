@@ -21,6 +21,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -120,7 +122,7 @@ private fun BottomBar(current: Tab, onPick: (Tab) -> Unit) {
                     selected = tab == current,
                     onClick = { onPick(tab) },
                     icon = { GlyphIcon(tab.glyph, null) },
-                    label = { Text(tab.label) },
+                    label = { TabLabel(tab, tab == current) },
                     colors = Themed.navigationBarItemColors(),
                 )
             }
@@ -137,7 +139,7 @@ private fun Rail(current: Tab, onPick: (Tab) -> Unit) {
                 selected = tab == current,
                 onClick = { onPick(tab) },
                 icon = { GlyphIcon(tab.glyph, null) },
-                label = { Text(tab.label) },
+                label = { TabLabel(tab, tab == current) },
                 colors = NavigationRailItemDefaults.colors(
                     selectedIconColor = style.selectedIcon,
                     selectedTextColor = style.selectedLabel,
@@ -149,3 +151,23 @@ private fun Rail(current: Tab, onPick: (Tab) -> Unit) {
         }
     }
 }
+
+/**
+ * The tab's label; under the selected one, the theme's marker dot when it has one (Nothing's red, see
+ * [net.prototux.nothingeven.ui.theme.NavBarStyle.marker]). Drawn outside the label's bounds so the bar's layout
+ * is the same in every theme; decorative only.
+ */
+@Composable
+private fun TabLabel(tab: Tab, selected: Boolean) {
+    val marker = Themed.components.navBar.marker.takeIf { selected }
+    Text(
+        tab.label,
+        Modifier.drawWithContent {
+            drawContent()
+            if (marker != null) drawCircle(marker, radius = MARKER_RADIUS.toPx(), center = Offset(size.width / 2, size.height + MARKER_GAP.toPx()))
+        },
+    )
+}
+
+private val MARKER_RADIUS = 2.dp
+private val MARKER_GAP = 4.dp

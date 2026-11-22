@@ -3,8 +3,6 @@ package net.prototux.nothingeven.ui.notifications
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,6 +20,8 @@ import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.common.SwitchRow
+import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun NotificationsScreen(model: NotificationsModel) {
@@ -30,7 +30,7 @@ fun NotificationsScreen(model: NotificationsModel) {
         NoticeBar(ui.actions, model::dismissNotice)
         SectionCard {
             SwitchRow("Show notifications on the glasses", ui.enabled, model::setEnabled)
-            OutlinedButton(onClick = { model.sendNow() }) { Text("Send allow-list again") }
+            ThemedOutlinedButton(onClick = { model.sendNow() }) { Text("Send allow-list again") }
         }
         SectionCard("Allowed apps") {
             if (ui.apps.isEmpty()) SupportingText("No apps yet.")
@@ -58,7 +58,7 @@ private fun AddAppCard(model: NotificationsModel) {
     SectionCard("Add an app by id") {
         OutlinedTextField(id, { id = it }, Modifier.fillMaxWidth(), label = { Text("App id (e.g. org.example.chat)") }, singleLine = true)
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name shown on the glasses") }, singleLine = true)
-        Button(onClick = {
+        ThemedButton(onClick = {
             if (model.addApp(id, name)) {
                 id = ""
                 name = ""
