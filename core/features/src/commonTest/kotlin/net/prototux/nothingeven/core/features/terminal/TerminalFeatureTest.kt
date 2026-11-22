@@ -63,6 +63,9 @@ class FakeTerminalServer(var sessions: List<AgentSession>) : TerminalServer {
     /** Answers (permission, question) the server refuses before it takes one. */
     var refuseAnswers = 0
 
+    /** Sessions whose `/status` the server does not know: a prompt to them is refused as read-only. */
+    var notStarted = emptySet<String>()
+
     fun stream(id: String) = streams.getOrPut(id) { MutableSharedFlow(extraBufferCapacity = 64) }
 
     override suspend fun info(provider: String?) = ProviderResult.Ok(ServerInfo("claude", "0.10.4", "opus"))
@@ -73,6 +76,7 @@ class FakeTerminalServer(var sessions: List<AgentSession>) : TerminalServer {
     override suspend fun status(sessionId: String, provider: String?) = ProviderResult.Ok(AgentState.Idle)
 
     override suspend fun prompt(text: String, sessionId: String?, provider: String?): ProviderResult<PromptAccepted> {
+        if (sessionId in notStarted) return ProviderResult.Failed(ProviderError.Http(404, "read-only session"))
         calls += "prompt $sessionId $provider: $text"
         return ProviderResult.Ok(PromptAccepted(sessionId ?: "new-1", provider ?: "claude"))
     }
@@ -237,6 +241,40 @@ class TerminalFeatureTest {
         // The new session gets the next glasses id and is watched.
         assertEquals(TerminalUpdate.SessionChanged(3), r.port.of<TerminalUpdate.SessionChanged>().last())
         assertTrue("events new-1 claude" in r.server.calls || "events new-1 codex" in r.server.calls)
+    }
+
+    @Test
+    fun aReadOnlySessionIsNeverPromptedFromTheGlasses() = runTest {
+        val listed = listOf(
+            AgentSession("old-1", "Yesterday", "claude", AgentState.Idle, readOnly = true),
+            AgentSession("gone-2", "Before the restart", "claude", AgentState.Idle),
+        )
+        val server = FakeTerminalServer(listed).apply { notStarted = setOf("gone-2") }
+        val r = rig(server = server, deps = { s -> TerminalDeps(server = { s }, stt = { heard("go on") }, mic = { speech() }) })
+        wearer(r, TerminalRequest.Start)
+        for (session in 1..2) {
+            wearer(r, TerminalRequest.SwitchSession(session, fromNotification = false))
+            wearer(r, TerminalRequest.Voice(TerminalVoice.Start))
+            wearer(r, TerminalRequest.Voice(TerminalVoice.Confirm))
+        }
+        assertEquals(emptyList(), r.server.calls.filter { it.startsWith("prompt") }, "listed read-only, or refused by the server's /status")
+        assertEquals(List(2) { TerminalUpdate.Error(TerminalError.Fail) }, r.port.of<TerminalUpdate.Error>())
+        // Once refused, the session is known read-only: no second attempt reaches the server.
+        wearer(r, TerminalRequest.Voice(TerminalVoice.Start))
+        wearer(r, TerminalRequest.Voice(TerminalVoice.Confirm))
+        assertEquals(3, r.port.of<TerminalUpdate.Error>().size)
+    }
+
+    private fun heard(text: String) = object : SttProvider {
+        override suspend fun transcribe(utterance: Utterance, o: SttOptions) = ProviderResult.Ok(Transcript(text, final = true))
+    }
+
+    private fun speech() = object : AudioIn {
+        override val name = "fake"
+        override fun capture(): Flow<Pcm16k> = flow {
+            emit(Pcm16k(ShortArray(SPOKEN)))
+            awaitCancellation()
+        }
     }
 
     @Test

@@ -47,6 +47,9 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
 
     private var asleep = false
     private var battery = config.battery
+
+    /** What Device Information reports; a DFU replaces it (`firmware.RingDfuSim`). */
+    internal var firmware = config.firmware
     private var sleepTimer: Job? = null
     private val commands = RingCommandService(this, config.firmware)
 
@@ -95,7 +98,7 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
         RingGatt.BATTERY_LEVEL -> byteArrayOf(battery.toByte())
         RingGatt.DIS_MODEL -> config.model.encodeToByteArray()
         RingGatt.DIS_SERIAL -> config.serial.encodeToByteArray()
-        RingGatt.DIS_FIRMWARE -> config.firmware.encodeToByteArray()
+        RingGatt.DIS_FIRMWARE -> firmware.encodeToByteArray()
         RingGatt.DIS_HARDWARE -> config.hardware.encodeToByteArray()
         else -> null
     }

@@ -72,6 +72,8 @@ class InboundRouter(
     private val translate: (Lens, Boolean, TranslateDataPackage) -> Unit = { _, _, _ -> },
     private val transcribe: (Lens, Boolean, TranscribeDataPackage) -> Unit = { _, _, _ -> },
     private val teleprompt: (Lens, Boolean, TelepromptDataPackage) -> Unit = { _, _, _ -> },
+    /** Every binary frame besides file-service acks (G2: the OTA service on SID 192), for the OTA port. */
+    private val binary: (Lens, Inbound.Binary) -> Unit = { _, _ -> },
 ) {
     private var lastInput: Pair<ForwardedInput, Instant>? = null
 
@@ -79,8 +81,8 @@ class InboundRouter(
         when (inbound) {
             is Inbound.Unknown -> unknown(inbound)
             is Inbound.Rejected -> log("[$lens] ${ServiceTable.key(inbound.message.sid)} rejected, result ${inbound.message.resultCode}")
-            // File-service acks are matched by the link host; nothing else binary is decoded yet.
-            is Inbound.Binary -> {}
+            // File-service acks are matched by the link host; the OTA port parses its own frames.
+            is Inbound.Binary -> binary(lens, inbound)
             is Inbound.Decoded -> decoded(lens, inbound)
         }
     }

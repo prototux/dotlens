@@ -3,6 +3,7 @@ package net.prototux.nothingeven.core.data.config
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.prototux.nothingeven.core.data.config.conversate.ConversateConfig
+import net.prototux.nothingeven.core.data.firmware.FirmwareConfig
 
 /**
  * The user's `config.toml` (decision D5): the v1 keys (evenapp v1 `python/eveng2/config.py`, same names and
@@ -48,10 +49,15 @@ data class AppConfig(
     val teleprompter: TeleprompterConfig = TeleprompterConfig(),
     // Search, Terminal (ServersConfig.kt).
     val terminal: TerminalConfig = TerminalConfig(),
+    // Firmware updates (core/data/firmware, P7).
+    val firmware: FirmwareConfig = FirmwareConfig(),
 ) {
     companion object {
-        /** 2: `[ui]`, `[features]`, `[input]`, the provider sections, `[even_ai]`, `[lapin]` (P4). */
-        const val SCHEMA_VERSION = 2
+        /**
+         * 2: `[ui]`, `[features]`, `[input]`, the provider sections, `[even_ai]`, `[lapin]` (P4).
+         * 3: CalDAV accounts and Navigate's servers are providers (D44, [ProvidersMigration]).
+         */
+        const val SCHEMA_VERSION = 3
     }
 }
 
@@ -137,11 +143,17 @@ data class EvenAiConfig(
  * What the Providers screen picks and fills (D25) beyond the keys the typed sections hold (`[llm] base_url`,
  * `[lapin] url`, ...). [selected]: `kind=id`, the implementation used for a kind. [values]: `kind.id.key=value`,
  * the value as JSON (`0.4`, `true`, `"fr"`, `["a","b"]`) so its type survives. Secrets are never here (SecretStore).
+ *
+ * An `id` is a factory id (`caldav`) or, for a kind with several configured instances, the factory id plus
+ * `-<n>` (`caldav-2`, see `ProviderInstances` in :core:providers): CalDAV accounts (D44).
+ * [secretMoves]: `from=to` secret-store keys a migration moved (schema 3) whose copy is still pending; the app
+ * graph copies them ([SecretMoves]) and drops each entry once done. Key names only, never a value.
  */
 @Serializable
 data class ProvidersConfig(
     val selected: List<String> = emptyList(),
     val values: List<String> = emptyList(),
+    @SerialName("secret_moves") val secretMoves: List<String> = emptyList(),
 )
 
 /** A lapin assistant server (v1 `LapinCfg`); the device token is the secret [SecretKeys.LAPIN_TOKEN]. */
@@ -158,23 +170,17 @@ data class LapinConfig(
 )
 
 /**
- * Navigate (v1 `NavigationCfg`: same names and defaults unless noted; decision D28). Empty server URLs use the
- * public instances (Nominatim, the OSRM demo server, FOSSGIS Valhalla, OSM tiles with a rate cap). [favorites]
- * and [recent] are `name=destination` entries, the destination an address or `lat,lon` (v1 kept favourites as
- * pairs and recents in `nav_recent.json`). Ours: [app], [tileUrl], [tileAttribution], [osmFallback],
- * [osmTilesPerMinute], [overviewMap], [miniMapRotation], [mapZoom], [recent].
+ * Navigate (v1 `NavigationCfg`: same names and defaults unless noted; decision D28). The servers (place search,
+ * router, map tiles) are providers since schema 3 (D44): `[providers]` kinds `geocoder`, `router` and `map_tiles`.
+ * [favorites] and [recent] are `name=destination` entries, the destination an address or `lat,lon` (v1 kept
+ * favourites as pairs and recents in `nav_recent.json`). Ours: [app], [overviewMap], [miniMapRotation], [mapZoom],
+ * [recent].
  */
 @Serializable
 data class NavigationConfig(
-    @SerialName("geocoder_url") val geocoderUrl: String = "",
-    /** `osrm` or `valhalla`. */
-    val router: String = "osrm",
-    @SerialName("router_url") val routerUrl: String = "",
     /** `foot`, `bike` or `car` (v1 used the router's own names: `foot`, `driving`, `pedestrian`...). */
     val profile: String = "foot",
-    /** Empty: NothingEven's own. The OSM servers' policies ask for one that names a contact. */
-    @SerialName("user_agent") val userAgent: String = "",
-    /** Who routes and guides: `own` (the servers above), `osmand` or `comaps` (Android hand-off). */
+    /** Who routes and guides: `own` (the router provider), `osmand` or `comaps` (Android hand-off). */
     val app: String = "own",
     /** `auto` (phone GPS on Android, gpsd on the desktop), `phone`, `gpsd`, `fixed` or `simulate`. */
     @SerialName("location_source") val locationSource: String = "auto",
@@ -202,15 +208,17 @@ data class NavigationConfig(
     /** `glasses` (send north-up, the glasses rotate it) or `phone` (drawn heading-up). */
     @SerialName("mini_map_rotation") val miniMapRotation: String = "glasses",
     @SerialName("map_zoom") val mapZoom: Int = 17,
-    /** `https://.../{z}/{x}/{y}.png`; empty: OSM's public tiles. */
-    @SerialName("tile_url") val tileUrl: String = "",
-    @SerialName("tile_attribution") val tileAttribution: String = "",
-    /** Use OSM's public tiles when the own tile server fails. */
-    @SerialName("osm_fallback") val osmFallback: Boolean = true,
-    @SerialName("osm_tiles_per_minute") val osmTilesPerMinute: Int = 30,
+    /** Schema 2's server keys, read only so the schema-3 migration can move them to `[providers]`; never written. */
+    @SerialName("geocoder_url") val legacyGeocoderUrl: String? = null,
+    @SerialName("router") val legacyRouter: String? = null,
+    @SerialName("router_url") val legacyRouterUrl: String? = null,
+    @SerialName("user_agent") val legacyUserAgent: String? = null,
+    @SerialName("tile_url") val legacyTileUrl: String? = null,
+    @SerialName("tile_attribution") val legacyTileAttribution: String? = null,
+    @SerialName("osm_fallback") val legacyOsmFallback: Boolean? = null,
+    @SerialName("osm_tiles_per_minute") val legacyOsmTilesPerMinute: Int? = null,
 ) {
     companion object {
-        val ROUTERS = setOf("osrm", "valhalla")
         val PROFILES = setOf("foot", "bike", "car")
         val APPS = setOf("own", "osmand", "comaps")
         val LOCATION_SOURCES = setOf("auto", "phone", "gpsd", "fixed", "simulate")

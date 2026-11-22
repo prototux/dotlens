@@ -15,7 +15,26 @@ data class NetSettings(
     val offline: Boolean = false,
     /** Hosts that may be reached over `http://` or `ws://` (decision D9: user-listed hosts only). */
     val cleartextHosts: Set<String> = emptySet(),
+    /**
+     * A single, user-confirmed exception (decision D35): the named [ScopedGrant.hosts] are reachable by
+     * [ScopedGrant.feature] even with the Even cloud off. Whoever sets it owns clearing it; it is meant to
+     * be live only for the duration of one confirmed request (the firmware download), so that no other
+     * feature, host or later request rides on the same grant.
+     */
+    val scopedGrant: ScopedGrant? = null,
 )
+
+/**
+ * A caller-confirmed allowance of specific Even hosts for one feature, with the Even master switch off
+ * (decision D35, the firmware download gate). It does not relax offline mode or the cleartext rule.
+ */
+data class ScopedGrant(val feature: FeatureId, val hosts: Set<String>) {
+    private val normalised: Set<String> = hosts.map(Hosts::normalise).toSet()
+
+    /** True when [host] (already normalised) is granted to [feature]. */
+    internal fun grants(feature: FeatureId, host: String): Boolean =
+        feature == this.feature && host in normalised
+}
 
 /**
  * Decides every connection the app makes. Pure apart from [reverseLookup]; [settings] is read on each
@@ -34,11 +53,13 @@ class NetPolicy(
         val h = Hosts.normalise(host)
         val s = settings()
         val evenOpen = s.evenCloud && feature in s.evenCloudFeatures
+        // A confirmed grant opens only its named hosts for its feature; it never relaxes offline or cleartext.
+        val granted = s.scopedGrant?.grants(feature, h) == true
         return when {
-            !evenOpen && EvenCloud.matches(h) -> Verdict.BlockedEvenCloud
+            !evenOpen && !granted && EvenCloud.matches(h) -> Verdict.BlockedEvenCloud
             // Before the reverse lookup: offline mode must not send PTR queries either.
             s.offline && !Hosts.isLoopback(h) -> Verdict.BlockedOffline
-            !evenOpen && Hosts.isIpLiteral(h) && !Hosts.isLoopback(h) && reversesToEven(h) -> Verdict.BlockedEvenCloud
+            !evenOpen && !granted && Hosts.isIpLiteral(h) && !Hosts.isLoopback(h) && reversesToEven(h) -> Verdict.BlockedEvenCloud
             else -> Verdict.Allow
         }
     }

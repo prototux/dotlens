@@ -6,6 +6,7 @@ import io.ktor.client.statement.bodyAsBytes
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import net.prototux.nothingeven.core.providers.ConnectionTest
 import net.prototux.nothingeven.core.providers.ProviderError
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.http.guarded
@@ -28,14 +29,15 @@ data class RasterTilesConfig(
 /**
  * Raster tiles from a URL template. Tiles are kept in a small in-memory cache (a walk re-renders the same few
  * tiles for minutes) and downloads go one at a time, under [RasterTilesConfig.perMinute] when set: over the cap
- * a tile is reported missing rather than waited for, and the map is drawn without it.
+ * a tile is reported missing rather than waited for, and the map is drawn without it. Without a [decoder] (the
+ * Providers screen's registry has none) tiles cannot be drawn, but the server can still be tested.
  */
 class RasterTiles(
     private val cfg: RasterTilesConfig,
     private val http: HttpClient,
-    private val decoder: TileDecoder,
+    private val decoder: TileDecoder?,
     timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
-) : MapTileProvider {
+) : MapTileProvider, ConnectionTest {
     init {
         require(PLACEHOLDERS.all { it in cfg.urlTemplate }) { "tile URL needs {z}, {x} and {y}: ${redact(cfg.urlTemplate)}" }
     }
@@ -68,8 +70,20 @@ class RasterTiles(
         r
     }
 
+    /** Fetches the world tile (0/0/0) without drawing it: the server answers with an image body. */
+    override suspend fun testConnection(): ProviderResult<String> {
+        val url = url(0, 0, 0)
+        return guarded(redact(url)) {
+            val response = http.get(url)
+            if (!response.status.isSuccess()) return@guarded response.httpError()
+            val size = response.bodyAsBytes().size
+            if (size == 0) ProviderResult.Failed(ProviderError.BadResponse("${redact(url)}: empty tile")) else ProviderResult.Ok("${redact(url)}: tile 0/0/0, $size B")
+        }
+    }
+
     private suspend fun download(z: Int, x: Int, y: Int): ProviderResult<RasterTile> {
-        val url = cfg.urlTemplate.replace("{z}", "$z").replace("{x}", "$x").replace("{y}", "$y")
+        val decoder = decoder ?: return ProviderResult.Failed(ProviderError.Source("this platform cannot draw map tiles"))
+        val url = url(z, x, y)
         return guarded(redact(url)) {
             val response = http.get(url)
             if (!response.status.isSuccess()) return@guarded response.httpError()
@@ -78,6 +92,8 @@ class RasterTiles(
             ProviderResult.Ok(tile)
         }
     }
+
+    private fun url(z: Int, x: Int, y: Int): String = cfg.urlTemplate.replace("{z}", "$z").replace("{x}", "$x").replace("{y}", "$y")
 
     /** At most [max] takes in any minute. */
     private class RateWindow(private val max: Int, private val time: TimeSource.WithComparableMarks) {
@@ -98,7 +114,11 @@ class RasterTiles(
 }
 
 /** The user's server first; [fallback] (OSM's, capped) when it fails. */
-class FallbackTiles(private val primary: MapTileProvider, private val fallback: MapTileProvider) : MapTileProvider {
+class FallbackTiles(private val primary: MapTileProvider, private val fallback: MapTileProvider) : MapTileProvider, ConnectionTest {
+    /** The user's own server is what the test is about. */
+    override suspend fun testConnection(): ProviderResult<String> =
+        (primary as? ConnectionTest)?.testConnection() ?: ProviderResult.Ok("no test for this tile server")
+
     @kotlin.concurrent.Volatile
     private var usedFallback = false
 

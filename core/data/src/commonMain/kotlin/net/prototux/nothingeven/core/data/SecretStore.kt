@@ -35,9 +35,21 @@ object SecretKeys {
     /** The lapin device identity token (decision D9; v1 kept it in `lapin.json`). */
     const val LAPIN_TOKEN = "lapin.token"
 
+    /** The Even login/`API-Auth` token for firmware checks, captured by the user (decision D35, docs/FIRMWARE-API.md). */
+    const val FIRMWARE_EVEN_TOKEN = "firmware.even_token"
+
+    /** The Even request-signing key extracted from the official app (`EvenSignature`, docs/FIRMWARE-API.md); never shipped. */
+    const val FIRMWARE_SIGN_KEY = "firmware.sign_key"
+
     /** Every key above (the debug bundle masks their values). */
-    val ALL: List<String> = listOf(WEATHER_API_KEY, LLM_API_KEY, STT_API_KEY, TTS_API_KEY, TRANSLATE_API_KEY, SEARCH_API_KEY, LAPIN_TOKEN)
+    val ALL: List<String> = listOf(
+        WEATHER_API_KEY, LLM_API_KEY, STT_API_KEY, TTS_API_KEY, TRANSLATE_API_KEY, SEARCH_API_KEY, LAPIN_TOKEN,
+        FIRMWARE_EVEN_TOKEN, FIRMWARE_SIGN_KEY,
+    )
 
     /** The key of an OpenAI-compatible section's API key (`llm` -> `llm.api_key`). */
     fun apiKey(section: String): String = "$section.api_key"
+
+    /** A provider's secret field that is not a section's API key (decision I48): `providers.<kind>.<id>.<field>`. */
+    fun provider(kind: String, id: String, field: String): String = "providers.$kind.$id.$field"
 }

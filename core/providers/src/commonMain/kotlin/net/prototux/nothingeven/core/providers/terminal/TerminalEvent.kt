@@ -86,6 +86,24 @@ internal object TerminalEvents {
         }
     }
 
+    /** The wire `type` an event was parsed from. */
+    fun type(e: TerminalEvent): String = when (e) {
+        is TerminalEvent.Status -> "status"
+        is TerminalEvent.UserPrompt -> "user_prompt"
+        is TerminalEvent.TextDelta -> "text_delta"
+        is TerminalEvent.ToolStart -> "tool_start"
+        is TerminalEvent.ToolEnd -> "tool_end"
+        is TerminalEvent.TaskProgress -> "task_progress"
+        is TerminalEvent.PermissionRequest -> "permission_request"
+        is TerminalEvent.PermissionResult -> "permission_result"
+        is TerminalEvent.UserQuestion -> "user_question"
+        is TerminalEvent.QuestionAnswer -> "question_answer"
+        is TerminalEvent.Notification -> "notification"
+        is TerminalEvent.Result -> "result"
+        is TerminalEvent.Error -> "error"
+        is TerminalEvent.Other -> e.type
+    }
+
     private fun phase(s: String): Phase = when (s) {
         "busy" -> Phase.Busy
         "idle" -> Phase.Idle

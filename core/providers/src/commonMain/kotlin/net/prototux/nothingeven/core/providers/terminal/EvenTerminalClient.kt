@@ -18,12 +18,16 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readUTF8Line
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.prototux.nothingeven.core.providers.ConnectionTest
@@ -34,6 +38,7 @@ import net.prototux.nothingeven.core.providers.http.arr
 import net.prototux.nothingeven.core.providers.http.guarded
 import net.prototux.nothingeven.core.providers.http.obj
 import net.prototux.nothingeven.core.providers.http.parseJson
+import net.prototux.nothingeven.core.providers.http.prim
 import net.prototux.nothingeven.core.providers.http.redact
 import net.prototux.nothingeven.core.providers.http.str
 import kotlin.time.Duration
@@ -84,17 +89,34 @@ class EvenTerminalClient(
         }
     }
 
-    override suspend fun sessions(limit: Int): ProviderResult<List<AgentSession>> = call {
-        val r = http.get("$root/api/sessions") { request(); parameter("limit", limit) }
-        json(r) { o ->
-            // The server answers 200 with an `error` when it could not list (api doc §3).
-            o["error"]?.let { e -> if (o["sessions"].arr().isNullOrEmpty()) return@call failed(e.str() ?: e.toString()) }
-            o["sessions"].arr().orEmpty().mapNotNull { e ->
-                val s = e.obj() ?: return@mapNotNull null
-                val id = s["id"].str() ?: return@mapNotNull null
-                AgentSession(id, s["title"].str().orEmpty(), s["provider"].str() ?: agents.first(), state(s["status"].str()))
+    /**
+     * The listed sessions, each idle one checked with `/status`: a 404 there means the server did not start it
+     * in this run (it lists sessions from the agents' own history), so it is [AgentSession.readOnly].
+     */
+    override suspend fun sessions(limit: Int): ProviderResult<List<AgentSession>> {
+        val listed: ProviderResult<List<AgentSession>> = call {
+            val r = http.get("$root/api/sessions") { request(); parameter("limit", limit) }
+            json(r) { o ->
+                // The server answers 200 with an `error` when it could not list (api doc §3).
+                errorText(o["error"])?.let { e -> if (o["sessions"].arr().isNullOrEmpty()) return@call failed(e) }
+                o["sessions"].arr().orEmpty().mapNotNull { e ->
+                    val s = e.obj() ?: return@mapNotNull null
+                    val id = s["id"].str() ?: return@mapNotNull null
+                    AgentSession(id, s["title"].str().orEmpty(), s["provider"].str() ?: agents.first(), state(s["status"].str()))
+                }
             }
         }
+        val sessions = when (listed) {
+            is ProviderResult.Failed -> return listed
+            is ProviderResult.Ok -> listed.value
+        }
+        return ProviderResult.Ok(coroutineScope { sessions.map { s -> async { if (s.state == AgentState.Idle) checked(s) else s } }.awaitAll() })
+    }
+
+    /** [s] marked read-only when `/status` does not know it; any other failure leaves it as listed ([prompt] checks again). */
+    private suspend fun checked(s: AgentSession): AgentSession = when (val r = status(s.id, s.provider)) {
+        is ProviderResult.Failed -> if (TerminalServer.isReadOnly(r.error)) s.copy(readOnly = true) else s
+        is ProviderResult.Ok -> s
     }
 
     override suspend fun status(sessionId: String, provider: String?): ProviderResult<AgentState> = call {
@@ -102,15 +124,47 @@ class EvenTerminalClient(
         json(r) { o -> state(o["state"].str()) }
     }
 
-    override suspend fun prompt(text: String, sessionId: String?, provider: String?): ProviderResult<PromptAccepted> = call {
-        val r = post("/api/prompt") {
-            put("text", text)
-            sessionId?.let { put("sessionId", it) }
-            provider?.let { put("provider", it) }
+    /**
+     * A prompt to an existing session asks `/status` first and posts only when the server runs that session: for
+     * one it merely lists (not started in this run, or from before a restart) `/prompt` would spawn a resumed copy,
+     * which costs a whole new agent context. Never posted then; the 404 is returned ([TerminalServer.isReadOnly]).
+     */
+    override suspend fun prompt(text: String, sessionId: String?, provider: String?): ProviderResult<PromptAccepted> {
+        if (sessionId != null) {
+            when (val live = status(sessionId, provider)) {
+                is ProviderResult.Failed -> return if (TerminalServer.isReadOnly(live.error)) {
+                    ProviderResult.Failed(ProviderError.Http(TerminalServer.NOT_FOUND, "$host: read-only session: this server did not start it"))
+                } else {
+                    live
+                }
+                is ProviderResult.Ok -> Unit
+            }
         }
+        return call {
+            val r = post("/api/prompt") {
+                put("text", text)
+                sessionId?.let { put("sessionId", it) }
+                provider?.let { put("provider", it) }
+            }
+            json(r) { o ->
+                val id = o["sessionId"].str() ?: return@call failed("no sessionId in the answer")
+                PromptAccepted(id, o["provider"].str() ?: provider ?: agents.first())
+            }
+        }
+    }
+
+    /** Keys as the real server sends them: `checkedAt`, `currentVersion`, `newestVersion`, `packageName`, `updateAvailable`. */
+    override suspend fun updateCheck(): ProviderResult<UpdateCheck> = call {
+        val r = http.get("$root/api/update-check") { request() }
         json(r) { o ->
-            val id = o["sessionId"].str() ?: return@call failed("no sessionId in the answer")
-            PromptAccepted(id, o["provider"].str() ?: provider ?: agents.first())
+            UpdateCheck(
+                packageName = o["packageName"].str(),
+                currentVersion = o["currentVersion"].str(),
+                newestVersion = o["newestVersion"].str(),
+                updateAvailable = o["updateAvailable"].prim()?.booleanOrNull,
+                checkedAt = o["checkedAt"].str(),
+                error = errorText(o["error"]),
+            )
         }
     }
 
@@ -186,14 +240,12 @@ class EvenTerminalClient(
 
     private suspend fun ok(r: HttpResponse): ProviderResult<Unit> = if (r.status.isSuccess()) ProviderResult.Ok(Unit) else failure(r)
 
-    /** even-terminal's errors are `{"error":{"code","message"}}`; the message says more than the status. */
+    /** The server's error message says more than the status ([errorText]: both of its shapes). */
     private suspend fun failure(r: HttpResponse): ProviderResult.Failed {
         val text = r.bodyAsText()
-        val message = runCatching { parseJson(text).obj()?.get("error") }.getOrNull()?.let(::errorText)
+        val message = errorText(runCatching { parseJson(text).obj()?.get("error") }.getOrNull())
         return ProviderResult.Failed(ProviderError.Http(r.status.value, message ?: text.take(ERROR_BODY_CHARS)))
     }
-
-    private fun errorText(e: JsonElement): String? = e.str() ?: e.obj()?.let { it["message"].str() ?: it["code"].str() }
 
     private fun failed(why: String) = ProviderResult.Failed(ProviderError.BadResponse("$host: $why"))
 
@@ -208,4 +260,14 @@ class EvenTerminalClient(
         /** Longest SSE line accepted; a `tool_end` with its output is the largest message. */
         const val MAX_LINE = 1 shl 20
     }
+}
+
+/**
+ * even-terminal answers errors in two shapes, both seen from the real server: `{"error":"text"}` and
+ * `{"error":{"code":"…","message":"…"}}` (api doc §2-§3). The text, else the message, else the code; null when
+ * there is no error (absent, `null` or blank).
+ */
+internal fun errorText(e: JsonElement?): String? = when (e) {
+    is JsonObject -> e["message"].str()?.takeIf { it.isNotBlank() } ?: e["code"].str()?.takeIf { it.isNotBlank() } ?: e.toString()
+    else -> e.str()?.takeIf { it.isNotBlank() }
 }

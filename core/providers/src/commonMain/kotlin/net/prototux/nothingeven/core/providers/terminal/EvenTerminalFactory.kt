@@ -44,8 +44,19 @@ data class EvenTerminalPairing(val url: String, val token: String, val defaultPr
             return Result.success(EvenTerminalPairing(root, token, provider, url.parameters["name"]?.takeIf { it.isNotBlank() }))
         }
     }
+
+    /** The provider's non-secret fields this link sets; the [token] goes to the SecretStore under the `token` field. */
+    fun values(): Map<String, SettingValue> = buildMap {
+        put("url", SettingValue.Text(url))
+        defaultProvider?.let { put("default_provider", SettingValue.Text(it)) }
+        name?.let { put("name", SettingValue.Text(it)) }
+    }
 }
 
+/**
+ * The even-terminal server (D34, D44): URL, agent and name in `[terminal]` (the provider's typed home), the token in
+ * the SecretStore. A pasted pairing link fills all of them ([EvenTerminalPairing.values]).
+ */
 object EvenTerminalFactory : ProviderFactory<EvenTerminalConfig, TerminalServer> {
     override val kind: ProviderKind<TerminalServer> = TerminalServer
     override val id = "even_terminal"
@@ -58,6 +69,7 @@ object EvenTerminalFactory : ProviderFactory<EvenTerminalConfig, TerminalServer>
                 "default_provider", SettingType.Choice, "Default agent",
                 default = SettingValue.Text(EvenTerminalConfig.CLAUDE), choices = EvenTerminalConfig.PROVIDERS,
             ),
+            SettingField("name", SettingType.Text, "Name", help = "The server's name from the pairing link; shown on the phone only"),
             SettingField(
                 "timeout", SettingType.Real, "Timeout (s)",
                 default = SettingValue.Real(EvenTerminalConfig.DEFAULT_TIMEOUT.inWholeSeconds.toDouble()), range = 1.0..120.0,

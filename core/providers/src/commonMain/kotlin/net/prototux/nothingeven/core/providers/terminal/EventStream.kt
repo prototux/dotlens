@@ -47,14 +47,10 @@ internal class SseParser {
 
 /**
  * even-terminal's `/api/events` with the client rules of `docs/specs/even-terminal-api.md` §4: every connect asks
- * for the backlog (`needReplay=true`) and events whose id is not above the last one seen are dropped, so a
- * reconnect neither loses nor repeats anything; any line (the server's `:heartbeat` comment every 15 s included)
- * counts as liveness, and [silence] without one means the stream is dead. A dead or failed stream is retried
- * after [BACKOFF] (reset once a connection delivers).
- *
- * Ids are monotonic per session within one server run (§4); after a server restart that resets them, events
- * below the last id seen would be dropped until the ids pass it again. Not handled: the restart is not visible
- * on the wire.
+ * for the backlog (`needReplay=true`) and events already seen are dropped ([SeenEvents]), so a reconnect neither
+ * loses nor repeats anything; any line (the server's `:heartbeat` comment every 15 s included) counts as
+ * liveness, and [silence] without one means the stream is dead. A dead or failed stream is retried after
+ * [BACKOFF] (reset once a connection delivers).
  */
 internal class EventStream(
     /** Opens the stream once; ends when the server closes it, throws when it cannot connect. */
@@ -81,7 +77,7 @@ internal class EventStream(
     }
 
     private class Cursor {
-        var lastId: Long? = null
+        val seen = SeenEvents()
         var failures = 0
     }
 
@@ -108,10 +104,8 @@ internal class EventStream(
             }
             val frame = parser.line(line) ?: continue
             val id = frame.id?.toLongOrNull()
-            val last = cursor.lastId
-            if (id != null && last != null && id <= last) continue
             val event = TerminalEvents.parse(frame.data) ?: continue
-            if (id != null) cursor.lastId = id
+            if (id != null && !cursor.seen.add(id, TerminalEvents.type(event), frame.data)) continue
             send(StreamItem.Event(id, event))
         }
     }
@@ -122,6 +116,39 @@ internal class EventStream(
 
         /** Ours: quick retries first, then once a minute. */
         val BACKOFF: List<Duration> = listOf(1.seconds, 2.seconds, 5.seconds, 10.seconds, 30.seconds, 60.seconds)
+    }
+}
+
+/**
+ * The events delivered so far, by (id, type, content hash). Ids are monotonic per session only within one server
+ * run (api doc §4): after a restart they start over, so an id alone would drop the new run's events as replays
+ * (verified against the real server by the even-terminal client session). A replay repeats id, type and content
+ * exactly. The last [MAX] keys are kept: the server replays at most 500 messages per session.
+ */
+internal class SeenEvents {
+    private data class Key(val id: Long, val type: String, val hash: Long)
+
+    private val keys = LinkedHashSet<Key>()
+
+    /** True for an event not seen yet (now remembered), false for a replay. */
+    fun add(id: Long, type: String, data: String): Boolean {
+        if (!keys.add(Key(id, type, fnv1a(data)))) return false
+        if (keys.size > MAX) keys.remove(keys.first())
+        return true
+    }
+
+    private companion object {
+        const val MAX = 2048
+
+        /** 64-bit FNV-1a over the UTF-16 units: stable across platforms, and 64 bits make a collision negligible. */
+        fun fnv1a(s: String): Long {
+            var h = -0x340d631b7bdddcdbL // 0xcbf29ce484222325
+            for (c in s) {
+                h = h xor c.code.toLong()
+                h *= 0x100000001b3L
+            }
+            return h
+        }
     }
 }
 

@@ -1,7 +1,5 @@
 package net.prototux.nothingeven.core.providers.nav
 
-import net.prototux.nothingeven.core.data.config.NavigationConfig
-import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.HttpFactory
 import net.prototux.nothingeven.core.providers.BuildResult
 import net.prototux.nothingeven.core.providers.ProviderFactory
@@ -10,48 +8,54 @@ import net.prototux.nothingeven.core.providers.settings.SettingValue
 import kotlin.time.TimeSource
 
 /**
- * Navigate's geocoder, router and map tiles as `[navigation]` picks them (D28, D14). Empty URLs use the public
- * servers. Tiles need a platform [TileDecoder]; without one (or with both maps off) there are no tiles and
- * Navigate shows turns only.
+ * Navigate's servers as the Providers screen sets them up (D28, D44): the `geocoder` (Nominatim), the picked
+ * `router` ([routerId]: `osrm` or `valhalla`) and the `map_tiles` values. Values left out use the public servers.
+ */
+data class NavServers(
+    val geocoder: Map<String, SettingValue> = emptyMap(),
+    val routerId: String = OsrmFactory.id,
+    val router: Map<String, SettingValue> = emptyMap(),
+    val tiles: Map<String, SettingValue> = emptyMap(),
+)
+
+/**
+ * Builds Navigate's geocoder, router and map tiles (D28, D14). Tiles need a platform [TileDecoder] and one of the
+ * maps switched on ([maps]); without them there are no tiles and Navigate shows turns only. A server whose values
+ * do not pass its schema is left out and logged.
  */
 object NavProviders {
     /** OSM's tile usage policy (operations.osmfoundation.org/policies/tiles): attribution, low volume, a User-Agent. */
     const val OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
     const val OSM_ATTRIBUTION = "© OpenStreetMap contributors"
 
+    /** The routers by provider id. */
+    val ROUTERS: List<ProviderFactory<*, RouterProvider>> = listOf(OsrmFactory, ValhallaFactory)
+
     fun build(
-        n: NavigationConfig,
+        servers: NavServers,
         http: HttpFactory,
         decoder: TileDecoder?,
+        maps: Boolean = true,
         timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
         log: (String) -> Unit = {},
     ): ProviderSet {
         val out = ProviderSet.Builder()
-        val ua = n.userAgent.ifBlank { NavUserAgent.DEFAULT }
-        val geocoder = NominatimFactory.build(endpoint(n.geocoderUrl, ua), http)
-        if (geocoder is BuildResult.Built) out.add(GeocoderProvider, geocoder.provider) else log("navigate: geocoder $geocoder")
-        val routerFactory: ProviderFactory<*, RouterProvider> = if (n.router == "valhalla") ValhallaFactory else OsrmFactory
-        val router = routerFactory.build(endpoint(n.routerUrl, ua), http)
-        if (router is BuildResult.Built) out.add(RouterProvider, router.provider) else log("navigate: router $router")
-        if (decoder != null && (n.minimap || n.overviewMap)) out.add(MapTileProvider, tiles(n, ua, http, decoder, timeSource))
+        when (val g = NominatimFactory.build(servers.geocoder, http)) {
+            is BuildResult.Built -> out.add(GeocoderProvider, g.provider)
+            is BuildResult.Invalid -> log("navigate: geocoder needs ${g.errors.joinToString { it.message }}")
+        }
+        val routerFactory = ROUTERS.firstOrNull { it.id == servers.routerId }
+        when (val r = routerFactory?.build(servers.router, http)) {
+            null -> log("navigate: no router '${servers.routerId}' in this build")
+            is BuildResult.Built -> out.add(RouterProvider, r.provider)
+            is BuildResult.Invalid -> log("navigate: router needs ${r.errors.joinToString { it.message }}")
+        }
+        if (decoder != null && maps) {
+            when (val t = MapTilesFactory(decoder, timeSource).build(servers.tiles, http)) {
+                is BuildResult.Built -> out.add(MapTileProvider, t.provider)
+                is BuildResult.Invalid -> log("navigate: map tiles need ${t.errors.joinToString { it.message }}")
+            }
+        }
         return out.build()
-    }
-
-    private fun tiles(n: NavigationConfig, ua: String, http: HttpFactory, decoder: TileDecoder, time: TimeSource.WithComparableMarks): MapTileProvider {
-        fun osm() = RasterTiles(
-            RasterTilesConfig(OSM_TILES, OSM_ATTRIBUTION, perMinute = n.osmTilesPerMinute),
-            http.client(FeatureId("provider:map_tiles/osm")) { NavUserAgent.install(this, ua) }, decoder, time,
-        )
-        if (n.tileUrl.isBlank()) return osm()
-        val own = RasterTiles(
-            RasterTilesConfig(n.tileUrl.trim(), n.tileAttribution.ifBlank { OSM_ATTRIBUTION }),
-            http.client(FeatureId("provider:map_tiles/own")) { NavUserAgent.install(this, ua) }, decoder, time,
-        )
-        return if (n.osmFallback) FallbackTiles(own, osm()) else own
-    }
-
-    private fun endpoint(url: String, ua: String): Map<String, SettingValue> = buildMap {
-        url.trim().takeIf { it.isNotEmpty() }?.let { put("base_url", SettingValue.Text(it)) }
-        put("user_agent", SettingValue.Text(ua))
     }
 }

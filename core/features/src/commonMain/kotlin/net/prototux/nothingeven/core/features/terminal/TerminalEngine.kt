@@ -174,13 +174,21 @@ internal class TerminalEngine(
         prompt(text, scope)
     }
 
-    /** To the watched session, or a new one when the wearer asked for one or watches none. */
+    /**
+     * To the watched session, or a new one when the wearer asked for one or watches none. A read-only session (the
+     * server lists it but did not start it) is never prompted: that would resume a costly copy of it.
+     */
     private suspend fun prompt(text: String, scope: CoroutineScope) {
         val s = server ?: return send(TerminalUpdate.Error(TerminalError.NoHost))
         val w = watched
         val agent = newAgent
         if (w != null && agent == null) {
+            if (sessions.any { it.id == w.serverId && it.readOnly }) return readOnly(w.serverId)
             val r = s.prompt(text, w.serverId, w.provider)
+            if (r is ProviderResult.Failed && TerminalServer.isReadOnly(r.error)) {
+                sessions = sessions.map { if (it.id == w.serverId) it.copy(readOnly = true) else it }
+                return readOnly(w.serverId)
+            }
             if (r is ProviderResult.Failed) fail("prompt", r.error)
             return
         }
@@ -230,6 +238,11 @@ internal class TerminalEngine(
         val serverId = ids.server(glassesId) ?: watched?.serverId ?: return
         val r = s.interrupt(serverId, providerOf(serverId, s))
         if (r is ProviderResult.Failed) fail("interrupt", r.error)
+    }
+
+    private suspend fun readOnly(serverId: String) {
+        log("terminal: session $serverId is read-only (the server did not start it); not prompted. Start a new session instead")
+        send(TerminalUpdate.Error(TerminalError.Fail))
     }
 
     private suspend fun fail(what: String, e: ProviderError) {

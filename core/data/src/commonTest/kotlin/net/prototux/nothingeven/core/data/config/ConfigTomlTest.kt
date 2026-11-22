@@ -28,10 +28,12 @@ class ConfigTomlTest {
         ),
         providers = ProvidersConfig(
             selected = listOf("translate=libretranslate"),
-            values = listOf("llm.openai.temperature=0.2", "stt.openai.language=\"fr\"", "assistant.lapin.only_tools=[\"g2_brightness\"]"),
+            values = listOf(
+                "assistant.lapin.only_tools=[\"g2_brightness\"]", "geocoder.nominatim.base_url=\"https://nominatim.example.org\"",
+                "llm.openai.temperature=0.2", "stt.openai.language=\"fr\"",
+            ),
         ),
         lapin = LapinConfig(url = "ws://assistant.local:8765/v1/device", playReplies = true),
-        navigation = NavigationConfig(geocoderUrl = "https://nominatim.example.org"),
     ).let { c ->
         c.copy(
             dashboard = c.dashboard.copy(widgets = listOf("news", "calendar", "weather"), disabledWidgets = listOf("weather")),
@@ -49,7 +51,7 @@ class ConfigTomlTest {
     fun theFileIsHumanReadableAndSecretFree() {
         val text = ConfigToml.encode(AppConfig())
         assertTrue(text.startsWith("# NothingEven configuration."), text)
-        assertTrue(Regex("""(?m)^schema_version\s*=\s*2$""").containsMatchIn(text), text)
+        assertTrue(Regex("""(?m)^schema_version\s*=\s*3$""").containsMatchIn(text), text)
         assertTrue("[even_cloud]" in text, text)
         assertTrue(Regex("""(?m)^\s*enabled\s*=\s*false$""").containsMatchIn(text), text)
         assertFalse("api_key" in text, text)
@@ -68,7 +70,7 @@ class ConfigTomlTest {
 
     @Test
     fun aNewerSchemaIsRefused() {
-        assertEquals(ConfigDecode.Failed(ConfigProblem.TooNew(3)), ConfigToml.decode("schema_version = 3\n"))
+        assertEquals(ConfigDecode.Failed(ConfigProblem.TooNew(4)), ConfigToml.decode("schema_version = 4\n"))
         assertIs<ConfigProblem.Invalid>(assertIs<ConfigDecode.Failed>(ConfigToml.decode("schema_version = 0\n")).problem)
     }
 

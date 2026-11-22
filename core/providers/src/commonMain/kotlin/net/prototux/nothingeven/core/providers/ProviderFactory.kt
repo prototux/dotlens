@@ -40,14 +40,38 @@ class ProviderRegistry(val factories: List<ProviderFactory<*, *>>) {
     init {
         val keys = factories.map { it.kind to it.id }
         require(keys.toSet().size == keys.size) { "duplicate provider ids: $keys" }
+        require(factories.none { '-' in it.id }) { "a factory id may not contain '-' (instance ids use it)" }
     }
 
     /** Factories of [kind] the user may pick; Even-cloud ones only while [evenCloudEnabled]. */
     fun available(kind: ProviderKind<*>, evenCloudEnabled: Boolean): List<ProviderFactory<*, *>> =
         factories.filter { it.kind === kind && (evenCloudEnabled || !it.evenCloud) }
 
+    /** The factory of [id], a factory id or an instance id ([ProviderInstances]: `caldav-2` is made by `caldav`). */
     fun find(kind: ProviderKind<*>, id: String, evenCloudEnabled: Boolean): ProviderFactory<*, *>? =
-        available(kind, evenCloudEnabled).firstOrNull { it.id == id }
+        available(kind, evenCloudEnabled).firstOrNull { it.id == ProviderInstances.factoryId(id) }
+}
+
+/**
+ * Several configured providers of one kind made by one factory (CalDAV accounts, D44): the first has the factory's
+ * id (`caldav`), the others the factory id and a number (`caldav-2`, `caldav-3`). Factory ids never contain `-`,
+ * and `-` is allowed in config.toml's provider ids, so the scheme needs no new key. Each instance has its own
+ * values and secrets under its id.
+ */
+object ProviderInstances {
+    private const val SEPARATOR = '-'
+
+    fun factoryId(instanceId: String): String = instanceId.substringBefore(SEPARATOR)
+
+    /** Instance [n] (from 1) of [factoryId]. */
+    fun instanceId(factoryId: String, n: Int): String {
+        require(n >= 1) { "instances count from 1" }
+        return if (n == 1) factoryId else "$factoryId$SEPARATOR$n"
+    }
+
+    /** The first instance id of [factoryId] not in [taken]. */
+    fun next(factoryId: String, taken: Collection<String>): String =
+        generateSequence(1) { it + 1 }.map { instanceId(factoryId, it) }.first { it !in taken }
 }
 
 /** The configured provider instances, by kind, in the user's order. */

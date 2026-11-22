@@ -6,11 +6,7 @@ internal fun navigationProblems(n: NavigationConfig): List<String> = buildList {
         if (!ok) add("navigation.$key: ${message()}")
     }
     fun oneOf(value: String, allowed: Set<String>, key: String) = rule(value in allowed, key) { "'$value' is not one of $allowed" }
-    fun url(value: String, key: String) =
-        rule(value.isEmpty() || value.startsWith("https://") || value.startsWith("http://"), key) { "'$value' is not an http(s) URL" }
 
-    oneOf(n.router, NavigationConfig.ROUTERS, "router")
-    url(n.routerUrl, "router_url")
     oneOf(n.profile, NavigationConfig.PROFILES, "profile")
     oneOf(n.app, NavigationConfig.APPS, "app")
     oneOf(n.locationSource, NavigationConfig.LOCATION_SOURCES, "location_source")
@@ -26,9 +22,6 @@ internal fun navigationProblems(n: NavigationConfig): List<String> = buildList {
     (n.favorites + n.recent).forEach { e -> rule(ENTRY.matches(e), if (e in n.favorites) "favorites" else "recent") { "'$e' is not name=destination" } }
     oneOf(n.miniMapRotation, NavigationConfig.ROTATIONS, "mini_map_rotation")
     rule(n.mapZoom in 10..19, "map_zoom") { "${n.mapZoom} is outside 10..19" }
-    url(n.tileUrl, "tile_url")
-    rule(n.tileUrl.isEmpty() || listOf("{z}", "{x}", "{y}").all { it in n.tileUrl }, "tile_url") { "needs {z}, {x} and {y}" }
-    rule(n.osmTilesPerMinute in 1..120, "osm_tiles_per_minute") { "${n.osmTilesPerMinute} is outside 1..120" }
 }
 
 private val ENTRY = Regex("""[^=\s][^=]*=\S.*""")

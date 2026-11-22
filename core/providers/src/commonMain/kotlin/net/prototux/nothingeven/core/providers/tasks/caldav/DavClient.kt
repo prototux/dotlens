@@ -68,6 +68,14 @@ internal class DavClient(private val cfg: DavConfig, private val http: HttpClien
         }
     }
 
+    /** A CalDAV account's test: the URL answers a PROPFIND (any WebDAV resource) and accepts the login. */
+    suspend fun signIn(): ProviderResult<String> = guarded(host) {
+        val r = call("PROPFIND", collection, DavXml.COLLECTION_PROPFIND, depth = "0")
+        if (!r.status.isSuccess()) return@guarded r.httpError()
+        multistatus(r) ?: return@guarded bad("not a WebDAV server (unreadable PROPFIND answer)")
+        ProviderResult.Ok("$host: signed in${cfg.username?.let { " as $it" }.orEmpty()}")
+    }
+
     suspend fun report(component: String): ProviderResult<List<DavResource>> = guarded(host) {
         val r = call("REPORT", collection, DavXml.query(component), depth = "1")
         if (!r.status.isSuccess()) return@guarded r.httpError()

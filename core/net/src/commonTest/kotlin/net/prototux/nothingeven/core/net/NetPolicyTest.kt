@@ -100,4 +100,15 @@ class NetPolicyTest {
         settings = NetSettings(cleartextHosts = setOf("api.evenrealities.com"))
         assertEquals(Verdict.BlockedEvenCloud, policy.decide("api.evenrealities.com", weather, secure = false))
     }
+
+    @Test
+    fun aScopedGrantOpensOnlyItsHostsForItsFeatureAndNeverOffline() {
+        settings = NetSettings(scopedGrant = ScopedGrant(firmware, setOf("API2.evenreal.co.")))
+        assertEquals(Verdict.Allow, policy.decide("api2.evenreal.co", firmware))
+        assertEquals(Verdict.BlockedEvenCloud, policy.decide("api2.evenreal.co", weather), "another feature")
+        assertEquals(Verdict.BlockedEvenCloud, policy.decide("api.evenrealities.com", firmware), "a host it does not name")
+        assertEquals(Verdict.BlockedCleartext, policy.decide("api2.evenreal.co", firmware, secure = false))
+        settings = settings.copy(offline = true)
+        assertEquals(Verdict.BlockedOffline, policy.decide("api2.evenreal.co", firmware))
+    }
 }

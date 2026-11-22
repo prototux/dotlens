@@ -12,6 +12,7 @@ internal object ConfigMigrations {
     /** Step `n` turns a schema-n config into schema n+1. */
     private val steps: Map<Int, (AppConfig) -> AppConfig> = mapOf(
         1 to ::from1,
+        2 to ProvidersMigration::from2,
     )
 
     fun upgrade(config: AppConfig, from: Int): AppConfig {

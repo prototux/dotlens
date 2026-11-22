@@ -6,13 +6,15 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.config.NavigationConfig
+import net.prototux.nothingeven.core.providers.BuildResult
+import net.prototux.nothingeven.core.providers.ConnectionTest
 import net.prototux.nothingeven.core.providers.MockHttp
 import net.prototux.nothingeven.core.providers.ProviderError
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.failed
 import net.prototux.nothingeven.core.providers.ok
 import net.prototux.nothingeven.core.providers.respondJson
+import net.prototux.nothingeven.core.providers.settings.SettingValue
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -155,14 +157,30 @@ class NavProvidersTest {
     }
 
     @Test
-    fun theConfigPicksValhallaAndLeavesTilesOutWithoutADecoder() {
+    fun theServersPickValhallaAndLeaveTilesOutWithoutADecoder() {
         val http = MockHttp { error("no request") }
-        val set = NavProviders.build(NavigationConfig(router = "valhalla"), http, decoder = null)
+        val set = NavProviders.build(NavServers(routerId = "valhalla"), http, decoder = null)
         assertIs<ValhallaRouter>(set.first(RouterProvider))
         assertIs<NominatimGeocoder>(set.first(GeocoderProvider))
         assertNull(set.first(MapTileProvider))
-        val withTiles = NavProviders.build(NavigationConfig(tileUrl = "https://t.example.org/{z}/{x}/{y}.png"), http, FakeDecoder)
-        assertIs<FallbackTiles>(withTiles.first(MapTileProvider))
+        val own = NavServers(tiles = mapOf("url" to SettingValue.Text("https://t.example.org/{z}/{x}/{y}.png")))
+        assertIs<FallbackTiles>(NavProviders.build(own, http, FakeDecoder).first(MapTileProvider))
+        assertNull(NavProviders.build(own, http, FakeDecoder, maps = false).first(MapTileProvider), "both maps off")
+        val noFallback = own.copy(tiles = own.tiles + ("osm_fallback" to SettingValue.Flag(false)))
+        assertIs<RasterTiles>(NavProviders.build(noFallback, http, FakeDecoder).first(MapTileProvider))
+    }
+
+    @Test
+    fun aTileTemplateWithoutPlaceholdersIsRefusedAndTheServerIsTestedWithoutADecoder() = runTest {
+        val bad = MapTilesFactory().build(mapOf("url" to SettingValue.Text("https://t.example.org/tile.png")), MockHttp { error("no request") })
+        assertIs<BuildResult.Invalid>(bad)
+        val http = MockHttp { respond(byteArrayOf(1, 2, 3), HttpStatusCode.OK) }
+        val tiles = assertIs<BuildResult.Built<MapTileProvider>>(
+            MapTilesFactory().build(mapOf("url" to SettingValue.Text("https://t.example.org/{z}/{x}/{y}.png")), http),
+        ).provider
+        assertTrue((tiles as ConnectionTest).testConnection().ok().value.contains("tile 0/0/0, 3 B"))
+        assertEquals("https://t.example.org/0/0/0.png", http.requests.single().url.toString())
+        assertIs<ProviderError.Source>(tiles.tile(1, 0, 0).failed(), "no decoder: nothing can be drawn")
     }
 
     @Test

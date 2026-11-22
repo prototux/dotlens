@@ -8,6 +8,7 @@ import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.BleCentral
 import net.prototux.nothingeven.core.link.ScanFilter
+import net.prototux.nothingeven.core.device.firmware.SimulatedRadio
 import kotlin.time.TimeSource
 
 /**
@@ -31,7 +32,8 @@ class SimWorld(scope: CoroutineScope, timeSource: TimeSource.WithComparableMarks
     internal fun adverts(): List<Advert> = peripherals.values.mapNotNull { it.advert() }
 }
 
-class SimBleCentral internal constructor(internal val world: SimWorld) : BleCentral {
+/** A [SimulatedRadio]: drivers on it flash the simulator only (`flashTargetOf`). */
+class SimBleCentral internal constructor(internal val world: SimWorld) : BleCentral, SimulatedRadio {
     /** False models Bluetooth off or a denied permission: connects return `AdapterUnavailable`. */
     var adapterOn: Boolean = true
 

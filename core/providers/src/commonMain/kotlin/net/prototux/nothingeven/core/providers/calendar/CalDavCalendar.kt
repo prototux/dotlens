@@ -16,6 +16,7 @@ import io.ktor.util.encodeBase64
 import kotlinx.datetime.TimeZone
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.HttpFactory
+import net.prototux.nothingeven.core.providers.BuildResult
 import net.prototux.nothingeven.core.providers.ConnectionTest
 import net.prototux.nothingeven.core.providers.ProviderError
 import net.prototux.nothingeven.core.providers.ProviderFactory
@@ -26,7 +27,11 @@ import net.prototux.nothingeven.core.providers.http.httpError
 import net.prototux.nothingeven.core.providers.http.redact
 import net.prototux.nothingeven.core.providers.map
 import net.prototux.nothingeven.core.providers.mergeSources
+import net.prototux.nothingeven.core.providers.caldav.CalDavAccount
+import net.prototux.nothingeven.core.providers.caldav.CalDavAccountUser
 import net.prototux.nothingeven.core.providers.news.XmlException
+import net.prototux.nothingeven.core.providers.settings.SchemaResult
+import net.prototux.nothingeven.core.providers.settings.SettingError
 import net.prototux.nothingeven.core.providers.settings.SettingField
 import net.prototux.nothingeven.core.providers.settings.SettingType
 import net.prototux.nothingeven.core.providers.settings.SettingValue
@@ -131,32 +136,54 @@ class CalDavCalendar(
     }
 }
 
-/** [localZone] places floating times and all-day dates (as for ICS links). */
+/**
+ * The Calendar's CalDAV provider. It signs in with a CalDAV account (D44: `account`, a `caldav_account` id) and
+ * reads `url` (a calendar or a calendar home; empty: the account's URL). [localZone] places floating times and
+ * all-day dates (as for ICS links).
+ */
 class CalDavCalendarFactory(
     private val localZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-) : ProviderFactory<CalDavConfig, CalendarProvider> {
+) : ProviderFactory<CalDavConfig, CalendarProvider>, CalDavAccountUser<CalendarProvider> {
     override val kind: ProviderKind<CalendarProvider> = CalendarProvider
     override val id = "caldav"
     override val evenCloud = false
     override val schema = SettingsSchema(
         listOf(
             SettingField(
-                "url", SettingType.Url, "Calendar URL", required = true,
-                help = "e.g. https://cloud.example/remote.php/dav/calendars/me/ (all calendars) or one calendar",
+                CalDavAccountUser.ACCOUNT, SettingType.Text, "CalDAV account",
+                help = "The account set up under CalDAV accounts; empty: the first",
             ),
-            SettingField("username", SettingType.Text, "User name"),
-            SettingField("password", SettingType.Secret, "Password", help = "An app password where the server offers them"),
+            SettingField(
+                "url", SettingType.Text, "Calendar",
+                help = "A calendar or calendar-home URL, or a path on the account's server; empty: the account's URL",
+            ),
             SettingField("timeout", SettingType.Real, "Timeout (s)", default = SettingValue.Real(30.0), range = 1.0..300.0),
         ),
     )
 
+    /** Without its account's login: only for [create] after [build] with a login. */
     override fun config(values: SettingValues) = CalDavConfig(
-        url = values.text("url"),
-        username = values.textOrNull("username")?.takeIf { it.isNotBlank() },
-        password = values.textOrNull("password")?.takeIf { it.isNotEmpty() },
+        url = values.textOrNull("url").orEmpty().trim(),
+        username = null,
+        password = null,
         timeout = values.real("timeout").seconds,
     )
 
     override fun create(cfg: CalDavConfig, http: HttpFactory): CalendarProvider =
         CalDavCalendar(cfg, http.client(FeatureId("provider:calendar/$id")) { install(HttpTimeout) }, localZone)
+
+    /** Built without an account, it is incomplete: the app graph builds it with [build] and the picked account. */
+    override fun build(raw: Map<String, SettingValue>, http: HttpFactory): BuildResult<CalendarProvider> = build(raw, null, http)
+
+    override fun build(raw: Map<String, SettingValue>, login: CalDavAccount?, http: HttpFactory): BuildResult<CalendarProvider> {
+        val values = when (val r = schema.resolve(raw)) {
+            is SchemaResult.Invalid -> return BuildResult.Invalid(r.errors)
+            is SchemaResult.Valid -> r.values
+        }
+        if (login == null) {
+            return BuildResult.Invalid(listOf(SettingError(CalDavAccountUser.ACCOUNT, "a CalDAV account set up in Providers")))
+        }
+        val dav = login.at(values.textOrNull("url").orEmpty())
+        return BuildResult.Built(create(CalDavConfig(dav.url, dav.username, dav.password, values.real("timeout").seconds), http))
+    }
 }

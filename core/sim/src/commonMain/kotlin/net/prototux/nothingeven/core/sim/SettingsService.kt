@@ -50,7 +50,7 @@ internal class SettingsService(private val fw: G2Firmware) {
      */
     private fun deviceInfo(req: Request): Reply {
         val body = PbWriter().varint(1, 1).varint(2, 35).varint(3, 6).varint(4, 2)
-            .string(5, fw.config.firmwareLeft).string(6, fw.config.firmwareRight)
+            .string(5, fw.firmwareLeft).string(6, fw.firmwareRight)
             .varint(7, 1).varint(8, 30).varint(12, fw.battery).varint(18, 1)
         val out = PbWriter().varint(1, RECEIVE_REQUEST)
         req.msgId?.let { out.varint(2, it) }

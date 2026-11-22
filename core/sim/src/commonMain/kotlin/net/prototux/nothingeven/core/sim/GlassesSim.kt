@@ -10,6 +10,8 @@ import net.prototux.nothingeven.core.sim.conversate.ConversateService
 import net.prototux.nothingeven.core.sim.conversate.ConversateSim
 import net.prototux.nothingeven.core.sim.evenai.EvenAiService
 import net.prototux.nothingeven.core.sim.evenai.EvenAiSim
+import net.prototux.nothingeven.core.sim.firmware.OtaService
+import net.prototux.nothingeven.core.sim.firmware.OtaSim
 import net.prototux.nothingeven.core.sim.navigate.NavigateSim
 import net.prototux.nothingeven.core.sim.navigate.NavigationService
 import net.prototux.nothingeven.core.sim.notes.NoteService
@@ -76,6 +78,9 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
     /** The Terminal app (SID 48). */
     val terminal = TerminalSim(world.env, firmware.terminal)
 
+    /** The OTA service (SIDs 192/193), in the placeholder layout of `OtaWire`. */
+    val ota = OtaSim(world.env, firmware.ota)
+
     init {
         world.register(left)
         world.register(right)
@@ -89,9 +94,19 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
         firmware.teleprompter.push = { right.push(G2Svc.notify(TeleprompterService.SID), it) }
         firmware.terminal.push = { right.push(G2Svc.notify(TerminalService.SID), it) }
         firmware.mic.attach(left, right)
+        firmware.ota.push = { right.push(G2Svc.notify(OtaService.CMD_SID), it) }
+        firmware.ota.reboot = { downtime -> restart(downtime) }
     }
 
     fun lens(lens: Lens): G2LensSim = if (lens == Lens.Left) left else right
+
+    /** Both lenses restart (after an OTA): links drop as on a supervision timeout and neither answers for [downtime]. */
+    private fun restart(downtime: kotlin.time.Duration) {
+        for (lens in listOf(left, right)) {
+            lens.faults.blockedUntil = world.env.now() + downtime
+            lens.dropAll(SimTimings.HCI_CONNECTION_TIMEOUT, "restarting after an update")
+        }
+    }
 
     /**
      * The wearer touches a temple or the ring while a Hub page is up: an `e0-01` event from the right lens

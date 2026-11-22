@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.update
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.sim.audio.SimMic
 import net.prototux.nothingeven.core.sim.evenai.EvenAiService
+import net.prototux.nothingeven.core.sim.firmware.OtaService
 import net.prototux.nothingeven.core.sim.navigate.NavigationService
 import net.prototux.nothingeven.core.sim.conversate.ConversateService
 import net.prototux.nothingeven.core.sim.notes.NoteService
@@ -39,6 +40,10 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     var keepaliveWedged = false
     var battery = config.battery
 
+    /** Per-lens firmware strings the device info reports; an OTA replaces them. */
+    var firmwareLeft = config.firmwareLeft
+    var firmwareRight = config.firmwareRight
+
     /** What the news FIFO offers on the next slot request (`PROTOCOL_NATIVE.md` §2.2 step 2). */
     var newsSlots = config.newsSlots
 
@@ -60,8 +65,11 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     val quickList = QuickListService(this)
     val notes = NoteService(this)
     val mic = SimMic(env, view, timings.nativeAck)
+    val ota = OtaService(this, env)
 
     fun handle(lens: Lens, peer: BdAddr, msg: AaMessage): List<Reply> {
+        // SIDs 192/193 are binary, not protobuf (manifest); the OTA model applies the lens and auth rules itself.
+        if (OtaService.claims(msg.service)) return ota.handle(lens, peer, msg)
         val fields = PbReader.read(msg.payload) ?: return drop(peer, msg.service, DropReason.Malformed)
         val req = Request(lens, peer, msg.service, fields)
         env.record(SimRecord.Received(env.now(), peer, msg.service, req.command, req.msgId?.toInt(), msg.payload.size))
@@ -153,6 +161,7 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
             transcribe.linkLost()
             teleprompter.linkLost()
             terminal.linkLost()
+            ota.linkLost()
         }
     }
 

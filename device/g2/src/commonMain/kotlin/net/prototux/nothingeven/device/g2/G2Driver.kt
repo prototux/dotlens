@@ -36,6 +36,8 @@ import net.prototux.nothingeven.core.device.TextPort
 import net.prototux.nothingeven.core.device.TranscribePort
 import net.prototux.nothingeven.core.device.TranslatePort
 import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.nothingeven.core.device.firmware.OtaPort
+import net.prototux.nothingeven.core.device.firmware.flashTargetOf
 import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
 import net.prototux.nothingeven.core.device.audio.MicPort
 import net.prototux.nothingeven.core.device.conversate.ConversatePort
@@ -53,6 +55,7 @@ import net.prototux.nothingeven.device.g2.audio.G2Mic
 import net.prototux.nothingeven.device.g2.conversate.G2ConversatePort
 import net.prototux.nothingeven.device.g2.evenai.G2EvenAiPort
 import net.prototux.nothingeven.device.g2.events.InboundRouter
+import net.prototux.nothingeven.device.g2.firmware.G2OtaPort
 import net.prototux.nothingeven.device.g2.link.G2LinkConfig
 import net.prototux.nothingeven.device.g2.link.G2Steps
 import net.prototux.nothingeven.device.g2.link.InitSequence
@@ -104,7 +107,8 @@ class G2DriverConfig(
 /**
  * [GlassesDriver] for the Even G2: two lenses on one [LinkEngine], right lens primary. Ports so far: text
  * (one EvenHub page), notifications, dashboard, settings, the menu, ring registration, Even AI and the P5 native
- * apps (Navigate, Conversate, Terminal, QuickList, notes, Translate, Transcribe, Teleprompt); the others return null
+ * apps (Navigate, Conversate, Terminal, QuickList, notes, Translate, Transcribe, Teleprompt) and the P7 OTA port
+ * (sends only to the simulator, see `G2OtaPort`); the others return null
  * and [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
  */
 class G2Driver(
@@ -152,6 +156,9 @@ class G2Driver(
     private val notePort = G2NotePort(transport, config.portTimeout, config.log)
     private val terminalPort = G2TerminalPort(transport, config.portTimeout, config.sleep, config.log)
 
+    // The target follows the radio: only the simulator's central makes this port send its placeholder frames.
+    private val otaPort = G2OtaPort(transport, flashTargetOf(central), config.portTimeout, config.log)
+
     private val mic = config.lc3?.let { G2Mic(transport, it, config.portTimeout, config.log) }
 
     private val ports: Map<PortKey<*>, Port> = listOfNotNull(mic?.let { MicPort to it }).toMap() + mapOf(
@@ -170,6 +177,7 @@ class G2Driver(
         TranslatePort to translatePort,
         TranscribePort to transcribePort,
         TeleprompterPort to teleprompterPort,
+        OtaPort to otaPort,
     )
 
     private val init = InitSequence(transport, config.wallClock, config.utcOffset) { ring }
@@ -207,6 +215,7 @@ class G2Driver(
         translate = translatePort::onInbound,
         transcribe = transcribePort::onInbound,
         teleprompt = teleprompterPort::onInbound,
+        binary = otaPort::onInbound,
     )
 
     /** Returns at once when no G2 is paired: pairing a freshly reset G2 is the onboarding flow's job (D12). */
@@ -252,7 +261,7 @@ class G2Driver(
         val PORT_KEYS: Set<PortKey<*>> = setOf(
             TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort, RingRegistrationPort, EvenAiPort,
             NavigationPort, ConversatePort, TerminalPort, QuickListPort, NotePort, TranslatePort, TranscribePort,
-            TeleprompterPort,
+            TeleprompterPort, OtaPort,
         )
 
         val NO_MIC: StepAction = { StepOutcome.Skipped("no microphone decoder in this build") }
