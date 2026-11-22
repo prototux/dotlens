@@ -16,6 +16,7 @@ import net.prototux.nothingeven.ui.apps.minutesLabel
 import net.prototux.nothingeven.ui.common.ChoiceRow
 import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.SectionCard
+import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.common.SwitchRow
 import net.prototux.nothingeven.ui.graph.Transcript
 import net.prototux.nothingeven.ui.model.Languages
@@ -31,7 +32,8 @@ fun TranscribeSection(model: TranscribeModel) {
         SwitchRow("Save each transcript to Notes", ui.settings.saveToNotes, model::setSaveToNotes)
     }
     val open = ui.history.open
-    if (open != null) TranscriptCard(open, model)
+    if (!ui.keepsHistory) SectionCard("Past transcripts") { SupportingText(NO_HISTORY) }
+    else if (open != null) TranscriptCard(open, model)
     else HistoryList("Past transcripts", ui.history, model::search, { it.title }, { "${minutesLabel(it.seconds)} · ${it.words} words" }, model::open)
     ProviderLinkCard(model.providers, "Your speech-to-text provider writes the transcript.")
 }
@@ -47,3 +49,6 @@ private fun TranscriptCard(t: Transcript, model: TranscribeModel) {
         TranscriptLines(t.lines)
     }
 }
+
+private const val NO_HISTORY = "This build keeps no transcripts of its own yet. Turn on \"Save each transcript to Notes\" " +
+    "to keep them; they are then on the Notes screen."

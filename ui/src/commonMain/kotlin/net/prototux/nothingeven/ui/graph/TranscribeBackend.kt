@@ -12,6 +12,9 @@ data class Transcript(val summary: TranscriptSummary, val lines: List<CaptionLin
 
 /** Transcribe's history. Recording is started from the glasses. */
 interface TranscribeBackend {
+    /** False while this build keeps no transcripts of its own (they go to Notes only): the screen says so. */
+    val keepsHistory: Boolean get() = true
+
     /** Newest first, at most [limit]; a blank [query] lists all, else transcripts containing it. */
     fun transcripts(query: String, limit: Int): Flow<List<TranscriptSummary>>
 

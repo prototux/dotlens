@@ -1,5 +1,7 @@
 package net.prototux.nothingeven.core.features.conversate
 
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -7,6 +9,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.conversate.SpeakerTurn
@@ -16,6 +21,7 @@ import net.prototux.nothingeven.core.providers.llm.LlmProvider
 import net.prototux.nothingeven.core.providers.llm.Role
 import net.prototux.nothingeven.core.providers.llm.complete
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** Who talked how much: each speaker's share of the speech, and the wearer's when the turns say who that is. */
 data class TalkRatio(val shares: Map<String, Double>, val wearer: Double?) {
@@ -67,6 +73,38 @@ data class SessionInsights(
     }.toString()
 
     private fun strings(items: List<String>) = JsonArray(items.map { JsonPrimitive(it) })
+
+    companion object {
+        /** [toJson]'s format back (the `insights_json` column); null when it is not that JSON. */
+        fun fromJson(json: String): SessionInsights? {
+            val o = try {
+                Json.parseToJsonElement(json) as? JsonObject
+            } catch (e: SerializationException) {
+                null
+            } ?: return null
+            val talk = (o["talk"] as? JsonObject)?.let { t ->
+                val shares = (t["shares"] as? JsonObject).orEmpty().mapNotNull { (k, v) -> (v as? JsonPrimitive)?.doubleOrNull?.let { k to it } }.toMap()
+                TalkRatio(shares, (t["wearer"] as? JsonPrimitive)?.doubleOrNull)
+            }
+            return SessionInsights(
+                topics = o.strings("topics"),
+                questions = o.strings("questions"),
+                actionItems = (o["action_items"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.actionItem() },
+                talk = talk,
+                summaries = (o["summaries"] as? JsonArray).orEmpty().mapNotNull { e ->
+                    val s = e as? JsonObject ?: return@mapNotNull null
+                    val at = (s["at_s"] as? JsonPrimitive)?.longOrNull ?: return@mapNotNull null
+                    s.text("text")?.let { MidSummary(at.seconds, it) }
+                },
+            )
+        }
+
+        private fun JsonObject.strings(key: String): List<String> = (this[key] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+
+        private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
+
+        private fun JsonObject.actionItem(): ActionItem? = text("text")?.let { ActionItem(it, text("owner"), text("due")) }
+    }
 }
 
 /** The model calls after (and during) a session: summaries and insights. */

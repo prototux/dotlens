@@ -62,6 +62,7 @@ import net.prototux.nothingeven.ui.graph.live.LiveSessions
 import net.prototux.nothingeven.ui.graph.FolderPick
 import net.prototux.nothingeven.ui.graph.Loaded
 import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.nothingeven.ui.model.QuickListBackendId
 import net.prototux.nothingeven.ui.graph.live.LiveTeleprompt
 import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
 import net.prototux.nothingeven.ui.graph.live.NativeAppsGraph
@@ -71,8 +72,8 @@ import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.SettingsProviders
 import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
-import net.prototux.nothingeven.ui.graph.live.netSettings
 import net.prototux.nothingeven.ui.graph.live.debugSecretValues
+import net.prototux.nothingeven.ui.graph.live.netSettings
 
 /**
  * The desktop's hand-wired graph (PLAN §2: constructor injection, no DI framework): the G2 driver and the
@@ -191,12 +192,18 @@ internal class DesktopGraph private constructor(
             )
             // No connectivity signal on the desktop: the queue retries on its back-off and on "Send again".
             scope.launch { native.unsynced.run() }
+            // No Android task apps on the desktop; CalDAV and this device's list are (D30).
+            val quickList = native.quickListScreen(setOf(QuickListBackendId.Local, QuickListBackendId.CalDav))
             val apps = LiveNativeApps(
                 LiveAppSecrets(secrets.store),
                 LiveTeleprompt(db.scripts, devices.session, scope),
                 LiveSessions(devices.session, scope),
                 notes,
-                scope,
+                conversate = native.conversateScreen(quickList::add, ai.providerConfig.storedSecrets, scope),
+                navigate = native.navigateScreen(devices.session, scope),
+                quickList = quickList,
+                terminal = native.terminalScreen(),
+                scope = scope,
             )
             val debugBundle = DebugBundle(
                 picker = picker,

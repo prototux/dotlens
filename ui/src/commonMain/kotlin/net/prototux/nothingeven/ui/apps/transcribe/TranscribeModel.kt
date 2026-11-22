@@ -26,6 +26,8 @@ data class TranscribeUi(
     val enabled: Boolean = true,
     val history: BrowserUi<TranscriptSummary, Transcript> = BrowserUi(),
     val actions: ActionStatus = ActionStatus(),
+    /** False: no transcript store yet, only "Save each transcript to Notes". */
+    val keepsHistory: Boolean = true,
 )
 
 /** Transcribe: the spoken language, saving to Notes, and past transcripts (search, read, export, delete). */
@@ -44,8 +46,8 @@ class TranscribeModel(graph: AppGraph, scope: CoroutineScope) {
     val providers = ProvidersModel(graph, scope, listOf(PROVIDER_KIND))
 
     val state: StateFlow<TranscribeUi> = combine(graph.settings.settings, browser.state, actions.status) { s, h, a ->
-        TranscribeUi(s.apps.transcribe, s.feature(Feature.Transcribe).enabled, h, a)
-    }.stateIn(scope, SharingStarted.Eagerly, TranscribeUi(graph.settings.settings.value.apps.transcribe))
+        TranscribeUi(s.apps.transcribe, s.feature(Feature.Transcribe).enabled, h, a, backend.keepsHistory)
+    }.stateIn(scope, SharingStarted.Eagerly, TranscribeUi(graph.settings.settings.value.apps.transcribe, keepsHistory = backend.keepsHistory))
 
     fun setLanguage(code: String) {
         val known = code == Languages.AUTO || Languages.ALL.any { it.code == code }

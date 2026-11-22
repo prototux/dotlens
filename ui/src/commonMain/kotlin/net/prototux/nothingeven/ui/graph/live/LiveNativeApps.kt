@@ -13,6 +13,10 @@ import net.prototux.nothingeven.core.data.db.teleprompt.ScriptRepository
 import net.prototux.nothingeven.core.features.teleprompt.TeleprompterFeature
 import net.prototux.nothingeven.ui.graph.AppSecrets
 import net.prototux.nothingeven.ui.graph.AppSessions
+import net.prototux.nothingeven.ui.graph.ConversateBackend
+import net.prototux.nothingeven.ui.graph.NavigateBackend
+import net.prototux.nothingeven.ui.graph.QuickListBackend
+import net.prototux.nothingeven.ui.graph.TerminalBackend
 import net.prototux.nothingeven.ui.graph.NotesBackend
 import net.prototux.nothingeven.ui.graph.NativeApps
 import net.prototux.nothingeven.ui.graph.Outcome
@@ -22,14 +26,18 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * The P5 backends wired so far: the apps' secrets, Teleprompt, Notes and the running sessions. The others still
- * answer "not wired" ([NativeApps]'s defaults); see docs/status.md P6.
+ * The P5 backends both apps wire. Transcribe keeps [NativeApps]'s default: there is no transcript store yet
+ * (transcripts go to Notes), which its screen says; see docs/status.md P6.
  */
 class LiveNativeApps(
     private val appSecrets: LiveAppSecrets,
     override val teleprompt: TelepromptBackend,
     override val sessions: AppSessions,
     override val notes: NotesBackend,
+    override val conversate: ConversateBackend,
+    override val navigate: NavigateBackend,
+    override val quickList: QuickListBackend,
+    override val terminal: TerminalBackend,
     scope: CoroutineScope,
 ) : NativeApps {
     override val secrets: AppSecrets get() = appSecrets

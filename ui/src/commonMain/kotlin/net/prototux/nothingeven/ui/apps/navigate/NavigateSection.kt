@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +29,7 @@ import net.prototux.nothingeven.ui.model.NavSource
 import net.prototux.nothingeven.ui.model.RouterId
 import net.prototux.nothingeven.ui.model.TileUrl
 import net.prototux.nothingeven.ui.model.TravelProfile
+import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun NavigateSection(model: NavigateModel) {
@@ -59,11 +59,11 @@ private fun DestinationCard(ui: NavigateUi, model: NavigateModel) {
     var query by remember { mutableStateOf(ui.search.query) }
     SectionCard("Where to") {
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Place or address") }, singleLine = true)
-        OutlinedButton(onClick = { model.search(query) }, enabled = !ui.actions.isRunning(NavigateModel.SEARCH)) {
+        ThemedOutlinedButton(onClick = { model.search(query) }, enabled = !ui.actions.isRunning(NavigateModel.SEARCH)) {
             Text(if (ui.actions.isRunning(NavigateModel.SEARCH)) "Searching…" else "Search")
         }
         OutcomeLine(ui.search.result)
-        ui.search.results.forEach { PlaceRow(it, it in ui.favorites, model) }
+        ui.search.results.forEach { PlaceRow(it, isFavorite(it, ui.favorites), model) }
     }
 }
 
@@ -71,10 +71,13 @@ private fun DestinationCard(ui: NavigateUi, model: NavigateModel) {
 private fun PlacesCard(title: String, places: List<Place>, favorites: List<Place>, model: NavigateModel, onClear: (() -> Unit)?) {
     if (places.isEmpty()) return
     SectionCard(title) {
-        places.forEach { PlaceRow(it, it in favorites, model) }
+        places.forEach { PlaceRow(it, isFavorite(it, favorites), model) }
         if (onClear != null) TextButton(onClick = onClear) { Text("Clear") }
     }
 }
+
+/** By name: a search result carries its full address, the saved favourite only its short name and position. */
+private fun isFavorite(place: Place, favorites: List<Place>): Boolean = favorites.any { it.name == place.name }
 
 @Composable
 private fun PlaceRow(place: Place, favorite: Boolean, model: NavigateModel) {
@@ -107,7 +110,7 @@ private fun SetupSteps(picked: SourceOption, model: NavigateModel) {
     val st = picked.status ?: return
     SupportingText(st.detail, if (st.ready) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
     if (!st.ready && picked.source != NavSource.Own) {
-        OutlinedButton(onClick = { model.openSetup(picked.source) }) { Text("Open ${picked.source.label} setup") }
+        ThemedOutlinedButton(onClick = { model.openSetup(picked.source) }) { Text("Open ${picked.source.label} setup") }
     }
 }
 

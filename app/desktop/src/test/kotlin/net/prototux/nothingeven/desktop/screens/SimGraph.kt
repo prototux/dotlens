@@ -48,6 +48,7 @@ import net.prototux.nothingeven.ui.graph.live.SharedClients
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.ui.graph.live.netSettings
 import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.nothingeven.ui.model.QuickListBackendId
 
 /**
  * The desktop graph on the pre-paired simulator, with config.toml under [dir], an in-memory database and secrets
@@ -114,12 +115,17 @@ internal class SimGraph private constructor(
                 memory = settings,
             )
             devicesRef = devices
+            val quickList = native.quickListScreen(setOf(QuickListBackendId.Local, QuickListBackendId.CalDav))
             val apps = LiveNativeApps(
                 LiveAppSecrets(secrets),
                 LiveTeleprompt(db.scripts, devices.session, scope),
                 LiveSessions(devices.session, scope),
                 LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet(), scope),
-                scope,
+                conversate = native.conversateScreen(quickList::add, ai.providerConfig.storedSecrets, scope),
+                navigate = native.navigateScreen(devices.session, scope),
+                quickList = quickList,
+                terminal = native.terminalScreen(),
+                scope = scope,
             )
             return SimGraph(
                 scope, devices, diagnostics, settings, ai.assistant, ai.providerConfig, apps,

@@ -58,6 +58,20 @@ class CueWriterAndInsightsTest {
     }
 
     @Test
+    fun insightsReadBackWhatTheSessionStored() {
+        val i = SessionInsights(
+            topics = listOf("Q3 rollout"),
+            questions = listOf("who presents?"),
+            actionItems = listOf(ActionItem("Send the deck", "Marek", null), ActionItem("Book the room")),
+            talk = TalkRatio(mapOf("a" to 0.75, "b" to 0.25), wearer = null),
+            summaries = listOf(MidSummary(90.seconds, "kick-off")),
+        )
+        assertEquals(i, SessionInsights.fromJson(i.toJson()))
+        assertNull(SessionInsights.fromJson("not json"))
+        assertNull(SessionInsights.fromJson("[1]"))
+    }
+
+    @Test
     fun talkRatioNeedsTurnsAndKnowsTheWearerOnlyWhenTold() {
         assertNull(TalkRatio.of(emptyList()))
         val anonymous = TalkRatio.of(listOf(SpeakerTurn("a", 0.seconds, 30.seconds), SpeakerTurn("b", 30.seconds, 40.seconds)))!!

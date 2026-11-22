@@ -5,8 +5,8 @@ import net.prototux.nothingeven.core.data.config.NotesConfig
 import net.prototux.nothingeven.core.data.config.QuickListConfig
 
 /**
- * The P5 native apps' backends as the screens see them. Each app wires the ones it has built; the defaults
- * answer "not wired" so a graph without them still runs (decision for the integrator: which come first).
+ * The P5 native apps' backends as the screens see them. The defaults answer "not wired" so a graph without them
+ * still runs (the desktop simulator tests, a graph built in a test); both apps wire all but Transcribe's history.
  * Settings are not here: they are part of [SettingsStore] (`AppSettings.apps`).
  */
 interface NativeApps {

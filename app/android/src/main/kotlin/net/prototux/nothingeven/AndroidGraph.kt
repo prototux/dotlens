@@ -69,6 +69,9 @@ import net.prototux.nothingeven.ui.graph.live.LiveSessions
 import net.prototux.nothingeven.ui.graph.DebugBundle
 import net.prototux.nothingeven.ui.graph.PermissionGate
 import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.nothingeven.ui.model.QuickListBackendId
+import net.prototux.nothingeven.ui.model.TaskProviderApp
+import net.prototux.nothingeven.ui.graph.TaskAppStatus
 import net.prototux.nothingeven.platform.android.net.onlineFlow
 import net.prototux.nothingeven.ui.graph.live.LiveTeleprompt
 import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
@@ -161,6 +164,8 @@ internal class AndroidGraph(context: Context) : AppGraph {
     /** Navigate's CoMaps hand-off, also fed by the notification listener (through [NothingEvenApplication]). */
     val coMaps = CoMapsNavigation(app, positions::lastKnown, diagnostics::append)
 
+    private val taskProviders = AndroidTaskProviders(app)
+
     private val native = NativeAppsGraph(
         config = settings.config,
         registry = registry,
@@ -172,7 +177,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
             tileDecoder = BitmapTileDecoder,
             positions = { source -> tripPositions.takeIf { source == "auto" || source == "phone" } },
             handoff = listOf(OsmAndNavigation(app, diagnostics::append), coMaps),
-            androidTasks = AndroidTaskProviders(app)::backend,
+            androidTasks = taskProviders::backend,
             noteFolder = { value -> SafNoteFolder.open(app, value, diagnostics::append) },
         ),
         saveConfig = { transform -> settings.updateConfig(transform) },
@@ -214,14 +219,37 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     val sessions: StateFlow<GlassesSession?> get() = devices.session
 
+    private val quickList = native.quickListScreen(QuickListBackendId.entries.toSet(), ::taskAppStatus, ::askTaskAccess)
+
     override val apps: NativeApps = LiveNativeApps(
         LiveAppSecrets(secrets),
         LiveTeleprompt(database.scripts, devices.session, scope),
         LiveSessions(devices.session, scope),
-        // No SAF folder picker yet (it needs the Activity's result API): the folder is typed in the settings.
-        LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet(), scope),
-        scope,
+        // No SAF folder picker yet (it needs the Activity's result API) and the screen has no folder field, so
+        // the Markdown folder is not offered here; a folder already in config.toml still opens (SafNoteFolder).
+        LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet() - NotesBackendId.MarkdownFolder, scope),
+        conversate = native.conversateScreen(quickList::add, ai.providerConfig.storedSecrets, scope),
+        navigate = native.navigateScreen(devices.session, scope),
+        quickList = quickList,
+        terminal = native.terminalScreen(),
+        scope = scope,
     )
+
+    /** OpenTasks and Tasks.org as the QuickList screen lists them. */
+    private fun taskAppStatus(): List<TaskAppStatus> = listOf(TaskProviderApp.OpenTasks, TaskProviderApp.TasksOrg).map { a ->
+        val picked = taskProviders.pick(a.config)
+        TaskAppStatus(a, installed = picked != null, permitted = picked?.missingPermissions?.isEmpty() == true)
+    }
+
+    /** The task app's read and write permissions, one system prompt each. */
+    private suspend fun askTaskAccess(a: TaskProviderApp): Outcome {
+        val missing = taskProviders.pick(a.config)?.missingPermissions ?: return Outcome.Failed("${a.label} is not installed")
+        for (p in missing) {
+            val r = permissionGate.request(p)
+            if (r !is Outcome.Ok) return r
+        }
+        return Outcome.Ok("${a.label} can be used")
+    }
 
     /** The first-run flow's permissions; MainActivity shows the prompts. */
     val permissionGate = AndroidPermissionGate(app)

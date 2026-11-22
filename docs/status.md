@@ -371,6 +371,12 @@ screenshot test). server/stocks-proxy: pytest 14 passed (scratchpad venv). Built
 simulator (I79): 288 PNGs, the 5 first-run steps and 19 routes x three themes x light/dark x phone/desktop. Not
 run: the GUIs on a display, Android on a device (D37), the D-Bus portal and notifications against a real bus.
 
+P6 review fixes (2026-11-22, targeted runs through heavy.sh, all green): :core:data DebugBundleTest,
+:core:features UnsyncedNotesTest and CueWriterAndInsightsTest, :ui jvmTest 16 classes / 76 tests (LiveNotes,
+NativeScreens, NativeAppsGraph, DebugSecrets, the app models, the theme tests), :app:desktop DebugBundleTest;
+`:app:desktop:compileKotlin`, `:app:android:assembleDebug`. All 288 screenshots re-rendered (two runs: a single run
+was OOM-killed at the 5 GB cap after 226; `NE_SCREENS_THEMES=even` rendered the rest). Not run: the full suites.
+
 Done
 - Shell: bottom bar on phones (Home, Apps, Glasses, Settings), rail from 600 dp, two panes from 1000 dp, a stack per
   tab, links across tabs return where they came from; Escape (desktop) and the system back (Android) go back.
@@ -379,7 +385,9 @@ Done
   Providers), "Run setup again" in Settings; D41 provider links on the app screens.
 - Themes: Nothing (Doto display type, Hanken Grotesk text, one red, dot grid, dot-matrix figures and glyph icons),
   Even-style (guideline tokens, Hanken Grotesk), Material 3 (dynamic colour on Android 12+); themed cards, switches,
-  buttons and bars; WCAG AA contrast tests on every surface (I81).
+  buttons (`ThemedButton`/`ThemedOutlinedButton`: the theme's shape, colours and 48 dp height, so Even-style buttons
+  have the guideline's 6 px radius) and bars (Nothing's red marker under the selected tab); WCAG AA contrast tests on
+  every surface (I81). `listItemColors()` stays unused: no screen has a Material `ListItem`.
 - Notes (D40): "Not synced" list with Send again / the three choices, conflicts side by side, note editor; live on
   both apps (`LiveNotes`, I76) with the queue retried on Android's connectivity. Running sessions live
   (`LiveSessions`). `[ui] first_run_done` and the default theme `nothing` in config.toml (I75).
@@ -393,9 +401,17 @@ Done
 Stubbed / not done
 - Translate, Transcribe and Conversate have no live caption view on the phone (no backend stream); Teleprompt
   "Import" and Conversate "Add files" still say "not available" (the desktop `FilePicker` exists but is not
-  injected into `LiveTeleprompt`); Android has no SAF folder picker (Notes folder typed), so
+  injected into `LiveTeleprompt`); Android has no SAF folder picker (see below), so
   `SafNoteFolder.persist()` is still never called; Notes "Test account" says "save, then Refresh".
-- Conversate, Transcribe history, Navigate, QuickList and Terminal screens still use the not-wired backends (I65).
+- Wired after the P6 review (both apps): `LiveQuickList` (local, CalDAV on both apps, the Android task apps with
+  their permission prompts), `LiveNavigate` (place search on the geocoder, favourites and recents in `[navigation]`,
+  trips on the session's feature, guidance, the platform's sources), `LiveConversate` (prep notes, files and past
+  sessions from the database, deleting a session also drops its knowledge-base copy, action items to QuickList,
+  decision-model readiness from Providers), `LiveTerminal` (the server's sessions). Conversate's eval says to run
+  `ne conversate-eval`. Transcribe history is not kept (no transcript store; transcripts go to Notes when "Save each
+  transcript to Notes" is on), which its screen now says (`TranscribeBackend.keepsHistory`).
+- Android does not offer the Notes Markdown folder (no SAF picker, no folder field); one already in config.toml still
+  opens.
 - No About/licences page on the phone; `docs/licences.md` (named in NOTICE) does not exist.
 - No StatusNotifierItem tray (GNOME without AppIndicator shows none); no on/off setting for desktop notifications;
   Android has no "Even AI answer" or "notes conflict" notification.
@@ -408,6 +424,10 @@ Pending the architect
   new interface members, constants, pin behaviour), the desktop tray's disconnect not surviving suspend/resume
   (`SleepGuard` reconnects).
 - Navigate's router, tiles and geocoder stay on its screen: none of them is a provider kind yet (D41).
+- D41 also breaks where nothing recorded it: the Notes and QuickList screens each hold a CalDAV account (URL, user,
+  password) and the Terminal screen takes a pairing link that writes the `terminal` provider's server and token, while
+  the Dashboard calendar's CalDAV account is on Providers (up to three places for CalDAV credentials). Either move
+  them to Providers (with a ProviderLink from each screen) or record an exception to D41.
 
 ## P4 dependency requests
 

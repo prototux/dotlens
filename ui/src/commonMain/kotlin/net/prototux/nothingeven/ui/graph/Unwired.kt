@@ -50,6 +50,7 @@ internal object Unwired {
     }
 
     object Transcribe : TranscribeBackend {
+        override val keepsHistory = false
         override fun transcripts(query: String, limit: Int): Flow<List<TranscriptSummary>> = flowOf(emptyList())
         override suspend fun transcript(id: Long): Transcript? = null
         override suspend fun delete(id: Long) = no
