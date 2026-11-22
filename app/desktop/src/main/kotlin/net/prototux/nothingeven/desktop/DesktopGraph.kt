@@ -23,6 +23,8 @@ import net.prototux.nothingeven.ui.graph.BackendMode
 import net.prototux.nothingeven.ui.graph.EndpointTester
 import net.prototux.nothingeven.ui.graph.live.Backend
 import net.prototux.nothingeven.ui.graph.live.LiveDevices
+import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
+import net.prototux.nothingeven.ui.graph.live.MemorySettingsStore
 import net.prototux.nothingeven.ui.graph.live.NetEndpointTester
 import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.SettingsProviders
@@ -41,7 +43,7 @@ import kotlin.time.Instant
 internal class DesktopGraph private constructor(
     private val scope: CoroutineScope,
     override val devices: LiveDevices,
-    override val diagnostics: DesktopDiagnostics,
+    override val diagnostics: LogDiagnostics,
     override val settings: MemorySettingsStore,
     override val endpoints: EndpointTester,
     private val closeables: List<AutoCloseable>,
@@ -61,7 +63,7 @@ internal class DesktopGraph private constructor(
 
         fun create(options: DesktopOptions): DesktopGraph {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-            val diagnostics = DesktopDiagnostics(echo = { line: String -> println(line) }.takeIf { options.verbose })
+            val diagnostics = LogDiagnostics(echo = { line: String -> println(line) }.takeIf { options.verbose })
             val settings = MemorySettingsStore()
             val http = OkHttpFactory(NetPolicy({ settings.settings.value.netSettings() }, ::systemReverseLookup))
             val providerClients = SharedClients(http)

@@ -15,6 +15,7 @@ import net.prototux.nothingeven.device.g2.G2DriverConfig
 import net.prototux.nothingeven.ui.graph.BackendMode
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.live.LiveDevices
+import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
 import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.core.providers.ProviderSet
@@ -34,7 +35,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class DesktopDevicesSimTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val diagnostics = DesktopDiagnostics()
+    private val diagnostics = LogDiagnostics()
     private val sim = SimulatorBackend(scope, prePaired = true)
     private val config = G2DriverConfig(utcOffset = { Duration.ZERO }, log = diagnostics::append)
 

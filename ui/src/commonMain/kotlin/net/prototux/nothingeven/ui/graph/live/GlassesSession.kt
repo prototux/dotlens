@@ -22,10 +22,12 @@ class GlassesSession(
     val dashboard: DashboardFeature? = null,
 ) {
     /** Runs the driver and the features; returns when the driver does (nothing paired), cancelling the features. */
-    suspend fun run() = coroutineScope {
-        val feeding = features?.let { host -> launch { host.run() } }
-        driver.run()
-        feeding?.cancel()
+    suspend fun run() {
+        coroutineScope {
+            val feeding = features?.let { host -> launch { host.run() } }
+            driver.run()
+            feeding?.cancel()
+        }
     }
 }
 
