@@ -18,7 +18,9 @@ internal sealed interface DavEdit<out T> {
 /**
  * Create / edit / delete of single-component objects in one collection, with the ETag rules both back-ends share:
  * an edit re-reads the resource, refuses when its ETag is not [expected] (someone else wrote it), changes only
- * the properties [change] touches and writes with `If-Match`; a 412 on the way is a conflict as well.
+ * the properties [change] touches and writes with `If-Match`; a 412 on the way is a conflict as well. A write is
+ * never unconditional: without an ETag from the caller or the server it is refused (a delete without [expected]
+ * fetches the resource's ETag first).
  */
 internal class DavObjects<T>(
     private val dav: DavClient,
@@ -48,24 +50,35 @@ internal class DavObjects<T>(
         if (expected != null && current.etag != null && current.etag != expected) return DavEdit.Conflict(read(current))
         val ics = ICalText.parse(current.data, component)
         if (!ics.valid) return DavEdit.Failed(ProviderError.BadResponse("${dav.host}: $href holds no $component"))
+        val ifMatch = current.etag ?: expected ?: return noEtag()
         change(ics)
         val now = ICalText.utc(clock.now())
         ics.set("LAST-MODIFIED", now)
         ics.set("DTSTAMP", now)
         val text = ics.render()
-        return when (val w = dav.put(href, text, ifMatch = current.etag ?: expected)) {
+        return when (val w = dav.put(href, text, ifMatch = ifMatch)) {
             is DavWrite.Done -> saved(DavResource(href, w.etag, text))
             DavWrite.Changed, DavWrite.Missing -> conflict(href)
             is DavWrite.Failed -> DavEdit.Failed(w.error)
         }
     }
 
-    /** A resource already gone counts as deleted. */
-    suspend fun delete(href: String, expected: String?, record: T): DavEdit<T> = when (val w = dav.delete(href, expected)) {
-        is DavWrite.Done, DavWrite.Missing -> DavEdit.Saved(record)
-        DavWrite.Changed -> conflict(href)
-        is DavWrite.Failed -> DavEdit.Failed(w.error)
+    /** A resource already gone counts as deleted. Without [expected] the current ETag is fetched first. */
+    suspend fun delete(href: String, expected: String?, record: T): DavEdit<T> {
+        val ifMatch = expected ?: when (val r = dav.get(href)) {
+            is ProviderResult.Failed -> return DavEdit.Failed(r.error)
+            is ProviderResult.Ok -> (r.value ?: return DavEdit.Saved(record)).etag ?: return noEtag()
+        }
+        return when (val w = dav.delete(href, ifMatch)) {
+            is DavWrite.Done, DavWrite.Missing -> DavEdit.Saved(record)
+            DavWrite.Changed -> conflict(href)
+            is DavWrite.Failed -> DavEdit.Failed(w.error)
+        }
     }
+
+    /** Writing without `If-Match` could overwrite or delete a copy nobody here has seen. */
+    private fun noEtag(): DavEdit<T> =
+        DavEdit.Failed(ProviderError.BadResponse("${dav.host}: the server gave no ETag, so nothing was changed (it could overwrite another copy)"))
 
     /** Without an ETag in the PUT answer the resource is read back, so the next edit can be conditional. */
     private suspend fun saved(written: DavResource): DavEdit<T> {

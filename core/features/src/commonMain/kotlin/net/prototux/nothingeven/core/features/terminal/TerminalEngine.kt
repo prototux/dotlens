@@ -218,7 +218,11 @@ internal class TerminalEngine(
             is QueryAnswer.Questions -> s.answer(w.serverId, answer.answers, w.provider)
             is QueryAnswer.Next -> ProviderResult.Ok(Unit).also { queue.offer(answer.updates) }
         }
-        if (r is ProviderResult.Failed) fail("reply", r.error)
+        when (r) {
+            is ProviderResult.Ok -> if (answer !is QueryAnswer.Next) w.mapper.accepted(query)
+            // Still pending: the wearer can answer again once the server is back.
+            is ProviderResult.Failed -> fail("reply", r.error)
+        }
     }
 
     private suspend fun interrupt(glassesId: Int) {

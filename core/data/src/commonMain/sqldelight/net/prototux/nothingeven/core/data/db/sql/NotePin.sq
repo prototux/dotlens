@@ -1,0 +1,17 @@
+-- Pins the app keeps for notes whose own format has no place for one: a Markdown file without a `pinned:` key
+-- in its front matter is never rewritten just to pin it. `scope` names the back-end (the folder as `[notes]
+-- folder` gives it), `note_key` the note's id there (its file name).
+CREATE TABLE note_pin (
+    scope TEXT NOT NULL,
+    note_key TEXT NOT NULL,
+    PRIMARY KEY (scope, note_key)
+);
+
+pinned:
+SELECT note_key FROM note_pin WHERE scope = ?;
+
+pin:
+INSERT OR IGNORE INTO note_pin(scope, note_key) VALUES (?, ?);
+
+unpin:
+DELETE FROM note_pin WHERE scope = ? AND note_key = ?;

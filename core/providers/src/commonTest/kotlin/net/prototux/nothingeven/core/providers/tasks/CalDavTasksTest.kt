@@ -130,6 +130,54 @@ class CalDavTasksTest {
     }
 
     @Test
+    fun aRecurringTaskIsNotDeleted() = runTest {
+        val http = MockHttp { error("no request expected") }
+        val w = backend(http).delete(TaskRecord("/me/tasks/d.ics", "Water plants", false, version = "\"e-d\"", readOnly = true))
+        assertIs<TaskWrite.Failed>(w)
+        assertTrue(http.requests.isEmpty())
+    }
+
+    @Test
+    fun aDeleteWithoutAKnownEtagFetchesItFirstAndStaysConditional() = runTest {
+        val http = MockHttp { req ->
+            when (req.method) {
+                HttpMethod.Get -> respond(vtodo("a", "Milk"), HttpStatusCode.OK, headersOf(HttpHeaders.ETag, "\"e-now\""))
+                HttpMethod.Delete -> respond("", HttpStatusCode.NoContent)
+                else -> error("unexpected ${req.method}")
+            }
+        }
+        assertIs<TaskWrite.Saved>(backend(http).delete(TaskRecord("/me/tasks/a.ics", "Milk", false, version = null)))
+        assertEquals("\"e-now\"", http.requests.last().headers[HttpHeaders.IfMatch])
+    }
+
+    @Test
+    fun withoutAnyEtagNothingIsEditedOrDeleted() = runTest {
+        val http = MockHttp { req ->
+            if (req.method == HttpMethod.Get) respond(vtodo("a", "Milk"), HttpStatusCode.OK) else error("unconditional ${req.method}")
+        }
+        val b = backend(http)
+        val task = TaskRecord("/me/tasks/a.ics", "Milk", false, version = null)
+        assertIs<TaskWrite.Failed>(b.rename(task, "Oat milk"))
+        assertIs<TaskWrite.Failed>(b.delete(task))
+        assertTrue(http.requests.all { it.method == HttpMethod.Get })
+    }
+
+    @Test
+    fun anHrefOnAnotherServerNeverGetsTheCredentials() = runTest {
+        val http = MockHttp { error("no request expected") }
+        val b = backend(http)
+        for (href in listOf("https://evil.example/me/tasks/a.ics", "http://dav.example/me/tasks/a.ics", "https://dav.example:8443/a.ics")) {
+            val task = TaskRecord(href, "Milk", false, version = "\"e-a\"")
+            assertIs<TaskWrite.Failed>(b.setDone(task, true), href)
+            assertIs<TaskWrite.Failed>(b.delete(task), href)
+        }
+        assertTrue(http.requests.isEmpty())
+        val same = MockHttp { respond("", HttpStatusCode.NoContent) }
+        assertIs<TaskWrite.Saved>(backend(same).delete(TaskRecord("https://DAV.example/me/tasks/a.ics", "Milk", false, version = "\"e-a\"")))
+        assertTrue(same.requests.single().url.host.equals("dav.example", ignoreCase = true), "the collection's own host, any case")
+    }
+
+    @Test
     fun theConnectionTestNeedsACalendarThatTakesTasks() = runTest {
         val propfind = """
             <d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:response><d:href>/me/tasks/</d:href>

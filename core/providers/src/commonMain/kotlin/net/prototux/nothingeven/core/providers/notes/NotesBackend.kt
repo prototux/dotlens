@@ -33,6 +33,9 @@ interface NotesBackend {
     /** For logs and the UI. */
     val name: String
 
+    /** True for this app's own notes table ([LocalNotes]): nothing kept on this device needs sending there. */
+    val onThisDevice: Boolean get() = false
+
     /** Every note, in no particular order. */
     suspend fun list(): ProviderResult<List<Note>>
 

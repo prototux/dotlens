@@ -21,7 +21,7 @@ internal object DatabaseDump {
 
     /** Parents before children: the delete order is the reverse. */
     val TABLES = listOf(
-        "ai_session", "ai_turn", "suggestion", "health_sample", "note", "quicklist", "script",
+        "ai_session", "ai_turn", "suggestion", "health_sample", "note", "note_outbox", "note_pin", "quicklist", "script",
         "conversate_session", "cue", "kb_doc", "kb_chunk",
     )
 

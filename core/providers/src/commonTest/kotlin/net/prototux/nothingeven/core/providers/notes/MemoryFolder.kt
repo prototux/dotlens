@@ -14,11 +14,21 @@ class MemoryFolder : NoteFolder {
     override suspend fun read(name: String) = texts[name]
 
     override suspend fun write(name: String, text: String): FolderFile {
+        writes++
         put(name, text)
         return file(name)
     }
 
     override suspend fun delete(name: String): Boolean = (texts.remove(name) != null).also { mtimes.remove(name) }
+
+    /** Operations run as batches, and calls made outside one. */
+    var batches = 0
+    var writes = 0
+
+    override suspend fun <T> batch(block: suspend (NoteFolder) -> T): T {
+        batches++
+        return block(this)
+    }
 
     fun put(name: String, text: String) {
         texts[name] = text

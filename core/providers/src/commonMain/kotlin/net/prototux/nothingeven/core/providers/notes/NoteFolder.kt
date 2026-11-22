@@ -28,4 +28,11 @@ interface NoteFolder {
 
     /** False when there was no such file. */
     suspend fun delete(name: String): Boolean
+
+    /**
+     * Runs one operation's calls ([block]) on a view of this folder that may list the folder once and reuse that
+     * listing (an Android SAF lookup by name queries every child); the view sees its own writes, not other
+     * apps' changes made meanwhile. Default: the folder itself, no caching.
+     */
+    suspend fun <T> batch(block: suspend (NoteFolder) -> T): T = block(this)
 }

@@ -11,6 +11,7 @@ import kotlin.time.Clock
 /** Notes in this app's database (D29 `local`); [Note.id] is the row id, [Note.version] its revision. */
 class LocalNotes(private val repo: NoteRepository, private val clock: Clock = Clock.System) : NotesBackend {
     override val name: String = "this device"
+    override val onThisDevice: Boolean get() = true
 
     override suspend fun list(): ProviderResult<List<Note>> = db { ProviderResult.Ok(repo.all().map(::note)) }
 

@@ -7,6 +7,8 @@ import kotlinx.coroutines.withContext
 import net.prototux.nothingeven.core.data.db.conversate.ConversateRepository
 import net.prototux.nothingeven.core.data.db.conversate.KnowledgeBase
 import net.prototux.nothingeven.core.data.db.teleprompt.ScriptRepository
+import net.prototux.nothingeven.core.data.notes.NoteOutbox
+import net.prototux.nothingeven.core.data.notes.NotePinRepository
 import net.prototux.nothingeven.core.data.notes.NoteRepository
 import net.prototux.nothingeven.core.data.quicklist.QuickListRepository
 
@@ -33,6 +35,8 @@ class AppDatabase(internal val driver: SqlDriver, private val io: CoroutineConte
     val conversate = ConversateRepository(db, io)
     val knowledge = KnowledgeBase(db, driver, io)
     val notes = NoteRepository(db, io)
+    val noteOutbox = NoteOutbox(db, io)
+    val notePins = NotePinRepository(db, io)
     val quickList = QuickListRepository(db, io)
     val scripts = ScriptRepository(db, io)
 

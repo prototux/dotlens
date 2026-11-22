@@ -101,7 +101,11 @@ class TerminalMapperTest {
         assertEquals(listOf("Allow", "Always", "Deny"), q.options)
         assertTrue(TerminalUpdate.State(s, TerminalSessionState.AwaitUser) in out)
         assertTrue(out.any { it is TerminalUpdate.Upsert && it.kind == TerminalContentKind.Query })
+        assertNull(m.reply(q.query, 7), "no such option")
         assertEquals(QueryAnswer.Permission("allowAlways"), m.reply(q.query, 1))
+        // Not sent yet (the server refused or was unreachable): the wearer can pick again.
+        assertEquals(QueryAnswer.Permission("deny"), m.reply(q.query, 2))
+        m.accepted(q.query)
         // Answered once only.
         assertNull(m.reply(q.query, 1))
         val answer = m.map(TerminalEvent.PermissionResult("Bash", "rm", "always")).single()
@@ -119,6 +123,9 @@ class TerminalMapperTest {
         assertEquals(listOf("Yes", "No"), second.options)
         assertEquals(QueryAnswer.Questions(mapOf("Which DB?" to "SQLite", "Migrate now?" to "Yes")), m.reply(second.query, 0))
         assertNull(m.reply(first.query, 0))
+        assertEquals(QueryAnswer.Questions(mapOf("Which DB?" to "SQLite", "Migrate now?" to "No")), m.reply(second.query, 1), "pending until accepted")
+        m.accepted(second.query)
+        assertNull(m.reply(second.query, 0))
     }
 
     @Test

@@ -47,6 +47,11 @@ class NotesDeps(
     val log: (String) -> Unit = {},
     /** The user's speech to text for voice drafts, read when the back-end is served; null: the context's. */
     val stt: suspend () -> SttProvider? = { null },
+    /**
+     * The "Not synced" list (D40, one per app): where a refused draft or transcript waits to be sent again; it
+     * hears about every successful back-end call. Null: refused notes go to [local] only, nothing retries them.
+     */
+    val unsynced: UnsyncedNotes? = null,
 )
 
 /**
@@ -83,7 +88,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
     }
 
     private suspend fun serve(ctx: FeatureContext, port: NotePort, s: NotesSettings): Unit = coroutineScope {
-        val backend = deps.backend() ?: run {
+        val backend = backendOrNull() ?: run {
             ctx.log("notes: no '${s.backend}' back-end set up; the glasses' notes app gets no answers")
             awaitCancellation()
         }
@@ -91,6 +96,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
         val layout = NoteLayout(LocalTime(deps.utcOffset)) { ctx.clock.now() }
         val session = NotesSession(
             port, backend, layout, stt?.let { Dictation(it, SttOptions(language = s.language)) }, microphone(ctx), this, ctx.log, deps.local,
+            deps.unsynced,
         ) { notesState.value = it }
         changed.tryReceive()
         launch {
@@ -114,7 +120,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
     }
 
     /** On the user's back-end, else kept in this device's notes (logged as not synced); Failed only when neither took it. */
-    override suspend fun save(title: String, body: String): NoteWrite = when (val f = fileNote(deps.backend, deps.local, title, body)) {
+    override suspend fun save(title: String, body: String): NoteWrite = when (val f = fileNote(::backendOrNull, deps.local, title, body, deps.unsynced)) {
         is Filed.Synced -> NoteWrite.Saved(f.note).also { changed.trySend(Unit) }
         is Filed.KeptLocally -> NoteWrite.Saved(f.note).also {
             deps.log("notes: the notes back-end did not take '$title' (${f.reason}); kept in this device's notes, not synced")
@@ -152,7 +158,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
     /** Even AI's notes source: the newest titles. */
     val noteList: NoteList = object : NoteList {
         override suspend fun recent(max: Int): List<String> {
-            val all = (deps.backend()?.list() as? ProviderResult.Ok)?.value ?: notesState.value
+            val all = (backendOrNull()?.list() as? ProviderResult.Ok)?.value ?: notesState.value
             return all.sortedByDescending { it.modified }.take(max).map { it.title }
         }
     }
@@ -167,7 +173,10 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
         return w
     }
 
-    private suspend fun backend(): NotesBackend = deps.backend() ?: NOT_SET_UP
+    private suspend fun backend(): NotesBackend = backendOrNull() ?: NOT_SET_UP
+
+    /** The user's back-end, its successful calls telling the unsynced list that it is back. */
+    private suspend fun backendOrNull(): NotesBackend? = deps.backend()?.let { b -> deps.unsynced?.observe(b) ?: b }
 
     companion object {
         val ID = FeatureId("notes")

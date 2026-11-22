@@ -86,8 +86,13 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
         is TerminalEvent.Other -> emptyList()
     }
 
-    /** The wearer picked [option] (from 0) on query [query]; null when the query is not this session's or is gone. */
-    fun reply(query: Int, option: Int): QueryAnswer? = when (val p = pending.remove(query)) {
+    /**
+     * The wearer picked [option] (from 0) on query [query]; null when the query is not this session's, is gone or
+     * has no such option. A [QueryAnswer.Permission] or [QueryAnswer.Questions] keeps the query pending until
+     * [accepted]: when the server refuses the answer the wearer can pick again. [QueryAnswer.Next] moves on at once
+     * (nothing goes to the server until the last question).
+     */
+    fun reply(query: Int, option: Int): QueryAnswer? = when (val p = pending[query]) {
         null -> null
         is Pending.Permission -> p.options.getOrNull(option)?.let { QueryAnswer.Permission(it.key) }
         is Pending.Questions -> {
@@ -98,9 +103,19 @@ internal class TerminalMapper(private val session: Int, private val queryIds: Qu
             } else {
                 // Keyed by the question text: the api doc does not name the key; inferred from AskUserQuestion.
                 val answers = p.answers + (q.question to label)
-                if (p.index + 1 < p.questions.size) QueryAnswer.Next(ask(p.questions, p.index + 1, answers)) else QueryAnswer.Questions(answers)
+                if (p.index + 1 < p.questions.size) {
+                    pending.remove(query)
+                    QueryAnswer.Next(ask(p.questions, p.index + 1, answers))
+                } else {
+                    QueryAnswer.Questions(answers)
+                }
             }
         }
+    }
+
+    /** The server took the answer to [query]: it is no longer pending. */
+    fun accepted(query: Int) {
+        pending.remove(query)
     }
 
     private fun status(phase: Phase): List<TerminalUpdate> = when (phase) {

@@ -202,7 +202,7 @@ class AppDatabaseTest {
             assertEquals(AppDatabase.SCHEMA_VERSION, AppDatabase.userVersion(db.driver))
             assertEquals("kept", db.history.session(1)!!.title)
             val tables = names(db, "table")
-            assertTrue(tables.containsAll(listOf("conversate_session", "cue", "kb_doc", "kb_chunk", "note", "quicklist", "script")), "$tables")
+            assertTrue(tables.containsAll(listOf("conversate_session", "cue", "kb_doc", "kb_chunk", "note", "quicklist", "script", "note_outbox", "note_pin")), "$tables")
             assertTrue("ai_turn_turn" in names(db, "index"))
         }
         // The migration and a fresh schema agree.

@@ -18,8 +18,8 @@ import kotlin.time.Clock
 
 /**
  * QuickList tasks as VTODOs in one CalDAV collection (D30, RFC 5545 §3.6.2). [TaskRecord.id] is the href,
- * [TaskRecord.version] the ETag. Cancelled tasks are left out; a recurring task (RRULE) is read-only, since
- * ticking it properly means advancing the series. A write against a changed ETag is a conflict: the server's copy
+ * [TaskRecord.version] the ETag. Cancelled tasks are left out; a recurring task (RRULE) is read-only (no tick,
+ * rename or delete), since ticking it properly means advancing the series and deleting it drops every occurrence. A write against a changed ETag is a conflict: the server's copy
  * wins and nothing is written (D30).
  */
 class CalDavTasks internal constructor(
@@ -62,7 +62,10 @@ class CalDavTasks internal constructor(
         return objects.edit(task.id, task.version) { it.setText("SUMMARY", title) }.toTaskWrite()
     }
 
-    override suspend fun delete(task: TaskRecord): TaskWrite = objects.delete(task.id, task.version, task).toTaskWrite()
+    override suspend fun delete(task: TaskRecord): TaskWrite {
+        if (task.readOnly) return readOnlyFailure(task)
+        return objects.delete(task.id, task.version, task).toTaskWrite()
+    }
 
     private fun record(r: DavResource): TaskRecord? {
         val ics = ICalText.parse(r.data, VTODO)

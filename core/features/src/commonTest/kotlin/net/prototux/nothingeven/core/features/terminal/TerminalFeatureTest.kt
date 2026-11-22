@@ -60,6 +60,9 @@ class FakeTerminalServer(var sessions: List<AgentSession>) : TerminalServer {
     val streams = mutableMapOf<String, MutableSharedFlow<StreamItem>>()
     var down = false
 
+    /** Answers (permission, question) the server refuses before it takes one. */
+    var refuseAnswers = 0
+
     fun stream(id: String) = streams.getOrPut(id) { MutableSharedFlow(extraBufferCapacity = 64) }
 
     override suspend fun info(provider: String?) = ProviderResult.Ok(ServerInfo("claude", "0.10.4", "opus"))
@@ -76,6 +79,7 @@ class FakeTerminalServer(var sessions: List<AgentSession>) : TerminalServer {
 
     override suspend fun permission(sessionId: String, decision: String, provider: String?): ProviderResult<Unit> {
         calls += "permission $sessionId $decision"
+        if (refuseAnswers > 0) return ProviderResult.Failed(ProviderError.Network("refused")).also { refuseAnswers-- }
         return ProviderResult.Ok(Unit)
     }
 
@@ -176,6 +180,24 @@ class TerminalFeatureTest {
         assertTrue("permission uuid-a deny" in r.server.calls)
         wearer(r, TerminalRequest.Interrupt(1))
         assertTrue("interrupt uuid-a claude" in r.server.calls)
+    }
+
+    @Test
+    fun anAnswerTheServerRefusesCanBeGivenAgain() = runTest {
+        val r = rig()
+        r.server.refuseAnswers = 1
+        wearer(r, TerminalRequest.Start)
+        wearer(r, TerminalRequest.SwitchSession(1, fromNotification = false))
+        val options = listOf(PermissionOption("Allow", "allow"), PermissionOption("Deny", "deny"))
+        r.server.stream("uuid-a").emit(StreamItem.Event(9, TerminalEvent.PermissionRequest("Bash", "rm -rf build", "", "tu", options)))
+        testScheduler.runCurrent()
+        val query = r.port.of<TerminalUpdate.Query>().single()
+        wearer(r, TerminalRequest.QueryReply(query.query, 0))
+        assertTrue(r.port.of<TerminalUpdate.Error>().isNotEmpty(), "the refusal reaches the glasses")
+        wearer(r, TerminalRequest.QueryReply(query.query, 0))
+        assertEquals(listOf("permission uuid-a allow", "permission uuid-a allow"), r.server.calls.filter { it.startsWith("permission") })
+        wearer(r, TerminalRequest.QueryReply(query.query, 0))
+        assertEquals(2, r.server.calls.count { it.startsWith("permission") }, "accepted once: no longer pending")
     }
 
     @Test

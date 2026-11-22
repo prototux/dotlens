@@ -33,6 +33,8 @@ internal class NotesSession(
     private val log: (String) -> Unit,
     /** This device's notes table, where a draft [backend] refuses is kept (see [fileNote]). */
     private val local: NotesBackend? = null,
+    /** Where a refused draft waits to be sent again (D40); null: [local] only. */
+    private val unsynced: UnsyncedNotes? = null,
     /** A draft was saved, or the list was read: the feature's phone-side view follows. */
     private val listed: (List<Note>) -> Unit,
 ) {
@@ -146,7 +148,7 @@ internal class NotesSession(
         listening?.join()
         val text = draftLock.withLock { draft.text }
         if (text.isBlank()) return log("notes: empty draft, nothing saved")
-        when (val f = fileNote({ backend }, local, NoteDraft.title(text), text)) {
+        when (val f = fileNote({ backend }, local, NoteDraft.title(text), text, unsynced)) {
             is Filed.Synced -> {
                 draftLock.withLock { draft.clear() }
                 reload()

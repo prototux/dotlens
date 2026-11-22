@@ -35,6 +35,9 @@ object SecretKeys {
     /** The lapin device identity token (decision D9; v1 kept it in `lapin.json`). */
     const val LAPIN_TOKEN = "lapin.token"
 
+    /** Every key above (the debug bundle masks their values). */
+    val ALL: List<String> = listOf(WEATHER_API_KEY, LLM_API_KEY, STT_API_KEY, TTS_API_KEY, TRANSLATE_API_KEY, SEARCH_API_KEY, LAPIN_TOKEN)
+
     /** The key of an OpenAI-compatible section's API key (`llm` -> `llm.api_key`). */
     fun apiKey(section: String): String = "$section.api_key"
 }

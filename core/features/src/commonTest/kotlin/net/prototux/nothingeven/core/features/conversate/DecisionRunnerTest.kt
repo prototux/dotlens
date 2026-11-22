@@ -36,7 +36,8 @@ class DecisionRunnerTest {
     private val question = GatedWindow("so who is going to present it?", "we planned the demo. so who is going to present it?", 5.seconds, listOf("Demo"))
     private val statement = GatedWindow("the room was booked for the afternoon", "the room was booked for the afternoon", 5.seconds, emptyList())
 
-    private fun runner(m: DecisionModel?) = DecisionRunner(m, minWords = 12, deadline = 800.milliseconds, minConfidence = 0.6, now = { now })
+    private fun runner(m: DecisionModel?, budget: Int = DecisionRunner.BUDGET) =
+        DecisionRunner(m, minWords = 12, deadline = 800.milliseconds, minConfidence = 0.6, now = { now }, budget = budget)
 
     private fun ok(vararg a: Pair<String, Answer>) = ProviderResult.Ok(mapOf(*a))
 
@@ -110,5 +111,23 @@ class DecisionRunnerTest {
         now = 10.seconds + DecisionRunner.DOWN_FOR
         m.answer = { ok(CueQuestions.CUE_KIND to Answer.Choice(CueQuestions.QUESTION)) }
         assertEquals("laya", r.verdict(question).decidedBy)
+    }
+
+    @Test
+    fun theModelIsAskedAtMostOncePerIntervalAndWithinTheSessionBudget() = runTest {
+        val m = FakeModel { ok(CueQuestions.CUE_KIND to Answer.Choice(CueQuestions.QUESTION)) }
+        val r = runner(m, budget = 3)
+        assertEquals("laya", r.verdict(question).decidedBy)
+        now = 500.milliseconds
+        assertEquals("rules (laya rate)", r.verdict(question).decidedBy, "captions closer than the interval")
+        assertEquals(1, m.states.size)
+        for (i in 1..4) {
+            now = DecisionRunner.MIN_INTERVAL * i
+            r.verdict(question)
+        }
+        assertEquals(3, m.states.size, "the budget caps the calls")
+        assertEquals(3, r.modelCalls)
+        now = DecisionRunner.MIN_INTERVAL * 10
+        assertEquals("rules (laya budget)", r.verdict(question).decidedBy)
     }
 }

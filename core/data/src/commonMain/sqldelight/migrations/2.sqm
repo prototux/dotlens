@@ -1,0 +1,21 @@
+-- Schema 2 (P5) to 3 (P6): the unsynced-notes queue (D40) and app-side pins for notes files.
+
+-- NoteOutbox.sq
+CREATE TABLE note_outbox (
+    note_id INTEGER PRIMARY KEY NOT NULL,
+    meant_for TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    queued_at_ms INTEGER NOT NULL,
+    last_attempt_ms INTEGER,
+    their_id TEXT,
+    their_title TEXT,
+    their_body TEXT
+);
+
+-- NotePin.sq
+CREATE TABLE note_pin (
+    scope TEXT NOT NULL,
+    note_key TEXT NOT NULL,
+    PRIMARY KEY (scope, note_key)
+);

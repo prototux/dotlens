@@ -12,6 +12,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
 import io.ktor.util.encodeBase64
@@ -76,7 +77,8 @@ internal class DavClient(private val cfg: DavConfig, private val http: HttpClien
 
     /** Null when the resource is gone (404/410). */
     suspend fun get(href: String): ProviderResult<DavResource?> = guarded(host) {
-        val r = http.request(resolve(href)) { common("GET") }
+        val url = resolve(href) ?: return@guarded ProviderResult.Failed(foreign())
+        val r = http.request(url) { common("GET") }
         when {
             r.status == HttpStatusCode.NotFound || r.status == HttpStatusCode.Gone -> ProviderResult.Ok(null)
             !r.status.isSuccess() -> r.httpError()
@@ -85,18 +87,25 @@ internal class DavClient(private val cfg: DavConfig, private val http: HttpClien
     }
 
     /** [ifMatch] null creates: `If-None-Match: *` so an existing resource is never overwritten. */
-    suspend fun put(href: String, ics: String, ifMatch: String?): DavWrite = write {
-        http.request(resolve(href)) {
-            common("PUT")
-            if (ifMatch != null) header(HttpHeaders.IfMatch, ifMatch) else header(HttpHeaders.IfNoneMatch, "*")
-            setBody(TextContent(ics, ContentType.parse(ICS_TYPE)))
+    suspend fun put(href: String, ics: String, ifMatch: String?): DavWrite {
+        val url = resolve(href) ?: return DavWrite.Failed(foreign())
+        return write {
+            http.request(url) {
+                common("PUT")
+                if (ifMatch != null) header(HttpHeaders.IfMatch, ifMatch) else header(HttpHeaders.IfNoneMatch, "*")
+                setBody(TextContent(ics, ContentType.parse(ICS_TYPE)))
+            }
         }
     }
 
-    suspend fun delete(href: String, ifMatch: String?): DavWrite = write {
-        http.request(resolve(href)) {
-            common("DELETE")
-            ifMatch?.let { header(HttpHeaders.IfMatch, it) }
+    /** Always conditional: [ifMatch] is the ETag of the copy being deleted. */
+    suspend fun delete(href: String, ifMatch: String): DavWrite {
+        val url = resolve(href) ?: return DavWrite.Failed(foreign())
+        return write {
+            http.request(url) {
+                common("DELETE")
+                header(HttpHeaders.IfMatch, ifMatch)
+            }
         }
     }
 
@@ -142,13 +151,29 @@ internal class DavClient(private val cfg: DavConfig, private val http: HttpClien
         return "Basic " + "$user:${cfg.password.orEmpty()}".encodeBase64()
     }
 
-    /** Hrefs are usually absolute paths on the collection's server. */
-    fun resolve(href: String): String {
-        if (href.startsWith("http://") || href.startsWith("https://")) return href
+    /**
+     * Hrefs are usually absolute paths on the collection's server. A full URL is followed only on the collection's
+     * own origin (scheme, host, port): the credentials go with every request, so a server (or a doctored answer)
+     * naming another host must not receive them. Null for such an href.
+     */
+    fun resolve(href: String): String? {
+        if (href.startsWith("http://", ignoreCase = true) || href.startsWith("https://", ignoreCase = true)) {
+            return href.takeIf { sameOrigin(it) }
+        }
         val afterScheme = cfg.url.indexOf("://") + 3
         val origin = cfg.url.indexOf('/', afterScheme).let { if (it < 0) cfg.url else cfg.url.substring(0, it) }
         return if (href.startsWith("/")) origin + href else collection + href
     }
+
+    private fun sameOrigin(url: String): Boolean = try {
+        val a = Url(cfg.url)
+        val b = Url(url)
+        a.protocol == b.protocol && a.host.equals(b.host, ignoreCase = true) && a.port == b.port
+    } catch (e: Exception) { // URLParserException: an href that is not a URL is not ours either
+        false
+    }
+
+    private fun foreign(): ProviderError = ProviderError.BadResponse("$host: named a resource on another server; not followed (the login stays with $host)")
 
     private companion object {
         const val ICS_TYPE = "text/calendar; charset=utf-8"

@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import tempfile
 import threading
 import time
 from typing import Any, Callable, Optional
@@ -44,11 +45,20 @@ class DiskCache:
         os.makedirs(directory, exist_ok=True)
 
     def put(self, key: str, value: Any) -> None:
+        """Written to a temp file of its own, then renamed over the old copy: readers see the old or the new file,
+        never a half-written one, and concurrent writers (threads or gunicorn workers) never share a temp file."""
         path = self._path(key)
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"saved": self._clock(), "value": value}, f)
-        os.replace(tmp, path)
+        fd, tmp = tempfile.mkstemp(dir=self._dir, prefix=os.path.basename(path) + ".", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump({"saved": self._clock(), "value": value}, f)
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
 
     def get(self, key: str, max_age: float) -> Optional[Any]:
         """The saved value when it is at most [max_age] seconds old; None when absent, too old or unreadable."""

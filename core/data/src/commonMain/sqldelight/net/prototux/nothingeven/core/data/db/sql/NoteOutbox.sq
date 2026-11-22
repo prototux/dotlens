@@ -1,0 +1,43 @@
+-- Notes the user's notes back-end refused (D40): the text is kept in `note` on this device and listed here as
+-- "not synced" until it reaches the back-end. `meant_for` names the back-end it was for, `reason` the last
+-- refusal. A row with `their_id` is a conflict: the back-end holds another note of that title (their copy is
+-- kept here to show); the user decides, nothing is merged.
+CREATE TABLE note_outbox (
+    note_id INTEGER PRIMARY KEY NOT NULL,
+    meant_for TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    queued_at_ms INTEGER NOT NULL,
+    last_attempt_ms INTEGER,
+    their_id TEXT,
+    their_title TEXT,
+    their_body TEXT
+);
+
+insert:
+INSERT INTO note_outbox(note_id, meant_for, reason, queued_at_ms) VALUES (?, ?, ?, ?);
+
+all:
+SELECT note.id, note.title, note.body, note.pinned, note.created_at_ms, note.modified_at_ms, note.revision,
+       note_outbox.meant_for, note_outbox.reason, note_outbox.attempts, note_outbox.queued_at_ms,
+       note_outbox.last_attempt_ms, note_outbox.their_id, note_outbox.their_title, note_outbox.their_body
+FROM note_outbox JOIN note ON note.id = note_outbox.note_id
+ORDER BY note_outbox.queued_at_ms, note_outbox.note_id;
+
+failed:
+UPDATE note_outbox SET reason = :reason, attempts = attempts + 1, last_attempt_ms = :atMs WHERE note_id = :noteId;
+
+conflict:
+UPDATE note_outbox SET reason = :reason, attempts = attempts + 1, last_attempt_ms = :atMs,
+    their_id = :theirId, their_title = :theirTitle, their_body = :theirBody
+WHERE note_id = :noteId;
+
+remove:
+DELETE FROM note_outbox WHERE note_id = ?;
+
+deleteNote:
+DELETE FROM note WHERE id = ?;
+
+-- Rows whose note is gone (deleted through the local back-end): nothing left to send.
+removeOrphans:
+DELETE FROM note_outbox WHERE note_id NOT IN (SELECT id FROM note);
