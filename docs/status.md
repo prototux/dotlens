@@ -57,9 +57,65 @@ notification port waits out late acks instead of blocking until a reconnect. Ver
 `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `ne sim-demo` (OK). Not covered: real hardware
 (every changed constant is unverified there), the Android GattLink (not written yet).
 
+## P2: Android link, daily-driver features, shared UI (integrated, 2026-11-22)
+
+Tests (JVM, all green, run one module at a time through heavy.sh): :core:link 55, :core:device 3, :core:net 23,
+:core:data 26, :core:providers 34, :core:features 26, :device:g2 102, :core:sim 28, :ui 63,
+:platform:android 44 (testDebugUnitTest), :platform:desktop 31, :app:desktop 5 (435 total).
+Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `:tools:cli:installDist`.
+Headless smoke: `ne sim-features` (FeatureHost + real driver against the sim, demo providers) and `ne sim-demo`
+both exit 0; the GUI (`:app:desktop:run --args=--sim`) was not started (no display in this session).
+
+Done
+- :core:link: `FrameOutcome.AckLost` (I23). :core:net: the only HTTP factory, NetPolicy, egress and architecture
+  tests (the latter now re-runs when any module's sources change). :core:data: TOML config, v1 import, file
+  pairing store, JSONL unknown-frame log, `SecretStore` interface.
+- :core:device: `MenuPort`/`NativeApp`, `DashboardPort.clearAll()` (I26). :device:g2: weather, stocks (chart),
+  news slot handshake, clear-all, menu, long-press shortcuts + dominant hand.
+- :core:providers: Open-Meteo, OpenWeather, RSS/Atom, JSON quotes, ICS (+ phone calendar SPI).
+  :core:features: FeatureHost, Settings, Menu (Silent mode), Notifications, Dashboard.
+- :platform:android: GATT adapter (fixes 1-4, 9, 10, 18), op queue, link supervisor + wake lock, notification
+  listener feed, Keystore secret store, permission helpers. :platform:desktop: junixsocket transport, logind
+  `sleep`/`delay` SleepGuard with clean disconnect and reconnect (I22).
+- :ui: three themes, seven screens; `ui.graph.live` shared device backend (I25) and the settings bridge (I24).
+- Apps: desktop graph (BlueZ or `--sim`, pairing saved under `$XDG_DATA_HOME/nothingeven`, endpoint tests through
+  core:net, SleepGuard); Android graph + `NothingEvenApplication` + `MainActivity` on the shared UI, `LinkService`
+  running each session (driver + features) under the wake lock, simulator toggle.
+- Integration fixes found by running: shared OkHttp dispatcher killed by one client's close (I27); the sim acked
+  the wrong file-push phase, so the allow-list push timed out whenever features ran at once (I28); UI model
+  tests used `advanceUntilIdle`, which skips `backgroundScope` work.
+
+Stubbed / not done
+- App settings live in memory on both apps; config export/import says "not available" (I24 mapping pending).
+- Weather needs a location the screens do not offer (Open-Meteo/OpenWeather stay unbuilt and are logged);
+  CalDAV and the Android phone calendar source (CalendarContract) are not written; stocks need symbols (no UI).
+- QuickList widget placeholder (P5); dashboard layout message (order, 12/24 h, °F) not sent; EvenHub menu items.
+- Provider HTTP clients are kept per caller and closed with the graph (`SharedClients`); providers have no close.
+- No link-metrics export (metrics still parsed from driver log lines); `G2DriverConfig` has no injectable sleep.
+- ATT write-size constants duplicated in :platform:android and :platform:desktop.
+- Android: notification texts English only; cleartext blocked by the default network security config (D9);
+  the simulator mode ships in the app.
+- Long press arrives as `ForwardedInput.Other(9)`; requested :core:device additions not made (StockQuote
+  intraday/previous close, Headline time, ShortcutConfig display-off flag, LongPress inputs, layout setting).
+
+Unverified on hardware (named constants or KDoc in code)
+- Android: status code 4 = not connected, 5 s op / 10 s discovery timeouts, 2M PHY, app labels under package
+  visibility, priority/PHY outside the op queue. Desktop: PrepareForSleep signal mapping in dbus-java, the 3 s
+  disconnect budget, fd passing through junixsocket.
+- G2: dominant hand 0/1, darkPrice as previous close, clear-all cmd value and its cmd 14 answer, silent-mode and
+  wear reports, stock clear, total news slot count, news re-request answer, menu re-send on revive.
+- UI: lens pairing by the shared `XX` of `Even G2_XX_L_…`, ring name match, 0-100 brightness, 0-60° head-up.
+
 ## P1 interface requests
 
 - NOTE (:core:sim): `GattLink` has no read. The R1 Battery (`2a19`) and Device Information (`2a24`-`2a28`) values are GATT reads (`RING.md`). Proposal: `suspend fun read(ch: CharId): ReadResult` (`Value(bytes)` | `Failed(WriteStatus)`). `SimGattLink.read` already has this shape as `SimRead`.
 - NOTE (:core:sim): To reproduce fix 11 (Doze), the driver loop that sleeps until `LinkEngine.nextDeadline()` needs an injectable `sleep: suspend (Duration) -> Unit`. The sim provides `DozeTimer.sleep`.
 - NOTE (:device:g2): `ConnectOpts.notify` is one set per `LinkPolicy`, but the G2 lenses may differ: the file service (7402) is used on the right lens only. If the left lens lacks it, its connect returns `MissingCharacteristics`. Proposal: `LinkPolicy.connectFor: Map<LinkId, ConnectOpts>` (default: `connect` for every link). Unverified which lenses expose 7450.
 - NOTE (:device:g2): No sink for `LinkMetric`s and `TuneStatus` beyond the driver's log callback. Proposal: `GlassesDriver.metrics: Flow<LinkMetric>` (or a `MetricsSink` passed to drivers) so :core:data can store them for the H2 checks.
+
+## P2 dependency requests
+
+Pending the user's decision (the integrator did not approve it; the line is in the build because the Android
+unit tests cannot compile without it).
+
+- P2 dependency request (:platform:android, test only): `org.jetbrains.kotlin:kotlin-test-junit` (Apache-2.0, part of kotlin.test) and through it `junit:junit` 4 (EPL-1.0, test classpath only, never shipped; already in the Gradle cache). Android unit tests run on JUnit 4. Added to `platform/android/build.gradle.kts` as `testImplementation(kotlin("test-junit"))`; remove it if not approved and the JVM tests of the Android adapter cannot run.

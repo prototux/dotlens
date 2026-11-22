@@ -12,6 +12,12 @@ licence; anything not listed was written for this project.
 | Simulator ideas | expectbugs/damage-wm (no licence) | — | Ideas only; no code copied |
 | G1 protocol (P9) | MentraOS G1.kt (Apache-2.0), EvenDemoApp (BSD-2-Clause) | Apache-2.0 / BSD-2 | Reference; any ported code gets a line here |
 | Icons | even-realities/everything-evenhub, JustinasLa/evenhub-app-ui | MIT | Rasterised for the glasses |
+| ui/…/composeResources/font/doto.ttf | google/fonts commit 7380f7ce, `ofl/doto` (sha256 6f4fe7d3…) | OFL-1.1 (`doto_ofl.txt` shipped beside it) | Copied, renamed only (resource names must be identifiers) |
+| ui/…/composeResources/font/hanken_grotesk.ttf | google/fonts commit c1eda923, `ofl/hankengrotesk` (sha256 813b3f8f…) | OFL-1.1 (`hanken_grotesk_ofl.txt`) | Copied, renamed only |
+| ui/…/devices/Discovery.kt lens grouping | evenapp v1 `android/…/ble/Scanner.kt` (same author) | MIT | Grouping rules ported |
+| core/data/…/config/V1Config.kt, V1Import.kt | evenapp v1 `python/eveng2/config.py` (same author) | MIT | Keys, aliases and defaults ported |
+| platform/android notification ids, GATT op rules | evenapp v1 Android app (same author), see the file comments | MIT | Behaviour ported |
+| core/providers ICS/RSS/weather codes | evenapp v1 Python providers (same author), see the file comments | MIT | Behaviour and mappings ported |
 
 Never copied: v1 `assets/reference/` (copyrighted screenshots), Even's bundled ASR model, FK Grotesk,
 Nothing's NDot font, code from Gadgetbridge (AGPL).

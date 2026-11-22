@@ -62,3 +62,22 @@ recommendations (PLAN.md §8) until the phase that needs them.
 | I19 | DEVICE_INFO init/revive step is best effort; the native probe is a time sync (`80-20` 0x80) | §10 reads the basic-info reply's f2 as a glasses counter; the time sync is acked on `80-00` (§4) | Matching device info by service and command |
 | I20 | RING_CONNECT_INFO carries the ring MAC little-endian; v1's display-order vector is kept as decode-only (I11 rule) | Every captured ring MAC from the glasses is little-endian (PROTOCOL_NOTES.md §0x91-00, §4 step 11) | v1's display order |
 | I21 | Notification port: after a timed-out file phase the next transfer starts 5 s (`LATE_ACK_WINDOW`) after the timeout; a revive ends the wait | Blocking until a reconnect stopped notifications for good on a stable link | Rejecting until a revive (old); transfer tags (the file protocol has no id) |
+
+## 2026-11-22 P1 leftovers (decided by the user)
+
+| # | Decision | Why | Rejected |
+|---|---|---|---|
+| I22 | `dbus-java-transport-junixsocket` 5.2.0 (MIT; junixsocket 2.10.1 Apache-2.0) at runtime in :platform:desktop. logind inhibitor `sleep`/`delay`: `SleepGuard` disconnects on PrepareForSleep(true) within 3 s (`DISCONNECT_BUDGET`, logind's InhibitDelayMaxSec is 5 s), drops the lock, reconnects on PrepareForSleep(false). Idle and suspend are never blocked | Only that transport passes the fd `Inhibit()` returns; a clean disconnect beats a link dying mid-suspend | `idle`/`block` (blocked automatic suspend while connected) |
+| I23 | `FrameOutcome.AckLost` for acks abandoned after an acked probe (replaces I3's `Failed(WriteStatus.Failed(null, ACK_ABANDONED))`); G2Host maps it to `G2Reply.TimedOut` | Callers can tell "no answer on a live link" from a write failure | Keeping the Failed detail string |
+
+## 2026-11-22 P2 integration (crew decisions inside the agreed design; the user may overrule any)
+
+| # | Decision | Why | Rejected |
+|---|---|---|---|
+| I24 | The screens' `AppSettings` are the one source for features, providers and the net policy (`ui/graph/live/SettingsBridge.kt`, `SettingsProviders.kt`); they stay in memory. Mapping `AppSettings` to and from the TOML `AppConfig` is left to the user (data model). Cleartext is allowed to the hosts of `http://`/`ws://` endpoints the user entered (D9 "user-listed hosts") | Two sources (UI + config.toml) would push conflicting allow-lists; the mapping is a data-model call | Features reading config.toml while the UI edits memory |
+| I25 | `LiveDevices`, `GlassesSession`, `LogDiagnostics`, `MemorySettingsStore`, `NetEndpointTester`, `SharedClients` live in `:ui` (`ui.graph.live`), generic over `GlassesDriver`; both apps wire them. Android runs sessions in `LinkService` (wake lock), desktop in the app scope | One device backend for both apps without a new module; `:ui` already depends on `:core:features` | A new shared module (architecture change); duplicating 200 lines per app |
+| I26 | `MenuPort` + `NativeApp` in :core:device, `DashboardPort.clearAll()`; `G2MenuPort` implements `MenuPort` (names map 1:1 to `G2MenuApp`). One `FeatureId` type (:core:net) for features and the net policy | The features writer's proposal; one id for policy and config tables | A separate `DashboardClearPort` key; two FeatureId types |
+| I27 | Each OkHttp-backed Ktor client gets its own `Dispatcher` (shared connection pool) | Closing one Ktor client shut the shared dispatcher down and broke every other client (EgressTest) | One shared OkHttpClient as-is |
+| I28 | The sim acks the c5 file payload `01 00` and not BEGIN (PROTOCOL_NOTES.md handshake), matching the driver | The old sim order made the allow-list push time out whenever another feature's frame was queued | Changing the driver to wait on BEGIN |
+| I29 | Android app adds `INTERNET` and a launcher `<queries>` (allowed-apps list); cleartext stays blocked by Android's default network security config until D9 | Providers need the network; package visibility hides apps on Android 11+ | `QUERY_ALL_PACKAGES` |
+| I30 | Writer decisions accepted pending review: wake lock also in Connecting/Recovering; no MTU retry in the Android adapter; priority/PHY outside the GATT op queue; secret file format v1 (SHA-256 file names, AES-GCM, name authenticated); notifications off by default and forwarding nothing until apps are allowed; one dashboard push per widget; `NetPolicy` a class with a 4th verdict `BlockedCleartext`; Even's two tailnet hosts blocked by name | Recorded in the writers' code KDoc; each is reversible | — |
