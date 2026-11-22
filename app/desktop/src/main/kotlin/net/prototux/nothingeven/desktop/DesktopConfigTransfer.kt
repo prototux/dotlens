@@ -13,9 +13,9 @@ import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.live.ConfigTransfer
 
 /**
- * Export and import of the D5 bundle (config.toml + database dump, never secrets) through the desktop's file
- * chooser; the Settings screen and the File menu both use it. An import keeps this device's security keys
- * (Even cloud, cleartext hosts) and says so.
+ * Export and import of the D5 bundle (config.toml + database dump, never stored secrets) through the desktop's
+ * file chooser; the Settings screen and the File menu both use it. An import keeps this device's security keys
+ * (Even cloud, cleartext hosts, offline, real flashing) and says so, and lists the servers the file added.
  */
 internal class DesktopConfigTransfer(
     private val picker: FilePicker,
@@ -31,7 +31,7 @@ internal class DesktopConfigTransfer(
         } ?: return CANCELLED
         return try {
             ConfigBundle.export(target, store.config.value, database)
-            Outcome.Ok("Saved to $target. API keys and passwords are not in it; enter them again on the other device.")
+            Outcome.Ok("Saved to $target. $EXPORT_NOTE")
         } catch (e: IOException) {
             Outcome.Failed("Export failed: ${e.message ?: e::class.simpleName}")
         }
@@ -60,12 +60,21 @@ internal class DesktopConfigTransfer(
         fun importedText(name: String, r: BundleImport.Imported): String = buildString {
             append("Imported $name")
             append(if (r.databaseRestored) " with its history and lists." else " (settings only, no database in it).")
-            val kept = r.security.filterNot { it.applied }
+            val (applied, kept) = r.security.partition { it.applied }
             if (kept.isNotEmpty()) {
                 append(" Kept this device's security settings: ")
                 append(kept.joinToString("; ") { "${it.key} stays ${it.current} (the file has ${it.bundled})" })
                 append(". Change them in Settings if you want the file's values.")
             }
+            if (applied.isNotEmpty()) {
+                append(" New servers from the file: ")
+                append(applied.joinToString("; ") { "${it.key}: ${it.bundled} (was ${it.current})" })
+                append(". Passwords and keys stored on this device are sent to them; check them in Providers.")
+            }
         }
+
+        /** What the export holds besides settings and history (release review: private links are not masked). */
+        const val EXPORT_NOTE = "API keys and passwords are not in it; enter them again on the other device. " +
+            "Private calendar and feed links are in it as typed: share the file only with yourself."
     }
 }

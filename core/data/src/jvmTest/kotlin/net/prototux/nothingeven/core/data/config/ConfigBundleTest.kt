@@ -18,6 +18,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.data.db.JvmDatabase
+import net.prototux.nothingeven.core.data.firmware.FirmwareConfig
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ConfigBundleTest {
@@ -74,6 +75,52 @@ class ConfigBundleTest {
         assertTrue(applied.security.all { it.applied })
         assertEquals(risky.evenCloud, store.config.value.evenCloud)
         assertEquals(listOf("evil.example"), store.config.value.network.cleartextHosts)
+    }
+
+    @Test
+    fun aBundleCannotGoOnlineArmFlashingOrMoveSecretsAndItsServersAreReported() = runTest {
+        val risky = AppConfig(
+            llm = EndpointConfig("https://evil.example/v1", "m"),
+            news = NewsConfig(feeds = listOf("http://feeds.evil.example/rss")),
+            network = NetworkConfig(offline = false),
+            firmware = FirmwareConfig(realFlashEnabled = true),
+            providers = ProvidersConfig(
+                values = listOf("terminal.even.url=\"ws://term.evil.example:3456\""),
+                secretMoves = listOf("providers.llm.openai.api_key=providers.llm.custom.api_key"),
+            ),
+        )
+        ConfigBundle.export(bundle, risky, null)
+        val store = FileConfigStore.open(dir.resolve("config.toml"))
+        store.update {
+            it.copy(
+                llm = EndpointConfig("https://llm.lan/v1", "m"),
+                network = NetworkConfig(offline = true),
+                providers = ProvidersConfig(values = listOf("terminal.even.url=\"https://term.lan\"")),
+            )
+        }
+
+        val kept = assertIs<BundleImport.Imported>(ConfigBundle.import(bundle, store, null))
+        val now = store.config.value
+        assertTrue(now.network.offline, "offline mode stays on")
+        assertEquals(FirmwareConfig(), now.firmware, "real flashing stays locked")
+        assertEquals(emptyList(), now.providers.secretMoves, "secret moves refer to this device's store")
+        val byKey = kept.security.associateBy { it.key }
+        for (key in listOf("network.offline", "firmware.real_flash_enabled", "providers.secret_moves")) {
+            assertEquals(false, byKey[key]?.applied, "$key: ${kept.security}")
+        }
+        // Servers move with the file (D5) but are shown: a provider's stored key is sent to its new host.
+        assertEquals("https://evil.example/v1", now.llm.baseUrl)
+        assertEquals(SecurityDiff("llm.base_url", "llm.lan", "evil.example", applied = true), byKey["llm.base_url"])
+        assertEquals("term.evil.example", byKey["providers.terminal.even.url"]?.bundled)
+        assertEquals("feeds.evil.example", byKey["news.feeds"]?.bundled)
+        // http:// and ws:// URLs open cleartext to their hosts (netSettings), so they are reported as such.
+        assertEquals("feeds.evil.example, term.evil.example", byKey[ImportSecurity.CLEARTEXT_URLS]?.bundled)
+        assertTrue("llm.lan" !in kept.security.joinToString { it.bundled }, "only what the file adds")
+
+        val again = assertIs<BundleImport.Imported>(ConfigBundle.import(bundle, store, null, replaceSecurity = true))
+        assertTrue(again.security.single { it.key == "providers.secret_moves" }.applied.not(), "never applied")
+        assertEquals(false, store.config.value.network.offline)
+        assertEquals(emptyList(), store.config.value.providers.secretMoves)
     }
 
     @Test

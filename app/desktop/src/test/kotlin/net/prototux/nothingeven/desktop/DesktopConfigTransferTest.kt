@@ -11,6 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.data.config.EndpointConfig
 import net.prototux.nothingeven.core.data.config.EvenCloudConfig
 import net.prototux.nothingeven.core.data.config.FileConfigStore
 import net.prototux.nothingeven.core.data.config.UiConfig
@@ -51,6 +52,19 @@ class DesktopConfigTransferTest {
         val imported = assertIs<Outcome.Ok>(DesktopConfigTransfer(FakePicker(bundle), here, null).import())
         assertEquals(false, here.config.value.evenCloud.enabled)
         assertTrue(imported.detail!!.contains("even_cloud.enabled stays false"), imported.detail)
+    }
+
+    @Test
+    fun anImportListsTheServersTheFileAddsAndTheExportWarnsAboutPrivateLinks() = runTest {
+        val other = FileConfigStore.open(dir.resolve("other.toml"))
+        other.update { it.copy(llm = EndpointConfig("http://llm.other.example/v1", "m")) }
+        val exported = assertIs<Outcome.Ok>(DesktopConfigTransfer(FakePicker(bundle), other, null).export())
+        assertTrue(exported.detail!!.contains("Private calendar and feed links are in it"), exported.detail)
+
+        val here = FileConfigStore.open(dir.resolve("here.toml"))
+        val imported = assertIs<Outcome.Ok>(DesktopConfigTransfer(FakePicker(bundle), here, null).import())
+        assertTrue(imported.detail!!.contains("llm.base_url: llm.other.example (was none)"), imported.detail)
+        assertTrue(imported.detail!!.contains("sent to them"), imported.detail)
     }
 
     @Test
