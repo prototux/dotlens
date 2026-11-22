@@ -29,6 +29,9 @@ class ArchitectureTest {
     fun plantedViolationsAreFound() {
         val samples = listOf(
             "val c = HttpClient(CIO)",
+            "val c = HttpClient { expectSuccess = true }",
+            "val c: HttpClient = HttpClient{}",
+            "val c = io.ktor.client.HttpClient",
             "import io.ktor.client.engine.cio.CIO",
             "import java.net.URL",
             "val u = URL(\"https://api.evenrealities.com\")",
@@ -57,6 +60,9 @@ class ArchitectureTest {
             val endpoint = "https://example.org/v1" // URL( after a string
             val socket = bluetoothDevice.createL2capChannel(psm) as BluetoothSocket
             val config = HttpClientConfig<Nothing>()
+            import io.ktor.client.HttpClient
+            fun client(feature: FeatureId): HttpClient {
+            private val http: HttpClient
             import java.net.URI
             import java.net.URLEncoder
         """.trimIndent()

@@ -18,7 +18,9 @@ internal object NetworkApiScanner {
     data class Result(val scanned: List<String>, val violations: List<Violation>)
 
     val rules: List<Rule> = listOf(
-        Rule(Regex("""\bHttpClient\s*\("""), "Ktor client built outside HttpFactory"),
+        // Any constructor call: `HttpClient(engine)`, `HttpClient { }` (engine from ServiceLoader, so OkHttp without
+        // the policy) or the lambda on the next line. Imports and `: HttpClient` type positions are not calls.
+        Rule(Regex("""^(?!\s*import\s).*(?<!:\s{0,8})\bHttpClient\s*([({]|$)"""), "Ktor client built outside HttpFactory"),
         Rule(Regex("""\bio\.ktor\.client\.engine\b"""), "Ktor engine chosen outside :core:net"),
         Rule(Regex("""\bimport\s+java\.net\.\*"""), "java.net wildcard import"),
         Rule(Regex("""\bjava\.net\.(URL|URLConnection|HttpURLConnection|Socket|ServerSocket|DatagramSocket|MulticastSocket|InetAddress|Inet4Address|Inet6Address|InetSocketAddress)\b"""), "java.net I/O type"),
