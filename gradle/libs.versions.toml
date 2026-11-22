@@ -14,6 +14,8 @@ bluez-dbus = "0.3.5"
 dbus-java = "5.2.0"
 turbine = "1.2.1"
 activity-compose = "1.13.0"
+# Nordic Android-DFU-Library (BSD-3-Clause), ring DFU on Android (D3, P7). 2.5.0 is what evenapp v1 built with.
+nordic-dfu = "2.5.0"
 
 [libraries]
 # Gradle plugins, put on the build-logic classpath so every module shares one plugin classloader.
@@ -43,3 +45,4 @@ bluez-dbus = { module = "com.github.hypfvieh:bluez-dbus", version.ref = "bluez-d
 dbus-java-transport-junixsocket = { module = "com.github.hypfvieh:dbus-java-transport-junixsocket", version.ref = "dbus-java" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+nordic-dfu = { module = "no.nordicsemi.android:dfu", version.ref = "nordic-dfu" }
