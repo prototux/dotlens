@@ -173,6 +173,28 @@ class BluezLinkTest {
     }
 
     @Test
+    fun aLocalDisconnectEndsTheSessionBeforeBluezSignalsIt() = runBlocking<Unit> {
+        val bus = G2Tree.full()
+        bus.signalOnDisconnect = false
+        val link = linkOn(bus)
+        link.connect(opts)
+        val events = mutableListOf<GattEvent>()
+        val job = record(link, events)
+
+        link.disconnect()
+        settle()
+        assertEquals(WriteStatus.NotConnected, link.write(G2Tree.WRITE, byteArrayOf(1), WriteMode.WithoutResponse))
+        bus.calls.clear()
+        assertEquals(ConnectResult.Connected(247), link.connect(opts))
+        assertTrue("connect ${G2Tree.DEVICE}" in bus.calls, "a reconnect must not reuse the session being torn down")
+        settle()
+        val lost = assertIs<GattEvent.Disconnected>(events.first())
+        assertTrue(lost.reason.byLocal)
+        assertEquals(listOf<GattEvent>(lost, GattEvent.Connected), events)
+        job.cancel()
+    }
+
+    @Test
     fun notificationsOnlyFromSubscribedCharacteristics() = runBlocking<Unit> {
         val bus = G2Tree.full()
         val link = linkOn(bus)

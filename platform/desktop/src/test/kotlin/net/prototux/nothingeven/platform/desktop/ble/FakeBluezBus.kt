@@ -16,6 +16,9 @@ internal class FakeBluezBus : BluezBus {
     var onStartDiscovery: () -> Unit = {}
     var resolveServicesOnConnect = true
 
+    /** False models bluetoothd emitting Connected=false only after the Disconnect reply (its idle-time signals). */
+    var signalOnDisconnect = true
+
     fun fail(method: String, vararg errors: BluezError) {
         failures.getOrPut(method) { ArrayDeque() }.addAll(errors)
     }
@@ -71,7 +74,7 @@ internal class FakeBluezBus : BluezBus {
 
     override fun disconnect(device: String) {
         record("disconnect $device")
-        if (tree[device]?.get(Bluez.DEVICE)?.bool("Connected") == true) {
+        if (signalOnDisconnect && tree[device]?.get(Bluez.DEVICE)?.bool("Connected") == true) {
             changed(device, Bluez.DEVICE, mapOf("ServicesResolved" to false, "Connected" to false))
         }
     }

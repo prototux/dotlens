@@ -209,8 +209,13 @@ internal class BluezLink(
         return TuneStatus.Unsupported
     }
 
+    /**
+     * Ends the session before asking BlueZ: bluetoothd sends `Connected=false` only after the Disconnect reply
+     * (property signals go out when it is idle), and a [connect] in between must not reuse the dying link.
+     */
     override suspend fun disconnect() {
         localDisconnect.set(true)
+        linkLost("local disconnect")
         val path = device ?: return
         try {
             blocking { bus.disconnect(path) }
