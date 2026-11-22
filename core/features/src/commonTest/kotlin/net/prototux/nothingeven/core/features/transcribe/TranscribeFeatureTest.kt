@@ -12,6 +12,10 @@ import net.prototux.nothingeven.core.device.TranscribePort
 import net.prototux.nothingeven.core.device.TranscribeRequest
 import net.prototux.nothingeven.core.features.Harness
 import net.prototux.nothingeven.core.features.evenai.FakeMic
+import net.prototux.nothingeven.core.features.notes.FlakyNotes
+import net.prototux.nothingeven.core.features.notes.MemoryNotes
+import net.prototux.nothingeven.core.features.notes.NotesDeps
+import net.prototux.nothingeven.core.features.notes.NotesFeature
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,5 +114,20 @@ class TranscribeFeatureTest {
         glasses(TranscribeRequest.Closed)
         assertTrue(h.logs.any { "notes folder gone" in it })
         assertFalse(TranscribeFeature().start())
+    }
+
+    @Test
+    fun aTranscriptTheNotesBackEndRefusesIsKeptOnThisDevice() = runTest {
+        val local = MemoryNotes()
+        val notes = NotesFeature(NotesDeps({ FlakyNotes() }, local = local))
+        val feature = TranscribeFeature(TranscribeDeps(audioIn = FakeMic(endless = false), stt = { stt }, notes = notes))
+        val h = Harness(this, mapOf<PortKey<*>, Port>(TranscribePort to port), feature)
+        h.config[TranscribeFeature.ID] = mapOf(TranscribeFeature.SAVE_TO_NOTES to SettingValue.Flag(true))
+        h.start()
+        h.ready()
+        glasses(TranscribeRequest.Opened)
+        advanceTimeBy(5.seconds)
+        glasses(TranscribeRequest.Closed)
+        assertEquals("What time is it?", local.notes.single().body)
     }
 }

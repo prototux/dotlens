@@ -41,6 +41,10 @@ class NotesDeps(
     val backend: suspend () -> NotesBackend?,
     val audioIn: AudioIn? = null,
     val utcOffset: (Instant) -> Duration = { Duration.ZERO },
+    /** This device's notes table: where a voice draft or a transcript goes when [backend] refuses it. */
+    val local: NotesBackend? = null,
+    /** For [NotesFeature.save], which also runs without glasses (no feature context). */
+    val log: (String) -> Unit = {},
     /** The user's speech to text for voice drafts, read when the back-end is served; null: the context's. */
     val stt: suspend () -> SttProvider? = { null },
 )
@@ -86,7 +90,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
         val stt = deps.stt() ?: ctx.providers.first(SttProvider)
         val layout = NoteLayout(LocalTime(deps.utcOffset)) { ctx.clock.now() }
         val session = NotesSession(
-            port, backend, layout, stt?.let { Dictation(it, SttOptions(language = s.language)) }, microphone(ctx), this, ctx.log,
+            port, backend, layout, stt?.let { Dictation(it, SttOptions(language = s.language)) }, microphone(ctx), this, ctx.log, deps.local,
         ) { notesState.value = it }
         changed.tryReceive()
         launch {
@@ -109,8 +113,14 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
         return FallbackAudioIn(glasses, phone) { ctx.log("notes: $it; using the ${phone.name} microphone") }
     }
 
-    override suspend fun save(title: String, body: String): NoteWrite =
-        backend().create(title, body).also { if (it is NoteWrite.Saved) changed.trySend(Unit) }
+    /** On the user's back-end, else kept in this device's notes (logged as not synced); Failed only when neither took it. */
+    override suspend fun save(title: String, body: String): NoteWrite = when (val f = fileNote(deps.backend, deps.local, title, body)) {
+        is Filed.Synced -> NoteWrite.Saved(f.note).also { changed.trySend(Unit) }
+        is Filed.KeptLocally -> NoteWrite.Saved(f.note).also {
+            deps.log("notes: the notes back-end did not take '$title' (${f.reason}); kept in this device's notes, not synced")
+        }
+        is Filed.Lost -> NoteWrite.Failed(ProviderError.Source(f.reason))
+    }
 
     suspend fun create(title: String, body: String, pinned: Boolean = false): NoteWrite = phoneWrite(null) { it.create(title, body, pinned) }
 

@@ -16,7 +16,6 @@ import net.prototux.nothingeven.core.device.notes.VoiceAction
 import net.prototux.nothingeven.core.features.evenai.until
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.notes.Note
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
 import net.prototux.nothingeven.core.providers.notes.NotesBackend
 
 /**
@@ -32,6 +31,8 @@ internal class NotesSession(
     private val mic: AudioIn?,
     private val scope: CoroutineScope,
     private val log: (String) -> Unit,
+    /** This device's notes table, where a draft [backend] refuses is kept (see [fileNote]). */
+    private val local: NotesBackend? = null,
     /** A draft was saved, or the list was read: the feature's phone-side view follows. */
     private val listed: (List<Note>) -> Unit,
 ) {
@@ -139,18 +140,26 @@ internal class NotesSession(
         }
     }
 
+    /** The draft is cleared only once it is stored somewhere; when nothing took it, it stays for another Save. */
     private suspend fun save() {
         stop?.complete(Unit)
         listening?.join()
-        val text = draftLock.withLock { draft.text.also { draft.clear() } }
+        val text = draftLock.withLock { draft.text }
         if (text.isBlank()) return log("notes: empty draft, nothing saved")
-        when (val w = backend.create(NoteDraft.title(text), text)) {
-            is NoteWrite.Saved -> {
+        when (val f = fileNote({ backend }, local, NoteDraft.title(text), text)) {
+            is Filed.Synced -> {
+                draftLock.withLock { draft.clear() }
                 reload()
                 report("refresh", port.refresh())
             }
-            is NoteWrite.Conflict -> log("notes: the draft was not saved: a note of that name appeared meanwhile")
-            is NoteWrite.Failed -> log("notes: the draft was not saved: ${w.error.message}")
+            is Filed.KeptLocally -> {
+                draftLock.withLock { draft.clear() }
+                log("notes: ${backend.name} did not take the draft (${f.reason}); kept in this device's notes, not synced")
+            }
+            is Filed.Lost -> {
+                log("notes: the draft was not saved (${f.reason}); it is kept, Save again to retry")
+                report("offline", port.offline(true))
+            }
         }
     }
 

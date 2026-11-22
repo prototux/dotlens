@@ -8,6 +8,7 @@ import net.prototux.nothingeven.core.device.notes.NotePageText
 import net.prototux.nothingeven.core.device.notes.NotePort
 import net.prototux.nothingeven.core.device.notes.NoteRequest
 import net.prototux.nothingeven.core.device.notes.NoteSummary
+import net.prototux.nothingeven.core.providers.ProviderError
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.notes.Note
 import net.prototux.nothingeven.core.providers.notes.NoteWrite
@@ -60,6 +61,17 @@ class MemoryNotes(vararg initial: Note) : NotesBackend {
     }
 
     override suspend fun delete(base: Note): NoteWrite = NoteWrite.Saved(base).also { notes.removeAll { it.id == base.id } }
+}
+
+/** [store] whose creates fail while [down] is set (CalDAV offline), or throw when [throws] (a revoked folder grant). */
+class FlakyNotes(var down: Boolean = true, private val throws: Boolean = false, val store: MemoryNotes = MemoryNotes()) : NotesBackend by store {
+    override val name = "flaky"
+
+    override suspend fun create(title: String, body: String, pinned: Boolean): NoteWrite = when {
+        !down -> store.create(title, body, pinned)
+        throws -> throw IllegalStateException("folder grant revoked")
+        else -> NoteWrite.Failed(ProviderError.Source("server unreachable"))
+    }
 }
 
 fun note(i: Int, pinned: Boolean = false, body: String = "body $i") =

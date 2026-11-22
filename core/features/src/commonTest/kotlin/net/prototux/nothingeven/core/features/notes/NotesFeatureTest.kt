@@ -48,4 +48,18 @@ class NotesFeatureTest {
         assertEquals(1, port.refreshes)
         assertEquals(2, feature.notes.value.size)
     }
+
+    @Test
+    fun aNoteTheBackEndRefusesIsKeptOnThisDevice() = runTest {
+        val local = MemoryNotes()
+        val logs = mutableListOf<String>()
+        val throwing = NotesFeature(NotesDeps({ FlakyNotes(throws = true) }, local = local, log = { logs += it }))
+        assertIs<NoteWrite.Saved>(throwing.save("Transcript", "hello"))
+        val none = NotesFeature(NotesDeps({ null }, local = local))
+        assertIs<NoteWrite.Saved>(none.save("Transcript 2", "again"))
+        assertEquals(listOf("hello", "again"), local.notes.map { it.body })
+        assertTrue(logs.single().contains("not synced"))
+
+        assertIs<NoteWrite.Failed>(NotesFeature(NotesDeps({ FlakyNotes() })).save("Lost", "nowhere to go"))
+    }
 }

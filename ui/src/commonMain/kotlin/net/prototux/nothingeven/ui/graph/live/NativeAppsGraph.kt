@@ -50,6 +50,7 @@ import net.prototux.nothingeven.core.providers.llm.LlmProvider
 import net.prototux.nothingeven.core.providers.nav.NavProviders
 import net.prototux.nothingeven.core.providers.nav.PositionSource
 import net.prototux.nothingeven.core.providers.nav.TileDecoder
+import net.prototux.nothingeven.core.providers.notes.LocalNotes
 import net.prototux.nothingeven.core.providers.notes.NoteFolder
 import net.prototux.nothingeven.core.providers.stt.SttProvider
 import net.prototux.nothingeven.core.providers.tasks.TaskBackend
@@ -142,7 +143,9 @@ class NativeAppsGraph(
     fun features(): NativeFeatures {
         val quickList = QuickListFeature(QuickListDeps { quickListBackends.build(config.value.quicklist) })
         val notes = NotesFeature(
-            NotesDeps({ notesBackends.build(config.value.notes) }, platform.audioIn, utcOffset) { build("stt", "openai", NotesFeature.ID) },
+            NotesDeps({ notesBackends.build(config.value.notes) }, platform.audioIn, utcOffset, LocalNotes(db.notes), log) {
+                build("stt", "openai", NotesFeature.ID)
+            },
         )
         val stt: suspend () -> SttProvider? = { build("stt", "openai", TranscribeFeature.ID) }
         return NativeFeatures(

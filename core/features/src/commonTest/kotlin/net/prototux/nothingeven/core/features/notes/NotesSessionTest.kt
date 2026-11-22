@@ -9,6 +9,7 @@ import net.prototux.nothingeven.core.device.notes.VoiceAction
 import net.prototux.nothingeven.core.features.evenai.FakeMic
 import net.prototux.nothingeven.core.features.evenai.FakeStt
 import net.prototux.nothingeven.core.features.evenai.LocalTime
+import net.prototux.nothingeven.core.providers.notes.NotesBackend
 import net.prototux.nothingeven.core.providers.stt.SttOptions
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,8 +24,40 @@ class NotesSessionTest {
     private val layout = NoteLayout(LocalTime { Duration.ZERO }) { Instant.fromEpochSeconds(1_800_000_000L + 3_600) }
     private val logs = mutableListOf<String>()
 
-    private fun TestScope.session(port: FakeNotePort, backend: MemoryNotes, stt: FakeStt? = FakeStt()) =
-        NotesSession(port, backend, layout, stt?.let { Dictation(it, SttOptions()) }, FakeMic(quiet = 0), backgroundScope, { logs += it }) {}
+    private fun TestScope.session(port: FakeNotePort, backend: NotesBackend, stt: FakeStt? = FakeStt(), local: NotesBackend? = null) =
+        NotesSession(port, backend, layout, stt?.let { Dictation(it, SttOptions()) }, FakeMic(quiet = 0), backgroundScope, { logs += it }, local) {}
+
+    private suspend fun TestScope.dictate(s: NotesSession) {
+        s.handle(NoteRequest.Voice(VoiceAction.Start))
+        testScheduler.advanceTimeBy(2.5.seconds)
+        s.handle(NoteRequest.Voice(VoiceAction.StopManual))
+        testScheduler.runCurrent()
+    }
+
+    @Test
+    fun aDraftNothingTookIsKeptForAnotherSave() = runTest {
+        val port = FakeNotePort()
+        val backend = FlakyNotes()
+        val s = session(port, backend)
+        dictate(s)
+        s.handle(NoteRequest.Draft(DraftAction.Save))
+        assertEquals(listOf(true), port.offline, "the glasses hear the save failed")
+        assertTrue(backend.store.notes.isEmpty())
+
+        backend.down = false
+        s.handle(NoteRequest.Draft(DraftAction.Save))
+        assertEquals("What time is it?", backend.store.notes.single().body)
+    }
+
+    @Test
+    fun aDraftTheBackEndRefusesOrThrowsOnIsKeptInTheLocalNotes() = runTest {
+        val local = MemoryNotes()
+        val s = session(FakeNotePort(), FlakyNotes(throws = true), local = local)
+        dictate(s)
+        s.handle(NoteRequest.Draft(DraftAction.Save))
+        assertEquals("What time is it?", local.notes.single().body)
+        assertTrue(logs.any { "not synced" in it })
+    }
 
     @Test
     fun theListComesInBatchesPinnedFirstThenNewest() = runTest {
