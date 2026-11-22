@@ -11,6 +11,7 @@ import net.prototux.nothingeven.core.features.evenai.BackendChoice
 import net.prototux.nothingeven.core.features.evenai.EvenAiDeps
 import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
 import net.prototux.nothingeven.core.features.evenai.history.DbHistoryStore
+import net.prototux.nothingeven.core.features.evenai.history.OptionalHistoryStore
 import net.prototux.nothingeven.core.net.HttpFactory
 import net.prototux.nothingeven.core.providers.ProviderRegistry
 import net.prototux.nothingeven.ui.providers.ProviderLabels
@@ -19,8 +20,9 @@ import kotlin.time.Instant
 
 /**
  * The P4 pieces both apps wire the same way: providers from config.toml plus the secret store, the Even AI
- * feature's dependencies (history in the database, the platform's microphone and speaker, lapin), and the
- * screens' [assistant] and [providerConfig]. [currentFeature] is the running session's Even AI feature.
+ * feature's dependencies (history in the database unless `save_history` is off, the platform's microphone and
+ * speaker, lapin), and the screens' [assistant] and [providerConfig]. [currentFeature] is the running session's
+ * Even AI feature.
  */
 class AssistantGraph(
     config: StateFlow<AppConfig>,
@@ -40,7 +42,7 @@ class AssistantGraph(
 
     /** For `featureSession(evenAi = ...)`: one per app, shared by every session. */
     val deps = EvenAiDeps(
-        history = DbHistoryStore(history) { config.value.evenAi.backend },
+        history = OptionalHistoryStore(DbHistoryStore(history) { config.value.evenAi.backend }) { config.value.evenAi.saveHistory },
         audioIn = audioIn,
         audioOut = audioOut,
         services = { providers.services() },

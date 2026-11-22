@@ -45,12 +45,15 @@ interface HistoryStore {
     suspend fun deleteSession(id: Long)
 }
 
-/** A [HistoryStore] in memory: tests, and the apps until the :core:data one is wired in. */
-class MemoryHistoryStore : HistoryStore {
+/**
+ * A [HistoryStore] in memory: tests, and the sessions kept only for this run ([OptionalHistoryStore]). Session
+ * and turn ids share one counter starting at [firstId].
+ */
+class MemoryHistoryStore(firstId: Long = 1) : HistoryStore {
     private val lock = Mutex()
     private val sessionStarts = mutableMapOf<Long, Instant>()
     private val turnList = mutableListOf<AiTurnRecord>()
-    private var lastId = 0L
+    private var lastId = firstId - 1
 
     override suspend fun newSession(at: Instant): Long = lock.withLock { (++lastId).also { sessionStarts[it] = at } }
 
