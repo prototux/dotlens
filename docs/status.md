@@ -200,9 +200,65 @@ Verified: `:core:sim:jvmTest` 49, `:device:g2:jvmTest --tests '*ring*'` 16, `:pl
 Not verified: on hardware (R1 idle timeout, Android autoConnect re-armed back to back, BlueZ discovery cost);
 `ne sim-ring` not re-run. The I36 question (does a Ready ring hold the lock) is unchanged and still the architect's.
 
+## P4: Even AI, providers, audio, data (integrated, 2026-11-22)
+
+Tests (JVM, all green, one module at a time through heavy.sh): :core:link 62, :core:device 7, :core:net 23,
+:core:data 43, :core:providers 86, :core:features 73, :device:g2 159, :core:sim 62, :ui 140,
+:platform:android 73 (testDebugUnitTest), :platform:desktop 54, :app:desktop 6 (788). Built:
+`:app:desktop:compileKotlin`, `:app:android:assembleDebug` (liblc3 through the NDK, `libnelc3.so` for arm64-v8a
+and x86_64 in the APK), `:tools:cli:installDist`. Headless: `ne sim-ai`, `ne sim-demo`, `ne sim-features`,
+`ne sim-ring` exit 0; `ne ask` answered from a local OpenAI-compatible SSE server and reported a refused
+connection with exit 1. The GUIs were not started (no display); nothing ran on hardware.
+
+Done
+- :core:data: config.toml schema 2 (D25) with the P4 sections, `[providers]` and `[even_ai]` screen keys (I47);
+  SQLDelight (D7) ai_session, ai_turn, suggestion, health_sample, unknown_frame at schema 1; config bundle export;
+  literal-INSERT dump/restore.
+- :core:providers: OpenAI-compatible STT, chat (SSE, tool calls), TTS, LLM translate, LibreTranslate, SearXNG,
+  CalDAV; lapin backend (v1 port) behind `AssistantBackend`.
+- :core:device/:device:g2: one audio type set (I43); `MicPort`, G2Mic wired through the link host, revive re-arm
+  (I45); 2.3.2/2.4.1 Even AI port (ASK/REPLY <= 512 B >= 150 ms, cards, history, home).
+- :core:features: EvenAiFeature (pipeline or lapin with fallback, device tools, cards, suggestions), adapters to
+  the providers (I44), `DbHistoryStore` (I46), `PhoneAsk` (I50).
+- :ui: Even AI and Providers screens; live `AssistantGraph` (providers + secrets per turn, lapin link,
+  `LiveAssistant`, `LiveProviderConfig`, `DbAiHistory`), settings mapping for providers/Even AI/weather/stocks.
+- Platforms: liblc3 JNI both targets, javax.sound and AudioRecord/AudioTrack, Secret Service + passphrase file
+  (D9), Keystore store, D26 pending autoConnect + linked-only wake lock, `GattLink.read` everywhere (I53),
+  CalendarContract, `RestartingRing`, `ForegroundMic` (I54). Both apps wired (config.toml, db, secrets, Even AI).
+- CLI: `ne sim-ai` (long press -> popup -> fake mic -> real STT/LLM providers on MockEngine servers ->
+  g2_brightness card -> 492-char answer in 2 REPLY packets, largest 402 B, shortest gap ~220 ms -> history page
+  from the database -> exit), `ne ask "<q>" [--config f] [-v]`.
+
+Stubbed / not done
+- ConfigTransfer (export/import) not wired in either app; desktop secrets passphrase only on a terminal (I52).
+- Streaming STT, CalDAV discovery, offline backend (P9); QuickList/navigation/teleprompter/Conversate/translate
+  tools wait for P5; `g2_hud_position` not offered; the lapin `unsolicited` events (listen requests, volume)
+  are not used; API keys still not passed to dashboard providers (SettingsProviders builds synchronously).
+- Health samples and unknown frames are not written to the database yet (`RingHealthStore.NONE`, JSONL log).
+- Android cleartext: no `network_security_config`, so `http://`/`ws://` user hosts are refused by the platform
+  even though NetPolicy allows them (D9 needs a design for dynamic hosts). The RECORD_AUDIO runtime request is
+  not in the permission flow yet.
+- The Endpoints card still duplicates provider URL fields (UI writer recommends removing it; architect).
+
+Unverified on hardware (named constants in code): the cmd 15 mic reply and AudioStat 14 meaning, native Even
+AI streaming without arming, 500 ms re-arm gap and 2 s fallback grace, 512 B / 150 ms reply limits, REPLY
+append semantics, history paging, heartbeat 3 s, all lapin timings, the 30 s auto exit, 15 s reconnect handoff
+and 60 s stack wake (I57), Android keeping an autoConnect pending indefinitely, the FGS microphone type from a
+background start.
+
+Pending the architect: I44 (AssistantBackend shape vs PLAN §2.1), I45 (MicPort), I47 (config layout), I57
+(wake-lock exceptions to D26), removing the Endpoints card, the 32-bit Android ABIs left out, notifications off
+and 5 min dashboard refresh by default (data writer's v1 defaults), a schema-1 config read as OpenWeatherMap.
+
+## P4 dependency requests
+
+None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
+main for `ne sim-ai`'s fake servers; it is a dev tool and never shipped in the apps. The SQLDelight drivers bring
+sqlite-jdbc and androidx.sqlite (Apache-2.0).
+
 ## P1 interface requests
 
-- OPEN (still blocks real ring battery/DIS in P3) (:core:sim): `GattLink` has no read. The R1 Battery (`2a19`) and Device Information (`2a24`-`2a28`) values are GATT reads (`RING.md`). Proposal: `suspend fun read(ch: CharId): ReadResult` (`Value(bytes)` | `Failed(WriteStatus)`). `SimGattLink.read` already has this shape as `SimRead`.
+- DONE in P4 (I53): `GattLink.read`. Was: `GattLink` has no read. The R1 Battery (`2a19`) and Device Information (`2a24`-`2a28`) values are GATT reads (`RING.md`). Proposal: `suspend fun read(ch: CharId): ReadResult` (`Value(bytes)` | `Failed(WriteStatus)`). `SimGattLink.read` already has this shape as `SimRead`.
 - DONE in P3: injectable `G2DriverConfig.sleep` (fix 11 reproduced in `DozeOnSimTest`).
 - NOTE (:device:g2): `ConnectOpts.notify` is one set per `LinkPolicy`, but the G2 lenses may differ: the file service (7402) is used on the right lens only. If the left lens lacks it, its connect returns `MissingCharacteristics`. Proposal: `LinkPolicy.connectFor: Map<LinkId, ConnectOpts>` (default: `connect` for every link). Unverified which lenses expose 7450.
 - DONE in P3 for `LinkMetric` (`G2DriverConfig.metrics`, I38); `TuneStatus` still goes to the log only.
