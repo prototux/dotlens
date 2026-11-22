@@ -1,0 +1,172 @@
+package net.prototux.nothingeven.core.features.notes
+
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import net.prototux.nothingeven.core.device.PortKey
+import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.audio.AudioIn
+import net.prototux.nothingeven.core.device.audio.FallbackAudioIn
+import net.prototux.nothingeven.core.device.audio.MicPort
+import net.prototux.nothingeven.core.device.notes.NotePort
+import net.prototux.nothingeven.core.features.Feature
+import net.prototux.nothingeven.core.features.FeatureContext
+import net.prototux.nothingeven.core.features.evenai.LocalTime
+import net.prototux.nothingeven.core.features.evenai.tools.NoteList
+import net.prototux.nothingeven.core.net.FeatureId
+import net.prototux.nothingeven.core.providers.ProviderError
+import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.nothingeven.core.providers.notes.Note
+import net.prototux.nothingeven.core.providers.notes.NoteWrite
+import net.prototux.nothingeven.core.providers.notes.NotesBackend
+import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.nothingeven.core.providers.stt.SttOptions
+import net.prototux.nothingeven.core.providers.stt.SttProvider
+import kotlin.time.Duration
+import kotlin.time.Instant
+
+/**
+ * [backend] is the back-end `[notes]` names right now (built by the app graph), null while it is not set up;
+ * [audioIn] the phone or desktop microphone, used when the glasses' microphone is missing or silent.
+ */
+class NotesDeps(
+    val backend: suspend () -> NotesBackend?,
+    val audioIn: AudioIn? = null,
+    val utcOffset: (Instant) -> Duration = { Duration.ZERO },
+)
+
+/**
+ * A write from the phone (pin, edit, delete, a conflict resolution) that met another copy: [mine] is what the
+ * user wanted, [theirs] what is stored (null: the note was deleted). Shown to the user until [NotesFeature.resolve].
+ */
+data class NoteConflict(val mine: Note, val theirs: Note?)
+
+/**
+ * Notes and QuickNote (PLAN §4b, D29): the glasses' notes app served from the user's notes back-end (list,
+ * detail pages, pins), voice drafts dictated through the user's STT and saved as notes, and the phone-side
+ * edits of the UI. Notes are never merged: a write that meets a newer copy becomes a [NoteConflict] for the
+ * user. [save] is the [NoteSink] of Transcribe and Conversate.
+ */
+class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
+    override val id = ID
+    override val requires: Set<PortKey<*>> = setOf(NotePort)
+    override val settings: SettingsSchema = NotesSettings.schema
+
+    private val notesState = MutableStateFlow<List<Note>>(emptyList())
+
+    /** The notes as last read, in the glasses' order (pinned first, newest first). */
+    val notes: StateFlow<List<Note>> = notesState.asStateFlow()
+
+    private val conflictState = MutableStateFlow<List<NoteConflict>>(emptyList())
+    val conflicts: StateFlow<List<NoteConflict>> = conflictState.asStateFlow()
+
+    /** A phone-side change: the running session reloads and tells the glasses. */
+    private val changed = Channel<Unit>(Channel.CONFLATED)
+
+    override suspend fun run(ctx: FeatureContext) {
+        val port = ctx.port(NotePort) ?: return
+        ctx.settings.map { NotesSettings.from(it) }.distinctUntilChanged().collectLatest { s -> serve(ctx, port, s) }
+    }
+
+    private suspend fun serve(ctx: FeatureContext, port: NotePort, s: NotesSettings): Unit = coroutineScope {
+        val backend = deps.backend() ?: run {
+            ctx.log("notes: no '${s.backend}' back-end set up; the glasses' notes app gets no answers")
+            awaitCancellation()
+        }
+        val stt = ctx.providers.first(SttProvider)
+        val layout = NoteLayout(LocalTime(deps.utcOffset)) { ctx.clock.now() }
+        val session = NotesSession(
+            port, backend, layout, stt?.let { Dictation(it, SttOptions(language = s.language)) }, microphone(ctx), this, ctx.log,
+        ) { notesState.value = it }
+        changed.tryReceive()
+        launch {
+            while (true) {
+                changed.receive()
+                if (session.reload()) port.refresh().let { if (it != PortResult.Ok) ctx.log("notes: refresh $it") }
+            }
+        }
+        try {
+            port.requests.collect { session.handle(it) }
+        } finally {
+            session.discard()
+        }
+    }
+
+    private fun microphone(ctx: FeatureContext): AudioIn? {
+        val glasses = ctx.port(MicPort)?.native
+        val phone = deps.audioIn
+        if (glasses == null || phone == null) return glasses ?: phone
+        return FallbackAudioIn(glasses, phone) { ctx.log("notes: $it; using the ${phone.name} microphone") }
+    }
+
+    override suspend fun save(title: String, body: String): NoteWrite =
+        backend().create(title, body).also { if (it is NoteWrite.Saved) changed.trySend(Unit) }
+
+    suspend fun create(title: String, body: String, pinned: Boolean = false): NoteWrite = phoneWrite(null) { it.create(title, body, pinned) }
+
+    suspend fun pin(note: Note, pinned: Boolean): NoteWrite =
+        phoneWrite(note.copy(pinned = pinned)) { it.update(note, note.title, note.body, pinned) }
+
+    suspend fun edit(note: Note, title: String, body: String): NoteWrite =
+        phoneWrite(note.copy(title = title, body = body)) { it.update(note, title, body, note.pinned) }
+
+    suspend fun delete(note: Note): NoteWrite = phoneWrite(note) { it.delete(note) }
+
+    /** The user's choice for [c]: keep their version (written over the stored one, or re-created) or drop it. */
+    suspend fun resolve(c: NoteConflict, keepMine: Boolean): NoteWrite? {
+        conflictState.update { it - c }
+        if (!keepMine) return null
+        val theirs = c.theirs
+        return if (theirs == null) {
+            create(c.mine.title, c.mine.body, c.mine.pinned)
+        } else {
+            phoneWrite(c.mine) { it.update(theirs, c.mine.title, c.mine.body, c.mine.pinned) }
+        }
+    }
+
+    /** Re-read the back-end now (the UI's refresh); ignored while the glasses are not connected. */
+    fun refreshNow() {
+        changed.trySend(Unit)
+    }
+
+    /** Even AI's notes source: the newest titles. */
+    val noteList: NoteList = object : NoteList {
+        override suspend fun recent(max: Int): List<String> {
+            val all = (deps.backend()?.list() as? ProviderResult.Ok)?.value ?: notesState.value
+            return all.sortedByDescending { it.modified }.take(max).map { it.title }
+        }
+    }
+
+    private suspend fun phoneWrite(mine: Note?, op: suspend (NotesBackend) -> NoteWrite): NoteWrite {
+        val w = op(backend())
+        when (w) {
+            is NoteWrite.Saved -> changed.trySend(Unit)
+            is NoteWrite.Conflict -> if (mine != null) conflictState.update { it + NoteConflict(mine, w.current) }
+            is NoteWrite.Failed -> {}
+        }
+        return w
+    }
+
+    private suspend fun backend(): NotesBackend = deps.backend() ?: NOT_SET_UP
+
+    companion object {
+        val ID = FeatureId("notes")
+
+        private val NOT_SET_UP = object : NotesBackend {
+            override val name = "none"
+            private val failed = NoteWrite.Failed(ProviderError.Source("no notes back-end is set up"))
+            override suspend fun list(): ProviderResult<List<Note>> = ProviderResult.Failed(failed.error)
+            override suspend fun create(title: String, body: String, pinned: Boolean) = failed
+            override suspend fun update(base: Note, title: String, body: String, pinned: Boolean) = failed
+            override suspend fun delete(base: Note) = failed
+        }
+    }
+}

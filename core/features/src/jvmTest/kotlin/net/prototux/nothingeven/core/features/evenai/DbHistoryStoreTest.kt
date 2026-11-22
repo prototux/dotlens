@@ -54,4 +54,17 @@ class DbHistoryStoreTest {
         assertEquals(listOf(s2), store.sessions(limit = 10).map { it.id })
         assertEquals(c + 1, store.newTurn(s2, t0), "after deletes, ids still grow")
     }
+
+    @Test
+    fun aPopupClosedWithoutAQuestionWritesNoSession() = runTest {
+        val unused = store.newSession(t0)
+        val s = store.newSession(t0 + 1.minutes)
+        assertEquals(0, db.history.lastSessionId(), "nothing is written before a turn is saved")
+        val t = store.newTurn(s, t0 + 1.minutes)
+        store.saveTurn(AiTurnRecord(t, s, t0 + 1.minutes, "time?", "10:01"))
+        assertEquals(s, db.history.lastSessionId())
+        assertNull(db.history.session(unused), "the empty popup left no row")
+        assertEquals(t0 + 1.minutes, store.session(s)!!.startedAt)
+        assertEquals(s + 1, store.newSession(t0), "a reserved id is not handed out twice")
+    }
 }

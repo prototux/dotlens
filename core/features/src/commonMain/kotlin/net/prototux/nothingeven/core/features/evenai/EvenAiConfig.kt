@@ -27,6 +27,7 @@ data class EvenAiSettings(
     val wakeWord: Boolean = true,
     val autoExit: Duration = EvenAiConfigs.DEFAULT_AUTO_EXIT_S.seconds,
     val suggestions: Set<SuggestionKind> = EvenAiConfigs.DEFAULT_SOURCES,
+    /** Our TTS reads answers that arrive without a voice; a backend's own voice (lapin `play_replies`) always plays. */
     val speakReplies: Boolean = false,
     val voiceIntents: Boolean = true,
     val historyTurns: Int = EvenAiConfigs.DEFAULT_HISTORY_TURNS,

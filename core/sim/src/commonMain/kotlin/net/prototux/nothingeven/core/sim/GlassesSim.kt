@@ -6,8 +6,24 @@ import net.prototux.nothingeven.core.device.ForwardedInput
 import net.prototux.nothingeven.core.device.InputSource
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.sim.conversate.ConversateService
+import net.prototux.nothingeven.core.sim.conversate.ConversateSim
 import net.prototux.nothingeven.core.sim.evenai.EvenAiService
 import net.prototux.nothingeven.core.sim.evenai.EvenAiSim
+import net.prototux.nothingeven.core.sim.navigate.NavigateSim
+import net.prototux.nothingeven.core.sim.navigate.NavigationService
+import net.prototux.nothingeven.core.sim.notes.NoteService
+import net.prototux.nothingeven.core.sim.notes.NoteSim
+import net.prototux.nothingeven.core.sim.quicklist.QuickListService
+import net.prototux.nothingeven.core.sim.quicklist.QuickListSim
+import net.prototux.nothingeven.core.sim.teleprompt.TeleprompterService
+import net.prototux.nothingeven.core.sim.teleprompt.TeleprompterSim
+import net.prototux.nothingeven.core.sim.transcribe.TranscribeService
+import net.prototux.nothingeven.core.sim.transcribe.TranscribeSim
+import net.prototux.nothingeven.core.sim.translate.TranslateService
+import net.prototux.nothingeven.core.sim.translate.TranslateSim
+import net.prototux.nothingeven.core.sim.terminal.TerminalService
+import net.prototux.nothingeven.core.sim.terminal.TerminalSim
 
 /**
  * Addresses are locally administered fakes (no real MACs in the repo). Firmware strings follow the
@@ -42,10 +58,36 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
     /** The native Even AI popup (SID 7). */
     val evenAi = EvenAiSim(world.env, firmware.evenAi)
 
+    /** The native Navigate (SID 8). */
+    val navigate = NavigateSim(world.env, firmware.navigation)
+
+    /** The native Conversate screen (SID 0x0B). */
+    val conversate = ConversateSim(world.env, firmware.conversate)
+
+    /** The QuickList (SID 12) and the 2.4.1 notes app (SID 18). */
+    val quickList = QuickListSim(world.env, firmware.quickList)
+    val notes = NoteSim(world.env, firmware.notes)
+
+    /** The native Translate (SID 5), Transcribe (SID 10) and Teleprompt (SID 6) apps. */
+    val translate = TranslateSim(world.env, firmware.translate)
+    val transcribe = TranscribeSim(world.env, firmware.transcribe)
+    val teleprompter = TeleprompterSim(world.env, firmware.teleprompter)
+
+    /** The Terminal app (SID 48). */
+    val terminal = TerminalSim(world.env, firmware.terminal)
+
     init {
         world.register(left)
         world.register(right)
         firmware.evenAi.push = { right.push(G2Svc.notify(EvenAiService.SID), it) }
+        firmware.navigation.push = { right.push(G2Svc.notify(NavigationService.SID), it) }
+        firmware.conversate.push = { right.push(G2Svc.notify(ConversateService.SID), it) }
+        firmware.quickList.push = { right.push(G2Svc.notify(QuickListService.SID), it) }
+        firmware.notes.push = { right.push(G2Svc.notify(NoteService.SID), it) }
+        firmware.translate.push = { right.push(G2Svc.notify(TranslateService.SID), it) }
+        firmware.transcribe.push = { right.push(G2Svc.notify(TranscribeService.SID), it) }
+        firmware.teleprompter.push = { right.push(G2Svc.notify(TeleprompterService.SID), it) }
+        firmware.terminal.push = { right.push(G2Svc.notify(TerminalService.SID), it) }
         firmware.mic.attach(left, right)
     }
 

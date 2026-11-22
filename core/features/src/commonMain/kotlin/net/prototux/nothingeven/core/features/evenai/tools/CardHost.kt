@@ -38,6 +38,8 @@ class CardAnswers {
         lock.withLock { waiting[instance] }?.complete(answer) ?: false
 }
 
+enum class Confirmation { Yes, No, NoAnswer }
+
 /** The skill cards of one turn, on the answer's [ref]. */
 class CardHost(
     private val port: EvenAiPort,
@@ -56,17 +58,21 @@ class CardHost(
 
     /**
      * A yes/no card and the wearer's pick; null when the device has no cards. No answer within [confirmTimeout]
-     * (ours; the glasses may time the card out first) is a no.
+     * (ours; the glasses may time the card out first) is [Confirmation.NoAnswer], not a no: the backend that
+     * asked keeps its own timeout (lapin answers silence itself). The wearer closing the card is a no.
      */
-    suspend fun confirm(question: String): Boolean? {
+    suspend fun confirm(question: String): Confirmation? {
         val instance = answers.nextInstance()
         val card = SkillCard.Choice(instance, question, "", listOf(CardOption(YES, "Yes"), CardOption(NO, "No")))
         val ticket = answers.register(instance)
         try {
             if (port.skill(ref, card) != PortResult.Ok) return null
             onShown("card: $question (yes/no)")
-            val answer = withTimeoutOrNull(confirmTimeout) { ticket.await() } ?: CardAnswer.TimedOut
-            return answer is CardAnswer.Confirmed && YES in answer.selected
+            return when (val answer = withTimeoutOrNull(confirmTimeout) { ticket.await() } ?: CardAnswer.TimedOut) {
+                is CardAnswer.Confirmed -> if (YES in answer.selected) Confirmation.Yes else Confirmation.No
+                CardAnswer.Cancelled -> Confirmation.No
+                CardAnswer.TimedOut -> Confirmation.NoAnswer
+            }
         } finally {
             answers.release(instance)
         }

@@ -30,8 +30,10 @@ internal object EvenAiCards {
     /** `skillParam` of an app launch; only NOTIFICATION = 1 "show" is known (§1.4). */
     const val SHOW = 1
 
-    /** The 2.4.1 shape, with the turn ids and the card's instance id. */
-    fun v241(card: SkillCard, ids: AiIds): EvenAISkillInfo {
+    /** The 2.4.1 shape, with the turn ids and the card's instance id, bounded by [CardFit]. */
+    fun v241(card: SkillCard, ids: AiIds): EvenAISkillInfo = CardFit.fit(card) { unbounded(it, ids) }
+
+    private fun unbounded(card: SkillCard, ids: AiIds): EvenAISkillInfo {
         val base = Base(skillOf(card), ids, card.instance)
         return when (card) {
             is SkillCard.Choice -> base.info(actionUi = actionUi(card))

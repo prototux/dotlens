@@ -32,6 +32,7 @@ import net.prototux.nothingeven.core.features.evenai.history.AiTurnRecord
 import net.prototux.nothingeven.core.features.evenai.history.HistoryPager
 import net.prototux.nothingeven.core.features.evenai.suggest.SuggestionKind
 import net.prototux.nothingeven.core.features.evenai.tools.CardHost
+import net.prototux.nothingeven.core.features.evenai.tools.Confirmation
 import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
 import net.prototux.nothingeven.core.features.evenai.tools.GlassesTools
 import net.prototux.nothingeven.core.features.evenai.tools.ToolArgs
@@ -125,7 +126,9 @@ internal class TurnRunner(
                         port.reply(answer, e.chunk, final = false)
                         progress(AskProgress.Reply(e.chunk))
                     }
-                    is AssistantEvent.Voice -> if (s.speakReplies) {
+                    // A backend only sends its own voice when asked to ([lapin] play_replies), so it always plays;
+                    // speak_replies is our TTS for answers that came without one (P4 review: the two flags clashed).
+                    is AssistantEvent.Voice -> {
                         voiced = true
                         deps.audioOut?.let { out -> launch { speak(out) { e.pcm } } }
                     }
@@ -139,11 +142,12 @@ internal class TurnRunner(
 
         /** Without cards (2.3.2) the question goes out as text and the backend hears the answer or times out (v1). */
         private suspend fun confirm(e: AssistantEvent.Confirm) {
-            val yes = cards.confirm(e.summary)
-            if (yes != null) {
-                e.answer.complete(yes)
-            } else {
-                port.reply(answer, "${e.summary}?", final = true)
+            when (cards.confirm(e.summary)) {
+                Confirmation.Yes -> e.answer.complete(true)
+                Confirmation.No -> e.answer.complete(false)
+                // Silence is not a "no": the backend's own timeout answers it (P4 review).
+                Confirmation.NoAnswer -> ctx.log("even_ai: no answer to \"${e.summary}\"")
+                null -> port.reply(answer, "${e.summary}?", final = true)
             }
         }
     }

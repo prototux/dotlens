@@ -127,6 +127,22 @@ class G2EvenAiPortTest {
     }
 
     @Test
+    fun editsOfAQuestionPastTheLimitPointIntoWhatWasSent() = runTest {
+        val t = FakeTransport()
+        val p = port(t)
+        p.home("Good morning", emptyList())
+        p.open()
+        val long = "a".repeat(ReplyChunks.MAX_BYTES + 40)
+        p.ask(askRef, long)
+        p.ask(askRef, long + " more")
+        p.ask(askRef, "a".repeat(ReplyChunks.MAX_BYTES - 10) + "b")
+        val asks = t.packages().filter { it.commandId == eEvenAICommandId.ASK }.map { it.askInfo!! }
+        assertEquals(ReplyChunks.MAX_BYTES, asks.first().text.size)
+        assertEquals(2, asks.size, "growing past the limit changes nothing on the glasses")
+        assertEquals(ReplyChunks.MAX_BYTES - 10 to "b", asks[1].replaceFrom to asks[1].text.utf8())
+    }
+
+    @Test
     fun anEchoedHomeMeans241IdsAndQuestionEdits() = runTest {
         val t = FakeTransport()
         val p = port(t)

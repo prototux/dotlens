@@ -131,15 +131,18 @@ class G2EvenAiPort(
     }
 
     override suspend fun ask(ref: TurnRef, text: String): PortResult = lock.withLock {
+        // The glasses only ever hold the cut text, so edits are computed against it (P4 review: replaceFrom used
+        // to point past what had been sent once a question outgrew the limit).
+        val shown = ReplyChunks.truncate(text)
         val previous = shownAsk?.takeIf { it.first == ref }?.second
-        if (previous == text) return@withLock PortResult.Ok
-        val (from, tail) = if (v241 == true && askEdits && previous != null) edit(previous, text) else 0 to text
+        if (previous == shown) return@withLock PortResult.Ok
+        val (from, tail) = if (v241 == true && askEdits && previous != null) edit(previous, shown) else 0 to shown
         // An empty ASK text is replaced with a space, as v1 did (`text or " "`).
         val wire = if (from == 0 && tail.isEmpty()) " " else tail
-        val r = send(FramePurpose.Content) { EvenAiMessages.ask(it, ReplyChunks.truncate(wire), from, ids(ref)) }
+        val r = send(FramePurpose.Content) { EvenAiMessages.ask(it, wire, from, ids(ref)) }
         if (r == PortResult.Ok) {
             asked = true
-            shownAsk = ref to text
+            shownAsk = ref to shown
         }
         r
     }

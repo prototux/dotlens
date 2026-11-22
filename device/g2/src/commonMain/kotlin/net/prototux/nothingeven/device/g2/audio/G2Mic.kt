@@ -102,9 +102,13 @@ class G2Mic(
                     launch(start = CoroutineStart.UNDISPATCHED) {
                         packets.collect { p -> if (filter.accept(p, clock.elapsedNow())) send(decodePacket(decoder, p)) }
                     }
+                    // Not cancellable: a capture cancelled while the switch-on is in flight would leave the
+                    // glasses' mic on with nobody to switch it off (P4 review).
                     if (arm) {
-                        acquire()
-                        armed = true
+                        withContext(NonCancellable) {
+                            acquire()
+                            armed = true
+                        }
                     }
                 }
             } finally {

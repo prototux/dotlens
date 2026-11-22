@@ -1,0 +1,156 @@
+package net.prototux.nothingeven.core.features.terminal
+
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.nothingeven.core.device.terminal.TerminalContentKind
+import net.prototux.nothingeven.core.device.terminal.TerminalSessionState
+import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
+import net.prototux.nothingeven.core.providers.terminal.AgentQuestion
+import net.prototux.nothingeven.core.providers.terminal.PermissionOption
+import net.prototux.nothingeven.core.providers.terminal.Phase
+import net.prototux.nothingeven.core.providers.terminal.TerminalEvent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class TerminalMapperTest {
+    private val s = 7
+
+    private fun mapper() = TerminalMapper(s, QueryIds())
+
+    @Test
+    fun aStreamedAnswerIsOneItemBetweenBeginAndEnd() {
+        val m = mapper()
+        val out = listOf(
+            TerminalEvent.UserPrompt("fix the build"),
+            TerminalEvent.Status(Phase.Busy),
+            TerminalEvent.Status(Phase.ThinkStart),
+            TerminalEvent.Status(Phase.TextStart),
+            TerminalEvent.TextDelta("All "),
+            TerminalEvent.TextDelta("green."),
+            TerminalEvent.Status(Phase.TextEnd),
+            TerminalEvent.Result(success = true, text = "All green."),
+            TerminalEvent.Status(Phase.Idle),
+        ).flatMap(m::map)
+        assertEquals(
+            listOf(
+                TerminalUpdate.Upsert(s, 1, TerminalContentKind.UserInput, "fix the build"),
+                TerminalUpdate.State(s, TerminalSessionState.Thinking),
+                TerminalUpdate.State(s, TerminalSessionState.Thinking),
+                TerminalUpdate.ThinkingWord(s, TerminalMapper.THINKING_WORDS[0]),
+                TerminalUpdate.State(s, TerminalSessionState.Responding),
+                TerminalUpdate.Sync(s, begin = true),
+                TerminalUpdate.Upsert(s, 2, TerminalContentKind.AgentResult, "All "),
+                TerminalUpdate.Upsert(s, 2, TerminalContentKind.AgentResult, "All green."),
+                TerminalUpdate.Sync(s, begin = false),
+                // The result repeats the streamed text: not shown twice.
+                TerminalUpdate.State(s, TerminalSessionState.Idle),
+                TerminalUpdate.State(s, TerminalSessionState.Idle),
+            ),
+            out,
+        )
+    }
+
+    @Test
+    fun aResultNothingStreamedAndAFailureAreShown() {
+        val m = mapper()
+        val quiet = m.map(TerminalEvent.Result(success = true, text = "Done"))
+        assertTrue(TerminalUpdate.Upsert(s, 1, TerminalContentKind.AgentResult, "Done") in quiet)
+        val failed = m.map(TerminalEvent.Result(success = false, text = "Interrupted by user"))
+        assertTrue(failed.any { it is TerminalUpdate.Upsert && it.text == "Interrupted by user" })
+        assertEquals(TerminalUpdate.State(s, TerminalSessionState.Idle), failed.last())
+    }
+
+    @Test
+    fun longTextIsSplitIntoItemsThatFitWithoutBreakingCharacters() {
+        val m = mapper()
+        val text = "é".repeat(TerminalMapper.MAX_CONTENT_BYTES) // 2 bytes each: two full items
+        val ups = m.map(TerminalEvent.TextDelta(text)).filterIsInstance<TerminalUpdate.Upsert>()
+        val last = ups.groupBy { it.content }.mapValues { it.value.last().text }
+        assertEquals(2, last.size)
+        last.values.forEach { assertEquals(TerminalMapper.MAX_CONTENT_BYTES, it.encodeToByteArray().size) }
+        assertEquals(text, last.values.joinToString(""))
+    }
+
+    @Test
+    fun toolCallsAreOneItemEachUpdatedWhenTheyEnd() {
+        val m = mapper()
+        val start = m.map(TerminalEvent.ToolStart("Bash", "t1"))
+        assertEquals(TerminalUpdate.State(s, TerminalSessionState.Tool), start[0])
+        assertEquals(TerminalUpdate.Upsert(s, 1, TerminalContentKind.ToolActivity, "Bash…"), start[1])
+        assertEquals(
+            listOf(TerminalUpdate.Upsert(s, 1, TerminalContentKind.ToolActivity, "Ran ls")),
+            m.map(TerminalEvent.ToolEnd("Bash", "t1", "Ran ls")),
+        )
+    }
+
+    @Test
+    fun aPermissionRequestIsAQueryWhoseOptionsMapBackToTheServersKeys() {
+        val m = mapper()
+        val out = m.map(
+            TerminalEvent.PermissionRequest(
+                "Bash", "rm -rf build", "", "tu1",
+                listOf(PermissionOption("Allow", "allow"), PermissionOption("Always", "allowAlways"), PermissionOption("Deny", "deny")),
+            ),
+        )
+        val q = assertIs<TerminalUpdate.Query>(out.last())
+        assertEquals("Bash: rm -rf build", q.question)
+        assertEquals(listOf("Allow", "Always", "Deny"), q.options)
+        assertTrue(TerminalUpdate.State(s, TerminalSessionState.AwaitUser) in out)
+        assertTrue(out.any { it is TerminalUpdate.Upsert && it.kind == TerminalContentKind.Query })
+        assertEquals(QueryAnswer.Permission("allowAlways"), m.reply(q.query, 1))
+        // Answered once only.
+        assertNull(m.reply(q.query, 1))
+        val answer = m.map(TerminalEvent.PermissionResult("Bash", "rm", "always")).single()
+        assertEquals(TerminalUpdate.Upsert(s, 2, TerminalContentKind.Answer, "Bash: always allowed"), answer)
+    }
+
+    @Test
+    fun severalQuestionsAreAskedOneAfterTheOther() {
+        val m = mapper()
+        val questions = listOf(AgentQuestion("Which DB?", "DB", false, listOf("Postgres", "SQLite")), AgentQuestion("Migrate now?", "", false, listOf("Yes", "No")))
+        val first = m.map(TerminalEvent.UserQuestion(questions, "tu2")).filterIsInstance<TerminalUpdate.Query>().single()
+        assertEquals("DB: Which DB?", first.question)
+        val next = assertIs<QueryAnswer.Next>(m.reply(first.query, 1))
+        val second = next.updates.filterIsInstance<TerminalUpdate.Query>().single()
+        assertEquals(listOf("Yes", "No"), second.options)
+        assertEquals(QueryAnswer.Questions(mapOf("Which DB?" to "SQLite", "Migrate now?" to "Yes")), m.reply(second.query, 0))
+        assertNull(m.reply(first.query, 0))
+    }
+
+    @Test
+    fun theQueueKeepsOneFramePerItemAndTheLatestStateLast() = runTest {
+        val q = UpdateQueue()
+        q.offer(
+            listOf(
+                TerminalUpdate.State(s, TerminalSessionState.Thinking),
+                TerminalUpdate.Upsert(s, 2, TerminalContentKind.AgentResult, "a"),
+                TerminalUpdate.Upsert(s, 2, TerminalContentKind.AgentResult, "ab"),
+                TerminalUpdate.Sync(s, begin = false),
+                TerminalUpdate.State(s, TerminalSessionState.Idle),
+            ),
+        )
+        val sent = mutableListOf<TerminalUpdate>()
+        val drain = backgroundScope.launch { q.drain({ sent += it; PortResult.Ok }) { _, _ -> } }
+        testScheduler.runCurrent()
+        assertEquals(
+            listOf(
+                TerminalUpdate.Upsert(s, 2, TerminalContentKind.AgentResult, "ab"),
+                TerminalUpdate.Sync(s, begin = false),
+                TerminalUpdate.State(s, TerminalSessionState.Idle),
+            ),
+            sent,
+        )
+        drain.cancel()
+    }
+
+    @Test
+    fun utf8PrefixNeverSplitsASurrogatePair() {
+        assertEquals(0, utf8Prefix("😀", 3))
+        assertEquals(2, utf8Prefix("😀a", 4))
+        assertEquals(2, utf8Prefix("aéz", 3))
+    }
+}

@@ -2,6 +2,7 @@ package net.prototux.nothingeven.core.features.evenai
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -19,6 +20,7 @@ import net.prototux.nothingeven.core.device.PortKey
 import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.core.device.SettingsPort
 import net.prototux.nothingeven.core.device.SkillCard
+import net.prototux.nothingeven.core.device.audio.PcmChunk
 import net.prototux.nothingeven.core.features.FakeSettings
 import net.prototux.nothingeven.core.features.Harness
 import net.prototux.nothingeven.core.features.evenai.backend.AssistantEvent
@@ -27,6 +29,7 @@ import net.prototux.nothingeven.core.features.evenai.tools.AppActions
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -182,6 +185,22 @@ class EvenAiFeatureTest {
     }
 
     @Test
+    fun aConfirmationCardThatTimesOutIsNoAnswerNotANo() = runTest {
+        val answer = CompletableDeferred<Boolean>()
+        remote.script = listOf(
+            AssistantEvent.Question("Clear my tasks", final = true),
+            AssistantEvent.Confirm("Clear 3 tasks", "g2_tasks_clear", answer),
+            AssistantEvent.Done(),
+        )
+        val (h, _) = started(settings = mapOf(EvenAiConfigs.BACKEND to SettingValue.Text("lapin")))
+        wake(h)
+        val card = assertIs<SkillCard.Choice>(port.cards.single())
+        request(EvenAiRequest.SkillTimeout(card.instance))
+        runCurrent()
+        assertFalse(answer.isCompleted, "the backend's own timeout answers silence")
+    }
+
+    @Test
     fun theWearerClosingThePopupCancelsTheTurnAndTheNextWakeReopens() = runTest {
         remote.script = listOf(AssistantEvent.Confirm("Sure", "x", CompletableDeferred()))
         val (h, _) = started(settings = mapOf(EvenAiConfigs.BACKEND to SettingValue.Text("lapin")))
@@ -207,6 +226,21 @@ class EvenAiFeatureTest {
         advanceTimeBy(5.seconds)
         assertEquals(listOf("It is eight."), tts.spoken)
         assertEquals(1, speaker.played)
+    }
+
+    @Test
+    fun lapinsOwnVoicePlaysWithoutSpeakReplies() = runTest {
+        remote.script = listOf(
+            AssistantEvent.Question("Hi", final = true),
+            AssistantEvent.Answer("Hello."),
+            AssistantEvent.Voice(flowOf(PcmChunk(ShortArray(160), 16_000))),
+            AssistantEvent.Done(),
+        )
+        val (h, _) = started(settings = mapOf(EvenAiConfigs.BACKEND to SettingValue.Text("lapin")))
+        wake(h)
+        advanceTimeBy(5.seconds)
+        assertEquals(1, speaker.played, "[lapin] play_replies alone is enough")
+        assertTrue(tts.spoken.isEmpty())
     }
 
     @Test

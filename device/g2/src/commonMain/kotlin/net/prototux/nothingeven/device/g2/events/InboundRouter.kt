@@ -1,14 +1,22 @@
 package net.prototux.nothingeven.device.g2.events
 
+import g2.conversate.ConversateDataPackage
 import g2.dashboard.DashboardDataPackage
 import g2.dashboard.eDashboardCommandId
 import g2.even_ai.EvenAIDataPackage
 import g2.evenhub.EvenHub_Cmd_List
 import g2.evenhub.evenhub_main_msg_ctx
 import g2.g2_setting.G2SettingPackage
+import g2.navigation.navigation_main_msg_ctx
+import g2.note.NoteDataPackage
 import g2.onboarding.OnboardingDataPackage
+import g2.quicklist.QuicklistDataPackage
 import g2.sync_info.Sync_Info_Cmd_list
 import g2.sync_info.sync_info_main_msg_ctx
+import g2.teleprompt.TelepromptDataPackage
+import g2.terminal.TerminalDataPackage
+import g2.transcribe.TranscribeDataPackage
+import g2.translate.TranslateDataPackage
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
@@ -50,6 +58,20 @@ class InboundRouter(
     private val log: (String) -> Unit,
     /** Every Even AI frame, for the Even AI port: lens, whether it is a notify, the package. */
     private val evenAi: (Lens, Boolean, EvenAIDataPackage) -> Unit = { _, _, _ -> },
+    /** Every Navigate frame, for the navigation port: lens, whether it is a notify, the message. */
+    private val navigation: (Lens, Boolean, navigation_main_msg_ctx) -> Unit = { _, _, _ -> },
+    /** Every Conversate frame, for the Conversate port: lens, whether it is a notify, the package. */
+    private val conversate: (Lens, Boolean, ConversateDataPackage) -> Unit = { _, _, _ -> },
+    /** Every Terminal frame, for the Terminal port: lens, whether it is a notify, the package. */
+    private val terminal: (Lens, Boolean, TerminalDataPackage) -> Unit = { _, _, _ -> },
+    /** Every QuickList frame, for the QuickList port. */
+    private val quickList: (Lens, Boolean, QuicklistDataPackage) -> Unit = { _, _, _ -> },
+    /** Every notes-app frame, for the note port. */
+    private val note: (Lens, Boolean, NoteDataPackage) -> Unit = { _, _, _ -> },
+    /** Every Translate, Transcribe and Teleprompt frame, for their ports: lens, whether it is a notify, the package. */
+    private val translate: (Lens, Boolean, TranslateDataPackage) -> Unit = { _, _, _ -> },
+    private val transcribe: (Lens, Boolean, TranscribeDataPackage) -> Unit = { _, _, _ -> },
+    private val teleprompt: (Lens, Boolean, TelepromptDataPackage) -> Unit = { _, _, _ -> },
 ) {
     private var lastInput: Pair<ForwardedInput, Instant>? = null
 
@@ -87,6 +109,14 @@ class InboundRouter(
                 }
             }
             is DashboardDataPackage -> dashboardFrame(inbound, body)
+            is navigation_main_msg_ctx -> navigation(lens, inbound.message.isNotify, body)
+            is ConversateDataPackage -> conversate(lens, inbound.message.isNotify, body)
+            is TerminalDataPackage -> terminal(lens, inbound.message.isNotify, body)
+            is QuicklistDataPackage -> quickList(lens, inbound.message.isNotify, body)
+            is NoteDataPackage -> note(lens, inbound.message.isNotify, body)
+            is TranslateDataPackage -> translate(lens, inbound.message.isNotify, body)
+            is TranscribeDataPackage -> transcribe(lens, inbound.message.isNotify, body)
+            is TelepromptDataPackage -> teleprompt(lens, inbound.message.isNotify, body)
             else -> {}
         }
     }

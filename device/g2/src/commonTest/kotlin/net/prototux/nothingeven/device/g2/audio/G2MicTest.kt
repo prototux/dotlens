@@ -11,6 +11,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -28,6 +29,8 @@ import net.prototux.nothingeven.device.g2.FakeTransport
 import net.prototux.nothingeven.device.g2.protocol.PbWriter
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
 import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.nothingeven.device.g2.transport.G2Request
+import net.prototux.nothingeven.device.g2.transport.G2Transport
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class G2MicTest {
@@ -94,6 +97,20 @@ class G2MicTest {
         job.cancelAndJoin()
         assertEquals(listOf(true, false), switches(t))
         assertTrue(decoders.made.single().closed)
+    }
+
+    @Test
+    fun aCaptureCancelledWhileTheMicSwitchesOnStillSwitchesItOff() = runTest {
+        val t = FakeTransport()
+        val slow = object : G2Transport {
+            // Written at once, answered later: cancelling meanwhile leaves the glasses' mic on.
+            override suspend fun send(request: G2Request): G2Reply = t.send(request).also { delay(300.milliseconds) }
+        }
+        val mic = G2Mic(slow, FakeDecoders(), 1.seconds, timeSource = testScheduler.timeSource)
+        val job = launch { mic.hub.capture().collect {} }
+        advanceTimeBy(100.milliseconds)
+        job.cancelAndJoin()
+        assertEquals(listOf(true, false), switches(t), "the switch-on completed, so the switch-off follows")
     }
 
     @Test

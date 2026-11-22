@@ -13,12 +13,24 @@ import kotlin.time.Instant
  * [HistoryStore] on the database (D7 `ai_session`, `ai_turn`). A turn is stored as its records: the question
  * (`ask`), the answer (`reply`) and the failure shown instead (`prompt`, the [AiPrompt] name), all with the
  * turn's id in `turn_id`. Saving a turn replaces its records.
+ *
+ * A new session only reserves its id: the row is written with its first saved turn, so a popup opened and
+ * closed without a question leaves nothing behind (P4 review: every wake-up used to insert an empty session).
  */
 class DbHistoryStore(private val db: AssistantHistory, private val backend: () -> String = { "pipeline" }) : HistoryStore {
     private val lock = Mutex()
     private var lastTurn = 0L
+    private var lastSession = 0L
+    private val pending = mutableMapOf<Long, Pending>()
 
-    override suspend fun newSession(at: Instant): Long = db.startSession(backend(), at)
+    private class Pending(val backend: String, val at: Instant)
+
+    override suspend fun newSession(at: Instant): Long = lock.withLock {
+        (maxOf(lastSession, db.lastSessionId()) + 1).also {
+            lastSession = it
+            pending[it] = Pending(backend(), at)
+        }
+    }
 
     // Turn ids only reach the database when a turn is saved, so ids handed out but not saved yet are kept here.
     override suspend fun newTurn(session: Long, at: Instant): Long = lock.withLock {
@@ -26,6 +38,7 @@ class DbHistoryStore(private val db: AssistantHistory, private val backend: () -
     }
 
     override suspend fun saveTurn(turn: AiTurnRecord) {
+        lock.withLock { pending.remove(turn.session) }?.let { db.startSession(turn.session, it.backend, it.at) }
         val records = buildList {
             add(TurnKind.Ask to turn.question)
             if (turn.answer.isNotEmpty()) add(TurnKind.Reply to turn.answer)
@@ -62,7 +75,10 @@ class DbHistoryStore(private val db: AssistantHistory, private val backend: () -
 
     override suspend fun deleteTurn(id: Long) = db.deleteTurnRecords(id)
 
-    override suspend fun deleteSession(id: Long) = db.deleteSession(id)
+    override suspend fun deleteSession(id: Long) {
+        lock.withLock { pending.remove(id) }
+        db.deleteSession(id)
+    }
 
     private suspend fun record(id: Long): AiSessionRecord? {
         val s = db.session(id) ?: return null

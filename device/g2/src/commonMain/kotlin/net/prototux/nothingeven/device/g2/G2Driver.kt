@@ -17,12 +17,12 @@ import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.device.Capabilities
 import net.prototux.nothingeven.core.device.DashboardPort
 import net.prototux.nothingeven.core.device.EvenAiPort
-import net.prototux.nothingeven.core.device.MenuPort
 import net.prototux.nothingeven.core.device.GlassesDriver
 import net.prototux.nothingeven.core.device.GlassesEvent
 import net.prototux.nothingeven.core.device.GlassesModel
 import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.MenuPort
 import net.prototux.nothingeven.core.device.NotificationPort
 import net.prototux.nothingeven.core.device.OpenResult
 import net.prototux.nothingeven.core.device.PairingStore
@@ -31,32 +31,48 @@ import net.prototux.nothingeven.core.device.PortKey
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.SettingsPort
 import net.prototux.nothingeven.core.device.SurfaceSpec
+import net.prototux.nothingeven.core.device.TeleprompterPort
 import net.prototux.nothingeven.core.device.TextPort
+import net.prototux.nothingeven.core.device.TranscribePort
+import net.prototux.nothingeven.core.device.TranslatePort
 import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
+import net.prototux.nothingeven.core.device.audio.MicPort
+import net.prototux.nothingeven.core.device.conversate.ConversatePort
+import net.prototux.nothingeven.core.device.navigate.NavigationPort
+import net.prototux.nothingeven.core.device.notes.NotePort
+import net.prototux.nothingeven.core.device.quicklist.QuickListPort
+import net.prototux.nothingeven.core.device.terminal.TerminalPort
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.BleCentral
 import net.prototux.nothingeven.core.link.LinkEngine
 import net.prototux.nothingeven.core.link.LinkMetric
 import net.prototux.nothingeven.core.link.LinkMode
 import net.prototux.nothingeven.core.link.MonotonicClock
+import net.prototux.nothingeven.device.g2.audio.G2Mic
+import net.prototux.nothingeven.device.g2.conversate.G2ConversatePort
 import net.prototux.nothingeven.device.g2.evenai.G2EvenAiPort
 import net.prototux.nothingeven.device.g2.events.InboundRouter
 import net.prototux.nothingeven.device.g2.link.G2LinkConfig
 import net.prototux.nothingeven.device.g2.link.G2Steps
 import net.prototux.nothingeven.device.g2.link.InitSequence
+import net.prototux.nothingeven.device.g2.link.StepAction
+import net.prototux.nothingeven.device.g2.link.StepOutcome
 import net.prototux.nothingeven.device.g2.link.StepRunner
+import net.prototux.nothingeven.device.g2.navigate.G2NavigationPort
+import net.prototux.nothingeven.device.g2.notes.G2NotePort
 import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
 import net.prototux.nothingeven.device.g2.ports.G2MenuPort
 import net.prototux.nothingeven.device.g2.ports.G2NotificationPort
 import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
 import net.prototux.nothingeven.device.g2.ports.G2TextPort
+import net.prototux.nothingeven.device.g2.quicklist.G2QuickListPort
 import net.prototux.nothingeven.device.g2.ring.G2RingPort
 import net.prototux.nothingeven.device.g2.ring.RingRegistrationPort
-import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
-import net.prototux.nothingeven.core.device.audio.MicPort
-import net.prototux.nothingeven.device.g2.audio.G2Mic
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
+import net.prototux.nothingeven.device.g2.teleprompt.G2TeleprompterPort
+import net.prototux.nothingeven.device.g2.terminal.G2TerminalPort
+import net.prototux.nothingeven.device.g2.transcribe.G2TranscribePort
+import net.prototux.nothingeven.device.g2.translate.G2TranslatePort
 import net.prototux.nothingeven.device.g2.transport.G2Host
 import net.prototux.nothingeven.device.g2.transport.G2Reply
 import net.prototux.nothingeven.device.g2.transport.G2Request
@@ -81,11 +97,14 @@ class G2DriverConfig(
     val metrics: (LinkMetric) -> Unit = {},
     /** Decodes the microphone's LC3; null (no native decoder in this build) leaves the glasses without [MicPort]. */
     val lc3: Lc3DecoderFactory? = null,
+    /** `[navigation] sign_offset` (v1): shifts the turn-icon table, read on every guidance frame (`RoadSigns`). */
+    val navigationSignOffset: () -> Int = { 0 },
 )
 
 /**
  * [GlassesDriver] for the Even G2: two lenses on one [LinkEngine], right lens primary. Ports so far: text
- * (one EvenHub page), notifications, dashboard, settings, the menu, ring registration and Even AI; the others return null
+ * (one EvenHub page), notifications, dashboard, settings, the menu, ring registration, Even AI and the P5 native
+ * apps (Navigate, Conversate, Terminal, QuickList, notes, Translate, Transcribe, Teleprompt); the others return null
  * and [openSurface] reports [PortResult.Unsupported] until the EvenHub surface lands.
  */
 class G2Driver(
@@ -124,6 +143,14 @@ class G2Driver(
     private val menuPort = G2MenuPort(transport, config.portTimeout)
     private val textPort = G2TextPort(transport, config.portTimeout) { mode -> host?.setMode(mode) }
     private val evenAiPort = G2EvenAiPort(transport, config.portTimeout, config.engineClock::now, config.sleep, config.log)
+    private val translatePort = G2TranslatePort(transport, config.portTimeout, config.sleep, config.log)
+    private val transcribePort = G2TranscribePort(transport, config.portTimeout, config.sleep, config.log)
+    private val teleprompterPort = G2TeleprompterPort(transport, config.portTimeout, config.sleep, config.log)
+    private val navigationPort = G2NavigationPort(transport, config.portTimeout, config.sleep, config.log, config.navigationSignOffset)
+    private val conversatePort = G2ConversatePort(transport, config.portTimeout, config.sleep, config.log)
+    private val quickListPort = G2QuickListPort(transport, config.portTimeout, config.log)
+    private val notePort = G2NotePort(transport, config.portTimeout, config.log)
+    private val terminalPort = G2TerminalPort(transport, config.portTimeout, config.sleep, config.log)
 
     private val mic = config.lc3?.let { G2Mic(transport, it, config.portTimeout, config.log) }
 
@@ -135,6 +162,14 @@ class G2Driver(
         MenuPort to menuPort,
         RingRegistrationPort to ringPort,
         EvenAiPort to evenAiPort,
+        NavigationPort to navigationPort,
+        ConversatePort to conversatePort,
+        TerminalPort to terminalPort,
+        QuickListPort to quickListPort,
+        NotePort to notePort,
+        TranslatePort to translatePort,
+        TranscribePort to transcribePort,
+        TeleprompterPort to teleprompterPort,
     )
 
     private val init = InitSequence(transport, config.wallClock, config.utcOffset) { ring }
@@ -164,6 +199,14 @@ class G2Driver(
         monotonic = config.engineClock,
         log = config.log,
         evenAi = evenAiPort::onInbound,
+        navigation = navigationPort::onInbound,
+        conversate = conversatePort::onInbound,
+        terminal = terminalPort::onInbound,
+        quickList = quickListPort::onInbound,
+        note = notePort::onInbound,
+        translate = translatePort::onInbound,
+        transcribe = transcribePort::onInbound,
+        teleprompt = teleprompterPort::onInbound,
     )
 
     /** Returns at once when no G2 is paired: pairing a freshly reset G2 is the onboarding flow's job (D12). */
@@ -182,13 +225,16 @@ class G2Driver(
         host = h
         try {
             coroutineScope {
-                val glassesRequests = launch { dashboardPort.serveGlassesRequests() }
-                val evenAi = launch { evenAiPort.run() }
+                // The ports' own loops (glasses requests, heartbeats), for as long as the lenses are linked.
+                val loops = listOf(
+                    dashboardPort::serveGlassesRequests, evenAiPort::run, navigationPort::run, conversatePort::run,
+                    terminalPort::run, quickListPort::run, notePort::run, translatePort::run, transcribePort::run,
+                    teleprompterPort::run,
+                ).map { loop -> launch { loop() } }
                 try {
                     h.run(mapOf(Lens.Left to left, Lens.Right to right))
                 } finally {
-                    glassesRequests.cancel()
-                    evenAi.cancel()
+                    loops.forEach { it.cancel() }
                 }
             }
         } finally {
@@ -203,8 +249,11 @@ class G2Driver(
     override suspend fun openSurface(spec: SurfaceSpec): OpenResult = OpenResult.Failed(PortResult.Unsupported)
 
     private companion object {
-        val PORT_KEYS: Set<PortKey<*>> =
-            setOf(TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort, RingRegistrationPort, EvenAiPort)
+        val PORT_KEYS: Set<PortKey<*>> = setOf(
+            TextPort, NotificationPort, DashboardPort, SettingsPort, MenuPort, RingRegistrationPort, EvenAiPort,
+            NavigationPort, ConversatePort, TerminalPort, QuickListPort, NotePort, TranslatePort, TranscribePort,
+            TeleprompterPort,
+        )
 
         val NO_MIC: StepAction = { StepOutcome.Skipped("no microphone decoder in this build") }
 

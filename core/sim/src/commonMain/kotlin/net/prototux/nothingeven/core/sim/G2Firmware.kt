@@ -6,6 +6,14 @@ import kotlinx.coroutines.flow.update
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.sim.audio.SimMic
 import net.prototux.nothingeven.core.sim.evenai.EvenAiService
+import net.prototux.nothingeven.core.sim.navigate.NavigationService
+import net.prototux.nothingeven.core.sim.conversate.ConversateService
+import net.prototux.nothingeven.core.sim.notes.NoteService
+import net.prototux.nothingeven.core.sim.quicklist.QuickListService
+import net.prototux.nothingeven.core.sim.teleprompt.TeleprompterService
+import net.prototux.nothingeven.core.sim.transcribe.TranscribeService
+import net.prototux.nothingeven.core.sim.translate.TranslateService
+import net.prototux.nothingeven.core.sim.terminal.TerminalService
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.CharId
 import kotlin.time.Duration
@@ -43,6 +51,14 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     private val notification = NotificationService(this)
     private val menu = MenuService(this)
     val evenAi = EvenAiService(this, env)
+    val navigation = NavigationService(this)
+    val conversate = ConversateService(this, env)
+    val translate = TranslateService(this, env)
+    val transcribe = TranscribeService(this)
+    val teleprompter = TeleprompterService(this, env)
+    val terminal = TerminalService(this)
+    val quickList = QuickListService(this)
+    val notes = NoteService(this)
     val mic = SimMic(env, view, timings.nativeAck)
 
     fun handle(lens: Lens, peer: BdAddr, msg: AaMessage): List<Reply> {
@@ -61,13 +77,22 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
         }
         return when (req.sid) {
             G2Svc.DEV_SETTINGS -> prelude.devSettings(req)
-            G2Svc.DISPLAY_TRIGGER, G2Svc.COMMIT, G2Svc.INIT_30, G2Svc.RING_RELAY -> prelude.handle(req)
+            // SID 0x30 is the Terminal app; only the prelude's bare OPEN goes to the prelude model.
+            G2Svc.INIT_30 -> if (terminal.claims(req)) terminal.handle(req) else prelude.handle(req)
+            G2Svc.DISPLAY_TRIGGER, G2Svc.COMMIT, G2Svc.RING_RELAY -> prelude.handle(req)
             G2Svc.SETTINGS -> settings.handle(req)
             G2Svc.EVENHUB -> hub.handle(req).also { armHubWatchdog() }
             G2Svc.DASHBOARD -> dashboard.handle(req)
             G2Svc.NOTIFICATION -> notification.handle(req)
             G2Svc.MENU -> menu.handle(req)
             EvenAiService.SID -> evenAi.handle(req)
+            NavigationService.SID -> navigation.handle(req)
+            ConversateService.SID -> conversate.handle(req)
+            QuickListService.SID -> quickList.handle(req)
+            NoteService.SID -> notes.handle(req)
+            TranslateService.SID -> translate.handle(req)
+            TranscribeService.SID -> transcribe.handle(req)
+            TeleprompterService.SID -> teleprompter.handle(req)
             else -> unmodelled(req)
         }
     }
@@ -121,6 +146,13 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
         if (lens == Lens.Right) {
             hubWatchdog?.cancel()
             evenAi.linkLost()
+            navigation.linkLost()
+            conversate.linkLost()
+            notes.linkLost()
+            translate.linkLost()
+            transcribe.linkLost()
+            teleprompter.linkLost()
+            terminal.linkLost()
         }
     }
 
