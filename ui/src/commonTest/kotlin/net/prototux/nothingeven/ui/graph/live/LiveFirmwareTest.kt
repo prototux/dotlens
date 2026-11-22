@@ -48,10 +48,19 @@ import net.prototux.nothingeven.core.features.firmware.Verdict
 import net.prototux.nothingeven.core.link.LinkId
 import net.prototux.nothingeven.core.link.LinkMetric
 import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.nothingeven.core.providers.firmware.DeviceOtaInfo
+import net.prototux.nothingeven.core.providers.firmware.DownloadedFirmware
+import net.prototux.nothingeven.core.providers.firmware.SignCheck
 import net.prototux.nothingeven.ui.graph.AppSessions
+import net.prototux.nothingeven.ui.graph.DownloadEvent
+import net.prototux.nothingeven.ui.graph.EVEN_FIRMWARE_HOSTS
+import net.prototux.nothingeven.ui.graph.EvenRelease
+import net.prototux.nothingeven.ui.graph.EvenServersApproval
 import net.prototux.nothingeven.ui.graph.FirmwareTarget
 import net.prototux.nothingeven.ui.graph.FlashEvent
 import net.prototux.nothingeven.ui.graph.FlashStep
+import net.prototux.nothingeven.ui.graph.Loaded
+import net.prototux.nothingeven.ui.graph.PackageSource
 import net.prototux.nothingeven.ui.graph.RealFlashConsent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,9 +125,36 @@ class LiveFirmwareTest {
         assertEquals(net.prototux.nothingeven.ui.graph.CheckState.Unknown, checks.first { it.label == "Glasses in their case" }.state)
     }
 
+    @Test
+    fun aDownloadEvenGaveNoHashForCarriesAWarningAndNoPickerMeansNoImport() = runTest {
+        val unchecked = DownloadedFirmware(
+            StoredPackage(ID, "g2-2.4.2.10.bin", IMAGE.size.toLong(), Instant.fromEpochSeconds(0)), FirmwareDevice.Glasses,
+            "2.4.2.10", sign = SignCheck.Skipped("Even gave no hash for the file"), info = DeviceOtaInfo(version = "2.4.2.10"),
+        )
+        val backend = backend(FakeGlasses(FlashTarget.Hardware), flag = false, even = OneDownload(unchecked)) { error("unused") }
+        assertTrue(backend.packages.first { it.isNotEmpty() }.single().warnings.isEmpty(), "an imported file has no warning")
+
+        val done = assertIs<DownloadEvent.Done>(backend.download(EvenRelease(FirmwareTarget.Glasses, "2.4.2.10", latest = true), approval).toList().last())
+
+        assertEquals(PackageSource.Downloaded, done.pkg.source)
+        assertEquals(listOf("Not checked against Even's hash (Even gave no hash for the file); only its size was"), done.pkg.warnings)
+        assertEquals("Importing a file is not available on this device yet", backend.importUnavailable)
+        assertEquals(null, backend.evenUnavailable(), "the source says the check can run")
+    }
+
+    private val approval = EvenServersApproval(EVEN_FIRMWARE_HOSTS)
+
+    /** Even's servers as far as [LiveFirmware] sees them: one release, downloaded as [result]. */
+    private class OneDownload(private val result: DownloadedFirmware) : EvenFirmwareSource {
+        override suspend fun unavailable(): String? = null
+        override suspend fun check(target: FirmwareTarget, approval: EvenServersApproval) = Loaded.Ok(emptyList<EvenRelease>())
+        override suspend fun download(release: EvenRelease, approval: EvenServersApproval) = Loaded.Ok(result)
+    }
+
     private fun kotlinx.coroutines.test.TestScope.backend(
         live: FakeGlasses,
         flag: Boolean,
+        even: EvenFirmwareSource? = null,
         rig: (metrics: (LinkMetric) -> Unit) -> RehearsalRig,
     ) = LiveFirmware(
         store = OnePackage(),
@@ -129,7 +165,7 @@ class LiveFirmwareTest {
         realFlashFlag = { flag },
         pickAndStore = null,
         rig = rig,
-        even = null,
+        even = even,
         ringUpdates = false,
         scope = backgroundScope,
     )

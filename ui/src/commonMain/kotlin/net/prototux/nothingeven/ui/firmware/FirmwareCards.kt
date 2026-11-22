@@ -20,7 +20,6 @@ import net.prototux.nothingeven.ui.common.LoadingRow
 import net.prototux.nothingeven.ui.common.RadioOptions
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.label
 import net.prototux.nothingeven.ui.graph.CheckState
 import net.prototux.nothingeven.ui.graph.FirmwarePackage
 import net.prototux.nothingeven.ui.graph.FirmwareTarget
@@ -31,24 +30,26 @@ import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** One target's cards: where the package comes from, its checks, and the run. */
 @Composable
-internal fun TargetSection(t: TargetUi, realEnabled: Boolean, model: FirmwareModel) {
-    PackagesCard(t, model)
+internal fun TargetSection(t: TargetUi, ui: FirmwareUi, model: FirmwareModel) {
+    PackagesCard(t, ui, model)
     t.selected?.let { ChecksCard(t) }
-    RunCard(t, realEnabled, model)
+    RunCard(t, ui.realFlashEnabled, model)
 }
 
 @Composable
-private fun PackagesCard(t: TargetUi, model: FirmwareModel) {
+private fun PackagesCard(t: TargetUi, ui: FirmwareUi, model: FirmwareModel) {
     SectionCard("${t.target.label} packages") {
-        if (t.packages.isEmpty()) SupportingText("No package yet. Import a file you have, or check Even's servers.")
+        if (t.packages.isEmpty()) SupportingText(FirmwareText.noPackage(ui.importUnavailable == null, ui.evenUnavailable == null))
         t.selected?.let { selected ->
             RadioOptions(t.packages, selected, ::packageTitle, ::packageDetail, { model.select(t.target, it.id) })
             ThemedOutlinedButton(onClick = { model.forget(selected.id) }, enabled = t.run?.running != true) { Text("Remove this package") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ThemedOutlinedButton(onClick = { model.importPackage(t.target) }) { Text("Import a file") }
-            ThemedOutlinedButton(onClick = { model.askEven(t.target) }, enabled = t.even != EvenCheckUi.Checking) { Text("Check Even servers") }
+            if (ui.importUnavailable == null) ThemedOutlinedButton(onClick = { model.importPackage(t.target) }) { Text("Import a file") }
+            val canCheck = ui.evenUnavailable == null && t.even != EvenCheckUi.Checking
+            ThemedOutlinedButton(onClick = { model.askEven(t.target) }, enabled = canCheck) { Text("Check Even servers") }
         }
+        listOfNotNull(ui.importUnavailable, ui.evenUnavailable).forEach { SupportingText(it) }
         EvenResult(t, model)
         t.download?.let { d ->
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -65,7 +66,7 @@ private fun EvenResult(t: TargetUi, model: FirmwareModel) {
     when (val e = t.even) {
         EvenCheckUi.NotAsked -> Unit
         EvenCheckUi.Checking -> LoadingRow("Asking Even's servers…")
-        is EvenCheckUi.Failed -> SupportingText("Even's servers did not answer: ${e.outcome.label()}", MaterialTheme.colorScheme.error)
+        is EvenCheckUi.Failed -> SupportingText(FirmwareText.evenFailed(e.outcome), MaterialTheme.colorScheme.error)
         is EvenCheckUi.Listed -> {
             if (e.releases.isEmpty()) SupportingText("Even's servers offer no version for these devices.")
             e.releases.forEach { r ->
@@ -86,7 +87,8 @@ private fun packageTitle(p: FirmwarePackage): String = (p.version ?: "Version no
 
 private fun packageDetail(p: FirmwarePackage): String {
     val from = if (p.source == PackageSource.Downloaded) "downloaded from Even" else "imported"
-    val line = "${FirmwareText.size(p.sizeBytes)}, $from, fingerprint ${p.sha256.take(12)}"
+    val line = "${FirmwareText.size(p.sizeBytes)}, $from, fingerprint ${p.sha256.take(12)}" +
+        if (p.warnings.isEmpty()) "" else ". Warning: ${p.warnings.joinToString("; ")}"
     return if (p.problems.isEmpty()) line else "$line. Cannot be used: ${p.problems.joinToString("; ")}"
 }
 

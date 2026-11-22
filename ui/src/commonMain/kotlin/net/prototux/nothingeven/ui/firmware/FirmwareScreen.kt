@@ -30,8 +30,8 @@ fun FirmwareScreen(model: FirmwareModel) {
         NoticeBar(ui.actions, model::dismissNotice)
         RealHardwareCard(ui.realFlashEnabled)
         InstalledCard(ui)
-        TargetSection(ui.glasses, ui.realFlashEnabled, model)
-        ui.ring?.let { TargetSection(it, ui.realFlashEnabled, model) }
+        TargetSection(ui.glasses, ui, model)
+        ui.ring?.let { TargetSection(it, ui, model) }
     }
     ui.confirmEvenFor?.let { EvenServersDialog(it, ui.evenHosts, model) }
 }

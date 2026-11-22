@@ -74,6 +74,10 @@ data class FirmwareUi(
     val confirmEvenFor: FirmwareTarget? = null,
     val evenHosts: List<String> = emptyList(),
     val realFlashEnabled: Boolean = false,
+    /** Why "Import a file" cannot work here (Android has no picker yet); null shows the button. */
+    val importUnavailable: String? = null,
+    /** Why Even's servers cannot be checked (the token and signing key are missing); null enables the button. */
+    val evenUnavailable: String? = null,
     val actions: ActionStatus = ActionStatus(),
 ) {
     /**
@@ -114,6 +118,17 @@ object FirmwareText {
         r.fraction != null -> "${r.step.label}: ${size(r.sent)} of ${size(r.total)}"
         else -> r.step.label + "…"
     }
+
+    /** The empty packages card: only the ways that work here. */
+    fun noPackage(canImport: Boolean, canCheckEven: Boolean): String = when {
+        canImport && canCheckEven -> "No package yet. Import a file you have, or check Even's servers."
+        canImport -> "No package yet. Import a file you have."
+        canCheckEven -> "No package yet. Check Even's servers."
+        else -> "No package yet, and this version has no way to get one here:"
+    }
+
+    /** A failed check of Even's servers; the backend's text says whether anything was sent. */
+    fun evenFailed(o: Outcome): String = o.detailText()
 
     fun download(d: DownloadUi): String = when {
         d.failed != null -> "Download of ${d.version} failed: ${d.failed.detailText()}"

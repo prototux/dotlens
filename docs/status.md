@@ -470,6 +470,18 @@ Done
 - Also integrated: D44 (CalDAV accounts and Navigate's servers as providers, config schema 3, secret moves copied at
   start on both apps) and the four Terminal fixes; the P6 UI minors.
 
+Review fixes (2026-11-22, after integration)
+- D35 integrity: a download is `verified` only when a 32- or 64-hex `fileSign` was compared and matched
+  (`FirmwareHashes.checkSign` returns Matched / Mismatched / Skipped; the old `matchesSign` counted a skip as a
+  match). No usable hash and no size, or an empty file: refused, nothing stored. Size only: kept, and the screen
+  shows a warning on the package; it runs on the simulator but the real-hardware gate refuses it.
+- Firmware screen: "Check Even servers" is disabled with a plain reason while the token or signing key is missing
+  (no internal key names, says nothing was sent); "Import a file" is hidden with a reason where there is no picker
+  (Android). Tests: `EvenFirmwareClientTest`, `JdkCryptoTest`, `LiveEvenFirmwareTest`, `LiveFirmwareTest`,
+  `FirmwareModelTest` (all green); `:app:desktop:compileKotlin`, `:app:android:assembleDebug` built.
+- Still a dead end until the architect picks where the firmware token and signing key are entered: nothing writes
+  them, so the Android firmware screen has no way to get a package (no picker either) and cannot rehearse.
+
 Stubbed / not done
 - No real update of either device (by design until C16, C17 and the user's OK). The real-hardware wiring (the
   live session's `FirmwareFeature` with an authorization, the Android DFU service subclass and its manifest entry,
@@ -488,7 +500,10 @@ Pending the architect
 - Writers' choices: battery rule (one level from the right lens, the left named but not blocking), lens releases
   compared by three parts, link-quality thresholds and "no data blocks", the OTA code meanings (UPDATING as progress,
   SYS_RESTART as completion), pausing other features during a flash, deleting the P0 placeholders.
-- Ship the recovered signing key or have users paste it (it is no longer in the repository); I88 (one phrase
+- Ship the recovered signing key or have users paste it (it is no longer in the repository), and if pasted, where
+  the token and key are entered: a Providers entry (D41: keys live only in Providers; needs a provider kind and a
+  move of the `firmware.*` secret keys) or a write-only "Firmware access" card on the Firmware screen (exception to
+  D41); also the Android file picker (Activity result API) so Android can import a package; I88 (one phrase
   format), I89 (unreported checks shown as unknown), I90 (request context), the D35 approval's scope (one check plus
   the downloads it listed), CalDAV account shape (one account with three collection URLs or one per collection),
   a "pairing loaded" signal for the first-run screen, Terminal's pairing link staying on its screen, D44 migration

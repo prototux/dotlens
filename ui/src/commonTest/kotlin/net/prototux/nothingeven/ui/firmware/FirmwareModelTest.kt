@@ -211,6 +211,55 @@ class FirmwareModelTest {
     }
 
     @Test
+    fun withoutTheTokenAndKeyEvenIsNotOfferedAndTheWarningDoesNotOpen() = runTest {
+        val graph = FakeGraph()
+        val why = "Not checked: this needs your Even login token, and this version has no place to add them yet. Nothing was sent to Even."
+        graph.firmware.evenBlocked = why
+        val model = FirmwareModel(graph, backgroundScope)
+        settle()
+        assertEquals(why, model.state.value.evenUnavailable, "the screen disables the button and shows why")
+
+        model.askEven(glasses)
+        model.confirmEven()
+        settle()
+        assertNull(model.state.value.confirmEvenFor)
+        assertTrue(graph.firmware.evenChecks.isEmpty(), "nothing asked")
+        assertEquals(Outcome.Failed(why), model.state.value.actions.last?.outcome)
+    }
+
+    @Test
+    fun aPlatformWithoutAFilePickerSaysSoInsteadOfOfferingImport() = runTest {
+        val graph = FakeGraph()
+        graph.firmware.importUnavailable = "Importing a file is not available on this device yet"
+        val model = FirmwareModel(graph, backgroundScope)
+        settle()
+        assertEquals("Importing a file is not available on this device yet", model.state.value.importUnavailable)
+        assertEquals("No package yet. Check Even's servers.", FirmwareText.noPackage(canImport = false, canCheckEven = true))
+        assertEquals("No package yet, and this version has no way to get one here:", FirmwareText.noPackage(false, false))
+    }
+
+    @Test
+    fun aPackageWithAWarningRunsOnTheSimulatorButNeverOnRealHardware() = runTest {
+        val graph = FakeGraph()
+        graph.firmware.realFlashEnabled = true
+        val warning = "Not checked against Even's hash (Even gave no hash for the file); only its size was"
+        graph.firmware.packages.value = listOf(firmwarePackage("a", warnings = listOf(warning)))
+        graph.firmware.checkList.value = passed
+        val model = FirmwareModel(graph, backgroundScope)
+        settle()
+
+        model.rehearse(glasses)
+        settle()
+        assertEquals(listOf("a"), graph.firmware.rehearsed)
+        assertTrue(model.state.value.glasses.rehearsed)
+
+        model.prepareRealFlash(glasses)
+        settle()
+        assertNull(model.state.value.glasses.phrase, "no phrase for an unverified package")
+        assertEquals(Outcome.Failed(warning), model.state.value.actions.last?.outcome)
+    }
+
+    @Test
     fun theRingSectionExistsOnlyWhereRingUpdatesDo() = runTest {
         val desktop = FakeGraph()
         assertNull(FirmwareModel(desktop, backgroundScope).state.value.ring)

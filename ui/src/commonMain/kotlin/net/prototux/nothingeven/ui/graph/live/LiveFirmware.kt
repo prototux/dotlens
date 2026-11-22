@@ -37,6 +37,7 @@ import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
 import net.prototux.nothingeven.core.features.firmware.SafetyChecks
 import net.prototux.nothingeven.core.features.firmware.Verdict
 import net.prototux.nothingeven.core.link.LinkMetric
+import net.prototux.nothingeven.core.providers.firmware.DownloadedFirmware
 import net.prototux.nothingeven.ui.graph.CheckState
 import net.prototux.nothingeven.ui.graph.DownloadEvent
 import net.prototux.nothingeven.ui.graph.EvenRelease
@@ -69,10 +70,13 @@ class RehearsalRig(
 
 /** Even's firmware servers, when the app has a client for them (`LiveEvenFirmware`). */
 interface EvenFirmwareSource {
+    /** Why a check cannot be made now (what the user has not added), in plain words; null when it can. Sends nothing. */
+    suspend fun unavailable(): String?
+
     suspend fun check(target: FirmwareTarget, approval: EvenServersApproval): Loaded<List<EvenRelease>>
 
-    /** Stores the release in the app's package store; the id is the stored package's. */
-    suspend fun download(release: EvenRelease, approval: EvenServersApproval): Loaded<StoredPackage>
+    /** Stores the release in the app's package store; the stored package's id is the screen's, its `unverified` a warning. */
+    suspend fun download(release: EvenRelease, approval: EvenServersApproval): Loaded<DownloadedFirmware>
 }
 
 /**
@@ -105,8 +109,13 @@ class LiveFirmware(
 
     override val realFlashEnabled: Boolean get() = RealFlash.BUILD_ENABLED && realFlashFlag()
 
+    override val importUnavailable: String? = if (pickAndStore == null) "Importing a file is not available on this device yet" else null
+
     /** Ids downloaded from Even in this run; everything else was imported. */
     private val downloaded = mutableSetOf<String>()
+
+    /** Downloads of this run whose hash could not be compared with Even's: id to the plain reason (a warning). */
+    private val unverified = mutableMapOf<String, String>()
     private val inspected = mutableMapOf<String, PackageInfo>()
 
     init {
@@ -114,7 +123,7 @@ class LiveFirmware(
     }
 
     override suspend fun importPackage(target: FirmwareTarget): Loaded<FirmwarePackage> {
-        val pick = pickAndStore ?: return Loaded.Failed(Outcome.Unsupported("Importing a file is not available on this device yet"))
+        val pick = pickAndStore ?: return Loaded.Failed(Outcome.Unsupported(importUnavailable.orEmpty()))
         val stored = try {
             pick() ?: return Loaded.Failed(Outcome.Failed("No file picked"))
         } catch (e: FirmwareImportException) {
@@ -130,14 +139,17 @@ class LiveFirmware(
         store.delete(id)
         inspected.remove(id)
         downloaded.remove(id)
+        unverified.remove(id)
         refresh()
         Outcome.Ok()
     } catch (e: FirmwareImportException) {
         Outcome.Failed(e.message ?: "The package cannot be removed")
     }
 
+    override suspend fun evenUnavailable(): String? = if (even == null) EVEN_UNAVAILABLE else even.unavailable()
+
     override suspend fun checkEven(target: FirmwareTarget, approval: EvenServersApproval): Loaded<List<EvenRelease>> =
-        even?.check(target, approval) ?: Loaded.Failed(Outcome.Unsupported("Checking Even's servers is not available in this version"))
+        even?.check(target, approval) ?: Loaded.Failed(Outcome.Unsupported(EVEN_UNAVAILABLE))
 
     override fun download(release: EvenRelease, approval: EvenServersApproval): Flow<DownloadEvent> = flow {
         val source = even ?: return@flow emit(DownloadEvent.Failed(Outcome.Unsupported("Downloads are not available in this version")))
@@ -145,9 +157,11 @@ class LiveFirmware(
         when (val r = source.download(release, approval)) {
             is Loaded.Failed -> emit(DownloadEvent.Failed(r.outcome))
             is Loaded.Ok -> {
-                downloaded += r.value.id
+                val id = r.value.stored.id
+                downloaded += id
+                r.value.unverified?.let { unverified[id] = "Not checked against Even's hash ($it); only its size was" }
                 refresh()
-                val pkg = list.value.firstOrNull { it.id == r.value.id }
+                val pkg = list.value.firstOrNull { it.id == id }
                 emit(if (pkg != null) DownloadEvent.Done(pkg) else DownloadEvent.Failed(Outcome.Failed("The download cannot be read back")))
             }
         }
@@ -291,6 +305,7 @@ class LiveFirmware(
         sha256 = info.sha256,
         source = if (p.id in downloaded) PackageSource.Downloaded else PackageSource.Imported,
         problems = problems(info),
+        warnings = listOfNotNull(unverified[p.id]),
     )
 
     private fun problems(info: PackageInfo): List<String> = buildList {
@@ -301,6 +316,7 @@ class LiveFirmware(
         val CHECK_PERIOD: Duration = 2.seconds
         val STEP_TIMEOUT: Duration = 60.seconds
         const val CONNECTED = "Connected"
+        const val EVEN_UNAVAILABLE = "Checking Even's servers is not available in this version"
 
         fun label(id: CheckId): String = when (id) {
             CheckId.Connected -> CONNECTED

@@ -12,6 +12,8 @@ enum class PackageSource { Imported, Downloaded }
 /**
  * A package the backend holds (the bytes stay there). [problems] are what its inspection found wrong (not a
  * package for [target], unreadable): a package with problems is never run, not even on the simulator.
+ * [warnings] are checks that could not be made (a download Even gave no usable hash for): it may run on the
+ * simulator, with the warning shown, but never on real hardware.
  */
 data class FirmwarePackage(
     /** The backend's handle for this package; not shown. */
@@ -24,6 +26,7 @@ data class FirmwarePackage(
     val sha256: String,
     val source: PackageSource,
     val problems: List<String> = emptyList(),
+    val warnings: List<String> = emptyList(),
 )
 
 /** One version Even's servers offer. */
@@ -94,6 +97,15 @@ interface FirmwareBackend {
 
     /** The `firmware.real_flash_enabled` flag; false in this version. */
     val realFlashEnabled: Boolean get() = false
+
+    /** Why [importPackage] cannot work on this platform, in plain words; null when it can. */
+    val importUnavailable: String? get() = null
+
+    /**
+     * Why Even's servers cannot be checked right now (what the user has not added yet), in plain words; null when
+     * they can. Reads the secret store, sends nothing.
+     */
+    suspend fun evenUnavailable(): String? = null
 
     /** Lets the user pick a file (zip or bin) through the platform's picker and inspects it. */
     suspend fun importPackage(target: FirmwareTarget): Loaded<FirmwarePackage>

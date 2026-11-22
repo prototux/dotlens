@@ -38,9 +38,13 @@ import kotlin.random.Random
  * The Firmware screen: installed versions, packages (imported, or downloaded from Even's servers after the D35
  * warning), the safety checks, and the update run on the simulator.
  *
- * Real hardware has four gates here, all needed: the backend's `real_flash_enabled` flag (off in this version), a
- * finished simulator run of the same package, every safety check passed, and the per-run phrase typed exactly. The
- * backend refuses on its own while the flag is off. [code] makes the phrase's number (a test passes a fixed one).
+ * Real hardware has five gates here, all needed: the backend's `real_flash_enabled` flag (off in this version), a
+ * package without warnings (one Even gave no usable hash for), a finished simulator run of the same package, every
+ * safety check passed, and the per-run phrase typed exactly. The backend refuses on its own while the flag is off.
+ *
+ * Even's check is offered only when the backend says it can run ([FirmwareBackend.evenUnavailable], read once at
+ * start: no screen writes the token or signing key yet, so they cannot change while the screen is open). [code]
+ * makes the phrase's number (a test passes a fixed one).
  */
 class FirmwareModel(
     graph: AppGraph,
@@ -51,6 +55,7 @@ class FirmwareModel(
     private val actions = ActionTracker(scope)
     private val local = MutableStateFlow(FirmwareTarget.entries.associateWith { Local() })
     private val dialog = MutableStateFlow<FirmwareTarget?>(null)
+    private val evenBlocked = MutableStateFlow<String?>(null)
     private val jobs = mutableMapOf<FirmwareTarget, Job>()
 
     private val targets = if (backend.ringUpdates) FirmwareTarget.entries else listOf(FirmwareTarget.Glasses)
@@ -73,13 +78,13 @@ class FirmwareModel(
     private val checks: Flow<Map<FirmwareTarget, List<SafetyCheck>>> =
         combine(targets.map { t -> checksOf(t).map { t to it } }) { it.toMap() }
 
-    private data class Extras(val dialog: FirmwareTarget?, val actions: ActionStatus)
+    private data class Extras(val dialog: FirmwareTarget?, val actions: ActionStatus, val evenUnavailable: String?)
 
     val state: StateFlow<FirmwareUi> = combine(
         graph.devices.glasses,
         graph.devices.ring,
         combine(sections, checks) { s, c -> s.mapValues { (t, ui) -> ui.copy(checks = c[t].orEmpty()) } },
-        combine(dialog, actions.status, ::Extras),
+        combine(dialog, actions.status, evenBlocked, ::Extras),
     ) { glasses, ring, s, x ->
         FirmwareUi(
             lenses = Lens.entries.associateWith { glasses.firmware[it] },
@@ -90,9 +95,15 @@ class FirmwareModel(
             confirmEvenFor = x.dialog,
             evenHosts = backend.evenHosts,
             realFlashEnabled = backend.realFlashEnabled,
+            importUnavailable = backend.importUnavailable,
+            evenUnavailable = x.evenUnavailable,
             actions = x.actions,
         )
-    }.stateIn(scope, SharingStarted.Eagerly, FirmwareUi(realFlashEnabled = backend.realFlashEnabled))
+    }.stateIn(scope, SharingStarted.Eagerly, FirmwareUi(realFlashEnabled = backend.realFlashEnabled, importUnavailable = backend.importUnavailable))
+
+    init {
+        scope.launch { evenBlocked.value = backend.evenUnavailable() }
+    }
 
     fun importPackage(target: FirmwareTarget) = actions.run(IMPORT) {
         when (val r = backend.importPackage(target)) {
@@ -109,8 +120,9 @@ class FirmwareModel(
 
     fun forget(id: String) = actions.run(FORGET) { backend.forget(id) }
 
-    /** Opens the D35 warning; nothing is sent until [confirmEven]. */
+    /** Opens the D35 warning; nothing is sent until [confirmEven]. Refused while the check cannot run. */
     fun askEven(target: FirmwareTarget) {
+        if (actions.refused(CHECK, evenBlocked.value)) return
         dialog.value = target
     }
 
@@ -203,6 +215,7 @@ class FirmwareModel(
             !backend.realFlashEnabled -> REAL_OFF
             pkg == null -> "Pick a package first"
             pkg.problems.isNotEmpty() -> pkg.problems.first()
+            pkg.warnings.isNotEmpty() -> pkg.warnings.first()
             !ui.rehearsed -> "Run this package on the simulator first"
             !ui.checksPassed -> "Every safety check must pass first"
             jobs[target]?.isActive == true -> "Wait for the current download or run to finish"

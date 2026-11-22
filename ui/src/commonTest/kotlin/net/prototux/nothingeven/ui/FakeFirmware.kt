@@ -18,14 +18,21 @@ import net.prototux.nothingeven.ui.graph.PackageSource
 import net.prototux.nothingeven.ui.graph.RealFlashConsent
 import net.prototux.nothingeven.ui.graph.SafetyCheck
 
-fun firmwarePackage(id: String, target: FirmwareTarget = FirmwareTarget.Glasses, version: String? = "2.1.0", problems: List<String> = emptyList()) =
-    FirmwarePackage(id, target, "$id.bin", version, 1_500_000, "ab".repeat(32), PackageSource.Imported, problems)
+fun firmwarePackage(
+    id: String,
+    target: FirmwareTarget = FirmwareTarget.Glasses,
+    version: String? = "2.1.0",
+    problems: List<String> = emptyList(),
+    warnings: List<String> = emptyList(),
+) = FirmwarePackage(id, target, "$id.bin", version, 1_500_000, "ab".repeat(32), PackageSource.Imported, problems, warnings)
 
-/** Records every call; set [ringUpdates] and [realFlashEnabled] before building the model. */
+/** Records every call; set [ringUpdates], [realFlashEnabled], [importUnavailable] and [evenBlocked] before building the model. */
 class FakeFirmware : FirmwareBackend {
     override val packages = MutableStateFlow<List<FirmwarePackage>>(emptyList())
     override var ringUpdates = false
     override var realFlashEnabled = false
+    override var importUnavailable: String? = null
+    var evenBlocked: String? = null
 
     var imported: Loaded<FirmwarePackage> = Loaded.Failed(Outcome.Failed("cancelled"))
     var releases: Loaded<List<EvenRelease>> = Loaded.Ok(emptyList())
@@ -42,6 +49,8 @@ class FakeFirmware : FirmwareBackend {
         (imported as? Loaded.Ok)?.let { ok -> packages.update { listOf(ok.value) + it } }
         return imported
     }
+
+    override suspend fun evenUnavailable(): String? = evenBlocked
 
     override suspend fun forget(id: String): Outcome {
         packages.update { list -> list.filterNot { it.id == id } }
