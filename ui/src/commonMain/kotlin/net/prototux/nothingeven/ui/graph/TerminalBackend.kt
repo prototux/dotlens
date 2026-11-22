@@ -3,8 +3,9 @@ package net.prototux.nothingeven.ui.graph
 import kotlin.time.Instant
 
 /**
- * An even-terminal session (`GET /api/sessions`). [readOnly]: listed but not started by the server in this run;
- * it can be read, never prompted (a prompt would resume a costly copy).
+ * An even-terminal session (`GET /api/sessions`). [readOnly]: listed but not started by the server in this run, or
+ * one agentd cannot drive; it can be read, never prompted (a prompt would resume a costly copy). [liveness]: where
+ * agentd says it runs, in plain words; null on plain even-terminal.
  */
 data class TerminalSession(
     val id: String,
@@ -13,6 +14,7 @@ data class TerminalSession(
     val provider: String,
     val status: String?,
     val readOnly: Boolean = false,
+    val liveness: String? = null,
 )
 
 /**

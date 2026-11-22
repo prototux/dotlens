@@ -37,7 +37,7 @@ fun TerminalSection(model: TerminalModel) {
         OutcomeLine(ui.sessions.result)
         ui.sessions.sessions.forEach { s ->
             Text(s.title.ifBlank { s.id }, style = MaterialTheme.typography.bodyLarge)
-            SupportingText(listOfNotNull(s.provider, s.status).joinToString(" · "))
+            SupportingText(listOfNotNull(s.provider, s.status, s.liveness).joinToString(" · "))
         }
     }
 }
