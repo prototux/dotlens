@@ -5,8 +5,12 @@ desktop, built on one Kotlin Multiplatform core. The glasses draw their own nati
 Conversate, Translate, Navigate, Teleprompt, QuickList, Dashboard, Notifications); this app feeds them
 from **your** servers. Even's cloud is off by default.
 
-Status: P7 integrated (simulator and JVM tests; nothing verified on hardware yet; firmware updates run on the simulator only). See [docs/PLAN.md](docs/PLAN.md), [docs/decisions.md](docs/decisions.md) and
-[docs/status.md](docs/status.md).
+Status: P8 integrated; ready for the first test on real glasses (D43). Everything so far runs on
+the simulator and in JVM tests; **nothing is verified on hardware yet**. Firmware updates run on the simulator only.
+See [docs/PLAN.md](docs/PLAN.md), [docs/decisions.md](docs/decisions.md) and [docs/status.md](docs/status.md).
+
+For the hardware test: [docs/INSTALL.md](docs/INSTALL.md) (install, pairing, providers) and
+[docs/hw-test.md](docs/hw-test.md) (the checklist, what to capture, what to watch).
 
 ## Layout
 
@@ -22,22 +26,50 @@ core/sim         G2 + R1 simulator used by tests and the desktop app
 ui               Compose Multiplatform screens and themes (Material 3, Nothing, Even-style)
 platform/*       Bluetooth, mic, keystore: Android and Linux (BlueZ)
 app/*            thin entry points
-tools/*          capture decoding and the `ne` CLI; tools/re holds the APK schema extraction
+tools/*          capture decoding and the `ne` CLI (simulator demos, `ne ask`, `ne hwcheck`); tools/re holds the
+                 APK schema extraction
 proto/g2         protocol definitions (source of truth for the generated code)
 server/*         small self-hosted services the app can use (stocks-proxy: Flask cache of Stooq/yfinance)
+scripts/*        test-kit helpers: build the APK + desktop app + `ne` into dist/, pull debug data from the phone
 testdata/*       golden vectors and sample inputs (a labelled Conversate transcript for `ne conversate-eval`)
+docs/            plan, decisions, status, install and hardware-test guides, firmware API notes
+docs/specs/      protocol notes of third-party servers we talk to (even-terminal)
+hw-reports/      scrubbed hardware-test reports; hw-reports/raw/ (raw pulls) stays out of git
+```
+
+## Quick start
+
+Try it without glasses, on the desktop simulator (each Gradle run goes through this machine's memory-capped queue,
+one task at a time):
+
+```bash
+MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :app:desktop:run --args=--sim
+MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :tools:cli:installDist
+tools/cli/build/install/ne/bin/ne sim-apps          # every glasses app on the simulated G2, headless
+./gradlew --stop
+```
+
+With real glasses: build the test kit, install it, then follow the checklist.
+
+```bash
+scripts/build-test-kit.sh                           # dist/: debug APK, desktop app, ne (version + git hash in the names)
+adb install -r dist/nothingeven-*-debug.apk
+ne hwcheck                                          # desktop: guided link check, writes a scrubbed JSON report
+scripts/pull-debug.sh --logcat --hci                # after a failure: debug bundle, app log, HCI log from the phone
 ```
 
 ## Building
 
-This machine's rule: every Gradle run goes through the memory-capped queue, one targeted task at a time.
+Targeted tasks only; the full suites run in CI.
 
 ```bash
-MEM=5 ~/.cache/amtest/heavy.sh ./gradlew :device:g2:jvmTest --tests '*Frame*'
-MEM=5 ~/.cache/amtest/heavy.sh ./gradlew :app:desktop:run
-MEM=5 ~/.cache/amtest/heavy.sh ./gradlew :app:android:assembleDebug
+MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :device:g2:jvmTest --tests '*Frame*'
+MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :app:android:assembleDebug
+MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :tools:cli:test --tests '*hwcheck*'
 ./gradlew --stop
 ```
+
+Never start an Android emulator on the build machine (D37); Android is tested with JVM unit tests and on the phone.
 
 ## Licence
 

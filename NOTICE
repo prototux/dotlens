@@ -11,6 +11,10 @@ Third-party material included in this repository:
 - platform/native/lc3/liblc3: google/liblc3, vendored unmodified (Apache-2.0, its LICENSE beside it).
 - Icons from even-realities/everything-evenhub and JustinasLa/evenhub-app-ui (MIT), with their
   licence files, when added under assets/.
+- ui/src/commonMain/kotlin/net/prototux/nothingeven/ui/plugins/PluginIcons.kt: three SVG path strings
+  (Even hub Menu, Time Counting, Services) copied unchanged from evenapp v1 assets/even-ui/icons
+  (packaging MIT (c) 2026 Justinas Launikonis, evenhub-app-ui; artwork from Even Realities' public design
+  guideline, whose own licence is unclear: pending the maintainer's confirmation, docs/status.md P8).
 - platform/android/src/main/aidl/net/osmand/** and platform/android/src/main/kotlin/net/osmand/**: the
   part of OsmAnd's AIDL navigation API we call, re-declared from osmandapp/OsmAnd (GPL-3.0).
 - Protocol definitions in proto/g2 were decoded from the Even Realities app for interoperability;

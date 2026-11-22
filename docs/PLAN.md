@@ -108,10 +108,10 @@ sealed interface ForwardedInput { Click, ScrollTop, ScrollBottom, DoubleClick, F
 data class ShortcutConfig(val source: Source /*touchpad L/R, ring*/, val pattern: Pattern /*from i18n keys incl. tapThenLong*/,
                           val action: ShortcutApplicationType, val dominantHand: Hand)
 interface RingDriver { val status: StateFlow<RingStatus>; val health: Flow<HealthRecord>
-  suspend fun registerWith(g: GlassesDriver); fun dfu(): DfuEngine? }   // DFU: Android only at first (D22)
+  suspend fun registerWith(g: GlassesDriver) }   // ring DFU: `firmware.RingDfuEngine`, Android only at first (D22, D48)
 
 // Ports [A]: only for capabilities a second implementer (G1, render path) could share:
-// EvenAiPort, TextPort, NotificationPort, DashboardPort, TeleprompterPort, SettingsPort, FirmwarePort, RawPort (debug).
+// EvenAiPort, TextPort, NotificationPort, DashboardPort, TeleprompterPort, SettingsPort, OtaPort (firmware, P7), RawPort (debug).
 // G2-only apps (Conversate, Translate, Navigate maps, QuickList, Notes, Terminal, Menu) use `G2Apps`, a thin facade
 // in :device:g2 over the generated types; a Feature that needs it declares `requires(G2Apps)` and is off on G1.
 interface EvenAiPort {

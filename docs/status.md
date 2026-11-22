@@ -1,5 +1,24 @@
 # Status
 
+## V1 summary (2026-11-22, after P8)
+
+What exists: a Kotlin Multiplatform app for Android (minSdk 31) and the Linux desktop, and the `ne` CLI, driving
+the G2 glasses and the R1 ring over BLE (Android GATT, BlueZ) through one link engine and the G2 driver. Features:
+settings, input matrix, menu, notifications, dashboard, Even AI with the user's own providers, Conversate,
+Translate, Transcribe, Navigate, Teleprompt, QuickList, Notes, Terminal, ring health, firmware packages with
+simulator rehearsals, phone-drawn plugin pages (demo "Pong input test"), three themes, debug bundle, first-run
+flow, Providers for every server and key. Even's cloud is off by default. RE tooling: `ne proto-sync`.
+
+Verified only in tests and on the simulator: everything above. 1562 JVM tests in 13 Gradle modules and 42 Python
+tests pass; every `ne sim-*` demo exits 0; 312 screens rendered offscreen. The simulator models our reading of
+the protocol, not the device.
+
+Unverified on hardware (the D43 test, docs/hw-test.md): the BLE link and its timing constants on real lenses,
+every wire value marked unverified in code (probe kinds, menu tokens 10500-10539, page and image limits, chunk
+timing), ring pairing and input, Android background survival, BlueZ on the user's machine, the 2 fps plugin
+target. Never run: real firmware updates (locked off), Even's firmware servers end to end, the GUIs on a display
+(only offscreen), Android on a device (D37).
+
 ## P0: skeleton (in progress, 2026-11-22)
 
 - Repo, licence, docs, Gradle skeleton with 15 modules, protos copied from v1 (27 files, 211 messages).
@@ -22,7 +41,7 @@ Done
 - proto/g2 at Even app 2.4.1 with field types and oneofs.
 
 Stubbed
-- `openSurface` returns Unsupported; EvenAi, Teleprompter, Firmware and Raw ports return null.
+- `openSurface` returns Unsupported (P8: `EvenHubSurface`); EvenAi, Teleprompter, Firmware and Raw ports return null.
 - Dashboard weather, news, stocks and settings shortcuts return Unsupported.
 - RingDriver: not written. Ring command protocol not modelled in the sim.
 - Sim does not model onboarding (10-20) or sync_info (0d-20) requests (the demo sees them as unmodelled).
@@ -155,7 +174,7 @@ Done
 
 Stubbed / not done
 - `GattLink` has no read: on Android and BlueZ the ring's battery and DIS stay null (only the sim has reads).
-- Ring: `dfu()` null (P7); device-status (charging, wearing) and device-info answers and sleep stages not decoded
+- Ring: `dfu()` null (P7; removed in P8, D48: ring updates go through `RingDfuEngine`); device-status (charging, wearing) and device-info answers and sleep stages not decoded
   (logged as "not decoded"); systemTime not sent; Battery Level notifications not subscribed.
 - Health is not persisted (`RingHealthStore.NONE`, UI history in memory; D7 table is the architect's).
 - Tap-then-long-press stays fixed to the menu (the gesture-control message's numbering is unknown, capture C6);
@@ -490,7 +509,7 @@ Stubbed / not done
 - Even's check is unverified end to end: the `common` value is our own minimal one (I90) and the signed parameter set
   is best effort until capture C17; nothing ships the signing key (pending the architect).
 - The ring version check is informational (the package has an integer, the ring reports text).
-- P0 placeholders `FirmwarePort`, `DfuEngine` and `RingDriver.dfu()` are unused (I94).
+- P0 placeholders `FirmwarePort`, `DfuEngine` and `RingDriver.dfu()` are unused (I94; deleted in P8, D48).
 - `AppSecret.QuickListPassword`/`NotesPassword` and the old `[notes]`/`[quicklist]`/`[navigation]` fields are only
   read by the migration; no screen writes them. No UI for a second CalDAV account. `LiveTerminal.updateCheck()` is
   not on `TerminalBackend`.
@@ -509,6 +528,79 @@ Pending the architect
   a "pairing loaded" signal for the first-run screen, Terminal's pairing link staying on its screen, D44 migration
   choices (schema 3, `<factory>-<n>` ids, `secret_moves`, accounts merged by server and user, one `/status` per idle
   session).
+
+## P8: render surface, plugins, proto-sync, firmware leftovers, hardware-test kit (integrated, 2026-11-22)
+
+Tests (JVM, through heavy.sh, all green): :core:link 62, :core:device 25, :core:net 24, :core:data 94,
+:core:providers 201, :core:features 246, :device:g2 259, :core:sim 113, :ui 304 (jvmTest), :platform:android 95
+(testDebugUnitTest), :platform:desktop 74, :app:desktop 31 (with the screenshot test), :tools:cli 34; 1562 in
+total. Python: server/stocks-proxy 14, tools/re 28 (pytest in a scratch venv). Built: `:app:desktop:compileKotlin`,
+`:tools:cli:installDist`, and the test kit (`scripts/build-test-kit.sh`: debug APK, desktop app image, `ne`, in
+`dist/`, git-ignored). `ne sim-demo`, `sim-features`, `sim-ring`, `sim-ai`, `sim-apps`, `sim-firmware` and
+`ne proto-sync tools/re/snapshots/2.4.1` exit 0. Screens rendered offscreen: 312 PNGs (5 first-run steps and 21
+routes; Plugins is new) in three themes, light and dark, phone and desktop sizes.
+
+PLAN H8 exit
+- proto-sync on 2.4.1 gives an empty diff and detects a synthetic added field in a doctored snapshot: met
+  (tools/re tests and `ProtoSyncCommandTest`; `ne proto-sync` on the real 2.4.1 snapshot exits 0).
+- Demo at >= 2 fps for a full-container BMP4 refresh and receives input: met on the simulator only for an image of
+  one chunk (the demo's 128x60 court); a full 288x144 image takes about 2 s a frame (six chunks, each acked).
+  Pending the architect (below).
+
+Done
+- `EvenHubSurface` (device:g2): page open with the plugin's token, text, list and image containers, page rules
+  checked before sending (plain reasons), full-text updates, 4-bit BMP images in chunks of at most 4096 B, each
+  waiting for its ack, the first refused chunk ending the image; relayout with the latest content after a
+  reconnect; the page's input ends with SystemExit when the glasses close it. `FrameScheduler` keeps the newest
+  update per container and measures frames a second.
+- Plugins (docs/plugins.md): `GlassesPlugin` (unstable until D6 is decided), `PluginRegistry` (glasses-menu
+  tokens from 10500), `PluginHost` per glasses session (one plugin at a time, started from the phone or the
+  glasses menu, stopped while firmware is written, I97), demo "Pong input test", Apps > Plugins on both apps
+  (I96, I98). The simulator reassembles and decodes images with its own BMP decoder and models the menu start.
+- proto-sync (docs/PROTO-SYNC.md): `ne proto-sync <xapk|apk|snapshot-dir>`, structured diff with enums and
+  "not in <version>" removals, a patch git can apply, DELTA.md with hosts, routes and strings; pinned hashes in
+  `tools/re/VERSIONS`; `extract_signing.sh` refuses an unpinned `libapp.so`.
+- D46 "Even account (firmware)" provider (token and signing key, write-only, key checked as 64 hex characters);
+  D47 `FeatureHost` and `PluginHost` pause while firmware is written, rehearsals included; D48 `FirmwarePort`,
+  `DfuEngine`, `RingDriver.dfu()` deleted. P7 minors: typed phrase compared with the one shown and the package id
+  checked; CDN fall-back on connection, DNS, policy, status and cut-off failures (not on a hash mismatch); plain
+  wording without internal codes; an interrupted ring update is recovered from the bootloader; Android's permission
+  gate queued; Navigate points to Providers.
+- Hardware-test kit: docs/INSTALL.md, docs/hw-test.md (phases 1-20, gesture matrix, capture codes),
+  `scripts/build-test-kit.sh`, `scripts/pull-debug.sh` (refuses emulators), `ne hwcheck` (scan or desktop
+  pairing, notification and calendar push, y/n answers, hold, report `nothingeven-hwcheck/1` with shortened
+  addresses; exit 0 pass, 1 fail, 2 setup).
+- Integration fixes: I99 (desktop app image `nothingeven` with all JDK modules), I100 (known host), I101 (test
+  fixture); `Main.kt` imports sorted; stale P0 placeholder notes in this file and PLAN.md marked as removed.
+
+Stubbed / not done
+- Plugin storage is in memory only. A glasses-menu start we cannot serve gets no failure answer (cmd 18).
+  Stopping a plugin while its page opens may leave the page up. The text port can replace a plugin page silently
+  (only tests and the CLI use it).
+- No `ne` plugin demo: the demo is exercised by `PluginsOnSimTest` and the apps.
+- The ring bootloader state is remembered only until the app restarts; `NordicRingDfu` does not report it.
+- `SecretKeys.FIRMWARE_EVEN_TOKEN` and `FIRMWARE_SIGN_KEY` (:core:data) are unused except in `ALL` (never
+  written, no migration needed); left for the architect's cleanup.
+- `hwcheck` checks the glasses only, not the ring. Android has no network-security config: plain `http://` to
+  the user's own hosts is refused on the phone (INSTALL.md says to use https).
+- The screenshot test hung once inside Skia's text layout (Nothing dark, Display and gestures, 14 min of CPU in
+  `Paragraph.layout`); a rerun of the Nothing and Even themes passed in 1.5 min. Not reproduced; watch for it.
+
+Pending the architect
+- D15 frame-rate exit: (A) redefine as ">= 2 fps with a one-chunk image", or (B) test sending chunks without
+  waiting for each ack on hardware.
+- D6: accept the `GlassesPlugin` shape. Plugin storage: a database table or config.toml.
+- even-ui artwork: may we ship the three icon paths (NOTICE lists them; the artwork's own licence is unclear)?
+- Unverified plugin menu values (tokens 10500-10539, icon 1); two simulator guesses (FAILED for an image on an
+  unknown container; a BMP of another size than its container is not painted).
+- proto-sync: removals kept as `// not in <ver>` markers; an unpinned new version is extracted but refused for
+  signing (or refuse both?); exit status only on proto differences (should an unblocked Even-like host fail it?);
+  commit generated `proto-g2.patch` files or not (DELTA.md for 2.4.1 is committed, I102).
+- Firmware: the pause also stops live features during a simulator rehearsal (as D47 was read); the key check
+  assumes the 2.4.1 key shape; no documented way to capture the `API-Auth` token; I88 (two phrase formats).
+- hwcheck: report format; replacing the notification allow-list during the check; pass rules (reconnect < 15 s,
+  default hold 10 min where H1 asks 60); D9 cleartext on Android (network-security config or https only);
+  `pull-debug.sh` deleting the bugreport by default.
 
 ## P4 dependency requests
 
