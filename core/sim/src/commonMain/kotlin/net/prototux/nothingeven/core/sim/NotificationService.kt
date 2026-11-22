@@ -34,22 +34,24 @@ internal class NotificationService(private val fw: G2Firmware) {
 
     /**
      * §8 handshake: `c4` metadata (93 B, path at offset 13, NUL-padded: both v1 layouts agree on that),
-     * `c4 [01]` begin, `c5` content, `c4 [02]` end, each `c4` acked `[step, 00]` on the file notify char.
+     * `c4 [01]` begin, `c5` content, `c4 [02]` end; metadata, content and end are acked `00 00`, `01 00` (on c5)
+     * and `02 00` on the file notify char, begin is not (PROTOCOL_NOTES.md, "Handshake sequence per file push").
      * The digest is not checked (its algorithm is unknown, v1 `FilePush.kt`).
      */
     fun file(msg: AaMessage): List<Reply> {
         val p = msg.payload
         return when {
+            // PROTOCOL_NOTES.md "Handshake sequence per file push": BEGIN is not acked; the payload is, `01 00` on c5.
             G2Svc.sid(msg.service) == G2Svc.FILE_DATA -> {
                 buffer += p
-                emptyList()
+                listOf(fileAck(ACK_PAYLOAD, G2Svc.FILE_DATA))
             }
             p.size == META_SIZE -> {
                 pendingPath = p.copyOfRange(PATH_OFFSET, p.size).takeWhile { it != 0.toByte() }.toByteArray().decodeToString()
                 buffer = ByteArray(0)
                 listOf(fileAck(STEP_META))
             }
-            p.contentEquals(byteArrayOf(STEP_BEGIN.toByte())) -> listOf(fileAck(STEP_BEGIN))
+            p.contentEquals(byteArrayOf(STEP_BEGIN.toByte())) -> emptyList()
             p.contentEquals(byteArrayOf(STEP_END.toByte())) -> {
                 store()
                 listOf(fileAck(STEP_END))
@@ -75,8 +77,8 @@ internal class NotificationService(private val fw: G2Firmware) {
         buffer = ByteArray(0)
     }
 
-    private fun fileAck(step: Int) =
-        Reply(G2Svc.reply(G2Svc.FILE_CMD), byteArrayOf(step.toByte(), 0), fw.timings.nativeAck, G2Gatt.FILE_NOTIFY)
+    private fun fileAck(step: Int, sid: Int = G2Svc.FILE_CMD) =
+        Reply(G2Svc.reply(sid), byteArrayOf(step.toByte(), 0), fw.timings.nativeAck, G2Gatt.FILE_NOTIFY)
 
     private fun commRsp(req: Request, cmd: Int, error: Int): Reply {
         val out = PbWriter().varint(1, CMD_COMM_RSP)
@@ -98,6 +100,9 @@ internal class NotificationService(private val fw: G2Firmware) {
         const val STEP_META = 0
         const val STEP_BEGIN = 1
         const val STEP_END = 2
+
+        /** `01 00`: "got payload", the ack of the c5 data (not of BEGIN). */
+        const val ACK_PAYLOAD = 1
 
         /** v1 `FilePush.notificationJson` top-level key; content layout per `PROTOCOL_V2.md` §8 (unverified). */
         const val NOTIFICATION_KEY = "\"android_notification\""

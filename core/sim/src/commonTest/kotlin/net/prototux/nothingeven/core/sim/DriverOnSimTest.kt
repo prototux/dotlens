@@ -19,6 +19,8 @@ import net.prototux.nothingeven.core.device.Hand
 import net.prototux.nothingeven.core.device.Headline
 import net.prototux.nothingeven.core.device.InputSource
 import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.NotificationPort
 import net.prototux.nothingeven.core.device.Pairing
 import net.prototux.nothingeven.core.device.PairingStore
 import net.prototux.nothingeven.core.device.PortResult
@@ -56,6 +58,18 @@ class DriverOnSimTest {
         backgroundScope.launch { driver.run() }
         withTimeout(STEP) { driver.status.first { s -> Lens.entries.all { s.links[it] == LinkState.Ready } } }
         return Rig(glasses, driver, clock)
+    }
+
+    @Test
+    fun aFileTransferAndASettingAtTheSameTimeBothComplete() = runTest {
+        // Features run concurrently: the allow-list file transfer and a settings change interleave on the right lens.
+        val r = connected()
+        val notifications = assertNotNull(r.driver.port(NotificationPort))
+        val settings = assertNotNull(r.driver.port(SettingsPort))
+        val allow = async { notifications.setAllowed(listOf(NotificationApp("org.example.ci", "CI", enabled = true))) }
+        val brightness = async { settings.apply(SettingChange.Brightness(40, auto = false)) }
+        assertEquals(PortResult.Ok, brightness.await())
+        assertEquals(PortResult.Ok, allow.await())
     }
 
     @Test
