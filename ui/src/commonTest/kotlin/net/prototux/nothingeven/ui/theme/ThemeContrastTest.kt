@@ -36,6 +36,7 @@ class ThemeContrastTest {
             text("primary on $s", c.primary, bg)
             text("error on $s", c.error, bg)
             text("success on $s", t.success, bg)
+            text("status dot on $s", t.statusOk, bg)
             ui("outline on $s", c.outline, bg)
         }
         text("onBackground", c.onBackground, c.background)

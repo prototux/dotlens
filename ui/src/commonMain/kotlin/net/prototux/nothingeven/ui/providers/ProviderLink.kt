@@ -46,19 +46,28 @@ fun summaries(ui: ProvidersUi): List<ProviderSummary> =
         }
     } + ui.missing.map { ProviderSummary(it, ProviderLabels.kind(it), null, ProviderReadiness.Unavailable, NOT_IN_THIS_VERSION) }
 
+/** The kind a "Set up in Providers" link opens on: the first that still needs setting up, else the first. */
+internal fun linkTarget(summaries: List<ProviderSummary>): String? =
+    (summaries.firstOrNull { it.readiness != ProviderReadiness.Ready } ?: summaries.firstOrNull())?.kind
+
 /**
  * The provider card of an app screen: [why] says what the app uses it for; each kind shows its pick (a picker when
- * there is a choice) and its state, and one button opens the Providers screen where they are set up.
+ * there is a choice) and its state, and one button opens the Providers screen, with
+ * [linkTarget]'s row expanded, where they are set up.
  */
 @Composable
 fun ProviderLinkCard(model: ProvidersModel, why: String, title: String = "Uses") {
     val ui by model.state.collectAsState()
     SectionCard(title) {
         SupportingText(why)
-        summaries(ui).forEach { SummaryRow(it, model) }
+        val summaries = summaries(ui)
+        summaries.forEach { SummaryRow(it, model) }
         val navigator = LocalNavigator.current
         if (navigator != null) {
-            ThemedOutlinedButton(onClick = { navigator.open(Route.Providers) }) { Text("Set up in Providers") }
+            ThemedOutlinedButton(onClick = {
+                linkTarget(summaries)?.let(ProviderFocus::request)
+                navigator.open(Route.Providers)
+            }) { Text("Set up in Providers") }
         } else {
             SupportingText("Set these up on the Providers screen.")
         }

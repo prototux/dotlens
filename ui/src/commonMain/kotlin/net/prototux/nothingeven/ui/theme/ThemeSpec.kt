@@ -16,6 +16,11 @@ import net.prototux.nothingeven.ui.model.ThemeId
 data class ThemeTokens(
     /** "Connected" and other good states, as text. */
     val success: Color,
+    /**
+     * A small "working" status dot (a passed provider test). Green in every theme, also where [success] text is
+     * monochrome, so the dot reads as a state and not as text; it keeps 4.5:1 on every surface like text.
+     */
+    val statusOk: Color,
     /** Background of a card showing an ongoing action (Even: BC-Accent). */
     val ongoing: Color,
     val onOngoing: Color,

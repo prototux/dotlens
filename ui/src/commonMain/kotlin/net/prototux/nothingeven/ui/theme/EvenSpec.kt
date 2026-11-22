@@ -79,6 +79,7 @@ internal object EvenSpec {
             shapes = shapes,
             tokens = ThemeTokens(
                 success = if (dark) Tokens.TC_GREEN else Aa.TC_GREEN,
+                statusOk = if (dark) Tokens.TC_GREEN else Aa.TC_GREEN,
                 ongoing = Tokens.BC_ACCENT,
                 onOngoing = Tokens.TC_1ST,
                 screenMargin = 12.dp,

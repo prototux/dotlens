@@ -13,10 +13,12 @@ import net.prototux.nothingeven.ui.model.Parsed
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.SecretRef
 import net.prototux.nothingeven.ui.model.cleartextWarning
+import kotlin.time.Instant
 
 data class FactoryOption(val id: String, val label: String, val evenCloud: Boolean)
 
-data class TestState(val testing: Boolean = false, val result: Outcome? = null)
+/** The last connection test of one provider this session; [at] is when it ended. */
+data class TestState(val testing: Boolean = false, val result: Outcome? = null, val at: Instant? = null)
 
 data class FieldUi(
     val field: SettingField,
@@ -44,6 +46,8 @@ data class ProviderFormUi(
     val pickedOnDashboard: Boolean,
     /** Why nothing is selected (a pick with no implementation built yet), when [selected] is null. */
     val unavailable: String?,
+    /** Only Even-cloud implementations exist for the kind and the Even cloud is closed to its feature. */
+    val blockedByEvenCloud: Boolean = false,
     val fields: List<FieldUi>,
     /** The kind has fields the Dashboard screen sets (location, symbols); they are not repeated here. */
     val dashboardOwned: Boolean,
@@ -56,6 +60,8 @@ data class ProviderFormUi(
     /** Schema problems of the values as they stand (required field empty, out of range, cross-field rules). */
     val problems: List<String>,
     val test: TestState,
+    /** Set by [ProvidersModel] from [test] and the auto-test rules. */
+    val status: ProviderStatus = ProviderStatus(),
 ) {
     val ref: ProviderRef? get() = selected?.let { ProviderRef(kind, it.id) }
 }
@@ -100,7 +106,7 @@ internal class FormBuilder(private val registry: ProviderRegistry) {
             problems = emptyList(),
             test = TestState(),
         )
-        val factory = selected(kind, s) ?: return base.copy(unavailable = unavailable(kind, s))
+        val factory = selected(kind, s) ?: return base.copy(unavailable = unavailable(kind, s), blockedByEvenCloud = blockedByEvenCloud(kind, s))
         val ref = ProviderRef(kind, factory.id)
         val draft = drafts[ref].orEmpty()
         val owned = DashboardOwned.keys(kind)
@@ -126,7 +132,17 @@ internal class FormBuilder(private val registry: ProviderRegistry) {
         return FieldUi(f, text, f.default?.let(FieldText::show), SecretRef(ref, f.key) in secrets, error, warning)
     }
 
+    private fun blockedByEvenCloud(kind: String, s: AppSettings): Boolean {
+        val all = registry.factories.filter { it.kind.name == kind }
+        return ProviderLabels.widget(kind) == null && all.isNotEmpty() && all.all { it.evenCloud } &&
+            !s.mayUseEvenCloud(ProviderLabels.feature(kind))
+    }
+
     private fun unavailable(kind: String, s: AppSettings): String {
+        if (blockedByEvenCloud(kind, s)) {
+            return "Only an Even-cloud implementation exists, and the Even cloud is off for ${ProviderLabels.feature(kind).label}. " +
+                "Turn it on in Settings to use it."
+        }
         val widget = ProviderLabels.widget(kind)
         if (widget != null) {
             val choice = widget.provider(s.dashboard.widget(widget).provider)

@@ -30,6 +30,7 @@ internal object MaterialSpec {
             shapes = shapes,
             tokens = ThemeTokens(
                 success = if (dark) SUCCESS_DARK else SUCCESS_LIGHT,
+                statusOk = if (dark) SUCCESS_DARK else SUCCESS_LIGHT,
                 ongoing = colors.tertiaryContainer,
                 onOngoing = colors.onTertiaryContainer,
                 screenMargin = 16.dp,

@@ -76,7 +76,7 @@ class ThemeCompletenessTest {
             sizes.forEach { (name, v) -> assertPositive("${spec.label} $name", v) }
             assertTrue(cardGap < sectionGap, "${spec.label}: sections must be further apart than cards")
             assertTrue(touchTarget >= 48.dp, "${spec.label} touchTarget $touchTarget")
-            listOf(success, ongoing, onOngoing).forEach { assertTrue(it.isSpecified && it.alpha == 1f, spec.label) }
+            listOf(success, statusOk, ongoing, onOngoing).forEach { assertTrue(it.isSpecified && it.alpha == 1f, spec.label) }
         }
     }
 

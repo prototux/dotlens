@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.net.FeatureId
+import net.prototux.nothingeven.core.net.NetPolicy
+import net.prototux.nothingeven.core.net.Verdict
 import net.prototux.nothingeven.core.providers.ConnectionTest
 import net.prototux.nothingeven.core.providers.ProviderRegistry
 import net.prototux.nothingeven.core.providers.ProviderResult
@@ -63,7 +65,49 @@ class LiveProviderConfig(
             }
         }
 
+    /**
+     * The network policy's verdict on every URL in [values], from the saved config. It runs on each Providers
+     * screen update, so it never does a reverse DNS lookup (an IP literal of an Even server is caught only when
+     * the test runs). In offline mode a provider with no URL at all is refused too: its default host (Open-Meteo,
+     * say) is remote.
+     */
+    override fun policyRefusal(provider: ProviderRef, values: Map<String, SettingValue>): String? {
+        val net = config()?.netSettings() ?: return null
+        val policy = NetPolicy({ net }) { null }
+        val urls = values.values.flatMap(::urlsOf).mapNotNull(::hostOf)
+        for ((host, secure) in urls) {
+            when (policy.decide(host, feature(provider), secure)) {
+                Verdict.Allow -> Unit
+                Verdict.BlockedOffline -> return OFFLINE
+                Verdict.BlockedEvenCloud -> return "$host is an Even server and the Even cloud is closed to this feature"
+                Verdict.BlockedCleartext -> return "$host is reached over plain http and is not in the allowed list"
+            }
+        }
+        return if (net.offline && urls.isEmpty()) OFFLINE else null
+    }
+
+    private fun urlsOf(v: SettingValue): List<String> = when (v) {
+        is SettingValue.Text -> listOf(v.value)
+        is SettingValue.TextList -> v.values
+        is SettingValue.Pairs -> v.values.map { it.second }
+        else -> emptyList()
+    }
+
+    /** The host of a `scheme://host...` text and whether the scheme is a secure one; null for anything else. */
+    private fun hostOf(text: String): Pair<String, Boolean>? {
+        val t = text.trim()
+        val scheme = t.substringBefore("://", "").lowercase()
+        if (scheme.isEmpty() || scheme.any { !it.isLetter() }) return null
+        val host = t.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
+            .substringAfterLast('@').let { if (it.startsWith('[')) it.substringBefore(']') + "]" else it.substringBefore(':') }
+        return if (host.isEmpty()) null else host to (scheme == "https" || scheme == "wss")
+    }
+
     private fun saved(): SavedProviders = config()?.savedProviders() ?: SavedProviders.None
+
+    private companion object {
+        const val OFFLINE = "offline mode is on"
+    }
 
     private suspend fun <T> guard(block: suspend () -> T): T? = try {
         block()

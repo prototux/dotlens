@@ -26,4 +26,11 @@ interface ProviderConfig {
      * weather: one forecast; ...). [Outcome.Ok.detail] says what answered.
      */
     suspend fun test(provider: ProviderRef, values: Map<String, SettingValue>, secrets: Map<String, String>): Outcome
+
+    /**
+     * Why the network policy would refuse [test] of [provider] with [values] before any request (offline mode, an
+     * Even host while the Even cloud is closed to its feature), in plain words; null when it may run. The Providers
+     * screen does not test such providers on its own. The default knows no policy.
+     */
+    fun policyRefusal(provider: ProviderRef, values: Map<String, SettingValue>): String? = null
 }

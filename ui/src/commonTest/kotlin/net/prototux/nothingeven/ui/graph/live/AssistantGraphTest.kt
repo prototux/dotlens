@@ -15,6 +15,8 @@ import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.config.EndpointConfig
 import net.prototux.nothingeven.core.data.config.EvenAiConfig
+import net.prototux.nothingeven.core.data.config.NetworkConfig
+import kotlin.test.assertNull
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.HttpFactory
 import net.prototux.nothingeven.core.features.evenai.EvenAiDeps
@@ -116,6 +118,28 @@ class AssistantGraphTest {
         config.setSecret(SecretRef(llm, "api_key"), null)
         config.refresh()
         assertTrue(config.storedSecrets.value.isEmpty())
+        builder.close()
+    }
+
+    @Test
+    fun thePolicyRefusalNamesOfflineModeEvenHostsAndPlainHttpWithoutAnyLookup() {
+        val secrets = MapSecrets()
+        val builder = ProviderBuilder(builtinProviders(secrets = secrets), secrets, MockFactory { error("no request") })
+        var config = AppConfig()
+        val live = LiveProviderConfig(builder, secrets, { config }) { FeatureId("even_ai") }
+        fun url(u: String) = mapOf("base_url" to SettingValue.Text(u))
+
+        assertNull(live.policyRefusal(llm, url("https://llm.example/v1")))
+        assertEquals("api.evenrealities.com is an Even server and the Even cloud is closed to this feature", live.policyRefusal(llm, url("https://api.evenrealities.com/v1")))
+        assertEquals("llm.example is reached over plain http and is not in the allowed list", live.policyRefusal(llm, url("http://llm.example/v1")))
+        // An IP literal is not reverse-resolved here (cheap: it runs on every screen update).
+        assertNull(live.policyRefusal(llm, url("https://192.0.2.7/v1")))
+
+        // A saved http:// URL is user-listed (D9), so its host may be reached in clear.
+        config = AppConfig(llm = EndpointConfig("http://127.0.0.1:8080/v1", "m"), network = NetworkConfig(offline = true))
+        assertEquals("offline mode is on", live.policyRefusal(llm, url("https://llm.example/v1")))
+        assertNull(live.policyRefusal(llm, url("http://127.0.0.1:8080/v1")), "loopback stays reachable offline")
+        assertEquals("offline mode is on", live.policyRefusal(llm, emptyMap()), "a default host is remote")
         builder.close()
     }
 

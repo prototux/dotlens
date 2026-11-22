@@ -26,6 +26,10 @@ internal object NothingSpec {
     val RED = Color(0xFFC8161D)
     val RED_ON_DARK = Color(0xFFFF4D45)
 
+    /** Status-dot greens: 4.9:1 on the lightest grey card, 6.7:1 on the darkest. */
+    val GREEN = Color(0xFF187030)
+    val GREEN_ON_DARK = Color(0xFF45C163)
+
     fun build(dark: Boolean, fonts: ThemeFonts): ThemeSpec {
         val colors = if (dark) darkColors() else lightColors()
         val shapes = Shapes(
@@ -44,6 +48,8 @@ internal object NothingSpec {
             tokens = ThemeTokens(
                 // Monochrome: "connected" is plain text colour; only warnings and the accent are red.
                 success = colors.onSurface,
+                // The one green: a status dot only, never text (Nothing stays monochrome otherwise).
+                statusOk = if (dark) GREEN_ON_DARK else GREEN,
                 ongoing = RED,
                 onOngoing = Color.White,
                 // Generous spacing: wider margins and gaps than Material.
