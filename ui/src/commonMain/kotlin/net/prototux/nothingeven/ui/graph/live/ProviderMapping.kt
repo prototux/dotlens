@@ -10,7 +10,13 @@ import kotlinx.serialization.json.doubleOrNull
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.config.EndpointConfig
 import net.prototux.nothingeven.core.data.config.EvenAiConfig
-import net.prototux.nothingeven.core.data.config.ProvidersConfig
+import net.prototux.nothingeven.core.providers.nav.GeocoderProvider
+import net.prototux.nothingeven.core.providers.nav.MapTileProvider
+import net.prototux.nothingeven.core.providers.nav.MapTilesFactory
+import net.prototux.nothingeven.core.providers.nav.NavServers
+import net.prototux.nothingeven.core.providers.nav.NominatimFactory
+import net.prototux.nothingeven.core.providers.nav.OsrmFactory
+import net.prototux.nothingeven.core.providers.nav.RouterProvider
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 import net.prototux.nothingeven.ui.model.AssistantBackendId
 import net.prototux.nothingeven.ui.model.EvenAiSettings
@@ -69,6 +75,9 @@ private val TYPED: List<TypedField> =
             TypedField(ProviderRef("terminal", "even_terminal"), "default_provider", { text(it.terminal.defaultProvider) }) { c, v ->
                 c.copy(terminal = c.terminal.copy(defaultProvider = v.textOr().ifEmpty { "claude" }))
             },
+            TypedField(ProviderRef("terminal", "even_terminal"), "name", { text(it.terminal.name) }) { c, v ->
+                c.copy(terminal = c.terminal.copy(name = v.textOr()))
+            },
             TypedField(ProviderRef("stocks", "stocks_proxy"), "proxy_url", { text(it.stocks.proxyUrl) }) { c, v ->
                 c.copy(stocks = c.stocks.copy(proxyUrl = v.textOr()))
             },
@@ -115,7 +124,35 @@ internal fun AppConfig.withProviders(p: ProviderSettings): AppConfig {
     }.sorted()
     val search = p.selected[SEARCH_KIND]?.let { c.search.copy(provider = it) } ?: c.search
     val selected = p.selected.filterKeys { it != SEARCH_KIND }.map { (k, id) -> "$k=$id" }.sorted()
-    return c.copy(search = search, providers = ProvidersConfig(selected = selected, values = extra))
+    // The pending secret moves are not the screen's: they stay until the app graph has copied the secrets.
+    return c.copy(search = search, providers = c.providers.copy(selected = selected, values = extra))
+}
+
+/** One saved provider field (typed home or `[providers] values`); null when unset. */
+internal fun AppConfig.providerValue(ref: ProviderRef, key: String): SettingValue? = providerSettings().values(ref)[key]
+
+/** [this] config with one provider field set, or removed when [value] is null or blank text. */
+internal fun AppConfig.withProviderValue(ref: ProviderRef, key: String, value: SettingValue?): AppConfig {
+    val p = providerSettings()
+    val keep = value?.takeUnless { it is SettingValue.Text && it.value.isBlank() }
+    val fields = if (keep == null) p.values(ref) - key else p.values(ref) + (key to keep)
+    return withProviders(p.withValues(ref, fields))
+}
+
+/** [this] config with [id] picked for [kind]. */
+internal fun AppConfig.withProviderPick(kind: String, id: String): AppConfig = withProviders(providerSettings().withSelected(kind, id))
+
+internal val GEOCODER_REF = ProviderRef(GeocoderProvider.name, NominatimFactory.id)
+internal val TILES_REF = ProviderRef(MapTileProvider.name, MapTilesFactory.ID)
+
+/** The router the Providers screen picked (`osrm` when none). */
+internal fun AppConfig.routerId(): String = providerSettings().selected[RouterProvider.name] ?: OsrmFactory.id
+
+/** Navigate's servers as Providers holds them (D44). */
+internal fun AppConfig.navServers(): NavServers {
+    val p = providerSettings()
+    val router = p.selected[RouterProvider.name] ?: OsrmFactory.id
+    return NavServers(p.values(GEOCODER_REF), router, p.values(ProviderRef(RouterProvider.name, router)), p.values(TILES_REF))
 }
 
 /** The values the user typed into provider fields that are URLs, for the cleartext allow-list (D9). */

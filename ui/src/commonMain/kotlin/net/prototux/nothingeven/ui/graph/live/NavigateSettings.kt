@@ -4,8 +4,8 @@ import net.prototux.nothingeven.core.data.config.NavigationConfig
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 
 /**
- * `[navigation]` as the Navigate feature's settings (`NavigateConfig.schema`, same keys). The servers, tiles and
- * `sign_offset` are not feature settings: `NavProviders.build` and `G2DriverConfig.navigationSignOffset` read them.
+ * `[navigation]` as the Navigate feature's settings (`NavigateConfig.schema`, same keys). The servers and tiles are
+ * providers (D44, `navServers`) and `sign_offset` is `G2DriverConfig.navigationSignOffset`'s: neither is a feature setting.
  * Values outside the feature's ranges are clamped so a hand-edited file does not switch Navigate off.
  */
 internal fun navigateValues(n: NavigationConfig): Map<String, SettingValue> = buildMap {

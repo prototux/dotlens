@@ -4,7 +4,7 @@ package net.prototux.nothingeven.ui.model
 enum class AssistantBackendId(val label: String, val help: String) {
     Pipeline("Your servers", "Speech to text, LLM and text to speech from the Providers screen"),
     Lapin("lapin agent", "Your lapin agent answers and can use the glasses' device tools"),
-    Offline("Offline", "On-device models; not built yet (planned for P9)"),
+    Offline("Offline", "On-device models; not available in this version yet"),
 }
 
 /** Where the Even AI home screen's suggestions come from (PLAN §4b); all generated on this device. */

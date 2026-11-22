@@ -7,15 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.apps.CalDavAccountEditor
-import net.prototux.nothingeven.ui.apps.CalDavUi
 import net.prototux.nothingeven.ui.apps.editApps
 import net.prototux.nothingeven.ui.apps.refused
 import net.prototux.nothingeven.ui.common.ActionStatus
 import net.prototux.nothingeven.ui.common.ActionTracker
 import net.prototux.nothingeven.ui.common.SettingsEditor
 import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.AppSecret
 import net.prototux.nothingeven.ui.graph.ConflictChoice
 import net.prototux.nothingeven.ui.graph.Loaded
 import net.prototux.nothingeven.ui.graph.NoteConflict
@@ -27,6 +24,8 @@ import net.prototux.nothingeven.ui.graph.UnsyncedNote
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.NotesBackendId
 import net.prototux.nothingeven.ui.model.NotesSettings
+import net.prototux.nothingeven.ui.providers.ProviderKinds
+import net.prototux.nothingeven.ui.providers.ProvidersModel
 
 data class NotesUi(
     val settings: NotesSettings = NotesSettings(),
@@ -41,26 +40,21 @@ data class NotesUi(
     val editor: NoteDraft? = null,
     /** The conflict shown in full, by id. */
     val openConflict: String? = null,
-    val caldav: CalDavUi = CalDavUi(),
     val actions: ActionStatus = ActionStatus(),
 )
 
 /**
- * Notes: the back-end (D29) with its folder or account, the notes list and editor, the notes not synced yet (D40)
- * and the sync conflicts to settle (shown in full, never merged silently).
+ * Notes: the back-end (D29) with its folder, the notes list and editor, the notes not synced yet (D40) and the sync
+ * conflicts to settle (shown in full, never merged silently). The CalDAV journal uses the CalDAV account set up in
+ * Providers (D44).
  */
 class NotesModel(graph: AppGraph, scope: CoroutineScope) {
     private val actions = ActionTracker(scope)
     private val editor = SettingsEditor(graph.settings, actions, scope)
     private val backend = graph.apps.notes
-    private val secrets = graph.apps.secrets
 
-    val account = CalDavAccountEditor(
-        actions, secrets, AppSecret.NotesPassword,
-        current = { graph.settings.settings.value.apps.notes.account },
-        save = { change -> edit(CalDavAccountEditor.SAVE) { it.copy(account = change(it.account)) } },
-        test = backend::testAccount,
-    )
+    /** The shared CalDAV account (D44); its fields and test are on the Providers screen. */
+    val caldav = ProvidersModel(graph, scope, listOf(ProviderKinds.CALDAV_ACCOUNT))
 
     private val draft = MutableStateFlow<NoteDraft?>(null)
     private val openConflict = MutableStateFlow<String?>(null)
@@ -69,16 +63,12 @@ class NotesModel(graph: AppGraph, scope: CoroutineScope) {
         val notes: List<NoteSummary>,
         val conflicts: List<NoteConflict>,
         val problem: String?,
-        val stored: Set<AppSecret>,
-        val test: Outcome?,
         val unsynced: List<UnsyncedNote> = emptyList(),
         val editor: NoteDraft? = null,
         val openConflict: String? = null,
     )
 
-    private val data = combine(backend.notes, backend.conflicts, backend.problem, secrets.stored, account.testResult) { n, c, p, st, r ->
-        Data(n, c, p, st, r)
-    }.let { base ->
+    private val data = combine(backend.notes, backend.conflicts, backend.problem) { n, c, p -> Data(n, c, p) }.let { base ->
         combine(base, backend.unsynced, draft, openConflict) { d, u, e, o -> d.copy(unsynced = u, editor = e, openConflict = o) }
     }
 
@@ -94,7 +84,6 @@ class NotesModel(graph: AppGraph, scope: CoroutineScope) {
             unsynced = d.unsynced,
             editor = d.editor,
             openConflict = d.openConflict?.takeIf { id -> d.conflicts.any { it.id == id } },
-            caldav = account.ui(n.account, d.stored, a.isRunning(CalDavAccountEditor.TEST), d.test),
             actions = a,
         )
     }.stateIn(scope, SharingStarted.Eagerly, NotesUi(graph.settings.settings.value.apps.notes, available = backend.backends))

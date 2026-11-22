@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +17,7 @@ import net.prototux.nothingeven.core.device.ShortcutAction
 import net.prototux.nothingeven.core.device.ShortcutPattern
 import net.prototux.nothingeven.ui.common.ChoiceButton
 import net.prototux.nothingeven.ui.common.SectionCard
+import net.prototux.nothingeven.ui.common.SelectChip
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.theme.ThemedButton
 
@@ -33,11 +33,7 @@ internal fun ShortcutMatrixCard(ui: GlassesSettingsUi, model: GlassesSettingsMod
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Dominant hand", style = MaterialTheme.typography.bodyLarge)
             Hand.entries.forEach { hand ->
-                FilterChip(
-                    selected = ui.shortcuts.dominantHand == hand,
-                    onClick = { model.setDominantHand(hand) },
-                    label = { Text(hand.name) },
-                )
+                SelectChip(hand.name, ui.shortcuts.dominantHand == hand, { model.setDominantHand(hand) })
             }
         }
         InputSource.entries.forEach { source ->

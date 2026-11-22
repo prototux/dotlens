@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.providers.ConnectionTest
 import net.prototux.nothingeven.core.providers.ProviderRegistry
@@ -18,11 +19,14 @@ import net.prototux.nothingeven.ui.model.SecretRef
 /**
  * The Providers screen's secrets and test button. Secrets go straight to [secrets] under [secretKey]; which ones
  * exist is found by asking the store for every secret field of every provider (stores have no listing).
- * [feature] gives the id a provider's test request is made for (net policy, Even-cloud toggles).
+ * [feature] gives the id a provider's test request is made for (net policy, Even-cloud toggles). [config] is the
+ * saved config: a test of a provider that signs in with a CalDAV account uses the saved account, and [refresh]
+ * also looks for the secrets of further instances (`caldav-2`); null (the default) knows neither.
  */
 class LiveProviderConfig(
     private val builder: ProviderBuilder,
     private val secrets: SecretStore,
+    private val config: () -> AppConfig? = { null },
     private val feature: (ProviderRef) -> FeatureId,
 ) : ProviderConfig {
     override val registry: ProviderRegistry get() = builder.registry
@@ -32,7 +36,8 @@ class LiveProviderConfig(
 
     /** Reads which secrets exist; call once at start (the store may prompt for its passphrase). */
     suspend fun refresh() {
-        stored.value = registry.secretRefs().filterTo(mutableSetOf()) { ref -> guard { secrets.get(secretKey(ref)) } != null }
+        val refs = registry.secretRefs() + config()?.let { registry.instanceSecretRefs(it) }.orEmpty()
+        stored.value = refs.filterTo(mutableSetOf()) { ref -> guard { secrets.get(secretKey(ref)) } != null }
     }
 
     override suspend fun setSecret(ref: SecretRef, value: String?): Outcome = try {
@@ -47,7 +52,7 @@ class LiveProviderConfig(
     }
 
     override suspend fun test(provider: ProviderRef, values: Map<String, SettingValue>, secrets: Map<String, String>): Outcome =
-        when (val b = builder.build(provider, values, feature(provider), evenCloud = true, typedSecrets = secrets)) {
+        when (val b = builder.build(provider, values, feature(provider), evenCloud = true, typedSecrets = secrets, saved = saved())) {
             is ProviderBuild.Missing -> Outcome.Failed(b.why)
             is ProviderBuild.Ok -> when (val p = b.provider) {
                 is ConnectionTest -> when (val r = p.testConnection()) {
@@ -57,6 +62,8 @@ class LiveProviderConfig(
                 else -> Outcome.Unsupported("${provider.id} has no connection test; it is tried on its first use")
             }
         }
+
+    private fun saved(): SavedProviders = config()?.savedProviders() ?: SavedProviders.None
 
     private suspend fun <T> guard(block: suspend () -> T): T? = try {
         block()

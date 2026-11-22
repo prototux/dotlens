@@ -13,9 +13,11 @@ import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.Sparkline
 import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.common.localTime
 import net.prototux.nothingeven.ui.common.percent
 import net.prototux.nothingeven.ui.home.Connection
 import net.prototux.nothingeven.ui.theme.Figure
+import kotlin.time.Clock
 
 @Composable
 fun HealthScreen(model: HealthModel) {
@@ -27,7 +29,7 @@ fun HealthScreen(model: HealthModel) {
             ui.battery.forEach { b ->
                 Headline(b.device.label, b.latest.percent())
                 Sparkline(b.points)
-                SupportingText("Last reading ${b.at}; ${b.points.size} readings in the last 24 h of data")
+                SupportingText("Last reading ${localTime(b.at, Clock.System.now())}; ${b.points.size} readings over the last day")
             }
         }
         SectionCard("R1 ring") {

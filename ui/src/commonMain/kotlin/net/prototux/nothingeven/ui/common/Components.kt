@@ -28,13 +28,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
 import net.prototux.nothingeven.ui.theme.Themed
 import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
-/** A scrolling screen with its title and the theme's margins and section spacing. */
+/** A scrolling screen with its title (a heading for screen readers) and the theme's margins and section spacing. */
 @Composable
 fun ScreenColumn(title: String, content: @Composable ColumnScope.() -> Unit) {
     val tokens = LocalThemeSpec.current.tokens
@@ -43,12 +45,13 @@ fun ScreenColumn(title: String, content: @Composable ColumnScope.() -> Unit) {
             .padding(horizontal = tokens.screenMargin, vertical = tokens.cardGap),
         verticalArrangement = Arrangement.spacedBy(tokens.cardGap),
     ) {
-        Text(title, style = MaterialTheme.typography.headlineSmall)
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
         content()
         Spacer(Modifier.height(tokens.sectionGap))
     }
 }
 
+/** A themed card; its [title] is a heading for screen readers, so they can jump from card to card. */
 @Composable
 fun SectionCard(title: String? = null, container: Color? = null, content: @Composable ColumnScope.() -> Unit) {
     val tokens = LocalThemeSpec.current.tokens
@@ -56,7 +59,7 @@ fun SectionCard(title: String? = null, container: Color? = null, content: @Compo
     val colors = if (container != null) CardDefaults.cardColors(containerColor = container) else themed
     Card(modifier = Modifier.fillMaxWidth(), shape = Themed.components.card.shape, colors = colors, border = Themed.cardBorder()) {
         Column(Modifier.padding(tokens.cardInset), verticalArrangement = Arrangement.spacedBy(tokens.itemGap)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
+            if (title != null) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             content()
         }
     }
@@ -131,7 +134,7 @@ fun Outcome.label(): String = when (this) {
 fun Boolean?.yesNo(): String = when (this) {
     true -> "Yes"
     false -> "No"
-    null -> "Unknown"
+    null -> "Not reported yet"
 }
 
-fun Int?.percent(): String = this?.let { "$it %" } ?: "Unknown"
+fun Int?.percent(): String = this?.let { "$it %" } ?: "Not reported yet"

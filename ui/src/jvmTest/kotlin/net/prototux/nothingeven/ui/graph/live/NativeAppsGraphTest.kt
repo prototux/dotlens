@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.NavigationConfig
 import net.prototux.nothingeven.core.data.db.JvmDatabase
 import net.prototux.nothingeven.core.device.Capabilities
 import net.prototux.nothingeven.core.device.GlassesDriver
@@ -31,6 +30,7 @@ import net.prototux.nothingeven.core.providers.ProviderSet
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.builtinProviders
 import net.prototux.nothingeven.core.providers.nav.RouterProvider
+import net.prototux.nothingeven.core.providers.nav.ValhallaRouter
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.Script
 import kotlin.coroutines.EmptyCoroutineContext
@@ -39,7 +39,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.time.Duration
 
@@ -81,12 +80,14 @@ class NativeAppsGraphTest {
     }
 
     @Test
-    fun navigateServersFollowTheNavigationSection() {
+    fun navigateServersFollowTheirProviders() {
         val g = graph()
         val first = assertNotNull(g.providers.first(RouterProvider))
-        assertSame(first, g.providers.first(RouterProvider), "kept while [navigation] is unchanged")
-        config.value = config.value.copy(navigation = NavigationConfig(router = "valhalla"))
-        assertNotSame(first, g.providers.first(RouterProvider))
+        assertSame(first, g.providers.first(RouterProvider), "kept while the router provider is unchanged")
+        config.value = config.value.copy(navigation = config.value.navigation.copy(favorites = listOf("Home=1,2")))
+        assertSame(first, g.providers.first(RouterProvider), "Navigate's own settings do not rebuild the servers")
+        config.value = config.value.copy(providers = config.value.providers.copy(selected = listOf("router=valhalla")))
+        assertIs<ValhallaRouter>(g.providers.first(RouterProvider))
     }
 
     @Test

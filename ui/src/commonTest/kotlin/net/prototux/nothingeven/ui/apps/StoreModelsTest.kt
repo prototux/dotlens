@@ -6,15 +6,14 @@ import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.ui.FakeGraph
 import net.prototux.nothingeven.ui.apps.notes.NotesModel
 import net.prototux.nothingeven.ui.apps.quicklist.QuickListModel
-import net.prototux.nothingeven.ui.graph.AppSecret
 import net.prototux.nothingeven.ui.graph.ConflictChoice
 import net.prototux.nothingeven.ui.graph.Loaded
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.model.NotesBackendId
 import net.prototux.nothingeven.ui.model.QuickListBackendId
+import net.prototux.nothingeven.ui.providers.ProviderKinds
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -34,32 +33,15 @@ class StoreModelsTest {
     }
 
     @Test
-    fun theCalDavAccountKeepsItsPasswordOutOfTheSettings() = runTest {
+    fun quickListAndNotesUseTheSharedCalDavAccountFromProviders() = runTest {
         val graph = FakeGraph()
-        val model = QuickListModel(graph, backgroundScope)
-        model.account.test()
+        val lists = QuickListModel(graph, backgroundScope)
+        val notes = NotesModel(graph, backgroundScope)
         runCurrent()
-        assertEquals(Outcome.Failed("Enter the CalDAV URL first"), model.state.value.actions.last?.outcome)
-
-        model.account.setUrl("dav.lan/tasks")
-        runCurrent()
-        assertEquals("", graph.settings.settings.value.apps.quickList.account.url, "not an http(s) URL")
-
-        model.account.setUrl(" https://dav.lan/tasks/ ")
-        model.account.setUsername(" me ")
-        model.account.savePassword("hunter2")
-        runCurrent()
-        val account = graph.settings.settings.value.apps.quickList.account
-        assertEquals("https://dav.lan/tasks/", account.url)
-        assertEquals("me", account.username)
-        assertEquals(listOf<Pair<AppSecret, String?>>(AppSecret.QuickListPassword to "hunter2"), graph.apps.secrets.writes)
-        assertTrue(model.state.value.caldav.passwordStored)
-        assertFalse("hunter2" in graph.settings.settings.value.toString(), "the password is never a setting")
-
-        model.account.test()
-        runCurrent()
-        assertEquals("test https://dav.lan/tasks/ null", graph.apps.quickList.calls.last(), "tested with the stored password")
-        assertEquals(Outcome.Ok("12 tasks"), model.state.value.caldav.test)
+        for (ui in listOf(lists.caldav.state.value, notes.caldav.state.value)) {
+            val kinds = ui.forms.map { it.kind } + ui.missing
+            assertEquals(listOf(ProviderKinds.CALDAV_ACCOUNT), kinds)
+        }
     }
 
     @Test

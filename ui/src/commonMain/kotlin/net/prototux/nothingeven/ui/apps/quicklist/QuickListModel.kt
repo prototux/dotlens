@@ -5,22 +5,20 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.ui.apps.CalDavAccountEditor
-import net.prototux.nothingeven.ui.apps.CalDavUi
 import net.prototux.nothingeven.ui.apps.editApps
 import net.prototux.nothingeven.ui.apps.refused
 import net.prototux.nothingeven.ui.common.ActionStatus
 import net.prototux.nothingeven.ui.common.ActionTracker
 import net.prototux.nothingeven.ui.common.SettingsEditor
 import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.AppSecret
-import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.TaskAppStatus
 import net.prototux.nothingeven.ui.graph.TaskItem
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.QuickListBackendId
 import net.prototux.nothingeven.ui.model.QuickListSettings
 import net.prototux.nothingeven.ui.model.TaskProviderApp
+import net.prototux.nothingeven.ui.providers.ProviderKinds
+import net.prototux.nothingeven.ui.providers.ProvidersModel
 
 data class QuickListUi(
     val settings: QuickListSettings = QuickListSettings(),
@@ -29,36 +27,25 @@ data class QuickListUi(
     val available: Set<QuickListBackendId> = setOf(QuickListBackendId.Local),
     val items: List<TaskItem> = emptyList(),
     val problem: String? = null,
-    val caldav: CalDavUi = CalDavUi(),
     val taskApps: List<TaskAppStatus> = emptyList(),
     val actions: ActionStatus = ActionStatus(),
 )
 
-/** QuickList: the back-end (D30) and its account, and the list itself (add, tick, delete). */
+/**
+ * QuickList: the back-end (D30) and the list itself (add, tick, delete). The CalDAV back-end uses the CalDAV account
+ * set up in Providers (D44), which [caldav] summarises with its link.
+ */
 class QuickListModel(graph: AppGraph, scope: CoroutineScope) {
     private val actions = ActionTracker(scope)
     private val editor = SettingsEditor(graph.settings, actions, scope)
     private val backend = graph.apps.quickList
-    private val secrets = graph.apps.secrets
 
-    val account = CalDavAccountEditor(
-        actions, secrets, AppSecret.QuickListPassword,
-        current = { graph.settings.settings.value.apps.quickList.account },
-        save = { change -> edit(CalDavAccountEditor.SAVE) { it.copy(account = change(it.account)) } },
-        test = backend::testAccount,
-    )
+    /** The shared CalDAV account (D44); its fields and test are on the Providers screen. */
+    val caldav = ProvidersModel(graph, scope, listOf(ProviderKinds.CALDAV_ACCOUNT))
 
-    private val data = combine(backend.items, backend.problem, backend.taskApps, secrets.stored, account.testResult) { i, p, t, st, r ->
-        Data(i, p, t, st, r)
-    }
+    private val data = combine(backend.items, backend.problem, backend.taskApps, ::Data)
 
-    private data class Data(
-        val items: List<TaskItem>,
-        val problem: String?,
-        val apps: List<TaskAppStatus>,
-        val stored: Set<AppSecret>,
-        val test: Outcome?,
-    )
+    private data class Data(val items: List<TaskItem>, val problem: String?, val apps: List<TaskAppStatus>)
 
     val state: StateFlow<QuickListUi> = combine(graph.settings.settings, data, actions.status) { s, d, a ->
         val q = s.apps.quickList
@@ -68,7 +55,6 @@ class QuickListModel(graph: AppGraph, scope: CoroutineScope) {
             available = backend.backends,
             items = d.items,
             problem = d.problem,
-            caldav = account.ui(q.account, d.stored, a.isRunning(CalDavAccountEditor.TEST), d.test),
             taskApps = d.apps,
             actions = a,
         )

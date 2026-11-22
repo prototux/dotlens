@@ -182,6 +182,7 @@ class FakeGraph : AppGraph {
     override val apps = FakeApps()
     override val permissions = FakePermissions()
     override var debugBundle: DebugBundle? = null
+    override val firmware = FakeFirmware()
 }
 
 class FakePermissions : PermissionGate {
@@ -198,6 +199,13 @@ class FakePermissions : PermissionGate {
 
     override suspend fun refresh() {
         refreshes++
+    }
+
+    val settingsOpened = mutableListOf<String>()
+
+    override suspend fun openSettings(id: String): Outcome {
+        settingsOpened += id
+        return Outcome.Ok()
     }
 }
 

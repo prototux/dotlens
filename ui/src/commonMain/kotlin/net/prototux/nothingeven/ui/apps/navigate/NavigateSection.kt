@@ -20,15 +20,13 @@ import net.prototux.nothingeven.ui.common.ChoiceRow
 import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.OutcomeLine
 import net.prototux.nothingeven.ui.common.RadioOptions
-import net.prototux.nothingeven.ui.common.SavedTextField
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.graph.Guidance
 import net.prototux.nothingeven.ui.graph.Place
 import net.prototux.nothingeven.ui.model.NavSource
-import net.prototux.nothingeven.ui.model.RouterId
-import net.prototux.nothingeven.ui.model.TileUrl
 import net.prototux.nothingeven.ui.model.TravelProfile
+import net.prototux.nothingeven.ui.providers.ProviderLinkCard
 import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
@@ -116,18 +114,15 @@ private fun SetupSteps(picked: SourceOption, model: NavigateModel) {
 
 @Composable
 private fun RoutingCard(ui: NavigateUi, model: NavigateModel) {
-    val s = ui.settings
-    SectionCard("Your servers") {
-        SupportingText("Used when this app navigates; OsmAnd and CoMaps route themselves.")
-        SavedTextField("Place search (Nominatim)", ui.geocoderUrl, model::setGeocoderUrl, placeholder = "https://nominatim.example", url = true)
-        ChoiceRow("Router", s.router.label, RouterId.entries, { it.label }, model::setRouter)
-        SavedTextField("Router URL", s.routerUrl, model::setRouterUrl, placeholder = if (s.router == RouterId.Osrm) "https://osrm.example" else "https://valhalla.example", url = true)
-        ChoiceRow("Travel by", s.profile.label, TravelProfile.entries, { it.label }, model::setProfile)
-        SavedTextField(
-            "Map tiles", s.tileUrl, model::setTileUrl, placeholder = "https://tiles.example/{z}/{x}/{y}.png", url = true,
-            hint = TileUrl.policyWarning(s.tileUrl) ?: "For the glasses' small and full-screen maps.",
-        )
+    SectionCard("Travel") {
+        ChoiceRow("Travel by", ui.settings.profile.label, TravelProfile.entries, { it.label }, model::setProfile)
     }
+    ProviderLinkCard(
+        model.providers,
+        "Used when this app navigates; OsmAnd and CoMaps route themselves. Place search finds the destination, the " +
+            "route planner plans the way, and the map tiles draw the glasses' maps.",
+        title = "Your servers",
+    )
 }
 
 private fun distance(m: Int): String = if (m < 1000) "$m m" else "${(m / 100) / 10.0} km"

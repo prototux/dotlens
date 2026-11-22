@@ -3,6 +3,8 @@ package net.prototux.nothingeven.ui.graph
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * One thing the platform must allow before a feature works (Android: a runtime permission, notification access,
@@ -16,6 +18,11 @@ data class PermissionItem(
     val granted: Boolean,
     /** Without it the glasses cannot connect at all; the others only turn single features off. */
     val required: Boolean,
+    /**
+     * The system will not show its prompt again (Android: denied with "don't ask again", or twice); only the app's
+     * system settings page can grant it now.
+     */
+    val blocked: Boolean = false,
 )
 
 /** What this platform asks the user for. Desktop needs nothing ([NoPermissions]). */
@@ -27,6 +34,24 @@ interface PermissionGate {
 
     /** Reads every grant again (the user may have changed them in the system settings). */
     suspend fun refresh()
+
+    /** Opens the system settings page where [id] can be granted by hand (for a [PermissionItem.blocked] one). */
+    suspend fun openSettings(id: String): Outcome = Outcome.Unsupported("this platform has no settings page for it")
+}
+
+/**
+ * Asks one permission at a time: a request made while another prompt is up waits for it, and is skipped when the
+ * permission was granted meanwhile (two screens asking for the microphone get one prompt). Wraps a platform gate
+ * whose system prompt cannot be stacked (Android drops a second `requestPermissions` while one is showing).
+ */
+class QueuedPermissionGate(private val gate: PermissionGate) : PermissionGate by gate {
+    private val turn = Mutex()
+
+    override suspend fun request(id: String): Outcome = turn.withLock {
+        if (gate.items.value.any { it.id == id && it.granted }) Outcome.Ok("Already allowed") else gate.request(id)
+    }
+
+    override suspend fun openSettings(id: String): Outcome = turn.withLock { gate.openSettings(id) }
 }
 
 object NoPermissions : PermissionGate {

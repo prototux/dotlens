@@ -71,7 +71,7 @@ private fun CuesCard(s: ConversateSettings, model: ConversateModel) {
 private fun EvalCard(ui: ConversateUi, model: ConversateModel) {
     val e = ui.eval
     SectionCard("Evaluate") {
-        SupportingText("Replays labelled transcript windows through a decision backend and scores its cues.")
+        SupportingText("Replays labelled conversations through a decision model and scores its cues.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DecisionBackendId.entries.forEach { id ->
                 ThemedOutlinedButton(onClick = { model.runEval(id) }, enabled = e.running == null) { Text(id.label) }

@@ -138,6 +138,6 @@ class DevicesModel(
         const val FORGET_GLASSES = "Forget glasses"
         const val FORGET_RING = "Forget ring"
         const val REGISTER_RING = "Register ring"
-        const val SWITCH_MODE = "Switch backend"
+        const val SWITCH_MODE = "Switch between glasses and simulator"
     }
 }

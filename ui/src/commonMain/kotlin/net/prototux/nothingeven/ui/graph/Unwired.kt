@@ -12,9 +12,9 @@ import net.prototux.nothingeven.ui.model.NotesBackendId
 import net.prototux.nothingeven.ui.model.QuickListBackendId
 import net.prototux.nothingeven.ui.model.TaskProviderApp
 
-/** The [NativeApps] defaults: empty data, every action [Outcome.Unsupported]. */
+/** The [NativeApps] and firmware defaults: empty data, every action [Outcome.Unsupported]. */
 internal object Unwired {
-    const val WHY = "not wired in this build yet"
+    const val WHY = "not available in this version yet"
     private val no = Outcome.Unsupported(WHY)
 
     private fun <T> none(value: T): StateFlow<T> = MutableStateFlow(value).asStateFlow()
@@ -102,6 +102,18 @@ internal object Unwired {
 
     object Terminal : TerminalBackend {
         override suspend fun sessions(): Loaded<List<TerminalSession>> = Loaded.Failed(no)
+    }
+
+    object Firmware : FirmwareBackend {
+        override val packages = none(emptyList<FirmwarePackage>())
+        override suspend fun importPackage(target: FirmwareTarget): Loaded<FirmwarePackage> = Loaded.Failed(no)
+        override suspend fun forget(id: String) = no
+        override suspend fun checkEven(target: FirmwareTarget, approval: EvenServersApproval): Loaded<List<EvenRelease>> = Loaded.Failed(no)
+        override fun download(release: EvenRelease, approval: EvenServersApproval): Flow<DownloadEvent> = flowOf(DownloadEvent.Failed(no))
+        override fun checks(pkg: FirmwarePackage): Flow<List<SafetyCheck>> = flowOf(emptyList())
+        override fun rehearse(pkg: FirmwarePackage): Flow<FlashEvent> = flowOf(FlashEvent.Failed(FlashStep.Preparing, "Firmware updates are $WHY"))
+        override fun flash(pkg: FirmwarePackage, consent: RealFlashConsent): Flow<FlashEvent> =
+            flowOf(FlashEvent.Failed(FlashStep.Preparing, "Updating real hardware is turned off in this version"))
     }
 
     object Sessions : AppSessions {

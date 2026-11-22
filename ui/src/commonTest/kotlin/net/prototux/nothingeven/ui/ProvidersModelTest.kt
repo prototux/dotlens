@@ -10,6 +10,7 @@ import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.SecretRef
 import net.prototux.nothingeven.ui.model.WeatherLocation
+import net.prototux.nothingeven.ui.providers.ProviderKinds
 import net.prototux.nothingeven.ui.providers.ProvidersModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +37,25 @@ class ProvidersModelTest {
         assertEquals("small", llmForm.fields.single { it.key == "model" }.placeholder)
         assertTrue(llmForm.fields.single { it.key == "api_key" }.secret)
         assertEquals(listOf("Server is required"), llmForm.problems)
+    }
+
+    @Test
+    fun problemsShowOnlyOnceTheFormWasTouchedAndTheD44KindsAreAlwaysListed() = runTest {
+        val graph = FakeGraph()
+        val model = ProvidersModel(graph, backgroundScope)
+        runCurrent()
+        assertFalse(model.state.value.forms.first().touched, "a fresh form: no red text yet")
+        assertEquals(ProviderKinds.ALWAYS_LISTED, model.state.value.missing, "kinds the fake registry lacks still get a card")
+
+        model.edit(llm, "model", "big")
+        runCurrent()
+        assertTrue(model.state.value.forms.first().touched)
+        model.discard(llm)
+        graph.settings.settings.value = AppSettings().copy(
+            providers = AppSettings().providers.withValues(llm, mapOf("model" to SettingValue.Text("big"))),
+        )
+        runCurrent()
+        assertTrue(model.state.value.forms.first().touched, "saved before")
     }
 
     @Test

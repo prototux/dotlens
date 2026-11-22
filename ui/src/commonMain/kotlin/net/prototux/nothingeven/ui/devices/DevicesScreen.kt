@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +15,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.Lens
@@ -24,9 +25,12 @@ import net.prototux.nothingeven.ui.common.InfoRow
 import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
+import net.prototux.nothingeven.ui.common.SelectChip
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.common.percent
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.home.BatteryText
+import net.prototux.nothingeven.ui.home.LinkSummary
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.shell.RouteLink
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
@@ -43,6 +47,7 @@ fun DevicesScreen(model: DevicesModel, onOpen: (Route) -> Unit) {
         SectionCard {
             RouteLink(Route.GlassesSettings, "Brightness, head-up, wear detection, shortcuts", onOpen)
             RouteLink(Route.Health, "Battery history and the R1 ring's health data", onOpen)
+            RouteLink(Route.Firmware, "Installed versions, update packages and the update rehearsal", onOpen)
         }
         PairedCard(ui, model)
         RingCard(ui, model)
@@ -53,10 +58,10 @@ fun DevicesScreen(model: DevicesModel, onOpen: (Route) -> Unit) {
 
 @Composable
 private fun BackendCard(ui: DevicesUi, model: DevicesModel) {
-    SectionCard("Backend") {
+    SectionCard("Connect to") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ui.modes.sortedBy { it.ordinal }.forEach { mode ->
-                FilterChip(selected = ui.mode == mode, onClick = { model.setMode(mode) }, label = { Text(modeLabel(mode)) })
+                SelectChip(modeLabel(mode), ui.mode == mode, { model.setMode(mode) })
             }
         }
         SupportingText("The simulator runs a virtual G2 and R1 inside the app; switching restarts the link.")
@@ -99,7 +104,7 @@ private fun RingCard(ui: DevicesUi, model: DevicesModel) {
         Text(diagnosis.summary, style = MaterialTheme.typography.titleMedium, color = color)
         diagnosis.advice?.let { SupportingText(it) }
         InfoRow("Address", ring.toString())
-        InfoRow("Link", ui.ring?.link?.name ?: "not running")
+        InfoRow("Connection", LinkSummary.of(ui.ring?.link).label)
         val busy = ui.actions.running.isNotEmpty()
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemedOutlinedButton(onClick = { model.startScan() }, enabled = !ui.scan.running) { Text("Check with a scan") }
@@ -112,11 +117,11 @@ private fun RingCard(ui: DevicesUi, model: DevicesModel) {
 
 @Composable
 private fun LensRows(lens: Lens, addr: String?, status: GlassesStatus) {
-    Text("${lens.name} lens", style = MaterialTheme.typography.titleSmall)
+    Text(BatteryText.lensName(lens), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
     InfoRow("Address", addr ?: "missing")
-    InfoRow("Link", status.links[lens]?.name ?: "not running")
+    InfoRow("Connection", LinkSummary.of(status.links[lens]).label)
     InfoRow("Battery", status.battery[lens].percent())
-    InfoRow("Firmware", status.firmware[lens] ?: "Unknown")
+    InfoRow("Firmware", status.firmware[lens] ?: "Not reported yet")
 }
 
 /** Scan results; [glasses] and [rings] pick what is listed (the first-run flow pairs one at a time). */
@@ -148,9 +153,9 @@ internal fun ScanCard(scan: ScanUi, model: DevicesModel, title: String = "Scan",
 private fun GlassesRow(c: GlassesCandidate, model: DevicesModel) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Even G2 (${c.pairKey})", style = MaterialTheme.typography.bodyLarge)
-            SupportingText("L: ${c.left.describe()}")
-            SupportingText("R: ${c.right.describe()}")
+            Text("Even G2 \u00b7 ${c.pairKey}", style = MaterialTheme.typography.bodyLarge)
+            SupportingText("Left lens: ${c.left.describe()}")
+            SupportingText("Right lens: ${c.right.describe()}")
         }
         ThemedButton(onClick = { model.pair(c) }, enabled = c.complete) { Text("Pair") }
     }
@@ -167,4 +172,11 @@ private fun RingRow(a: Advert, model: DevicesModel) {
     }
 }
 
-private fun Advert?.describe(): String = if (this == null) "not found yet" else "$addr, $rssi dBm"
+private fun Advert?.describe(): String = if (this == null) "not found yet" else "$addr, ${signal(rssi)}"
+
+/** Rough bands for the user; the dBm value is for the Console. */
+private fun signal(rssi: Int): String = when {
+    rssi >= -65 -> "strong signal"
+    rssi >= -80 -> "fair signal"
+    else -> "weak signal"
+}

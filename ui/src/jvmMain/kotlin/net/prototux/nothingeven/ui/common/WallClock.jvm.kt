@@ -7,5 +7,5 @@ import kotlin.time.Instant
 
 actual fun wallClock(at: Instant): WallClock {
     val local = java.time.Instant.ofEpochMilli(at.toEpochMilliseconds()).atZone(ZoneId.systemDefault())
-    return WallClock(local.hour, local.minute, local.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), local.dayOfMonth, local.monthValue)
+    return WallClock(local.hour, local.minute, local.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), local.dayOfMonth, local.monthValue, local.second)
 }

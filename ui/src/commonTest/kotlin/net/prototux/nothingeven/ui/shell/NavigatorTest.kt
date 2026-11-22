@@ -91,4 +91,21 @@ class NavigatorTest {
         nav.open(Route.Console)
         assertEquals("Providers", backLabel(nav.state.value))
     }
+
+    @Test
+    fun aFlowThatTakesBackKeepsItFromTheHiddenTabs() {
+        val nav = Navigator()
+        // Opened from its own tab, so back goes to that tab's root (from Home it would return to Home).
+        nav.select(Tab.Settings)
+        nav.open(Route.Providers)
+        var steps = 2
+        nav.interceptBack { steps > 0 && steps-- > 0 }
+        assertTrue(nav.back())
+        assertTrue(nav.back())
+        assertFalse(nav.back(), "the flow's first step: the platform may leave")
+        assertEquals(Route.Providers, nav.state.value.route, "the tabs behind did not move")
+        nav.interceptBack(null)
+        assertTrue(nav.back())
+        assertEquals(Tab.Settings.root, nav.state.value.route)
+    }
 }

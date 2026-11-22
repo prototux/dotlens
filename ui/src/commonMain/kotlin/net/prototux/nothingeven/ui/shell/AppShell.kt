@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -41,7 +42,8 @@ private val HUB_PANE = 400.dp
 
 /**
  * The app frame: the first-run flow while it is active, else the four tabs with their screens. Escape goes back
- * (desktop); Android's system back calls [Navigator.back] from the activity.
+ * (desktop); Android's system back calls [Navigator.back] from the activity. While the first run shows, both go
+ * to its steps, not to the tabs behind it.
  */
 @Composable
 fun AppShell(models: ScreenModels, navigator: Navigator) {
@@ -51,6 +53,10 @@ fun AppShell(models: ScreenModels, navigator: Navigator) {
         .onPreviewKeyEvent { it.type == KeyEventType.KeyUp && it.key == Key.Escape && navigator.back() }
     CompositionLocalProvider(LocalNavigator provides navigator) {
         if (firstRun.active) {
+            DisposableEffect(navigator) {
+                navigator.interceptBack(models.firstRun::back)
+                onDispose { navigator.interceptBack(null) }
+            }
             Box(frame) { FirstRunScreen(models.firstRun, models.devices, navigator::open) }
             return@CompositionLocalProvider
         }

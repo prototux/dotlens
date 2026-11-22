@@ -17,6 +17,7 @@ import net.prototux.nothingeven.ui.graph.TerminalSession
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.nothingeven.ui.providers.ProviderKinds
 import net.prototux.nothingeven.ui.providers.ProvidersModel
 
 /** The last session listing. */
@@ -77,7 +78,7 @@ class TerminalModel(private val graph: AppGraph, scope: CoroutineScope) {
         const val SESSIONS = "List sessions"
 
         /** :core:providers `TerminalServer` kind and `EvenTerminalFactory` field keys. */
-        const val KIND = "terminal"
+        const val KIND = ProviderKinds.TERMINAL
         val REF = ProviderRef(KIND, "even_terminal")
         private const val URL = "url"
         private const val TOKEN = "token"

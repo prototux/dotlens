@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.common.Glyph
 import net.prototux.nothingeven.ui.common.GlyphIcon
 import net.prototux.nothingeven.ui.common.SectionCard
+import net.prototux.nothingeven.ui.common.SelectChip
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.devices.DevicesModel
 import net.prototux.nothingeven.ui.devices.ScanCard
@@ -48,7 +48,7 @@ internal fun ThemeStep(ui: FirstRunUi, model: FirstRunModel) {
         ThemeOption(t, selected = ui.theme == t, darkMode = ui.darkMode) { model.setTheme(t) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DarkMode.entries.forEach { m -> FilterChip(selected = ui.darkMode == m, onClick = { model.setDarkMode(m) }, label = { Text(m.label) }) }
+        DarkMode.entries.forEach { m -> SelectChip(m.label, ui.darkMode == m, { model.setDarkMode(m) }) }
     }
 }
 
@@ -81,6 +81,10 @@ internal fun PermissionsStep(ui: FirstRunUi, model: FirstRunModel) {
             SupportingText(p.why)
             when {
                 p.granted -> Text("Allowed", style = MaterialTheme.typography.bodyLarge, color = LocalThemeSpec.current.tokens.success)
+                p.blocked -> {
+                    SupportingText("The system will not ask again. Allow it in the app's settings, then come back.")
+                    ThemedOutlinedButton(onClick = { model.openSettings(p) }) { Text("Open settings") }
+                }
                 else -> ThemedOutlinedButton(onClick = { model.request(p) }, enabled = !ui.actions.isRunning(FirstRunModel.askName(p))) {
                     Text(if (p.required) "Allow (needed)" else "Allow")
                 }

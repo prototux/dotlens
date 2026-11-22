@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.apps.CalDavCard
 import net.prototux.nothingeven.ui.apps.FeatureOffNote
 import net.prototux.nothingeven.ui.common.EmptyState
 import net.prototux.nothingeven.ui.common.ErrorState
@@ -29,6 +28,7 @@ import net.prototux.nothingeven.ui.graph.NoteConflict
 import net.prototux.nothingeven.ui.graph.UnsyncedChoice
 import net.prototux.nothingeven.ui.graph.UnsyncedNote
 import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.nothingeven.ui.providers.ProviderLinkCard
 import net.prototux.nothingeven.ui.theme.ThemedButton
 import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
@@ -52,7 +52,7 @@ fun NotesSection(model: NotesModel) {
     }
     when (ui.settings.backend) {
         NotesBackendId.MarkdownFolder -> FolderCard(ui, model)
-        NotesBackendId.CalDavJournal -> CalDavCard("CalDAV account", ui.caldav, model.account, "A journal (VJOURNAL) collection; iCloud does not support journals.")
+        NotesBackendId.CalDavJournal -> ProviderLinkCard(model.caldav, "Notes are kept as journal entries in your CalDAV account. iCloud does not support journals.")
         NotesBackendId.Local -> Unit
     }
 }

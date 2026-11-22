@@ -38,7 +38,7 @@ fun ProvidersScreen(model: ProvidersModel) {
 fun ProviderCards(ui: ProvidersUi, model: ProvidersModel) {
     ui.forms.forEach { ProviderCard(it, ui.actions.isRunning(it.ref?.let { r -> ProvidersModel.saveName(r) }.orEmpty()), model) }
     ui.missing.forEach { kind ->
-        SectionCard(ProviderLabels.kind(kind)) { SupportingText("No provider for this is built yet.", MaterialTheme.colorScheme.error) }
+        SectionCard(ProviderLabels.kind(kind)) { SupportingText(NOT_IN_THIS_VERSION) }
     }
 }
 
@@ -59,7 +59,7 @@ private fun ProviderFields(form: ProviderFormUi, ref: ProviderRef, saving: Boole
     form.fields.forEach { f ->
         FieldEditor(f, { model.edit(ref, f.key, it) }, { model.removeSecret(ref, f.key) })
     }
-    form.problems.forEach { SupportingText(it, MaterialTheme.colorScheme.error) }
+    if (form.touched) form.problems.forEach { SupportingText(it, MaterialTheme.colorScheme.error) }
     FormActions(form, ref, saving, model)
 }
 

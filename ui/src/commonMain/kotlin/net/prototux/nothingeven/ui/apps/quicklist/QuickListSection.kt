@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.apps.CalDavCard
 import net.prototux.nothingeven.ui.apps.FeatureOffNote
 import net.prototux.nothingeven.ui.common.EmptyState
 import net.prototux.nothingeven.ui.common.ErrorState
@@ -30,6 +29,7 @@ import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.graph.TaskItem
 import net.prototux.nothingeven.ui.model.QuickListBackendId
 import net.prototux.nothingeven.ui.model.TaskProviderApp
+import net.prototux.nothingeven.ui.providers.ProviderLinkCard
 import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 @Composable
@@ -45,7 +45,7 @@ fun QuickListSection(model: QuickListModel) {
         )
     }
     when (ui.settings.backend) {
-        QuickListBackendId.CalDav -> CalDavCard("CalDAV account", ui.caldav, model.account, "A tasks (VTODO) collection, e.g. on Nextcloud or Radicale.")
+        QuickListBackendId.CalDav -> ProviderLinkCard(model.caldav, "Tasks are kept in the tasks list of your CalDAV account (Nextcloud, Radicale...).")
         QuickListBackendId.AndroidTasks -> TaskAppCard(ui, model)
         QuickListBackendId.Local -> Unit
     }

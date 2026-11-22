@@ -2,8 +2,18 @@ package net.prototux.nothingeven.ui.graph
 
 import kotlin.time.Instant
 
-/** An even-terminal session (`GET /api/sessions`). */
-data class TerminalSession(val id: String, val title: String, val at: Instant?, val provider: String, val status: String?)
+/**
+ * An even-terminal session (`GET /api/sessions`). [readOnly]: listed but not started by the server in this run;
+ * it can be read, never prompted (a prompt would resume a costly copy).
+ */
+data class TerminalSession(
+    val id: String,
+    val title: String,
+    val at: Instant?,
+    val provider: String,
+    val status: String?,
+    val readOnly: Boolean = false,
+)
 
 /**
  * The even-terminal server the glasses' Terminal app talks to (D34). Its URL, token and agent are the `terminal`

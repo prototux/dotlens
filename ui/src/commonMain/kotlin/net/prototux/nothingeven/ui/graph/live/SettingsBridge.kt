@@ -154,8 +154,9 @@ fun AppConfig.netSettings(): NetSettings = NetSettings(
 )
 
 private fun AppConfig.userUrls(): List<String> =
-    listOf(llm.baseUrl, stt.baseUrl, tts.baseUrl, translate.baseUrl, search.baseUrl, lapin.url, weather.baseUrl, stocks.customUrl, navigation.geocoderUrl) +
-        listOf(search.openserpUrl, stocks.proxyUrl, terminal.url, navigation.routerUrl, navigation.tileUrl, quicklist.caldavUrl, notes.caldavUrl) +
+    // Navigate's servers and the CalDAV accounts are in `[providers]` (providerUrls) since schema 3.
+    listOf(llm.baseUrl, stt.baseUrl, tts.baseUrl, translate.baseUrl, search.baseUrl, lapin.url, weather.baseUrl, stocks.customUrl) +
+        listOf(search.openserpUrl, stocks.proxyUrl, terminal.url, quicklist.caldavUrl, notes.caldavUrl) +
         news.feeds + calendar.icsUrls + evenAi.searchEngineUrl + providerUrls() + appsSettings().urls()
 
 internal fun cleartextHost(url: String): String? {

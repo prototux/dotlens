@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.QuickListConfig
+import net.prototux.nothingeven.core.data.config.SecretMoves
 import net.prototux.nothingeven.core.data.db.AppDatabase
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.audio.AudioIn
@@ -52,6 +52,7 @@ import net.prototux.nothingeven.core.providers.ProviderRegistry
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.ProviderSet
 import net.prototux.nothingeven.core.providers.Providers
+import net.prototux.nothingeven.core.providers.caldav.CalDavAccount
 import net.prototux.nothingeven.core.providers.decision.DecisionModel
 import net.prototux.nothingeven.core.providers.llm.LlmProvider
 import net.prototux.nothingeven.core.providers.nav.GeocoderProvider
@@ -138,9 +139,25 @@ class NativeAppsGraph(
 ) : AutoCloseable {
     private val builder = ProviderBuilder(registry, secrets, http, log)
     private val quickListBackends =
-        QuickListBackends(FeatureHttp(QuickListFeature.ID, http), secrets, db.quickList, platform.androidTasks)
+        QuickListBackends(FeatureHttp(QuickListFeature.ID, http), { account(it, QuickListFeature.ID) }, db.quickList, platform.androidTasks)
     private val notesBackends =
-        NotesBackends(FeatureHttp(NotesFeature.ID, http), secrets, db.notes, platform.noteFolder, pins = db.notePins)
+        NotesBackends(FeatureHttp(NotesFeature.ID, http), { account(it, NotesFeature.ID) }, db.notes, platform.noteFolder, pins = db.notePins)
+
+    /** The CalDAV account [id] from Providers (D44), null when it is not set up. */
+    private suspend fun account(id: String, feature: FeatureId): CalDavAccount? = builder.account(id, feature, config.value.savedProviders())
+
+    /**
+     * Copies the secrets the schema-3 migration moved (`[providers] secret_moves`) and drops the moves that are
+     * done; call once at start, after the secret store is unlocked. Until then the builder reads the old keys.
+     */
+    suspend fun completeMigration() {
+        val moves = config.value.providers.secretMoves
+        if (moves.isEmpty()) return
+        val pending = SecretMoves.apply(moves, secrets, log)
+        if (pending != moves) {
+            saveConfig { c -> c.copy(providers = c.providers.copy(secretMoves = c.providers.secretMoves.filter { it in pending || it !in moves })) }
+        }
+    }
 
     /** The user's notes back-end from `[notes]`, null when none is set up (the Notes screen's view of it). */
     suspend fun notesBackend() = notesBackends.build(config.value.notes)
@@ -151,9 +168,13 @@ class NativeAppsGraph(
     /** The task back-end `[quicklist]` names, null when none is set up (the QuickList screen's view of it). */
     suspend fun quickListBackend(): TaskBackend? = quickListBackends.build(config.value.quicklist)
 
-    /** The QuickList screen's "Test connection": one request to the CalDAV task list; [password] null: the stored one. */
+    /**
+     * The QuickList screen's "Test connection": one request to the CalDAV task list; [password] null: the stored one
+     * of the account `[quicklist] caldav_account` names.
+     */
     suspend fun testQuickListAccount(url: String, username: String, password: String?): ProviderResult<String> {
-        val cfg = DavConfig(url, username.ifBlank { null }, password ?: secrets.get(QuickListConfig.CALDAV_PASSWORD), CALDAV_TEST_TIMEOUT)
+        val stored = password ?: account(config.value.quicklist.caldavAccount.ifBlank { CalDavAccount.DEFAULT_ID }, QuickListFeature.ID)?.login?.password
+        val cfg = DavConfig(url, username.ifBlank { null }, stored, CALDAV_TEST_TIMEOUT)
         return CalDavTasks.create(cfg, FeatureHttp(QuickListFeature.ID, http)).use { it.testConnection() }
     }
 
@@ -167,7 +188,7 @@ class NativeAppsGraph(
             is ProviderBuild.Missing -> b.why
         }
 
-    /** Navigate's place search (`[navigation] geocoder_url`, Nominatim). */
+    /** Navigate's place search (the `geocoder` provider, Nominatim). */
     fun geocoder(): GeocoderProvider? = providers.all(GeocoderProvider).firstOrNull()
 
     /** The QuickList screen; [backends] and the task apps are the platform's. */
@@ -193,15 +214,17 @@ class NativeAppsGraph(
      */
     val unsynced = UnsyncedNotes(db.noteOutbox, { notesBackend() }, log = log)
 
-    /** Navigate's servers, rebuilt when `[navigation]` changes. */
+    /** Navigate's servers (the `geocoder`, `router` and `map_tiles` providers, D44), rebuilt when they change. */
     val providers: Providers = object : Providers {
         @Volatile
         private var built: Pair<Any, ProviderSet>? = null
 
         override fun <P : Provider> all(kind: ProviderKind<P>): List<P> {
-            val n = config.value.navigation
-            val set = built?.takeIf { it.first == n }?.second
-                ?: NavProviders.build(n, FeatureHttp(NavigateFeature.ID, http), platform.tileDecoder, log = log).also { built = n to it }
+            val c = config.value
+            val key = c.navServers() to (c.navigation.minimap || c.navigation.overviewMap)
+            val set = built?.takeIf { it.first == key }?.second
+                ?: NavProviders.build(key.first, FeatureHttp(NavigateFeature.ID, http), platform.tileDecoder, maps = key.second, log = log)
+                    .also { built = key to it }
             return set.all(kind)
         }
     }

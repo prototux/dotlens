@@ -1,6 +1,8 @@
 package net.prototux.nothingeven.ui
 
+import androidx.compose.ui.graphics.vector.addPathNodes
 import net.prototux.nothingeven.ui.common.Glyph
+import net.prototux.nothingeven.ui.common.LineIcons
 import net.prototux.nothingeven.ui.providers.ProviderReadiness
 import net.prototux.nothingeven.ui.providers.ProvidersUi
 import net.prototux.nothingeven.ui.providers.summaries
@@ -33,5 +35,11 @@ class GlyphsTest {
         assertEquals(1, s.size)
         assertEquals(ProviderReadiness.Unavailable, s.single().readiness)
         assertEquals("Speaker separation", s.single().label)
+    }
+
+    @Test
+    fun everyGlyphHasAnOutlineIconForTheOtherThemes() {
+        Glyph.entries.forEach { g -> assertTrue(addPathNodes(LineIcons.path(g)).isNotEmpty(), "$g") }
+        assertEquals(Glyph.entries.size, Glyph.entries.map { LineIcons.path(it) }.distinct().size, "no two drawn the same")
     }
 }

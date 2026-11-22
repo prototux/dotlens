@@ -79,7 +79,7 @@ class HealthModel(graph: AppGraph, scope: CoroutineScope, private val window: Du
         val DEFAULT_WINDOW: Duration = 24.hours
 
         /** `RING.md`: only the sleep summary record is decodable, and the ring driver does not decode it yet. */
-        const val SLEEP_NOT_DECODED = "Not decoded yet: the ring's sleep records are not read by this build."
+        const val SLEEP_NOT_DECODED = "Sleep records from the ring cannot be read in this version yet."
 
         /** Activity buckets hold totals (`HealthRecord`), summed over the window; vitals are averages. */
         fun isTotal(metric: HealthMetric): Boolean =

@@ -14,6 +14,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.common.GlyphIcon
 import net.prototux.nothingeven.ui.common.SectionCard
@@ -41,7 +43,7 @@ internal fun OngoingCards(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GlyphIcon(app.route.glyph, null, color = tokens.onOngoing)
                 Column(Modifier.weight(1f)) {
-                    Text("${app.label} is running", style = MaterialTheme.typography.titleMedium, color = tokens.onOngoing)
+                    Text("${app.label} is running", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = tokens.onOngoing)
                     ui.sessions.detail(app)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.onOngoing) }
                 }
             }

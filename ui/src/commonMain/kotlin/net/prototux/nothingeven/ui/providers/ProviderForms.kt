@@ -48,6 +48,11 @@ data class ProviderFormUi(
     /** The kind has fields the Dashboard screen sets (location, symbols); they are not repeated here. */
     val dashboardOwned: Boolean,
     val edited: Boolean,
+    /**
+     * The user has typed into this form, saved it before or stored one of its secrets. The screen shows [problems]
+     * only then, so a fresh install does not open on a wall of "required" errors.
+     */
+    val touched: Boolean,
     /** Schema problems of the values as they stand (required field empty, out of range, cross-field rules). */
     val problems: List<String>,
     val test: TestState,
@@ -91,6 +96,7 @@ internal class FormBuilder(private val registry: ProviderRegistry) {
             fields = emptyList(),
             dashboardOwned = false,
             edited = false,
+            touched = false,
             problems = emptyList(),
             test = TestState(),
         )
@@ -104,6 +110,7 @@ internal class FormBuilder(private val registry: ProviderRegistry) {
             fields = fields,
             dashboardOwned = factory.schema.fields.any { it.key in owned },
             edited = draft.isNotEmpty(),
+            touched = draft.isNotEmpty() || s.providers.values(ref).isNotEmpty() || secrets.any { it.provider == ref },
             problems = problems(factory, ref, s, secrets, draft).orEmpty(),
             test = tests[ref] ?: TestState(),
         )

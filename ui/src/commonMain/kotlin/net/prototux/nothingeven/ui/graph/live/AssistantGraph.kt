@@ -52,7 +52,7 @@ class AssistantGraph(
 
     val assistant = LiveAssistant(config, providers, deps, DbAiHistory(history), currentFeature, scope, log)
 
-    val providerConfig = LiveProviderConfig(builder, secrets) { ref -> ProviderLabels.feature(ref.kind).id }
+    val providerConfig = LiveProviderConfig(builder, secrets, { config.value }) { ref -> ProviderLabels.feature(ref.kind).id }
 
     override fun close() = builder.close()
 }

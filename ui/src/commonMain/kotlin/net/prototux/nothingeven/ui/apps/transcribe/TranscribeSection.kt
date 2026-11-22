@@ -50,5 +50,5 @@ private fun TranscriptCard(t: Transcript, model: TranscribeModel) {
     }
 }
 
-private const val NO_HISTORY = "This build keeps no transcripts of its own yet. Turn on \"Save each transcript to Notes\" " +
+private const val NO_HISTORY = "Transcripts are not kept here. Turn on \"Save each transcript to Notes\" " +
     "to keep them; they are then on the Notes screen."

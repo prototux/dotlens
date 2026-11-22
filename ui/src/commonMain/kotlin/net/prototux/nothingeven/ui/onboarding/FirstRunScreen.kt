@@ -70,7 +70,7 @@ private fun StepBar(ui: FirstRunUi, model: FirstRunModel) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (ui.index > 0) TextButton(onClick = model::back) { Text("Back") }
+        if (ui.index > 0) TextButton(onClick = { model.back() }) { Text("Back") }
         Spacer(Modifier.weight(1f))
         if (!ui.last) TextButton(onClick = model::finish) { Text("Skip setup") }
         ThemedButton(onClick = model::next) { Text(nextLabel(ui)) }

@@ -10,13 +10,13 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.NavigationConfig
 import net.prototux.nothingeven.core.features.navigate.NavigateFeature
 import net.prototux.nothingeven.core.features.navigate.NavigateStatus
 import net.prototux.nothingeven.core.features.navigate.TripTarget
 import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.nav.GeocoderProvider
 import net.prototux.nothingeven.core.providers.nav.LatLon
+import net.prototux.nothingeven.core.providers.settings.SettingValue
 import net.prototux.nothingeven.ui.graph.Guidance
 import net.prototux.nothingeven.ui.graph.Loaded
 import net.prototux.nothingeven.ui.graph.NavigateBackend
@@ -61,8 +61,8 @@ class LiveNavigate(
     ) { status, source -> guidanceOf(status, source) }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    override val sources: StateFlow<Map<NavSource, SourceStatus>> = config.map { sourcesOf(it.navigation, handoff) }
-        .stateIn(scope, SharingStarted.Eagerly, sourcesOf(config.value.navigation, handoff))
+    override val sources: StateFlow<Map<NavSource, SourceStatus>> = config.map { sourcesOf(it, handoff) }
+        .stateIn(scope, SharingStarted.Eagerly, sourcesOf(config.value, handoff))
 
     override suspend fun search(query: String): Loaded<List<Place>> {
         val g = geocoder() ?: return Loaded.Failed(Outcome.Failed("No place search is set up; set its URL below"))
@@ -144,10 +144,13 @@ private fun found(p: GeoPlace) = Place(nameOf(p.name), p.name, p.position.lat, p
 
 private val Place.hasPosition: Boolean get() = !latitude.isNaN() && !longitude.isNaN()
 
-private fun sourcesOf(n: NavigationConfig, handoff: Set<String>): Map<NavSource, SourceStatus> = NavSource.entries.associateWith { s ->
+/** The own router is the `router` provider (D44); without a URL it would use a public demo server, so it asks for one. */
+private fun sourcesOf(c: AppConfig, handoff: Set<String>): Map<NavSource, SourceStatus> = NavSource.entries.associateWith { s ->
+    val servers = c.navServers()
+    val routerUrl = (servers.router["base_url"] as? SettingValue.Text)?.value.orEmpty()
     when {
-        s == NavSource.Own && n.routerUrl.isBlank() -> SourceStatus(true, false, "Set your router's URL below")
-        s == NavSource.Own -> SourceStatus(true, true, "Routes from ${n.router} at ${n.routerUrl}")
+        s == NavSource.Own && routerUrl.isBlank() -> SourceStatus(true, false, "Set your router's URL below")
+        s == NavSource.Own -> SourceStatus(true, true, "Routes from ${servers.routerId} at $routerUrl")
         s.config in handoff -> SourceStatus(true, true, "${s.label}'s guidance is mirrored to the glasses while it navigates")
         else -> SourceStatus(false, false, "${s.label} is available on Android only")
     }

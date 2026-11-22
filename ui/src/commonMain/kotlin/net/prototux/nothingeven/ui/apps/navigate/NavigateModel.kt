@@ -19,14 +19,12 @@ import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.Place
 import net.prototux.nothingeven.ui.graph.SourceStatus
 import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.EndpointKind
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.NavSource
 import net.prototux.nothingeven.ui.model.NavigateSettings
-import net.prototux.nothingeven.ui.model.RouterId
-import net.prototux.nothingeven.ui.model.TileUrl
 import net.prototux.nothingeven.ui.model.TravelProfile
-import net.prototux.nothingeven.ui.model.optionalHttpUrlProblem
+import net.prototux.nothingeven.ui.providers.ProviderKinds
+import net.prototux.nothingeven.ui.providers.ProvidersModel
 
 data class PlaceSearchUi(val query: String = "", val results: List<Place> = emptyList(), val result: Outcome? = null)
 
@@ -38,8 +36,6 @@ data class SourceOption(val source: NavSource, val status: SourceStatus?, val st
 
 data class NavigateUi(
     val settings: NavigateSettings = NavigateSettings(),
-    /** The Nominatim URL (`[navigation] geocoder_url`): Navigate's servers have no provider form yet, so they stay here. */
-    val geocoderUrl: String = "",
     val enabled: Boolean = true,
     val search: PlaceSearchUi = PlaceSearchUi(),
     val favorites: List<Place> = emptyList(),
@@ -49,12 +45,17 @@ data class NavigateUi(
     val actions: ActionStatus = ActionStatus(),
 )
 
-/** Navigate: destination search, favourites and recent places, the guidance source (D28), router and tiles. */
+/**
+ * Navigate: destination search, favourites and recent places, the guidance source (D28) and the travel mode. Its
+ * servers (place search, router, tiles) are providers (D44), picked through [providers].
+ */
 class NavigateModel(graph: AppGraph, scope: CoroutineScope) {
     private val actions = ActionTracker(scope)
     private val editor = SettingsEditor(graph.settings, actions, scope)
     private val backend = graph.apps.navigate
     private val search = MutableStateFlow(PlaceSearchUi())
+
+    val providers = ProvidersModel(graph, scope, ProviderKinds.NAVIGATE)
 
     private val places = combine(backend.favorites, backend.recent, backend.guidance, backend.sources) { f, r, g, src -> Places(f, r, g, src) }
 
@@ -105,25 +106,7 @@ class NavigateModel(graph: AppGraph, scope: CoroutineScope) {
 
     fun openSetup(source: NavSource) = actions.run(SETUP) { backend.openSetup(source) }
 
-    fun setRouter(router: RouterId) = edit { it.copy(router = router) }
-
     fun setProfile(profile: TravelProfile) = edit { it.copy(profile = profile) }
-
-    fun setRouterUrl(url: String) {
-        if (actions.refused(SAVE, optionalHttpUrlProblem(url, "The router URL"))) return
-        edit { it.copy(routerUrl = url.trim()) }
-    }
-
-    fun setTileUrl(url: String) {
-        if (actions.refused(SAVE, TileUrl.problem(url))) return
-        edit { it.copy(tileUrl = url.trim()) }
-    }
-
-    /** `[navigation] geocoder_url`, kept in [AppSettings.endpoints] under Maps by the settings mapping. */
-    fun setGeocoderUrl(url: String) {
-        if (actions.refused(SAVE, optionalHttpUrlProblem(url, "The place search URL"))) return
-        editor.edit(SAVE) { s -> s.copy(endpoints = s.endpoints + (EndpointKind.Maps to s.endpoint(EndpointKind.Maps).copy(url = url.trim()))) }
-    }
 
     fun dismissNotice() = actions.dismiss()
 
@@ -131,7 +114,6 @@ class NavigateModel(graph: AppGraph, scope: CoroutineScope) {
 
     private fun AppSettings.toUi(q: PlaceSearchUi, p: Places, a: ActionStatus) = NavigateUi(
         settings = apps.navigate,
-        geocoderUrl = endpoint(EndpointKind.Maps).url,
         enabled = feature(Feature.Navigate).enabled,
         search = q,
         favorites = p.favorites,

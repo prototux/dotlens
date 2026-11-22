@@ -44,6 +44,9 @@ interface AppGraph {
 
     /** The D43 debug bundle; null where this build cannot write one (the Console says so). */
     val debugBundle: DebugBundle? get() = null
+
+    /** Firmware packages, Even's update check (D35) and the simulator rehearsal (P7). */
+    val firmware: FirmwareBackend get() = Unwired.Firmware
 }
 
 enum class BackendMode { Bluetooth, Simulator }

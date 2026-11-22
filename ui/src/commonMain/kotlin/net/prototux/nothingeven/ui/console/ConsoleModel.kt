@@ -113,14 +113,14 @@ class ConsoleModel(private val graph: AppGraph, scope: CoroutineScope, private v
     /** Writes the D43 bundle (link metrics, unknown frames, logs, versions; never a secret) where the platform says. */
     fun exportDebugBundle() {
         val bundle = graph.debugBundle
-        if (bundle == null) actions.report(EXPORT, Outcome.Unsupported("this build cannot write a debug bundle")) else actions.run(EXPORT) { bundle.export() }
+        if (bundle == null) actions.report(EXPORT, Outcome.Unsupported("this version cannot write a debug bundle")) else actions.run(EXPORT) { bundle.export() }
     }
 
     fun dismissNotice() = actions.dismiss()
 
     private fun simulate(name: String, block: suspend (SimulatorControls) -> Outcome) {
         val sim = graph.simulator
-        if (sim == null) actions.report(name, Outcome.Unsupported("this build has no simulator")) else actions.run(name) { block(sim) }
+        if (sim == null) actions.report(name, Outcome.Unsupported("this version has no simulator")) else actions.run(name) { block(sim) }
     }
 
     companion object {

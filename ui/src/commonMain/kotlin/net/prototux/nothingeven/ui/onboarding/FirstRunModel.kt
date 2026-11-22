@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.device.Lens
@@ -18,6 +19,7 @@ import net.prototux.nothingeven.ui.graph.PermissionItem
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.DarkMode
 import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.nothingeven.ui.model.userUrls
 import net.prototux.nothingeven.ui.providers.ProvidersModel
 
 enum class FirstRunStep(val title: String) {
@@ -51,9 +53,11 @@ data class FirstRunUi(
 
 /**
  * The first-run flow: theme, permissions with their reasons, pairing from a reset state, the ring, Even cloud
- * kept off, and the way to Providers. Shown on a fresh install (nothing paired, never finished) and when the user
- * starts it again from Settings. Finishing or skipping is saved (`firstRunDone`) and also remembered for this run,
- * so a store that cannot keep the flag yet still closes the flow.
+ * kept off, and the way to Providers. Shown on a fresh install (nothing paired, nothing configured, never finished)
+ * and when the user starts it again from Settings. Finishing or skipping is saved (`firstRunDone`) and also
+ * remembered for this run, so a store that cannot keep the flag yet still closes the flow. An install from before
+ * the flow existed (paired or configured, no flag) is marked done the first time it is seen, so the flow never
+ * flashes up while its pairing is still being read on a later start.
  */
 class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineScope) {
     private val actions = ActionTracker(scope)
@@ -92,6 +96,14 @@ class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineSco
         )
     }.stateIn(scope, SharingStarted.Eagerly, FirstRunUi())
 
+    init {
+        scope.launch {
+            combine(graph.settings.settings, graph.devices.pairing, started) { s, p, st -> !st && !s.firstRunDone && !needed(s, p?.lenses?.keys) }
+                .distinctUntilChanged()
+                .collect { upgraded -> if (upgraded) editor.edit(SAVE) { it.copy(firstRunDone = true) } }
+        }
+    }
+
     fun next() {
         val ui = state.value
         started.value = true
@@ -99,9 +111,12 @@ class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineSco
         if (step.value == FirstRunStep.Permissions) refreshPermissions()
     }
 
-    fun back() {
+    /** One step back; false on the first step (the system back then leaves the app, Escape does nothing). */
+    fun back(): Boolean {
         val ui = state.value
-        if (ui.index > 0) step.value = ui.steps[ui.index - 1]
+        if (ui.index == 0) return false
+        step.value = ui.steps[ui.index - 1]
+        return true
     }
 
     /** Ends the flow now; everything chosen so far is kept. */
@@ -125,6 +140,9 @@ class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineSco
 
     fun request(permission: PermissionItem) = actions.run(askName(permission)) { graph.permissions.request(permission.id) }
 
+    /** For a permission the system no longer prompts for; the grants are read again when the user comes back. */
+    fun openSettings(permission: PermissionItem) = actions.run(SETTINGS) { graph.permissions.openSettings(permission.id) }
+
     /** Reads the grants again; only a failure is reported. */
     fun refreshPermissions() {
         scope.launch {
@@ -141,12 +159,20 @@ class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineSco
     companion object {
         const val SAVE = "Save setup"
         const val REFRESH = "Check permissions"
+        const val SETTINGS = "Open settings"
         val PROVIDER_KINDS = listOf("stt", "llm")
 
         fun askName(p: PermissionItem) = "Allow ${p.label}"
 
-        /** A fresh install: never finished, and no glasses paired (an upgrade from P5 keeps its pairing). */
-        fun needed(s: AppSettings, pairedLenses: Set<Lens>?): Boolean = !s.firstRunDone && pairedLenses.isNullOrEmpty()
+        /** A fresh install: never finished, no glasses paired and nothing configured (an upgrade keeps both). */
+        fun needed(s: AppSettings, pairedLenses: Set<Lens>?): Boolean = !s.firstRunDone && pairedLenses.isNullOrEmpty() && !configured(s)
+
+        /**
+         * A used install: the user entered a server somewhere (a provider, an app, Even AI's search). A default
+         * config.toml maps to settings that differ from `AppSettings()` (lapin flags, the search pick...) but holds
+         * no URL, so URLs are the signal; the look (theme, dark mode) never counts.
+         */
+        fun configured(s: AppSettings): Boolean = s.userUrls().any { it.isNotBlank() }
 
         fun stepsFor(permissions: List<PermissionItem>): List<FirstRunStep> =
             FirstRunStep.entries.filter { it != FirstRunStep.Permissions || permissions.isNotEmpty() }

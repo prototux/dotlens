@@ -3,8 +3,11 @@ package net.prototux.nothingeven.ui.onboarding
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import net.prototux.nothingeven.core.providers.settings.SettingValue
 import net.prototux.nothingeven.ui.FakeGraph
 import net.prototux.nothingeven.ui.graph.PermissionItem
+import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.ThemeId
 import net.prototux.nothingeven.ui.pairing
 import kotlin.test.Test
@@ -25,6 +28,37 @@ class FirstRunModelTest {
         assertTrue(fresh.state.value.active)
         assertEquals(FirstRunStep.Theme, fresh.state.value.step)
         assertFalse(paired.state.value.active)
+    }
+
+    @Test
+    fun anInstallFromBeforeTheFlowIsTreatedAsDoneAndMarkedSo() = runTest {
+        val configured = FakeGraph()
+        configured.settings.settings.value = AppSettings(
+            providers = AppSettings().providers.withValues(ProviderRef("llm", "openai"), mapOf("base_url" to SettingValue.Text("http://llm.lan/v1"))),
+        )
+        val model = FirstRunModel(configured, backgroundScope)
+        runCurrent()
+        assertFalse(model.state.value.active, "configured, nothing paired: still an upgrade")
+        assertTrue(configured.settings.settings.value.firstRunDone, "saved, so a later start does not flash the flow")
+
+        val themed = FakeGraph()
+        themed.settings.settings.value = AppSettings(theme = ThemeId.Even)
+        val fresh = FirstRunModel(themed, backgroundScope)
+        runCurrent()
+        assertTrue(fresh.state.value.active, "the look alone is not a configured install")
+        assertFalse(themed.settings.settings.value.firstRunDone)
+    }
+
+    @Test
+    fun backOnTheFirstStepSaysThereIsNowhereToGo() = runTest {
+        val model = FirstRunModel(FakeGraph(), backgroundScope)
+        runCurrent()
+        assertFalse(model.back())
+        model.next()
+        runCurrent()
+        assertTrue(model.back())
+        runCurrent()
+        assertEquals(FirstRunStep.Theme, model.state.value.step)
     }
 
     @Test
@@ -116,5 +150,17 @@ class FirstRunModelTest {
         runCurrent()
         assertEquals(listOf(bluetooth.id), graph.permissions.requested)
         assertTrue(model.state.value.missingRequired.isEmpty())
+    }
+
+    @Test
+    fun aPermissionTheSystemNoLongerAsksForOpensItsSettingsPage() = runTest {
+        val graph = FakeGraph()
+        val blocked = bluetooth.copy(blocked = true)
+        graph.permissions.items.value = listOf(blocked)
+        val model = FirstRunModel(graph, backgroundScope)
+        model.openSettings(blocked)
+        runCurrent()
+        assertEquals(listOf(blocked.id), graph.permissions.settingsOpened)
+        assertTrue(graph.permissions.requested.isEmpty(), "no prompt the system would drop anyway")
     }
 }

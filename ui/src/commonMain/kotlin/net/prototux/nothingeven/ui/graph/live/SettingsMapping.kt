@@ -3,6 +3,7 @@ package net.prototux.nothingeven.ui.graph.live
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.config.EndpointConfig
 import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.providers.settings.SettingValue
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.DarkMode
 import net.prototux.nothingeven.ui.model.DashboardSettings
@@ -56,7 +57,7 @@ fun AppConfig.withSettings(s: AppSettings): AppConfig {
         ),
         evenCloud = evenCloud.copy(enabled = s.evenCloud, features = evenCloud.features.filter { it !in knownIds } + evenCloudIds),
     ).withProviders(s.providers).withEndpoints(s, was = this).withDashboard(s.dashboard).withNotifications(s.notifications).withEvenAi(s.evenAi)
-        .withApps(s.apps)
+        .withApps(s.apps, was = this)
 }
 
 private fun AppConfig.endpoint(kind: EndpointKind): Endpoint = when (kind) {
@@ -70,7 +71,8 @@ private fun AppConfig.endpoint(kind: EndpointKind): Endpoint = when (kind) {
     EndpointKind.News -> Endpoint(kind, news.feeds.firstOrNull().orEmpty())
     EndpointKind.Calendar -> Endpoint(kind, calendar.icsUrls.firstOrNull().orEmpty())
     EndpointKind.Stocks -> Endpoint(kind, stocks.customUrl)
-    EndpointKind.Maps -> Endpoint(kind, navigation.geocoderUrl)
+    // The place search is the geocoder provider since schema 3 (D44).
+    EndpointKind.Maps -> Endpoint(kind, (providerValue(GEOCODER_REF, "base_url") as? SettingValue.Text)?.value.orEmpty())
 }
 
 private fun EndpointConfig.toEndpoint(kind: EndpointKind) = Endpoint(kind, baseUrl, model)
@@ -90,7 +92,9 @@ private fun AppConfig.withEndpoints(s: AppSettings, was: AppConfig): AppConfig {
             model = e.model.trim().takeIf { it != before.model } ?: now.model,
         )
     }
-    return copy(
+    val maps = url(EndpointKind.Maps)
+    val geocoder = if (maps == was.endpoint(EndpointKind.Maps).url) this else withProviderValue(GEOCODER_REF, "base_url", SettingValue.Text(maps))
+    return geocoder.copy(
         llm = server(EndpointKind.Llm, llm, was.llm),
         stt = server(EndpointKind.Stt, stt, was.stt),
         tts = server(EndpointKind.Tts, tts, was.tts),
@@ -102,7 +106,6 @@ private fun AppConfig.withEndpoints(s: AppSettings, was: AppConfig): AppConfig {
         news = news.copy(feeds = news.feeds.withFirst(url(EndpointKind.News))),
         calendar = calendar.copy(icsUrls = calendar.icsUrls.withFirst(url(EndpointKind.Calendar))),
         stocks = stocks.copy(customUrl = url(EndpointKind.Stocks)),
-        navigation = navigation.copy(geocoderUrl = url(EndpointKind.Maps)),
     )
 }
 

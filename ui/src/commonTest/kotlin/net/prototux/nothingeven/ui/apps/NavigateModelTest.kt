@@ -9,8 +9,8 @@ import net.prototux.nothingeven.ui.graph.Loaded
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.Place
 import net.prototux.nothingeven.ui.graph.SourceStatus
-import net.prototux.nothingeven.ui.model.EndpointKind
 import net.prototux.nothingeven.ui.model.NavSource
+import net.prototux.nothingeven.ui.providers.ProviderKinds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -63,22 +63,13 @@ class NavigateModelTest {
     }
 
     @Test
-    fun serverUrlsAreCheckedAndThePlaceSearchIsTheEndpointsCardsMapsUrl() = runTest {
+    fun theServersArePickedAsProvidersNotTypedHere() = runTest {
         val graph = FakeGraph()
         val model = NavigateModel(graph, backgroundScope)
-        model.setTileUrl("https://tiles.lan/{z}/{x}.png")
-        model.setRouterUrl("osrm.lan")
         runCurrent()
-        val n = graph.settings.settings.value.apps.navigate
-        assertEquals("", n.tileUrl)
-        assertEquals("", n.routerUrl)
-
-        model.setRouterUrl(" http://osrm.lan:5000 ")
-        model.setGeocoderUrl("https://nominatim.lan")
-        runCurrent()
-        assertEquals("http://osrm.lan:5000", graph.settings.settings.value.apps.navigate.routerUrl)
-        assertEquals("https://nominatim.lan", graph.settings.settings.value.endpoint(EndpointKind.Maps).url)
-        assertEquals("https://nominatim.lan", model.state.value.geocoderUrl)
+        val ui = model.providers.state.value
+        val listed = ui.forms.map { it.kind } + ui.missing
+        assertEquals(ProviderKinds.NAVIGATE.toSet(), listed.toSet(), "place search, route planner and map tiles")
     }
 
     @Test

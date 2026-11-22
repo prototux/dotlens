@@ -15,6 +15,7 @@ import net.prototux.nothingeven.ui.console.ConsoleScreen
 import net.prototux.nothingeven.ui.dashboard.DashboardScreen
 import net.prototux.nothingeven.ui.devices.DevicesScreen
 import net.prototux.nothingeven.ui.evenai.EvenAiScreen
+import net.prototux.nothingeven.ui.firmware.FirmwareScreen
 import net.prototux.nothingeven.ui.glasses.GlassesSettingsScreen
 import net.prototux.nothingeven.ui.health.HealthScreen
 import net.prototux.nothingeven.ui.home.HomeScreen
@@ -46,6 +47,7 @@ internal fun RouteContent(route: Route, models: ScreenModels, open: (Route) -> U
 
         Route.GlassesSettings -> GlassesSettingsScreen(models.glasses)
         Route.Health -> HealthScreen(models.health)
+        Route.Firmware -> FirmwareScreen(models.firmware)
 
         Route.Providers -> ProvidersScreen(models.providers)
         Route.Console -> ConsoleScreen(models.console)

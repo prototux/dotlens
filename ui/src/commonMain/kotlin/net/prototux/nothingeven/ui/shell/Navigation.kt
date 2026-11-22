@@ -40,6 +40,7 @@ enum class Route(val title: String, val tab: Tab, val glyph: Glyph, val isRoot: 
 
     GlassesSettings("Display and gestures", Tab.Glasses, Glyph.Glasses),
     Health("Ring health", Tab.Glasses, Glyph.Health),
+    Firmware("Firmware", Tab.Glasses, Glyph.Firmware),
 
     Providers("Providers", Tab.Settings, Glyph.Providers),
     Console("Console", Tab.Settings, Glyph.Console),
@@ -67,6 +68,17 @@ class Navigator(initial: NavState = NavState()) {
     private val mutable = MutableStateFlow(initial)
     val state: StateFlow<NavState> = mutable.asStateFlow()
 
+    /** Takes [back] while a full-screen flow covers the tabs (the first run); null gives it back to the tabs. */
+    private var backHandler: (() -> Boolean)? = null
+
+    /**
+     * While [handler] is set, [back] (the system back, Escape) goes to it and never to the hidden tabs; its false
+     * means "nowhere to go back to", so the platform leaves the app.
+     */
+    fun interceptBack(handler: (() -> Boolean)?) {
+        backHandler = handler
+    }
+
     /** Shows [tab] where the user left it; picking the tab that is already shown goes back to its root. */
     fun select(tab: Tab) = mutable.update { s ->
         if (s.tab == tab) s.copy(stacks = s.stacks - tab, returnTo = null) else s.copy(tab = tab, returnTo = null)
@@ -85,6 +97,7 @@ class Navigator(initial: NavState = NavState()) {
 
     /** Pops the shown tab's stack, else returns to Home. False when there is nowhere to go back to. */
     fun back(): Boolean {
+        backHandler?.let { return it() }
         var moved = false
         mutable.update { s ->
             moved = s.canGoBack

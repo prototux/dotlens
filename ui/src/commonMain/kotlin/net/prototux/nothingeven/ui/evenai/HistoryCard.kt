@@ -20,7 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.common.localTime
 import net.prototux.nothingeven.ui.graph.AiSessionSummary
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Composable
@@ -77,5 +79,5 @@ private fun OpenConversation(open: OpenSession, model: EvenAiModel) {
     }
 }
 
-/** UTC to the minute; the other screens show instants as ISO too (no date-time library in :ui). */
-private fun Instant.short(): String = toString().take(16).replace('T', ' ') + " UTC"
+/** Local time to the minute, with the day when it is not today. */
+private fun Instant.short(): String = localTime(this, Clock.System.now())

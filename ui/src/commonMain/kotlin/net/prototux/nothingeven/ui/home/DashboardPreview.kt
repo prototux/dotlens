@@ -23,7 +23,6 @@ import kotlinx.coroutines.delay
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.common.WallClock
-import net.prototux.nothingeven.ui.common.percent
 import net.prototux.nothingeven.ui.common.wallClock
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.theme.Figure
@@ -62,7 +61,7 @@ private fun Lens(now: WallClock, ui: HomeUi) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(now.date, style = MaterialTheme.typography.labelMedium, color = LENS_GREEN)
             Figure(now.time, MaterialTheme.typography.headlineLarge, color = LENS_GREEN)
-            if (ui.connected) Text(ui.battery.percent(), style = MaterialTheme.typography.labelMedium, color = LENS_GREEN)
+            if (ui.connected) Text(BatteryText.figure(ui.battery), style = MaterialTheme.typography.labelMedium, color = LENS_GREEN)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ui.widgets.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = LENS_GREEN) }

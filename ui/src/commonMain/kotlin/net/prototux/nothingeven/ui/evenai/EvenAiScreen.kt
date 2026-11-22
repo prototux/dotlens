@@ -49,7 +49,7 @@ private fun BackendCard(ui: EvenAiUi, model: EvenAiModel) {
                     SupportingText(b.id.help)
                     val r = b.readiness
                     when {
-                        !b.available -> SupportingText("Not available in this build")
+                        !b.available -> SupportingText("Not available in this version")
                         r != null -> SupportingText(r.detail, if (r.ready) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
                     }
                 }
