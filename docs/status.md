@@ -536,7 +536,8 @@ Tests (JVM, through heavy.sh, all green): :core:link 62, :core:device 25, :core:
 (testDebugUnitTest), :platform:desktop 74, :app:desktop 31 (with the screenshot test), :tools:cli 34; 1562 in
 total. Python: server/stocks-proxy 14, tools/re 28 (pytest in a scratch venv). Built: `:app:desktop:compileKotlin`,
 `:tools:cli:installDist`, and the test kit (`scripts/build-test-kit.sh`: debug APK, desktop app image, `ne`, in
-`dist/`, git-ignored). `ne sim-demo`, `sim-features`, `sim-ring`, `sim-ai`, `sim-apps`, `sim-firmware` and
+`dist/`, git-ignored; from 2fbdd7e: `nothingeven-0.1.0-2fbdd7ed3f-debug.apk` 49 MB, the desktop image 130 MB with
+`java.sql` in its runtime, `ne` 55 MB, SHA256SUMS). `ne sim-demo`, `sim-features`, `sim-ring`, `sim-ai`, `sim-apps`, `sim-firmware` and
 `ne proto-sync tools/re/snapshots/2.4.1` exit 0. Screens rendered offscreen: 312 PNGs (5 first-run steps and 21
 routes; Plugins is new) in three themes, light and dark, phone and desktop sizes.
 
