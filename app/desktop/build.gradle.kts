@@ -22,6 +22,7 @@ compose.desktop {
             packageName = "nothingeven"
             packageVersion = "0.1.0"
             includeAllModules = true
+            linux { iconFile.set(project.file("src/main/resources/icon.png")) }
         }
     }
 }

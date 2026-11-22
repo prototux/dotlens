@@ -1,3 +1,5 @@
+<img src="assets/brand/logo-512.png" alt="NothingEven logo: dot-matrix glasses with one red dot" width="96">
+
 # NothingEven (codename)
 
 A self-hosted companion for the Even Realities **G2** glasses and **R1** ring, for Android and the Linux

@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.res.loadImageBitmap
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -56,6 +58,7 @@ internal fun ApplicationScope.DesktopApp(shell: DesktopShell) {
     val line by shell.link.collectAsState()
     val settings by shell.graph.settings.settings.collectAsState()
     val icon = remember(line.glyph) { StatusIcon(line.glyph) }
+    val logo = remember { appLogo() }
     val quit: () -> Unit = {
         shell.memory.save(geometry.current)
         shell.close()
@@ -76,7 +79,7 @@ internal fun ApplicationScope.DesktopApp(shell: DesktopShell) {
         )
     }
 
-    Window(onCloseRequest = quit, state = state, visible = visible, title = line.title, icon = icon) {
+    Window(onCloseRequest = quit, state = state, visible = visible, title = line.title, icon = logo) {
         WindowHooks(window, shell)
         val raises by shell.raiseRequests.collectAsState()
         LaunchedEffect(raises) {
@@ -158,3 +161,9 @@ private fun screens(): List<Rectangle> = try {
 } catch (e: HeadlessException) {
     emptyList()
 }
+
+/** The app logo (tools/brand/make_logo.py) for the window; the tray keeps the link-status icon. */
+private fun appLogo() = BitmapPainter(
+    checkNotNull(Thread.currentThread().contextClassLoader.getResourceAsStream("icon.png")) { "icon.png missing" }
+        .use(::loadImageBitmap),
+)
