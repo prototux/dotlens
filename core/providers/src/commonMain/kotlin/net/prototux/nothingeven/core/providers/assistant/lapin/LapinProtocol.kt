@@ -25,6 +25,9 @@ internal object LapinProtocol {
     const val AUDIO_DOWN: Byte = 0x02
     const val AUDIO_DOWN_HEADER = 5
 
+    /** 20 ms at 16 kHz: the low end of the 20-40 ms frames lapin's PROTOCOL.md asks for (P4 review). */
+    const val MIC_FRAME_SAMPLES = Pcm16k.SAMPLE_RATE / 50
+
     /** Reconnect delays, capped, plus up to a quarter of jitter (v1 `BACKOFF`, lapin PROTOCOL.md §1). */
     val BACKOFF = listOf(1.seconds, 2.seconds, 5.seconds, 10.seconds)
     val OPEN_TIMEOUT = 5.seconds

@@ -33,6 +33,8 @@ class ArchitectureTest {
             "val c: HttpClient = HttpClient{}",
             "val c = io.ktor.client.HttpClient",
             "import io.ktor.client.engine.cio.CIO",
+            "import io.ktor.client.engine.mockito.X",
+            "val c = HttpClient(MockEngineButReal)",
             "import java.net.URL",
             "val u = URL(\"https://api.evenrealities.com\")",
             "import java.net.HttpURLConnection",
@@ -65,6 +67,8 @@ class ArchitectureTest {
             private val http: HttpClient
             import java.net.URI
             import java.net.URLEncoder
+            import io.ktor.client.engine.mock.MockEngine
+            override fun client(feature: FeatureId, configure: HttpClientConfig<*>.() -> Unit) = HttpClient(MockEngine { respond("") }) { configure() }
         """.trimIndent()
         assertEquals(emptyList(), NetworkApiScanner.scanText("ui/src/commonMain/kotlin/X.kt", clean))
         val banned = "val c = HttpClient(OkHttp)"

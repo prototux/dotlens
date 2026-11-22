@@ -57,7 +57,7 @@ class ProviderRegistryTest {
         assertEquals(listOf("openai"), registry.available(LlmProvider, false).map { it.id })
         assertEquals(listOf("openai"), registry.available(TtsProvider, false).map { it.id })
         assertEquals(listOf("llm", "libretranslate"), registry.available(TranslateProvider, false).map { it.id })
-        assertEquals(listOf("searxng"), registry.available(SearchProvider, false).map { it.id })
+        assertEquals(listOf("searxng", "openserp"), registry.available(SearchProvider, false).map { it.id })
         assertEquals(emptyList(), registry.available(AssistantBackend, false).map { it.id })
         val secrets = object : SecretStore {
             override suspend fun get(key: String): String? = null

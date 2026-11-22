@@ -35,7 +35,10 @@ import net.prototux.nothingeven.core.providers.settings.SettingsSchema
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-data class LibreTranslateConfig(val baseUrl: String, val apiKey: String?, val source: String, val target: String, val timeout: Duration)
+data class LibreTranslateConfig(val baseUrl: String, val apiKey: String?, val source: String, val target: String, val timeout: Duration) {
+    override fun toString(): String =
+        "LibreTranslateConfig(${redact(baseUrl)}, $source->$target, key=${if (apiKey == null) "none" else "set"}, timeout=$timeout)"
+}
 
 /** A LibreTranslate server: `POST /translate` `{q, source, target, format, api_key}` -> `{translatedText}`. */
 class LibreTranslate(private val cfg: LibreTranslateConfig, private val http: HttpClient) : TranslateProvider, ConnectionTest {

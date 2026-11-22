@@ -37,7 +37,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** [url] is one calendar's collection URL, or a calendar home that lists several. */
-data class CalDavConfig(val url: String, val username: String?, val password: String?, val timeout: Duration)
+data class CalDavConfig(val url: String, val username: String?, val password: String?, val timeout: Duration) {
+    // Never print the password (P4 review: the generated toString did).
+    override fun toString(): String = "CalDavConfig(${redact(url)}, user=${username != null}, password=${if (password == null) "none" else "set"}, timeout=$timeout)"
+}
 
 /**
  * CalDAV over plain Ktor (PLAN §3: no library): `PROPFIND` (Depth 1) finds the calendars at [CalDavConfig.url],

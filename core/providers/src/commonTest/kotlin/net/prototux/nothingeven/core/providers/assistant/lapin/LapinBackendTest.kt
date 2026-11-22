@@ -120,8 +120,11 @@ class LapinBackendTest {
         assertEquals("button", wake["source"]!!.jsonPrimitive.content)
         assertEquals(AssistantEvent.Listening, events.receive())
 
-        mic.send(pcm16kOfLe(byteArrayOf(1, 2, 3, 4)))
-        assertContentEquals(byteArrayOf(LapinProtocol.AUDIO_UP, 1, 2, 3, 4), server.nextBinary())
+        // The mic goes up in 20 ms frames (320 samples), whatever size it arrives in.
+        val frame = Pcm16k(ShortArray(LapinProtocol.MIC_FRAME_SAMPLES) { it.toShort() })
+        mic.send(Pcm16k(frame.samples.copyOfRange(0, 100)))
+        mic.send(Pcm16k(frame.samples.copyOfRange(100, 320)))
+        assertContentEquals(byteArrayOf(LapinProtocol.AUDIO_UP) + frame.leBytes(), server.nextBinary())
 
         server.say("""{"type":"eot","wake_id":1}""")
         assertEquals(AssistantEvent.Thinking, events.receive())

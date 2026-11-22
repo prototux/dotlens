@@ -26,13 +26,26 @@ internal fun languageCode(lang: String): String? {
 internal fun languageName(lang: String): String {
     val l = lang.trim()
     if (l.length > 3) return l
-    return LANGUAGE_CODES.entries.firstOrNull { it.value == l.lowercase() }?.key?.replaceFirstChar { it.uppercase() } ?: l
+    return TranslateLanguages.name(l) ?: l
 }
 
-private val LANGUAGE_CODES = mapOf(
-    "english" to "en", "french" to "fr", "german" to "de", "spanish" to "es", "italian" to "it",
-    "portuguese" to "pt", "dutch" to "nl", "japanese" to "ja", "chinese" to "zh", "korean" to "ko",
-    "russian" to "ru", "arabic" to "ar", "polish" to "pl", "turkish" to "tr", "swedish" to "sv",
-)
+private val LANGUAGE_CODES: Map<String, String> = TranslateLanguages.ALL.associate { (code, name) -> name.lowercase() to code }
+
+/**
+ * Languages by ISO 639-1 code and English name: v1's on-glasses picker list (`native/translate.py`
+ * `DEFAULT_LANGUAGES`) plus Ukrainian. Both providers take any of them; whether a server knows each is its own.
+ */
+object TranslateLanguages {
+    val ALL: List<Pair<String, String>> = listOf(
+        "en" to "English", "zh" to "Chinese", "fr" to "French", "de" to "German", "es" to "Spanish",
+        "it" to "Italian", "pt" to "Portuguese", "nl" to "Dutch", "ja" to "Japanese", "ko" to "Korean",
+        "ru" to "Russian", "ar" to "Arabic", "hi" to "Hindi", "tr" to "Turkish", "pl" to "Polish",
+        "sv" to "Swedish", "da" to "Danish", "fi" to "Finnish", "cs" to "Czech", "el" to "Greek",
+        "he" to "Hebrew", "th" to "Thai", "vi" to "Vietnamese", "id" to "Indonesian", "uk" to "Ukrainian",
+    )
+
+    /** The English name of [code] ("fr" -> "French"), null when unknown. */
+    fun name(code: String): String? = ALL.firstOrNull { it.first == code.trim().lowercase() }?.second
+}
 
 internal fun isAuto(lang: String?): Boolean = lang == null || lang.isBlank() || lang.equals("auto", ignoreCase = true)

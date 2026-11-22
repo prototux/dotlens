@@ -78,7 +78,7 @@ internal class LapinTurn(
         state("listening")
         micJob = out.launch {
             try {
-                mic.collect { socket.send(LapinProtocol.audioUp(it)) }
+                mic.frames().collect { socket.send(LapinProtocol.audioUp(it)) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
