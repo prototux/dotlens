@@ -2,8 +2,7 @@ package net.prototux.nothingeven.core.providers.firmware
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertIs
 
 /** Known-answer checks for the JDK crypto wrappers (vectors from openssl). */
 class JdkCryptoTest {
@@ -26,14 +25,14 @@ class JdkCryptoTest {
     }
 
     @Test
-    fun matchesSignHonoursMd5Sha256AndSkipsTheRest() {
+    fun checkSignComparesMd5AndSha256AndNeverCountsASkipAsAMatch() {
         val bytes = "abc".encodeToByteArray()
-        assertTrue(JdkFirmwareHashes.matchesSign(bytes, JdkFirmwareHashes.sha256(bytes)))
-        assertTrue(JdkFirmwareHashes.matchesSign(bytes, JdkFirmwareHashes.md5(bytes).uppercase()))
-        assertFalse(JdkFirmwareHashes.matchesSign(bytes, "0".repeat(64)))
-        // Empty, non-hex or odd length: cannot check, so the app (and we) skip and allow.
-        assertTrue(JdkFirmwareHashes.matchesSign(bytes, ""))
-        assertTrue(JdkFirmwareHashes.matchesSign(bytes, "not-hex-value"))
-        assertTrue(JdkFirmwareHashes.matchesSign(bytes, null))
+        assertEquals(SignCheck.Matched("SHA-256"), JdkFirmwareHashes.checkSign(bytes, JdkFirmwareHashes.sha256(bytes)))
+        assertEquals(SignCheck.Matched("MD5"), JdkFirmwareHashes.checkSign(bytes, " " + JdkFirmwareHashes.md5(bytes).uppercase()))
+        assertEquals(SignCheck.Mismatched, JdkFirmwareHashes.checkSign(bytes, "0".repeat(64)))
+        // Absent, empty, non-hex or another length: nothing compared, so skipped (the client decides), never matched.
+        for (sign in listOf(null, "", "  ", "not-hex-value", "abc123")) {
+            assertIs<SignCheck.Skipped>(JdkFirmwareHashes.checkSign(bytes, sign), "fileSign=$sign")
+        }
     }
 }

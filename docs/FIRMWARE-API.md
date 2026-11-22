@@ -73,8 +73,9 @@ blutter output. The key value is deliberately not in this repository (integrator
 architect's decision, D16/D35).
 
 It is used as the **UTF-8 key bytes** of the HMAC (i.e. a 64-byte key, the ASCII of the hex, *not* the
-32 decoded bytes). `EvenSignature` loads it from the secret store (`SecretKeys.FIRMWARE_SIGN_KEY`), where
-the user pastes it.
+32 decoded bytes). `EvenSignature` loads it from the secret store (`SecretKeys.FIRMWARE_SIGN_KEY`). No screen
+writes it or the token yet (where the user enters them is pending the architect), so the firmware
+screen disables "Check Even servers" and says why.
 
 ### Signing inputs
 
@@ -180,8 +181,11 @@ onto `subPath`. `OtaFirmwareFileValidator.validate` then checks:
   PLAN C16). NothingEven does the size + sign checks; the G2 header parse is left to the P7 OTA/sim
   work and is not required to *download* and store the file.
 
-NothingEven mirrors the size + `fileSign` logic (`FirmwareHashes.matchesSign`) and records the
-computed SHA-256 and whether the file matched.
+NothingEven mirrors the size + `fileSign` logic (`FirmwareHashes.checkSign`) but does not count a
+skipped hash as a pass (D35): a file is `verified` only when a 32- or 64-hex `fileSign` was compared
+and matched. With no usable `fileSign` it is kept only when `fileSize` was given and matched, and the
+screen shows it with a warning (simulator runs only, never real hardware); with neither, or an empty
+file, the download is refused and nothing is stored.
 
 **Ring:** same check endpoint with `is_ring=true`; `subPath` points to a Nordic Secure DFU `.zip`
 (FIRMWARE.md; `ring_ota_*` services). Downloaded and stored the same way; flashing is Nordic DFU

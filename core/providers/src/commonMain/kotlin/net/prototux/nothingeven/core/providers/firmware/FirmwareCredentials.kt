@@ -21,10 +21,13 @@ class FirmwareCredentials(
     /** The `API-Auth` token, or null when none is configured. */
     fun token(): String? = token?.takeIf { it.isNotBlank() }
 
-    /** Human-readable list of what the user still has to provide, for a "signing unknown" report. */
+    /**
+     * What the user still has to provide, in plain words for the screen (no internal names), for a "signing
+     * unknown" report. The secret-store keys are `SecretKeys.FIRMWARE_SIGN_KEY` and `FIRMWARE_EVEN_TOKEN`.
+     */
     fun missing(): List<String> = buildList {
-        if (signer == null) add("firmware signing key (SecretKeys.FIRMWARE_SIGN_KEY)")
-        if (token() == null) add("Even API-Auth token (SecretKeys.FIRMWARE_EVEN_TOKEN)")
+        if (token() == null) add("your Even login token")
+        if (signer == null) add("the firmware signing key")
     }
 }
 

@@ -96,6 +96,8 @@ class EvenFirmwareClientTest {
         val dl = c.download(FirmwareDevice.Glasses, available.info, accept())
         val pkg = (dl as ProviderResult.Ok).value
         assertTrue(pkg.verified)
+        assertEquals(SignCheck.Matched("SHA-256"), pkg.sign)
+        assertNull(pkg.unverified)
         assertEquals(payload.size.toLong(), pkg.size)
         assertEquals(sign, pkg.sha256)
         assertEquals(payload.toList(), store.read(pkg.stored.id)!!.bytes.toList())
@@ -145,6 +147,27 @@ class EvenFirmwareClientTest {
         val wrong = info.copy(fileSign = "0".repeat(64))
         val dl = c.download(FirmwareDevice.Glasses, wrong, accept())
         assertTrue(dl is ProviderResult.Failed)
+    }
+
+    @Test
+    fun aDownloadThatNothingCanCheckIsRefusedAndNotStored() = runTest {
+        val c = client(PolicyMockHttp(policy()))
+        // No usable hash (absent, empty, not hex, odd length) and no size: there is nothing to compare the file with.
+        for (sign in listOf(null, "", "not-hex-value", "abc123")) {
+            val dl = c.download(FirmwareDevice.Glasses, info.copy(fileSign = sign, fileSize = 0), accept())
+            assertTrue(dl is ProviderResult.Failed, "fileSign=$sign: $dl")
+        }
+        assertTrue(store.list().isEmpty(), "an unchecked file is not kept")
+    }
+
+    @Test
+    fun aDownloadCheckedBySizeOnlyIsKeptButNotVerified() = runTest {
+        val c = client(PolicyMockHttp(policy()))
+        val dl = c.download(FirmwareDevice.Glasses, info.copy(fileSign = null), accept())
+        val pkg = (dl as ProviderResult.Ok).value
+        assertFalse(pkg.verified, "no hash was compared")
+        assertEquals("Even gave no hash for the file", pkg.unverified)
+        assertEquals(payload.toList(), store.read(pkg.stored.id)!!.bytes.toList())
     }
 
     @Test

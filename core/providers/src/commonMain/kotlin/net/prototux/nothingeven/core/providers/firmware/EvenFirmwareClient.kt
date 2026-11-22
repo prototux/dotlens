@@ -29,7 +29,7 @@ data class FirmwareDeviceState(
 
 /**
  * The Even firmware-check and download API client (decision D35). It checks for the latest firmware, downloads
- * the glasses `.bin` or ring DFU `.zip`, verifies size and hash, and stores the package. It never flashes
+ * the glasses `.bin` or ring DFU `.zip`, verifies size and hash ([integrity]), and stores the package. It never flashes
  * anything — the OTA/DFU flow is P7, simulator-first, and no real frame is sent here.
  *
  * Every request goes through [http] (an [HttpFactory]) under [FIRMWARE_FEATURE], so the network policy governs
@@ -130,23 +130,38 @@ class EvenFirmwareClient(
                 continue
             }
             val bytes = response.bodyAsBytes()
-            if (info.fileSize > 0 && bytes.size.toLong() != info.fileSize) {
-                return ProviderResult.Failed(
-                    ProviderError.BadResponse("size mismatch: expected ${info.fileSize}, got ${bytes.size}"),
-                )
-            }
-            val verified = hashes.matchesSign(bytes, info.fileSign)
-            if (!info.fileSign.isNullOrBlank() && !verified) {
-                return ProviderResult.Failed(ProviderError.BadResponse("fileSign mismatch for ${info.version}"))
+            val sign = when (val checked = integrity(bytes, info)) {
+                is ProviderResult.Failed -> return checked
+                is ProviderResult.Ok -> checked.value
             }
             val stored = try {
                 store.add(subPath.substringAfterLast('/'), bytes)
             } catch (e: FirmwareImportException) {
                 return ProviderResult.Failed(ProviderError.BadResponse(e.message ?: "the download cannot be stored"))
             }
-            return ProviderResult.Ok(DownloadedFirmware(stored, device, info.version!!, info.fileSign, verified, info))
+            return ProviderResult.Ok(DownloadedFirmware(stored, device, info.version!!, info.fileSign, sign, info))
         }
         return ProviderResult.Failed(lastError ?: ProviderError.Network("no CDN host answered"))
+    }
+
+    /**
+     * The D35 integrity check of a download: non-empty, the API's size when it gives one, and its hash. A file
+     * whose hash cannot be compared is kept only when its size was checked ([SignCheck.Skipped], not verified);
+     * with neither there is nothing to check it against, so it is refused rather than stored.
+     */
+    private fun integrity(bytes: ByteArray, info: DeviceOtaInfo): ProviderResult<SignCheck> {
+        fun refuse(why: String) = ProviderResult.Failed(ProviderError.BadResponse(why))
+        if (bytes.isEmpty()) return refuse("the downloaded file is empty")
+        if (info.fileSize > 0 && bytes.size.toLong() != info.fileSize) {
+            return refuse("size mismatch: expected ${info.fileSize}, got ${bytes.size}")
+        }
+        val sign = hashes.checkSign(bytes, info.fileSign)
+        return when {
+            sign == SignCheck.Mismatched -> refuse("fileSign mismatch for ${info.version}")
+            sign is SignCheck.Skipped && info.fileSize <= 0 ->
+                refuse("${info.version} cannot be checked: ${sign.why} and no size, so it is not kept")
+            else -> ProviderResult.Ok(sign)
+        }
     }
 
     /** Builds the signed query (recovered from `_authenticateCaptured`, docs/FIRMWARE-API.md §3-4). */
