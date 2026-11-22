@@ -19,6 +19,8 @@ android {
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    // OsmAnd's navigation API (src/main/aidl, decision D28); AGP 8+ leaves AIDL off by default.
+    buildFeatures { aidl = true }
 }
 
 dependencies {

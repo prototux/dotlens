@@ -1,0 +1,21 @@
+# Example systemd unit. Copy to /etc/systemd/system/, adjust the paths and the user, then:
+#   systemctl daemon-reload && systemctl enable --now stocks-proxy
+[Unit]
+Description=NothingEven stocks proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=stocks-proxy
+WorkingDirectory=/opt/stocks-proxy
+Environment=STOCKS_PROXY_CACHE_DIR=/var/cache/stocks-proxy
+CacheDirectory=stocks-proxy
+ExecStart=/opt/stocks-proxy/.venv/bin/gunicorn --bind 127.0.0.1:8765 --workers 1 --threads 4 "stocks_proxy.app:create_app()"
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

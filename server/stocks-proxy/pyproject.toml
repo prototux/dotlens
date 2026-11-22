@@ -1,0 +1,10 @@
+[project]
+name = "nothingeven-stocks-proxy"
+version = "0.1.0"
+description = "Caching stock quote proxy for the NothingEven glasses dashboard"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

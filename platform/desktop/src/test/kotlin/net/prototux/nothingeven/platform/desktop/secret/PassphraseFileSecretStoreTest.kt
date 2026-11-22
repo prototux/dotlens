@@ -89,6 +89,19 @@ class PassphraseFileSecretStoreTest {
     }
 
     @Test
+    fun aRefusedPassphraseIsNotAskedAgainThisRun() = runTest {
+        store().put("llm.api_key", "sk-1")
+        asked = 0
+        val declined = store(pass = null)
+        repeat(3) { assertNull(declined.get("llm.api_key")) }
+        assertFailsWith<SecretStoreLockedException> { declined.put("x", "y") }
+        assertEquals(1, asked)
+        val wrong = store(pass = "wrong")
+        repeat(3) { assertNull(wrong.get("llm.api_key")) }
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun anAlteredOrForeignFileIsRefused() = runTest {
         store().put("llm.api_key", "sk-1")
         val bytes = file.readBytes()

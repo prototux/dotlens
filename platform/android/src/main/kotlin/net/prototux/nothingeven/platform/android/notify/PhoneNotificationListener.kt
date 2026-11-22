@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import net.prototux.nothingeven.platform.android.nav.CoMapsNavigation
 import kotlin.time.Instant
 
 /**
@@ -16,12 +17,18 @@ class PhoneNotificationListener : NotificationListenerService() {
     private val labels = HashMap<String, String>()
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        // CoMaps' ongoing navigation notification is Navigate's guidance (D28); the feed below drops it as ongoing.
+        (application as? CoMapsNavigation.Host)?.coMaps?.posted(sbn)
         val feed = (application as? PhoneNotificationFeed.Host)?.notificationFeed
         if (feed == null) {
             Log.w(TAG, "the Application does not provide a PhoneNotificationFeed; notification ignored")
             return
         }
         feed.offer(phoneNotificationOf(sbn))
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        (application as? CoMapsNavigation.Host)?.coMaps?.removed(sbn)
     }
 
     private fun phoneNotificationOf(sbn: StatusBarNotification): PhoneNotification {

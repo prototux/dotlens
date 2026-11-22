@@ -36,7 +36,8 @@ class SecretStoreLockedException(message: String) : GeneralSecurityException(mes
 /**
  * The desktop fallback when no Secret Service runs (decision D9): every secret in one file, AES-256-GCM under a
  * key derived from the user's passphrase with PBKDF2-HMAC-SHA256 (JDK only). [passphrase] is asked once, when
- * the file is first needed; the derived key then stays in memory for this run. The passphrase array is wiped
+ * the file is first needed; the derived key then stays in memory for this run, and so does a refusal (declined or
+ * wrong passphrase: the store stays locked without asking again). The passphrase array is wiped
  * after use; null means the user declined.
  *
  * File format, version 1: `"NESF" [1] [kdf 1 = PBKDF2-HMAC-SHA256] [iterations u32] [salt len][salt] [iv len][iv]
@@ -59,6 +60,9 @@ class PassphraseFileSecretStore(
 
     private val mutex = Mutex()
     private var unlocked: Unlocked? = null
+
+    // A declined or wrong passphrase holds for the rest of the run: without it every read prompted again (P4 review).
+    private var refusal: String? = null
     private val random = SecureRandom()
 
     override suspend fun get(key: String): String? = try {
@@ -103,7 +107,7 @@ class PassphraseFileSecretStore(
             withContext(io) { sealed.open(current.key) }
         } catch (e: AEADBadTagException) {
             unlocked = null
-            throw SecretStoreLockedException("wrong passphrase (or the file was altered)")
+            throw refused("wrong passphrase (or the file was altered)")
         }
         unlocked = current
         return decodeSecrets(plain)
@@ -127,8 +131,15 @@ class PassphraseFileSecretStore(
         return Unlocked(salt, iterations, derive(askPassphrase(), salt, iterations))
     }
 
-    private suspend fun askPassphrase(): CharArray =
-        passphrase()?.takeIf { it.isNotEmpty() } ?: throw SecretStoreLockedException("the secret file is locked (no passphrase given)")
+    private suspend fun askPassphrase(): CharArray {
+        refusal?.let { throw SecretStoreLockedException("$it; restart the app to try again") }
+        return passphrase()?.takeIf { it.isNotEmpty() } ?: throw refused("the secret file is locked (no passphrase given)")
+    }
+
+    private fun refused(why: String): SecretStoreLockedException {
+        refusal = why
+        return SecretStoreLockedException(why)
+    }
 
     private suspend fun derive(pass: CharArray, salt: ByteArray, rounds: Int): SecretKey = withContext(io) {
         val spec = PBEKeySpec(pass, salt, rounds, KEY_BITS)
