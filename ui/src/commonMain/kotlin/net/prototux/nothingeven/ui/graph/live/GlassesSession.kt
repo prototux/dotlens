@@ -33,6 +33,8 @@ class GlassesSession(
     val input: InputFeature? = null,
     /** Even AI on this driver; null when the graph built none (no history or providers). */
     val evenAi: EvenAiFeature? = null,
+    /** The P5 native apps on this driver; null when the graph built none. */
+    val apps: NativeFeatures? = null,
 ) {
     /**
      * Runs the driver, the features and the ring. The features stop when the driver returns (no glasses paired);
@@ -71,8 +73,9 @@ class GlassesSession(
 }
 
 /**
- * A session with the built-in features (settings, input, menu, notifications, dashboard, and Even AI when
- * [evenAi] is given) feeding [driver], and [ring].
+ * A session with the built-in features (settings, input, menu, notifications, dashboard, Even AI when [evenAi]
+ * is given, the P5 native apps when [apps] is) feeding [driver], and [ring]. With both, Even AI's app tools act
+ * on this session's QuickList, notes and Navigate.
  */
 fun featureSession(
     driver: GlassesDriver,
@@ -82,11 +85,16 @@ fun featureSession(
     log: (String) -> Unit = {},
     ring: RingDriver? = null,
     evenAi: EvenAiDeps? = null,
+    apps: NativeAppsGraph? = null,
 ): GlassesSession {
     val dashboard = DashboardFeature()
     val input = InputFeature()
-    val assistant = evenAi?.let(::EvenAiFeature)
-    val registry = FeatureRegistry(listOfNotNull(SettingsFeature(), input, MenuFeature(), NotificationsFeature(), dashboard, assistant))
-    val host = FeatureHost(driver, registry, providers, config, phoneNotifications, log = log)
-    return GlassesSession(driver, host, dashboard, ring, log, input, assistant)
+    val native = apps?.features()
+    val assistant = evenAi?.let { deps -> EvenAiFeature(native?.let { deps.withApps(it.evenAiApps()) } ?: deps) }
+    val registry = FeatureRegistry(
+        listOfNotNull(SettingsFeature(), input, MenuFeature(), NotificationsFeature(), dashboard, assistant) + native?.all.orEmpty(),
+    )
+    val all = apps?.let { CombinedProviders(providers, it.providers) } ?: providers
+    val host = FeatureHost(driver, registry, all, config, phoneNotifications, log = log)
+    return GlassesSession(driver, host, dashboard, ring, log, input, assistant, native)
 }

@@ -2,7 +2,15 @@ package net.prototux.nothingeven
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.util.Log
+import java.io.IOException
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,13 +21,6 @@ import kotlinx.coroutines.runBlocking
 import net.prototux.nothingeven.core.data.FilePairingStore
 import net.prototux.nothingeven.core.data.config.FileConfigStore
 import net.prototux.nothingeven.core.data.db.AndroidDatabase
-import net.prototux.nothingeven.platform.android.audio.AndroidAudioOut
-import net.prototux.nothingeven.platform.android.audio.AndroidMic
-import net.prototux.nothingeven.platform.android.audio.ForegroundMic
-import net.prototux.nothingeven.platform.android.audio.Lc3Jni
-import net.prototux.nothingeven.platform.android.secret.androidSecretStore
-import net.prototux.nothingeven.ui.graph.Assistant
-import net.prototux.nothingeven.ui.graph.ProviderConfig
 import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.device.RingDriver
 import net.prototux.nothingeven.core.link.metrics.LinkMetricRecorder
@@ -27,27 +28,46 @@ import net.prototux.nothingeven.core.net.NetPolicy
 import net.prototux.nothingeven.core.net.OkHttpFactory
 import net.prototux.nothingeven.core.net.systemReverseLookup
 import net.prototux.nothingeven.core.providers.builtinProviders
+import net.prototux.nothingeven.core.providers.nav.BitmapTileDecoder
 import net.prototux.nothingeven.device.g2.G2Driver
 import net.prototux.nothingeven.device.g2.G2DriverConfig
 import net.prototux.nothingeven.device.g2.ring.R1Driver
 import net.prototux.nothingeven.device.g2.ring.R1DriverConfig
 import net.prototux.nothingeven.device.g2.ring.RingHealthStore
+import net.prototux.nothingeven.platform.android.audio.AndroidAudioOut
+import net.prototux.nothingeven.platform.android.audio.AndroidMic
+import net.prototux.nothingeven.platform.android.audio.ForegroundMic
+import net.prototux.nothingeven.platform.android.audio.Lc3Jni
 import net.prototux.nothingeven.platform.android.calendar.CalendarContractSource
 import net.prototux.nothingeven.platform.android.link.LinkedWakePolicy
 import net.prototux.nothingeven.platform.android.link.MicForeground
 import net.prototux.nothingeven.platform.android.link.WakePolicy
 import net.prototux.nothingeven.platform.android.metrics.DownloadsExport
 import net.prototux.nothingeven.platform.android.metrics.LinkMetricsFile
+import net.prototux.nothingeven.platform.android.nav.AndroidPositions
+import net.prototux.nothingeven.platform.android.nav.CoMapsNavigation
+import net.prototux.nothingeven.platform.android.nav.OsmAndNavigation
 import net.prototux.nothingeven.platform.android.notify.PhoneNotificationFeed
+import net.prototux.nothingeven.platform.android.saf.SafNoteFolder
+import net.prototux.nothingeven.platform.android.secret.androidSecretStore
+import net.prototux.nothingeven.platform.android.tasks.AndroidTaskProviders
 import net.prototux.nothingeven.ui.graph.AppGraph
+import net.prototux.nothingeven.ui.graph.Assistant
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.graph.NativeApps
 import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.live.Backend
-import net.prototux.nothingeven.ui.graph.live.GlassesSession
-import net.prototux.nothingeven.ui.graph.live.LiveDevices
-import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
+import net.prototux.nothingeven.ui.graph.ProviderConfig
 import net.prototux.nothingeven.ui.graph.live.AssistantGraph
+import net.prototux.nothingeven.ui.graph.live.Backend
 import net.prototux.nothingeven.ui.graph.live.ConfigSettingsStore
+import net.prototux.nothingeven.ui.graph.live.GlassesSession
+import net.prototux.nothingeven.ui.graph.live.LiveAppSecrets
+import net.prototux.nothingeven.ui.graph.live.LiveDevices
+import net.prototux.nothingeven.ui.graph.live.LiveNativeApps
+import net.prototux.nothingeven.ui.graph.live.LiveTeleprompt
+import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
+import net.prototux.nothingeven.ui.graph.live.NativeAppsGraph
+import net.prototux.nothingeven.ui.graph.live.NativePlatform
 import net.prototux.nothingeven.ui.graph.live.NetEndpointTester
 import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.SettingsProviders
@@ -56,13 +76,6 @@ import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.ui.graph.live.netSettings
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.WidgetKind
-import java.io.IOException
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 
 /**
  * The phone's hand-wired graph (PLAN §2): the G2 driver and the P2 features on the phone's Bluetooth or the
@@ -115,6 +128,9 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     private val database = AndroidDatabase.open(app)
 
+    /** One phone microphone for Even AI and the P5 apps. */
+    private val phoneMic = ForegroundMic(AndroidMic(app), micForeground)
+
     private val ai: AssistantGraph = AssistantGraph(
         config = settings.config,
         registry = registry,
@@ -122,12 +138,37 @@ internal class AndroidGraph(context: Context) : AppGraph {
         http = http,
         history = database.history,
         scope = scope,
-        audioIn = ForegroundMic(AndroidMic(app), micForeground),
+        audioIn = phoneMic,
         audioOut = AndroidAudioOut(),
         utcOffset = ::systemOffset,
         currentFeature = { devices.session.value?.evenAi },
         log = diagnostics::append,
     )
+    private val positions = AndroidPositions(app, diagnostics::append)
+
+    /** Navigate's CoMaps hand-off, also fed by the notification listener (through [NothingEvenApplication]). */
+    val coMaps = CoMapsNavigation(app, positions::lastKnown, diagnostics::append)
+
+    private val native = NativeAppsGraph(
+        config = settings.config,
+        registry = registry,
+        secrets = secrets,
+        http = http,
+        db = database,
+        platform = NativePlatform(
+            audioIn = phoneMic,
+            tileDecoder = BitmapTileDecoder,
+            positions = { source -> positions.takeIf { source == "auto" || source == "phone" } },
+            handoff = listOf(OsmAndNavigation(app, diagnostics::append), coMaps),
+            androidTasks = AndroidTaskProviders(app)::backend,
+            noteFolder = { uri -> SafNoteFolder(app, Uri.parse(uri)) },
+        ),
+        saveConfig = { transform -> settings.updateConfig(transform) },
+        utcOffset = ::systemOffset,
+        log = diagnostics::append,
+    )
+
+
     override val assistant: Assistant get() = ai.assistant
     override val providers: ProviderConfig get() = ai.providerConfig
 
@@ -151,6 +192,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
                 diagnostics::append,
                 ring = newRing(b),
                 evenAi = ai.deps,
+                apps = native,
             )
         },
         log = diagnostics::append,
@@ -159,6 +201,8 @@ internal class AndroidGraph(context: Context) : AppGraph {
     )
 
     val sessions: StateFlow<GlassesSession?> get() = devices.session
+
+    override val apps: NativeApps = LiveNativeApps(LiveAppSecrets(secrets), LiveTeleprompt(database.scripts, devices.session, scope), scope)
 
     private val launcherApps = MutableStateFlow<List<NotificationApp>>(emptyList())
     override val installedApps: StateFlow<List<NotificationApp>> = launcherApps

@@ -20,6 +20,13 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Navigate with our own routing (D28): the phone's GPS, asked at runtime. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- QuickList on the phone's tasks app (D30): OpenTasks and Tasks.org, asked when the user picks it. -->
+    <uses-permission android:name="org.dmfs.permission.READ_TASKS" />
+    <uses-permission android:name="org.dmfs.permission.WRITE_TASKS" />
+    <uses-permission android:name="org.tasks.permission.READ_TASKS" />
+    <uses-permission android:name="org.tasks.permission.WRITE_TASKS" />
 
     <!-- The Notifications screen lists apps with a launcher icon (package visibility, Android 11+). -->
     <queries>
@@ -27,6 +34,13 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Navigate's hand-off apps (bound or started by link) and QuickList's tasks providers. -->
+        <package android:name="net.osmand" />
+        <package android:name="net.osmand.plus" />
+        <package android:name="app.comaps" />
+        <package android:name="app.comaps.fdroid" />
+        <provider android:authorities="org.dmfs.tasks" />
+        <provider android:authorities="org.tasks.api" />
     </queries>
 
     <application android:name=".NothingEvenApplication" android:label="NothingEven">
