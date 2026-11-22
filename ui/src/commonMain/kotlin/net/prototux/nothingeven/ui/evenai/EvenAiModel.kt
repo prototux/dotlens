@@ -32,6 +32,7 @@ import net.prototux.nothingeven.ui.model.EvenAiSettings
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.SuggestionSource
 import net.prototux.nothingeven.ui.model.searchEngineProblem
+import net.prototux.nothingeven.ui.providers.ProvidersModel
 import kotlin.time.Duration.Companion.milliseconds
 
 data class BackendOption(val id: AssistantBackendId, val available: Boolean, val readiness: Readiness?)
@@ -76,6 +77,9 @@ class EvenAiModel(private val graph: AppGraph, private val scope: CoroutineScope
     private val askState = MutableStateFlow(AskUi())
     private val query = MutableStateFlow("")
     private val open = MutableStateFlow<OpenSession?>(null)
+
+    /** The providers Even AI uses, for the screen's link to Providers (D41). */
+    val providers = ProvidersModel(graph, scope, PROVIDER_KINDS)
     private var askJob: Job? = null
 
     private data class SessionList(val items: List<AiSessionSummary> = emptyList(), val error: String? = null)
@@ -191,6 +195,9 @@ class EvenAiModel(private val graph: AppGraph, private val scope: CoroutineScope
 
         /** Newest conversations listed; older ones are reached by searching. */
         const val HISTORY_LIMIT = 50
+
+        /** Speech to text, language model, text to speech, web search, the lapin server. */
+        val PROVIDER_KINDS = listOf("stt", "llm", "tts", "search", "assistant")
         val SEARCH_DEBOUNCE = 300.milliseconds
     }
 }

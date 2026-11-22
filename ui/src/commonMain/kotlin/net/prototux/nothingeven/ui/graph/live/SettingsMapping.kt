@@ -21,9 +21,10 @@ import net.prototux.nothingeven.ui.model.WidgetSettings
 
 /** What the screens show of [this] config. */
 fun AppConfig.toSettings(): AppSettings = AppSettings(
-    theme = ThemeId.entries.firstOrNull { it.configName() == ui.theme } ?: ThemeId.Material,
+    theme = ThemeId.entries.firstOrNull { it.configName() == ui.theme } ?: ThemeId.Nothing,
     darkMode = DarkMode.entries.firstOrNull { it.configName() == ui.darkMode } ?: DarkMode.System,
     dynamicColor = ui.dynamicColor,
+    firstRunDone = ui.firstRunDone,
     evenCloud = evenCloud.enabled,
     features = Feature.entries.associateWith { f ->
         FeatureSettings(enabled = f.id.value !in features.disabled, evenCloud = f.id.value in evenCloud.features)
@@ -43,7 +44,12 @@ fun AppConfig.withSettings(s: AppSettings): AppConfig {
     val evenCloudIds = Feature.entries.filter { s.feature(it).evenCloud }.map { it.id.value }
     val knownIds = Feature.entries.map { it.id.value }.toSet()
     return copy(
-        ui = ui.copy(theme = s.theme.configName(), darkMode = s.darkMode.configName(), dynamicColor = s.dynamicColor),
+        ui = ui.copy(
+            theme = s.theme.configName(),
+            darkMode = s.darkMode.configName(),
+            dynamicColor = s.dynamicColor,
+            firstRunDone = s.firstRunDone,
+        ),
         features = features.copy(
             // Ids of features this build does not know stay as they are.
             disabled = features.disabled.filter { it !in knownIds } + Feature.entries.filter { !s.feature(it).enabled }.map { it.id.value },

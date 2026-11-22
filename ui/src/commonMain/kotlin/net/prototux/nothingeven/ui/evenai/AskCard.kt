@@ -22,9 +22,9 @@ import net.prototux.nothingeven.ui.graph.Outcome
 
 /** A typed question through the same pipeline as a spoken one; the answer shows here and on the glasses. */
 @Composable
-internal fun AskCard(ask: AskUi, model: EvenAiModel) {
+internal fun AskCard(ask: AskUi, model: EvenAiModel, title: String = "Try a question") {
     var question by remember { mutableStateOf("") }
-    SectionCard("Try a question") {
+    SectionCard(title) {
         SupportingText("Runs like a spoken question: shown on the glasses when connected, and saved to the history.")
         OutlinedTextField(question, { question = it }, Modifier.fillMaxWidth(), label = { Text("Question") }, enabled = !ask.running)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

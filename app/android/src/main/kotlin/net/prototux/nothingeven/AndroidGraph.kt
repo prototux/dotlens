@@ -2,7 +2,6 @@ package net.prototux.nothingeven
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.util.Log
 import java.io.IOException
 import java.time.ZoneId
@@ -65,6 +64,12 @@ import net.prototux.nothingeven.ui.graph.live.GlassesSession
 import net.prototux.nothingeven.ui.graph.live.LiveAppSecrets
 import net.prototux.nothingeven.ui.graph.live.LiveDevices
 import net.prototux.nothingeven.ui.graph.live.LiveNativeApps
+import net.prototux.nothingeven.ui.graph.live.LiveNotes
+import net.prototux.nothingeven.ui.graph.live.LiveSessions
+import net.prototux.nothingeven.ui.graph.DebugBundle
+import net.prototux.nothingeven.ui.graph.PermissionGate
+import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.nothingeven.platform.android.net.onlineFlow
 import net.prototux.nothingeven.ui.graph.live.LiveTeleprompt
 import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
 import net.prototux.nothingeven.ui.graph.live.NativeAppsGraph
@@ -168,7 +173,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
             positions = { source -> tripPositions.takeIf { source == "auto" || source == "phone" } },
             handoff = listOf(OsmAndNavigation(app, diagnostics::append), coMaps),
             androidTasks = AndroidTaskProviders(app)::backend,
-            noteFolder = { uri -> SafNoteFolder(app, Uri.parse(uri)) },
+            noteFolder = { value -> SafNoteFolder.open(app, value, diagnostics::append) },
         ),
         saveConfig = { transform -> settings.updateConfig(transform) },
         utcOffset = ::systemOffset,
@@ -209,7 +214,18 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     val sessions: StateFlow<GlassesSession?> get() = devices.session
 
-    override val apps: NativeApps = LiveNativeApps(LiveAppSecrets(secrets), LiveTeleprompt(database.scripts, devices.session, scope), scope)
+    override val apps: NativeApps = LiveNativeApps(
+        LiveAppSecrets(secrets),
+        LiveTeleprompt(database.scripts, devices.session, scope),
+        LiveSessions(devices.session, scope),
+        // No SAF folder picker yet (it needs the Activity's result API): the folder is typed in the settings.
+        LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet(), scope),
+        scope,
+    )
+
+    /** The first-run flow's permissions; MainActivity shows the prompts. */
+    val permissionGate = AndroidPermissionGate(app)
+    override val permissions: PermissionGate get() = permissionGate
 
     private val launcherApps = MutableStateFlow<List<NotificationApp>>(emptyList())
     override val installedApps: StateFlow<List<NotificationApp>> = launcherApps
@@ -218,6 +234,8 @@ internal class AndroidGraph(context: Context) : AppGraph {
         scope.launch(Dispatchers.IO) { launcherApps.value = loadLauncherApps() }
         scope.launch { metrics.drainTo(metricsFile::append) }
         scope.launch { ai.providerConfig.refresh() }
+        // D40: the "Not synced" notes go again when the network comes back.
+        scope.launch { native.unsynced.run(app.onlineFlow()) }
     }
 
     /** The export action for the Console screen: a copy of the kept link metrics in Downloads. */
@@ -230,6 +248,13 @@ internal class AndroidGraph(context: Context) : AppGraph {
             Outcome.Failed("Link metrics export failed: ${e.message}")
         }
     }
+
+    private val debugExport = AndroidDebugExport(app, { settings.config.value }, secrets, { devices.session.value }, diagnostics, metricsFile)
+
+    /** "Export debug bundle" (D43): versions, config without secrets, log, unknown frames, link metrics, into Downloads. */
+    suspend fun exportDebugBundle(): Outcome = debugExport.save()
+
+    override val debugBundle: DebugBundle = DebugBundle { exportDebugBundle() }
 
     /** Apps with a launcher icon, off until allowed (manifest `<queries>` makes them visible on Android 11+). */
     private fun loadLauncherApps(): List<NotificationApp> {

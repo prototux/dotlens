@@ -28,7 +28,7 @@ internal fun EvenCloudCard(ui: SettingsUi, model: SettingsModel) {
             onChange = model::requestEvenCloud,
             supporting = if (s.evenCloud) "On: the features ticked below may reach Even's servers." else "Off: nothing in this app talks to Even's servers.",
         )
-        SupportingText(OFF_EXPLANATION)
+        SupportingText(EVEN_CLOUD_OFF_EXPLANATION)
         if (s.evenCloud) {
             HorizontalDivider()
             Text("Features that may use Even cloud", style = MaterialTheme.typography.titleSmall)
@@ -54,7 +54,7 @@ internal fun EvenCloudCard(ui: SettingsUi, model: SettingsModel) {
     }
 }
 
-private const val OFF_EXPLANATION =
+internal const val EVEN_CLOUD_OFF_EXPLANATION =
     "Your glasses work fully without Even's cloud: AI, transcription, translation, dashboard data and " +
         "updates come from the servers you set on the Providers screen. While this is off, every Even Realities " +
         "address is blocked inside the app, whatever a feature asks for."

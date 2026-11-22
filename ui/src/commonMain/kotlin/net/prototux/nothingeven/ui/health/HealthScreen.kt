@@ -15,7 +15,7 @@ import net.prototux.nothingeven.ui.common.Sparkline
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.common.percent
 import net.prototux.nothingeven.ui.home.Connection
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.Figure
 
 @Composable
 fun HealthScreen(model: HealthModel) {
@@ -49,6 +49,6 @@ fun HealthScreen(model: HealthModel) {
 private fun Headline(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontFamily = LocalThemeSpec.current.tokens.figureFont))
+        Figure(value, MaterialTheme.typography.titleLarge, contentDescription = "$label $value")
     }
 }

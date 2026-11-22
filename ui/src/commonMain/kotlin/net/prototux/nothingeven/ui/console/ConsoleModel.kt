@@ -45,6 +45,10 @@ data class ConsoleUi(
     val input: List<InputEventUi> = emptyList(),
     /** The simulator controls apply: this build has them and the backend is the simulator. */
     val simulator: Boolean = false,
+    /** This build can write the D43 debug bundle. */
+    val debugBundle: Boolean = false,
+    /** Why the backend cannot run (Bluetooth off, BlueZ missing), or null. */
+    val backendError: String? = null,
     val actions: ActionStatus = ActionStatus(),
 )
 
@@ -60,8 +64,10 @@ class ConsoleModel(private val graph: AppGraph, scope: CoroutineScope, private v
 
     private val links = combine(graph.devices.glasses, graph.devices.ring) { g, r -> linkRows(g, r) }
 
+    private val modeAndError = combine(graph.devices.mode, graph.devices.backendError) { m, e -> m to e }
+
     private val base =
-        combine(graph.devices.mode, links, diagnostics.metrics, diagnostics.unknownFrames, diagnostics.log) { mode, l, m, u, log ->
+        combine(modeAndError, links, diagnostics.metrics, diagnostics.unknownFrames, diagnostics.log) { (mode, error), l, m, u, log ->
             ConsoleUi(
                 mode = mode,
                 links = l,
@@ -69,6 +75,8 @@ class ConsoleModel(private val graph: AppGraph, scope: CoroutineScope, private v
                 unknownFrames = u.asReversed().map(::frameUi),
                 log = log.takeLast(LOG_LINES).asReversed(),
                 simulator = graph.simulator != null && mode == BackendMode.Simulator,
+                debugBundle = graph.debugBundle != null,
+                backendError = error,
             )
         }
 
@@ -102,6 +110,12 @@ class ConsoleModel(private val graph: AppGraph, scope: CoroutineScope, private v
 
     fun simulateRingMotion() = simulate("Simulated ring motion") { it.wakeRing() }
 
+    /** Writes the D43 bundle (link metrics, unknown frames, logs, versions; never a secret) where the platform says. */
+    fun exportDebugBundle() {
+        val bundle = graph.debugBundle
+        if (bundle == null) actions.report(EXPORT, Outcome.Unsupported("this build cannot write a debug bundle")) else actions.run(EXPORT) { bundle.export() }
+    }
+
     fun dismissNotice() = actions.dismiss()
 
     private fun simulate(name: String, block: suspend (SimulatorControls) -> Outcome) {
@@ -110,6 +124,7 @@ class ConsoleModel(private val graph: AppGraph, scope: CoroutineScope, private v
     }
 
     companion object {
+        const val EXPORT = "Export debug bundle"
         const val LOG_LINES = 300
         const val INPUT_EVENTS = 100
         const val HEX_PREVIEW_BYTES = 64

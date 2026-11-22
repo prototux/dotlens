@@ -35,9 +35,11 @@ import kotlin.test.assertTrue
 
 class SettingsMappingTest {
     private val edited = AppSettings(
-        theme = ThemeId.Nothing,
+        // Not the default theme (Nothing since P6), so the round trip shows it.
+        theme = ThemeId.Even,
         darkMode = DarkMode.Dark,
         dynamicColor = false,
+        firstRunDone = true,
         endpoints = mapOf(
             EndpointKind.Llm to Endpoint(EndpointKind.Llm, "http://assistant.local:8080/v1", "qwen3"),
             EndpointKind.Lapin to Endpoint(EndpointKind.Lapin, "wss://assistant.local/v1/device"),
@@ -58,6 +60,7 @@ class SettingsMappingTest {
         val screens = AppSettings()
         assertEquals(screens.theme, s.theme)
         assertEquals(screens.darkMode, s.darkMode)
+        assertEquals(screens.firstRunDone, s.firstRunDone)
         assertEquals(screens.evenCloud, s.evenCloud)
         assertEquals(screens.features, s.features)
         assertEquals(screens.dashboard.widgets, s.dashboard.widgets, "same widgets, order and providers")
@@ -72,6 +75,7 @@ class SettingsMappingTest {
         assertEquals(edited.theme, back.theme)
         assertEquals(edited.darkMode, back.darkMode)
         assertEquals(edited.dynamicColor, back.dynamicColor)
+        assertEquals(edited.firstRunDone, back.firstRunDone)
         assertEquals(edited.features, back.features)
         assertEquals(edited.dashboard, back.dashboard)
         assertEquals(edited.notifications, back.notifications)

@@ -18,6 +18,7 @@ interface NativeApps {
     val quickList: QuickListBackend get() = Unwired.QuickList
     val notes: NotesBackend get() = Unwired.Notes
     val terminal: TerminalBackend get() = Unwired.Terminal
+    val sessions: AppSessions get() = Unwired.Sessions
 }
 
 /** A graph without any P5 backend. */

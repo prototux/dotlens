@@ -19,17 +19,15 @@ import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.OutcomeLine
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.providers.ProviderCards
+import net.prototux.nothingeven.ui.providers.ProviderLinkCard
 
 @Composable
 fun TerminalSection(model: TerminalModel) {
     val ui by model.state.collectAsState()
-    val p by model.providers.state.collectAsState()
     NoticeBar(ui.actions, model::dismissNotice)
     FeatureOffNote("Terminal", ui.enabled)
     LinkCard(model)
-    NoticeBar(p.actions, model.providers::dismissNotice)
-    ProviderCards(p, model.providers)
+    ProviderLinkCard(model.providers, "The even-terminal server runs the coding agent; the pairing link above fills it in.")
     SupportingText(
         "The token gives full control of the coding agent on that machine: treat it like an SSH key. even-terminal " +
             "serves plain HTTP; prefer a Tailscale address over the LAN.",

@@ -58,12 +58,14 @@ data class AppConfig(
 /** The app's look; pure UI state. */
 @Serializable
 data class UiConfig(
-    /** `material`, `nothing` or `even`. */
-    val theme: String = "material",
+    /** `nothing` (the default, P6), `material` or `even`. */
+    val theme: String = "nothing",
     /** `system`, `light` or `dark`. */
     @SerialName("dark_mode") val darkMode: String = "system",
     /** Android 12+ wallpaper colours for the Material theme. */
     @SerialName("dynamic_color") val dynamicColor: Boolean = true,
+    /** The first-run flow was finished or skipped; Settings' "Run setup again" clears it. */
+    @SerialName("first_run_done") val firstRunDone: Boolean = false,
 ) {
     companion object {
         val THEMES = setOf("material", "nothing", "even")

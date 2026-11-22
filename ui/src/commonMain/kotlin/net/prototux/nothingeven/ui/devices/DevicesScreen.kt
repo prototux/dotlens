@@ -19,27 +19,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
 import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.ui.common.InfoRow
 import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.common.percent
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.shell.Route
+import net.prototux.nothingeven.ui.shell.RouteLink
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
 
+/** The Glasses tab: pairing of the glasses and ring, the backend, and the way to their settings and health. */
 @Composable
-fun DevicesScreen(model: DevicesModel) {
+fun DevicesScreen(model: DevicesModel, onOpen: (Route) -> Unit) {
     val ui by model.state.collectAsState()
-    ScreenColumn("Devices") {
+    ScreenColumn("Glasses") {
         NoticeBar(ui.actions, model::dismissNotice)
-        if (ui.modes.size > 1) BackendCard(ui, model)
         ui.backendError?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
-        PairedCard(ui.pairing, ui.actions.running.isNotEmpty(), model)
+        SectionCard {
+            RouteLink(Route.GlassesSettings, "Brightness, head-up, wear detection, shortcuts", onOpen)
+            RouteLink(Route.Health, "Battery history and the R1 ring's health data", onOpen)
+        }
+        PairedCard(ui, model)
         RingCard(ui, model)
         ScanCard(ui.scan, model)
+        if (ui.modes.size > 1) BackendCard(ui, model)
     }
 }
 
@@ -61,14 +69,14 @@ private fun modeLabel(mode: BackendMode) = when (mode) {
 }
 
 @Composable
-private fun PairedCard(pairing: Pairing?, busy: Boolean, model: DevicesModel) {
+private fun PairedCard(ui: DevicesUi, model: DevicesModel) {
     SectionCard("Paired glasses") {
-        val lenses = pairing?.lenses.orEmpty()
+        val lenses = ui.pairing?.lenses.orEmpty()
         if (lenses.isEmpty()) {
-            SupportingText("No glasses paired.")
+            SupportingText("No glasses paired. Reset them so no other phone holds them, then scan below.")
         } else {
-            Lens.entries.forEach { lens -> InfoRow("${lens.name} lens", lenses[lens]?.toString() ?: "missing") }
-            TextButton(onClick = { model.forgetGlasses() }, enabled = !busy) { Text("Forget glasses") }
+            Lens.entries.forEach { lens -> LensRows(lens, lenses[lens]?.toString(), ui.glasses) }
+            TextButton(onClick = { model.forgetGlasses() }, enabled = ui.actions.running.isEmpty()) { Text("Forget glasses") }
         }
         SupportingText("Pairing is app-level: the addresses are remembered, no system Bluetooth bond is made.")
     }
@@ -103,8 +111,18 @@ private fun RingCard(ui: DevicesUi, model: DevicesModel) {
 }
 
 @Composable
-private fun ScanCard(scan: ScanUi, model: DevicesModel) {
-    SectionCard("Scan") {
+private fun LensRows(lens: Lens, addr: String?, status: GlassesStatus) {
+    Text("${lens.name} lens", style = MaterialTheme.typography.titleSmall)
+    InfoRow("Address", addr ?: "missing")
+    InfoRow("Link", status.links[lens]?.name ?: "not running")
+    InfoRow("Battery", status.battery[lens].percent())
+    InfoRow("Firmware", status.firmware[lens] ?: "Unknown")
+}
+
+/** Scan results; [glasses] and [rings] pick what is listed (the first-run flow pairs one at a time). */
+@Composable
+internal fun ScanCard(scan: ScanUi, model: DevicesModel, title: String = "Scan", glasses: Boolean = true, rings: Boolean = true) {
+    SectionCard(title) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (scan.running) {
                 OutlinedButton(onClick = { model.stopScan() }) { Text("Stop") }
@@ -116,9 +134,12 @@ private fun ScanCard(scan: ScanUi, model: DevicesModel) {
         if (scan.running) LinearProgressIndicator(Modifier.fillMaxWidth())
         scan.error?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
         val r = scan.results
-        if (!scan.running && r.glasses.isEmpty() && r.rings.isEmpty() && scan.error == null) SupportingText("Nothing found yet.")
-        r.glasses.forEach { GlassesRow(it, model) }
-        r.rings.forEach { RingRow(it, model) }
+        val shown = (if (glasses) r.glasses.size else 0) + (if (rings) r.rings.size else 0)
+        if (!scan.running && shown == 0 && scan.error == null) {
+            SupportingText(if (scan.finished) "Nothing found. Is it charged, awake and not connected to another phone?" else "Nothing found yet.")
+        }
+        if (glasses) r.glasses.forEach { GlassesRow(it, model) }
+        if (rings) r.rings.forEach { RingRow(it, model) }
         if (r.other.isNotEmpty()) SupportingText("${r.other.size} other device(s) nearby.")
     }
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.Pairing
 import net.prototux.nothingeven.core.device.RingStatus
 import net.prototux.nothingeven.core.link.Advert
@@ -36,6 +37,7 @@ data class DevicesUi(
     val modes: Set<BackendMode> = emptySet(),
     val backendError: String? = null,
     val pairing: Pairing? = null,
+    val glasses: GlassesStatus = GlassesStatus(),
     val scan: ScanUi = ScanUi(),
     /** Null when no ring is paired. */
     val ring: RingStatus? = null,
@@ -57,8 +59,8 @@ class DevicesModel(
     /** Bumped by every start/stop, so a cancelled scan's cleanup cannot end a newer one. */
     private var scanGeneration = 0
 
-    private val link = combine(devices.mode, devices.backendError, devices.pairing, devices.ring) { mode, error, p, r ->
-        DevicesUi(mode, devices.modes, error, p, ring = r)
+    private val link = combine(devices.mode, devices.backendError, devices.pairing, devices.glasses, devices.ring) { mode, error, p, g, r ->
+        DevicesUi(mode, devices.modes, error, p, g, ring = r)
     }
 
     val state: StateFlow<DevicesUi> =

@@ -21,6 +21,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.apps.CalDavCard
 import net.prototux.nothingeven.ui.apps.FeatureOffNote
+import net.prototux.nothingeven.ui.common.EmptyState
+import net.prototux.nothingeven.ui.common.ErrorState
+import net.prototux.nothingeven.ui.common.Glyph
 import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.RadioOptions
 import net.prototux.nothingeven.ui.common.SectionCard
@@ -52,7 +55,7 @@ fun QuickListSection(model: QuickListModel) {
 private fun ListCard(ui: QuickListUi, model: QuickListModel) {
     var text by remember { mutableStateOf("") }
     SectionCard("List") {
-        ui.problem?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
+        ui.problem?.let { ErrorState(it, "Try again", model::refresh) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(text, { text = it }, Modifier.weight(1f), label = { Text("New item") }, singleLine = true)
             TextButton(
@@ -63,7 +66,7 @@ private fun ListCard(ui: QuickListUi, model: QuickListModel) {
                 enabled = text.isNotBlank(),
             ) { Text("Add") }
         }
-        if (ui.items.isEmpty()) SupportingText("Nothing on the list.")
+        if (ui.items.isEmpty() && ui.problem == null) EmptyState("Nothing on the list. Add an item here or by voice on the glasses.", Glyph.QuickList)
         ui.items.forEach { ItemRow(it, model) }
         TextButton(onClick = model::refresh, enabled = !ui.actions.isRunning(QuickListModel.REFRESH)) { Text("Refresh") }
     }

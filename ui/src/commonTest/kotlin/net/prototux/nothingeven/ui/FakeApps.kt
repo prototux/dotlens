@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import net.prototux.nothingeven.ui.graph.AppSecret
 import net.prototux.nothingeven.ui.graph.AppSecrets
+import net.prototux.nothingeven.ui.graph.AppSessions
 import net.prototux.nothingeven.ui.graph.ConflictChoice
 import net.prototux.nothingeven.ui.graph.ConversateBackend
 import net.prototux.nothingeven.ui.graph.ConversateSession
@@ -19,6 +20,7 @@ import net.prototux.nothingeven.ui.graph.Loaded
 import net.prototux.nothingeven.ui.graph.NativeApps
 import net.prototux.nothingeven.ui.graph.NavigateBackend
 import net.prototux.nothingeven.ui.graph.NoteConflict
+import net.prototux.nothingeven.ui.graph.NoteDraft
 import net.prototux.nothingeven.ui.graph.NoteSummary
 import net.prototux.nothingeven.ui.graph.NotesBackend
 import net.prototux.nothingeven.ui.graph.Outcome
@@ -27,6 +29,7 @@ import net.prototux.nothingeven.ui.graph.PrepNote
 import net.prototux.nothingeven.ui.graph.QuickListBackend
 import net.prototux.nothingeven.ui.graph.Readiness
 import net.prototux.nothingeven.ui.graph.Script
+import net.prototux.nothingeven.ui.graph.SessionApp
 import net.prototux.nothingeven.ui.graph.SourceStatus
 import net.prototux.nothingeven.ui.graph.TaskAppStatus
 import net.prototux.nothingeven.ui.graph.TaskItem
@@ -36,6 +39,8 @@ import net.prototux.nothingeven.ui.graph.TerminalSession
 import net.prototux.nothingeven.ui.graph.TranscribeBackend
 import net.prototux.nothingeven.ui.graph.Transcript
 import net.prototux.nothingeven.ui.graph.TranscriptSummary
+import net.prototux.nothingeven.ui.graph.UnsyncedChoice
+import net.prototux.nothingeven.ui.graph.UnsyncedNote
 import net.prototux.nothingeven.ui.model.CalDavAccount
 import net.prototux.nothingeven.ui.model.DecisionBackendId
 import net.prototux.nothingeven.ui.model.NavSource
@@ -53,6 +58,16 @@ class FakeApps : NativeApps {
     override val quickList = FakeQuickList()
     override val notes = FakeNotes()
     override val terminal = FakeTerminal()
+    override val sessions = FakeSessions()
+}
+
+class FakeSessions : AppSessions {
+    override val running = MutableStateFlow<Set<SessionApp>>(emptySet())
+    val calls = mutableListOf<String>()
+    var answer: Outcome = Outcome.Ok()
+
+    override suspend fun start(app: SessionApp): Outcome = answer.also { calls += "start $app"; if (it is Outcome.Ok) running.value += app }
+    override suspend fun stop(app: SessionApp): Outcome = answer.also { calls += "stop $app"; if (it is Outcome.Ok) running.value -= app }
 }
 
 class FakeAppSecrets : AppSecrets {
@@ -171,6 +186,11 @@ class FakeNotes : NotesBackend {
     override val notes = MutableStateFlow<List<NoteSummary>>(emptyList())
     override val conflicts = MutableStateFlow<List<NoteConflict>>(emptyList())
     override val problem = MutableStateFlow<String?>(null)
+    override val unsynced = MutableStateFlow<List<UnsyncedNote>>(emptyList())
+    val stored = mutableMapOf<String, NoteDraft>()
+
+    /** What sendAgain answers per id; an Ok also takes the note off [unsynced]. */
+    val sendAnswers = mutableMapOf<String, Outcome>()
     var pick: Loaded<FolderPick> = Loaded.Ok(FolderPick("content://com.android.externalstorage.documents/tree/primary%3ANotes", "Notes"))
     val calls = mutableListOf<String>()
 
@@ -178,6 +198,28 @@ class FakeNotes : NotesBackend {
     override suspend fun resolve(conflictId: String, choice: ConflictChoice): Outcome = Outcome.Ok().also { calls += "resolve $conflictId $choice" }
     override suspend fun refresh(): Outcome = Outcome.Ok().also { calls += "refresh" }
     override suspend fun testAccount(account: CalDavAccount, password: String?): Outcome = Outcome.Ok().also { calls += "test ${account.url}" }
+
+    override suspend fun sendAgain(id: String): Outcome = (sendAnswers[id] ?: Outcome.Ok()).also {
+        calls += "send $id"
+        if (it is Outcome.Ok) unsynced.value = unsynced.value.filter { n -> n.id != id }
+    }
+
+    override suspend fun choose(id: String, choice: UnsyncedChoice): Outcome = Outcome.Ok().also {
+        calls += "choose $id $choice"
+        unsynced.value = unsynced.value.filter { n -> n.id != id }
+    }
+
+    override suspend fun note(id: String): Loaded<NoteDraft> =
+        stored[id]?.let { Loaded.Ok(it) } ?: Loaded.Failed(Outcome.Failed("no note $id"))
+
+    override suspend fun save(note: NoteDraft): Outcome {
+        val id = note.id ?: "n${stored.size + 1}"
+        calls += "save $id ${note.title}"
+        stored[id] = note.copy(id = id)
+        return Outcome.Ok()
+    }
+
+    override suspend fun delete(id: String): Outcome = Outcome.Ok().also { calls += "delete $id"; stored -= id }
 }
 
 class FakeTerminal : TerminalBackend {

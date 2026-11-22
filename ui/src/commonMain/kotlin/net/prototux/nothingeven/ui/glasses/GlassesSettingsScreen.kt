@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 @Composable
 fun GlassesSettingsScreen(model: GlassesSettingsModel) {
     val ui by model.state.collectAsState()
-    ScreenColumn("Glasses settings") {
+    ScreenColumn("Display and gestures") {
         NoticeBar(ui.actions, model::dismissNotice)
         if (!ui.reported) SupportingText("Not reported by the glasses yet: the values below are defaults until they connect.")
         SectionCard("Display") {

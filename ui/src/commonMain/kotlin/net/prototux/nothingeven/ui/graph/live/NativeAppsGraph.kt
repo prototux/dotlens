@@ -25,6 +25,7 @@ import net.prototux.nothingeven.core.features.navigate.RecentStore
 import net.prototux.nothingeven.core.features.notes.NotesBackends
 import net.prototux.nothingeven.core.features.notes.NotesDeps
 import net.prototux.nothingeven.core.features.notes.NotesFeature
+import net.prototux.nothingeven.core.features.notes.UnsyncedNotes
 import net.prototux.nothingeven.core.features.quicklist.QuickListBackends
 import net.prototux.nothingeven.core.features.quicklist.QuickListDeps
 import net.prototux.nothingeven.core.features.quicklist.QuickListFeature
@@ -125,7 +126,20 @@ class NativeAppsGraph(
     private val builder = ProviderBuilder(registry, secrets, http, log)
     private val quickListBackends =
         QuickListBackends(FeatureHttp(QuickListFeature.ID, http), secrets, db.quickList, platform.androidTasks)
-    private val notesBackends = NotesBackends(FeatureHttp(NotesFeature.ID, http), secrets, db.notes, platform.noteFolder)
+    private val notesBackends =
+        NotesBackends(FeatureHttp(NotesFeature.ID, http), secrets, db.notes, platform.noteFolder, pins = db.notePins)
+
+    /** The user's notes back-end from `[notes]`, null when none is set up (the Notes screen's view of it). */
+    suspend fun notesBackend() = notesBackends.build(config.value.notes)
+
+    /** Why the notes back-end could not be opened (a lost folder grant, say), else null. */
+    val notesProblem: StateFlow<String?> get() = notesBackends.problem
+
+    /**
+     * The "Not synced" list (D40), one per app and shared by every session; the app runs [UnsyncedNotes.run]
+     * with its connectivity in its own scope.
+     */
+    val unsynced = UnsyncedNotes(db.noteOutbox, { notesBackend() }, log = log)
 
     /** Navigate's servers, rebuilt when `[navigation]` changes. */
     val providers: Providers = object : Providers {
@@ -143,9 +157,15 @@ class NativeAppsGraph(
     fun features(): NativeFeatures {
         val quickList = QuickListFeature(QuickListDeps { quickListBackends.build(config.value.quicklist) })
         val notes = NotesFeature(
-            NotesDeps({ notesBackends.build(config.value.notes) }, platform.audioIn, utcOffset, LocalNotes(db.notes), log) {
-                build("stt", "openai", NotesFeature.ID)
-            },
+            NotesDeps(
+                backend = { notesBackend() },
+                audioIn = platform.audioIn,
+                utcOffset = utcOffset,
+                local = LocalNotes(db.notes),
+                log = log,
+                stt = { build("stt", "openai", NotesFeature.ID) },
+                unsynced = unsynced,
+            ),
         )
         val stt: suspend () -> SttProvider? = { build("stt", "openai", TranscribeFeature.ID) }
         return NativeFeatures(

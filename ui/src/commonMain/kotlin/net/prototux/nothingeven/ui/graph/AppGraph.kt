@@ -38,6 +38,12 @@ interface AppGraph {
 
     /** The P5 native apps (Conversate, Teleprompt, Navigate, QuickList, Notes, Terminal...). */
     val apps: NativeApps get() = NoNativeApps
+
+    /** What the platform must allow (the first-run flow explains and asks); desktop asks for nothing. */
+    val permissions: PermissionGate get() = NoPermissions
+
+    /** The D43 debug bundle; null where this build cannot write one (the Console says so). */
+    val debugBundle: DebugBundle? get() = null
 }
 
 enum class BackendMode { Bluetooth, Simulator }

@@ -25,6 +25,8 @@ import net.prototux.nothingeven.core.net.OkHttpFactory
 import net.prototux.nothingeven.core.net.systemReverseLookup
 import net.prototux.nothingeven.core.providers.builtinProviders
 import net.prototux.nothingeven.core.providers.nav.ImageIoTileDecoder
+import net.prototux.nothingeven.desktop.shell.AppInfo
+import net.prototux.nothingeven.desktop.shell.ParentWindow
 import net.prototux.nothingeven.device.g2.G2Driver
 import net.prototux.nothingeven.device.g2.G2DriverConfig
 import net.prototux.nothingeven.device.g2.ring.R1Driver
@@ -38,6 +40,10 @@ import net.prototux.nothingeven.platform.desktop.notes.DirectoryNoteFolder
 import net.prototux.nothingeven.platform.desktop.power.SleepGuard
 import net.prototux.nothingeven.platform.desktop.ring.RestartingRing
 import net.prototux.nothingeven.platform.desktop.secret.desktopSecrets
+import net.prototux.nothingeven.platform.desktop.ui.files.FilePicker
+import net.prototux.nothingeven.platform.desktop.ui.files.FilePickerException
+import net.prototux.nothingeven.platform.desktop.ui.files.desktopFilePicker
+import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.graph.Assistant
 import net.prototux.nothingeven.ui.graph.BackendMode
@@ -51,6 +57,11 @@ import net.prototux.nothingeven.ui.graph.live.ConfigSettingsStore
 import net.prototux.nothingeven.ui.graph.live.LiveAppSecrets
 import net.prototux.nothingeven.ui.graph.live.LiveDevices
 import net.prototux.nothingeven.ui.graph.live.LiveNativeApps
+import net.prototux.nothingeven.ui.graph.live.LiveNotes
+import net.prototux.nothingeven.ui.graph.live.LiveSessions
+import net.prototux.nothingeven.ui.graph.FolderPick
+import net.prototux.nothingeven.ui.graph.Loaded
+import net.prototux.nothingeven.ui.model.NotesBackendId
 import net.prototux.nothingeven.ui.graph.live.LiveTeleprompt
 import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
 import net.prototux.nothingeven.ui.graph.live.NativeAppsGraph
@@ -77,6 +88,9 @@ internal class DesktopGraph private constructor(
     override val assistant: Assistant,
     override val providers: ProviderConfig,
     override val apps: NativeApps,
+    /** The window the file choosers are modal to, set by the window once it exists. */
+    val parentWindow: ParentWindow,
+    override val debugBundle: DebugBundle,
     private val closeables: List<AutoCloseable>,
 ) : AppGraph, AutoCloseable {
     /** The desktop has no app list to offer; apps are added by id on the Notifications screen. */
@@ -98,9 +112,12 @@ internal class DesktopGraph private constructor(
             // A small file read before the window opens; a broken file is reported and kept aside (D25).
             val store = runBlocking(Dispatchers.IO) { FileConfigStore.open(configFile()) }
             store.loadProblem?.let { diagnostics.append("config: ${configFile()} not used: $it") }
-            val settings = ConfigSettingsStore(store, scope)
-            val secrets = desktopSecrets(dataDir(), ::consolePassphrase, diagnostics::append)
             val db = JvmDatabase.open(dataDir().resolve(JvmDatabase.FILE_NAME))
+            val parentWindow = ParentWindow()
+            // The xdg-desktop-portal chooser when the session has one (a short D-Bus check), else AWT's.
+            val picker = desktopFilePicker(parentWindow::frame, diagnostics::append)
+            val settings = ConfigSettingsStore(store, scope, DesktopConfigTransfer(picker, store, db))
+            val secrets = desktopSecrets(dataDir(), ::consolePassphrase, diagnostics::append)
             val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings() }, ::systemReverseLookup))
             val registry = builtinProviders(secrets = secrets.store)
             val providerClients = SharedClients(http)
@@ -108,7 +125,7 @@ internal class DesktopGraph private constructor(
             val featureConfig = SettingsFeatureConfig(settings.config)
             val sim = SimulatorBackend(scope, prePaired = options.mode == BackendMode.Simulator)
             val backends = listOf(BluetoothBackend(FilePairingStore(dataDir().resolve("pairing.json"), diagnostics::append)), sim)
-            // Link metrics kept capped under the data dir (JSONL, LinkMetricJson); the export action is not in the UI yet.
+            // Link metrics kept capped under the data dir (JSONL, LinkMetricJson); exported in the debug bundle.
             val metrics = LinkMetricRecorder()
             val metricsFile = LinkMetricsFile(dataDir().resolve("metrics"), log = diagnostics::append)
             scope.launch(Dispatchers.IO) { metrics.drainTo(metricsFile::append) }
@@ -163,10 +180,31 @@ internal class DesktopGraph private constructor(
                 SleepGuard.logind(diagnostics::append).run(beforeSleep = { devices.stop() }, afterResume = { devices.start() })
             }
             val controls = SimControls(sim) { devices.mode.value }
-            val apps = LiveNativeApps(LiveAppSecrets(secrets.store), LiveTeleprompt(db.scripts, devices.session, scope), scope)
+            val notes = LiveNotes(
+                backend = native::notesBackend,
+                queue = native.unsynced,
+                buildProblem = native.notesProblem,
+                backends = NotesBackendId.entries.toSet(),
+                scope = scope,
+                folderPicker = { pickNotesFolder(picker) },
+            )
+            // No connectivity signal on the desktop: the queue retries on its back-off and on "Send again".
+            scope.launch { native.unsynced.run() }
+            val apps = LiveNativeApps(
+                LiveAppSecrets(secrets.store),
+                LiveTeleprompt(db.scripts, devices.session, scope),
+                LiveSessions(devices.session, scope),
+                notes,
+                scope,
+            )
+            val debugBundle = DebugBundle(
+                picker = picker,
+                snapshot = { debugSnapshot(devices, diagnostics) },
+                linkMetrics = { out -> metricsFile.exportTo(out) },
+            )
             return DesktopGraph(
                 scope, devices, diagnostics, settings, NetEndpointTester(http), controls, ai.assistant, ai.providerConfig, apps,
-                backends + providerClients + ai + native + db,
+                parentWindow, debugBundle, backends + providerClients + ai + native + db + picker,
             )
         }
 
@@ -177,6 +215,25 @@ internal class DesktopGraph private constructor(
          */
         private fun ringDriver(backend: Backend, log: (String) -> Unit): RingDriver =
             RestartingRing(R1Driver(backend.central(), backend.pairing, RingHealthStore.NONE, R1DriverConfig(log = log)), log)
+
+        private fun debugSnapshot(devices: LiveDevices, diagnostics: LogDiagnostics) = DebugSnapshot(
+            appVersion = AppInfo.version,
+            mode = devices.mode.value,
+            glasses = devices.glasses.value,
+            capabilities = devices.capabilities.value,
+            ring = devices.ring.value,
+            log = diagnostics.log.value,
+            metricCounts = diagnostics.metrics.value,
+            unknownFrames = diagnostics.unknownFrames.value,
+        )
+
+        /** The Notes screen's "pick a folder": a directory path is what `DirectoryNoteFolder` opens. */
+        private suspend fun pickNotesFolder(picker: FilePicker): Loaded<FolderPick> = try {
+            picker.pickFolder("Notes folder")?.let { Loaded.Ok(FolderPick(it.toString(), it.fileName?.toString() ?: it.toString())) }
+                ?: Loaded.Failed(Outcome.Failed("No folder picked"))
+        } catch (e: FilePickerException) {
+            Loaded.Failed(Outcome.Failed("No folder chooser: ${e.message}"))
+        }
 
         /** The secrets file's passphrase when started from a terminal; without one the file stays locked (D9). */
         private fun consolePassphrase(): CharArray? = System.console()?.readPassword("Passphrase for the NothingEven secrets file: ")

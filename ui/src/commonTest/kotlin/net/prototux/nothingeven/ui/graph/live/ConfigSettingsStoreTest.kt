@@ -9,6 +9,7 @@ import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.model.Endpoint
 import net.prototux.nothingeven.ui.model.EndpointKind
+import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.ThemeId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,7 +38,7 @@ class ConfigSettingsStoreTest {
 
         config.failWrites = true
         assertIs<Outcome.Failed>(store.update { it.copy(theme = ThemeId.Even) })
-        assertEquals(ThemeId.Material, store.settings.value.theme)
+        assertEquals(AppSettings().theme, store.settings.value.theme, "the default theme stays")
         assertEquals(0, config.writes)
     }
 

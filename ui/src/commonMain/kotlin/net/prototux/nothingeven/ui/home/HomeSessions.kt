@@ -1,0 +1,104 @@
+package net.prototux.nothingeven.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import net.prototux.nothingeven.ui.common.GlyphIcon
+import net.prototux.nothingeven.ui.common.SectionCard
+import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.graph.SessionApp
+import net.prototux.nothingeven.ui.shell.Route
+import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+
+/** The app screen of each session app. */
+internal val SessionApp.route: Route get() = when (this) {
+    SessionApp.Conversate -> Route.Conversate
+    SessionApp.Translate -> Route.Translate
+    SessionApp.Transcribe -> Route.Transcribe
+    SessionApp.Teleprompt -> Route.Teleprompt
+    SessionApp.Navigate -> Route.Navigate
+}
+
+/** One accent card per app running on the glasses (Even's "ongoing action" pattern), with Stop and Open. */
+@Composable
+internal fun OngoingCards(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit) {
+    val tokens = LocalThemeSpec.current.tokens
+    SessionApp.entries.filter { it in ui.sessions.running }.forEach { app ->
+        SectionCard(container = tokens.ongoing) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                GlyphIcon(app.route.glyph, null, color = tokens.onOngoing)
+                Column(Modifier.weight(1f)) {
+                    Text("${app.label} is running", style = MaterialTheme.typography.titleMedium, color = tokens.onOngoing)
+                    ui.sessions.detail(app)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.onOngoing) }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val onAccent = ButtonDefaults.textButtonColors(contentColor = tokens.onOngoing)
+                TextButton(onClick = { model.stop(app) }, enabled = !ui.actions.isRunning(HomeModel.stopName(app)), colors = onAccent) { Text("Stop") }
+                TextButton(onClick = { onOpen(app.route) }, colors = onAccent) { Text("Open ${app.label}") }
+            }
+        }
+    }
+}
+
+/**
+ * Starts for the session apps not running. Conversate, Translate and Transcribe start on the glasses at once;
+ * Teleprompt and Navigate open their screens, where the script or destination is picked.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun StartCard(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit) {
+    val idle = SessionApp.entries.filter { it !in ui.sessions.running }
+    if (idle.isEmpty()) return
+    SectionCard("Start on the glasses") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            idle.forEach { app ->
+                val off = app in ui.sessions.off
+                OutlinedButton(
+                    onClick = { if (app.startsFromHome) model.start(app) else onOpen(app.route) },
+                    enabled = !off && (!app.startsFromHome || (ui.connected && !ui.actions.isRunning(HomeModel.startName(app)))),
+                ) {
+                    GlyphIcon(app.route.glyph, null, size = 18.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(app.label + if (app.startsFromHome) "" else "…")
+                }
+            }
+        }
+        when {
+            idle.any { it in ui.sessions.off } -> SupportingText("Greyed out: turned off in Settings > Features.")
+            !ui.connected -> SupportingText("Conversate, Translate and Transcribe need the glasses connected.")
+        }
+    }
+}
+
+/** One-tap glasses actions: test notification, dashboard refresh, silent mode. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun QuickActions(ui: HomeUi, model: HomeModel) {
+    SectionCard("Quick actions") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { model.sendTestNotification() }, enabled = ui.connected) { Text("Test notification") }
+            OutlinedButton(onClick = { model.refreshDashboard() }, enabled = ui.connected) { Text("Refresh dashboard") }
+            val silent = when (ui.silentMode) {
+                true -> "Silent mode: on"
+                false -> "Silent mode: off"
+                null -> "Silent mode: unknown"
+            }
+            OutlinedButton(onClick = { model.toggleSilentMode() }, enabled = ui.connected && ui.silentMode != null) { Text(silent) }
+        }
+        if (!ui.connected) SupportingText("These need both lenses connected.")
+    }
+}

@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.apps.FeatureOffNote
 import net.prototux.nothingeven.ui.common.ChoiceRow
+import net.prototux.nothingeven.ui.common.EmptyState
+import net.prototux.nothingeven.ui.common.Glyph
 import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.RadioOptions
 import net.prototux.nothingeven.ui.common.SectionCard
@@ -48,7 +50,7 @@ private fun ScriptList(ui: TelepromptUi, model: TelepromptModel) {
             OutlinedButton(onClick = model::import, enabled = !ui.actions.isRunning(TelepromptModel.IMPORT)) { Text("Import files") }
             if (ui.showing != null) TextButton(onClick = model::stop) { Text("Stop on glasses") }
         }
-        if (ui.scripts.isEmpty()) SupportingText("No scripts yet. Import .txt or .md files, or write one.")
+        if (ui.scripts.isEmpty()) EmptyState("No scripts yet. Import .txt or .md files, or write one.", Glyph.Teleprompt)
         ui.scripts.forEach { row -> ScriptRowView(row, row.script.id == ui.showing, model) }
     }
 }

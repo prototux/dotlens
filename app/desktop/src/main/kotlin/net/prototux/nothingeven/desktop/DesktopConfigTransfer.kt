@@ -1,0 +1,71 @@
+package net.prototux.nothingeven.desktop
+
+import java.io.IOException
+import java.time.LocalDate
+import net.prototux.nothingeven.core.data.config.BundleImport
+import net.prototux.nothingeven.core.data.config.ConfigBundle
+import net.prototux.nothingeven.core.data.config.ConfigStore
+import net.prototux.nothingeven.core.data.db.AppDatabase
+import net.prototux.nothingeven.platform.desktop.ui.files.FileFilter
+import net.prototux.nothingeven.platform.desktop.ui.files.FilePicker
+import net.prototux.nothingeven.platform.desktop.ui.files.FilePickerException
+import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.nothingeven.ui.graph.live.ConfigTransfer
+
+/**
+ * Export and import of the D5 bundle (config.toml + database dump, never secrets) through the desktop's file
+ * chooser; the Settings screen and the File menu both use it. An import keeps this device's security keys
+ * (Even cloud, cleartext hosts) and says so.
+ */
+internal class DesktopConfigTransfer(
+    private val picker: FilePicker,
+    private val store: ConfigStore,
+    private val database: AppDatabase?,
+    private val today: () -> LocalDate = LocalDate::now,
+) : ConfigTransfer {
+    override suspend fun export(): Outcome {
+        val target = try {
+            picker.saveFile("Export NothingEven config", "nothingeven-config-${today()}.zip", BUNDLE)
+        } catch (e: FilePickerException) {
+            return noChooser("Export", e)
+        } ?: return CANCELLED
+        return try {
+            ConfigBundle.export(target, store.config.value, database)
+            Outcome.Ok("Saved to $target. API keys and passwords are not in it; enter them again on the other device.")
+        } catch (e: IOException) {
+            Outcome.Failed("Export failed: ${e.message ?: e::class.simpleName}")
+        }
+    }
+
+    override suspend fun import(): Outcome {
+        val source = try {
+            picker.openFiles("Import NothingEven config", BUNDLE).firstOrNull()
+        } catch (e: FilePickerException) {
+            return noChooser("Import", e)
+        } ?: return CANCELLED
+        return when (val r = ConfigBundle.import(source, store, database)) {
+            is BundleImport.Refused -> Outcome.Failed("Not imported, nothing changed: ${r.reason}")
+            is BundleImport.Imported -> Outcome.Ok(importedText(source.fileName.toString(), r))
+        }
+    }
+
+    private fun noChooser(what: String, e: FilePickerException) = Outcome.Failed("$what: no file chooser (${e.message})")
+
+    companion object {
+        val BUNDLE = FileFilter("NothingEven config bundle", listOf("zip"))
+
+        /** The user closed the chooser: not a failure, and nothing to tell (the File menu shows no notice for it). */
+        val CANCELLED = Outcome.Ok("Cancelled; nothing was changed")
+
+        fun importedText(name: String, r: BundleImport.Imported): String = buildString {
+            append("Imported $name")
+            append(if (r.databaseRestored) " with its history and lists." else " (settings only, no database in it).")
+            val kept = r.security.filterNot { it.applied }
+            if (kept.isNotEmpty()) {
+                append(" Kept this device's security settings: ")
+                append(kept.joinToString("; ") { "${it.key} stays ${it.current} (the file has ${it.bundled})" })
+                append(". Change them in Settings if you want the file's values.")
+            }
+        }
+    }
+}

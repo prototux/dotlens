@@ -38,7 +38,7 @@ data class SourceOption(val source: NavSource, val status: SourceStatus?, val st
 
 data class NavigateUi(
     val settings: NavigateSettings = NavigateSettings(),
-    /** The Nominatim URL (the Endpoints card's Maps entry, one setting). */
+    /** The Nominatim URL (`[navigation] geocoder_url`): Navigate's servers have no provider form yet, so they stay here. */
     val geocoderUrl: String = "",
     val enabled: Boolean = true,
     val search: PlaceSearchUi = PlaceSearchUi(),
@@ -119,7 +119,7 @@ class NavigateModel(graph: AppGraph, scope: CoroutineScope) {
         edit { it.copy(tileUrl = url.trim()) }
     }
 
-    /** The same setting as the Endpoints card's Maps URL (`[navigation] geocoder_url`). */
+    /** `[navigation] geocoder_url`, kept in [AppSettings.endpoints] under Maps by the settings mapping. */
     fun setGeocoderUrl(url: String) {
         if (actions.refused(SAVE, optionalHttpUrlProblem(url, "The place search URL"))) return
         editor.edit(SAVE) { s -> s.copy(endpoints = s.endpoints + (EndpointKind.Maps to s.endpoint(EndpointKind.Maps).copy(url = url.trim()))) }

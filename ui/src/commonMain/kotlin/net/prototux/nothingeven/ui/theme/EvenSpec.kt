@@ -16,9 +16,14 @@ import androidx.compose.ui.unit.sp
 import net.prototux.nothingeven.ui.model.ThemeId
 
 /**
- * Even-style placeholder: the light tokens of v1 `assets/even-ui/app-guidelines.md` (Even OS 2.0 design
- * language) with Hanken Grotesk (OFL) standing in for FK Grotesk Neue, which is not free. The guidelines
- * define no dark mode; the dark scheme here is our own inversion. Corner smoothing (60 %) is not drawn.
+ * Even-style: the tokens of v1 `assets/even-ui/app-guidelines.md` (Even OS 2.0 design language) with Hanken
+ * Grotesk (OFL) standing in for FK Grotesk Neue, which is not free. No Even images or fonts are used.
+ *
+ * Deviations, all for WCAG AA (4.5:1 for text, 3:1 for controls): TC-2nd, TC-Red and TC-Green are too light
+ * as text on BC-1st/BC-3rd (3.7, 2.9 and 2.5:1), so text uses the darker [Aa] tones; the guideline values stay
+ * for fills and outlines. The unselected toggle gets a grey thumb and an outline, which the white-on-BC-4th
+ * original lacks (1.3:1). The guidelines define no dark mode; the dark scheme is our own inversion, where the
+ * guideline red and green pass as they are. Corner smoothing (60 %) is not drawn.
  */
 internal object EvenSpec {
     /** Token names as in app-guidelines.md (TC = text, BC = background). */
@@ -35,28 +40,75 @@ internal object EvenSpec {
         val BC_ACCENT = Color(0xFFFEF991)
     }
 
-    fun build(dark: Boolean, fonts: ThemeFonts): ThemeSpec = ThemeSpec(
-        id = ThemeId.Even,
-        dark = dark,
-        colors = if (dark) darkColors() else lightColors(),
-        typography = typography(fonts.grotesk),
+    /** Text tones that keep 4.5:1 on BC-1st, BC-2nd and BC-3rd (light mode only). */
+    object Aa {
+        val TC_2ND = Color(0xFF666666)
+        val TC_RED = Color(0xFFD70015)
+        val TC_GREEN = Color(0xFF1E7B34)
+    }
+
+    /** Our dark inversion: page, card and raised layers, primary and secondary text. */
+    private object Dark {
+        val PAGE = Color(0xFF121212)
+        val CARD = Color(0xFF1E1E1E)
+        val RAISED = Color(0xFF2E2E2E)
+        val VARIANT = Color(0xFF262626)
+        val TEXT = Tokens.BC_3RD
+        val TEXT_2ND = Color(0xFF9A9A9A)
+    }
+
+    fun build(dark: Boolean, fonts: ThemeFonts): ThemeSpec {
+        val colors = if (dark) darkColors() else lightColors()
         // "Default card radius: 6px"; extraSmall is the 4 px offset radius (6 px - 2 px offset).
-        shapes = Shapes(
+        val shapes = Shapes(
             extraSmall = RoundedCornerShape(4.dp),
             small = RoundedCornerShape(6.dp),
             medium = RoundedCornerShape(6.dp),
             large = RoundedCornerShape(6.dp),
             extraLarge = RoundedCornerShape(6.dp),
+        )
+        return ThemeSpec(
+            id = ThemeId.Even,
+            dark = dark,
+            colors = colors,
+            typography = typography(fonts.grotesk),
+            shapes = shapes,
+            tokens = ThemeTokens(
+                success = if (dark) Tokens.TC_GREEN else Aa.TC_GREEN,
+                ongoing = Tokens.BC_ACCENT,
+                onOngoing = Tokens.TC_1ST,
+                screenMargin = 12.dp,
+                cardInset = 16.dp,
+                cardGap = 12.dp,
+                sectionGap = 24.dp,
+                itemGap = 6.dp,
+                touchTarget = MIN_TOUCH_TARGET,
+                figureFont = fonts.grotesk,
+                figureStyle = FigureStyle.Font,
+                backdrop = Backdrop.Plain,
+            ),
+            components = components(colors, shapes),
+        )
+    }
+
+    /**
+     * White cards on the BC-3rd page; highlighted button BC-Highlight, standard button BC-1st; header bar 60 px;
+     * the tab bar has no pill, the selected tab is TC-1st and the others TC-2nd.
+     */
+    private fun components(c: ColorScheme, shapes: Shapes): ComponentStyles = materialComponents(c, shapes).copy(
+        card = CardStyle(c.surfaceContainer, c.onSurface, border = null, shapes.medium),
+        listItem = ListItemStyle(c.surfaceContainer, c.onSurface, c.onSurfaceVariant, c.onSurfaceVariant, 52.dp),
+        switch = SwitchStyle(
+            checkedThumb = c.onPrimary, checkedTrack = c.primary,
+            uncheckedThumb = c.onSurfaceVariant, uncheckedTrack = c.primaryContainer, uncheckedBorder = c.outline,
         ),
-        tokens = ThemeTokens(
-            success = Tokens.TC_GREEN,
-            ongoing = Tokens.BC_ACCENT,
-            onOngoing = Tokens.TC_1ST,
-            screenMargin = 12.dp,
-            cardInset = 16.dp,
-            cardGap = 12.dp,
-            sectionGap = 24.dp,
-            figureFont = fonts.grotesk,
+        button = ButtonStyle(c.primary, c.onPrimary, border = null, shapes.small, MIN_TOUCH_TARGET),
+        outlinedButton = ButtonStyle(c.surfaceContainer, c.onSurface, c.outlineVariant, shapes.small, MIN_TOUCH_TARGET),
+        topBar = TopBarStyle(c.background, c.onSurface, c.onSurface, 60.dp),
+        navBar = NavBarStyle(
+            container = c.surfaceContainer, indicator = c.surfaceContainer,
+            selectedIcon = c.onSurface, selectedLabel = c.onSurface, unselected = c.onSurfaceVariant,
+            divider = c.outlineVariant, marker = null,
         ),
     )
 
@@ -64,43 +116,70 @@ internal object EvenSpec {
         lightColorScheme(
             primary = BC_HIGHLIGHT, onPrimary = BC_1ST,
             primaryContainer = BC_4TH, onPrimaryContainer = TC_1ST,
-            secondary = TC_2ND, onSecondary = BC_1ST,
-            secondaryContainer = BC_ACCENT, onSecondaryContainer = TC_1ST,
-            tertiary = TC_GREEN, onTertiary = BC_1ST,
+            inversePrimary = BC_3RD,
+            secondary = Aa.TC_2ND, onSecondary = BC_1ST,
+            // Selection is grey; BC-Accent is kept for ongoing actions.
+            secondaryContainer = BC_4TH, onSecondaryContainer = TC_1ST,
+            tertiary = Aa.TC_GREEN, onTertiary = BC_1ST,
             tertiaryContainer = BC_ACCENT, onTertiaryContainer = TC_1ST,
             background = BC_3RD, onBackground = TC_1ST,
             surface = BC_3RD, onSurface = TC_1ST,
-            surfaceVariant = BC_2ND, onSurfaceVariant = TC_2ND,
+            surfaceVariant = BC_2ND, onSurfaceVariant = Aa.TC_2ND,
+            surfaceTint = TC_1ST,
+            inverseSurface = TC_1ST, inverseOnSurface = BC_3RD,
+            error = Aa.TC_RED, onError = BC_1ST,
+            errorContainer = BC_2ND, onErrorContainer = Aa.TC_RED,
+            outline = TC_2ND, outlineVariant = BC_4TH,
+            scrim = Color.Black,
             // Cards are BC-1st (white) on the BC-3rd page.
+            surfaceBright = BC_1ST, surfaceDim = BC_4TH,
             surfaceContainerLowest = BC_1ST, surfaceContainerLow = BC_1ST,
             surfaceContainer = BC_1ST, surfaceContainerHigh = BC_1ST, surfaceContainerHighest = BC_1ST,
-            surfaceBright = BC_1ST, surfaceDim = BC_4TH,
-            error = TC_RED, onError = BC_1ST,
-            outline = TC_2ND, outlineVariant = BC_4TH,
+            primaryFixed = FIXED.primary, primaryFixedDim = FIXED.primaryDim,
+            onPrimaryFixed = TC_1ST, onPrimaryFixedVariant = Aa.TC_2ND,
+            secondaryFixed = BC_2ND, secondaryFixedDim = BC_4TH,
+            onSecondaryFixed = TC_1ST, onSecondaryFixedVariant = Aa.TC_2ND,
+            tertiaryFixed = BC_ACCENT, tertiaryFixedDim = BC_ACCENT,
+            onTertiaryFixed = TC_1ST, onTertiaryFixedVariant = TC_1ST,
         )
     }
 
     /** Our inversion of the light tokens; the accent and status colours stay. */
     private fun darkColors(): ColorScheme = with(Tokens) {
-        val page = Color(0xFF121212)
-        val card = Color(0xFF1E1E1E)
-        val text = BC_3RD
         darkColorScheme(
-            primary = text, onPrimary = TC_1ST,
-            primaryContainer = Color(0xFF2E2E2E), onPrimaryContainer = text,
-            secondary = Color(0xFF9A9A9A), onSecondary = TC_1ST,
-            secondaryContainer = BC_ACCENT, onSecondaryContainer = TC_1ST,
-            tertiary = TC_GREEN, onTertiary = TC_1ST,
+            primary = Dark.TEXT, onPrimary = TC_1ST,
+            primaryContainer = Dark.RAISED, onPrimaryContainer = Dark.TEXT,
+            inversePrimary = TC_1ST,
+            secondary = Dark.TEXT_2ND, onSecondary = TC_1ST,
+            secondaryContainer = Dark.RAISED, onSecondaryContainer = Dark.TEXT,
+            tertiary = TC_GREEN, onTertiary = Dark.PAGE,
             tertiaryContainer = BC_ACCENT, onTertiaryContainer = TC_1ST,
-            background = page, onBackground = text,
-            surface = page, onSurface = text,
-            surfaceVariant = Color(0xFF262626), onSurfaceVariant = Color(0xFF9A9A9A),
-            surfaceContainerLowest = card, surfaceContainerLow = card,
-            surfaceContainer = card, surfaceContainerHigh = card, surfaceContainerHighest = card,
-            surfaceBright = Color(0xFF2E2E2E), surfaceDim = page,
-            error = TC_RED, onError = BC_1ST,
-            outline = Color(0xFF9A9A9A), outlineVariant = Color(0xFF2E2E2E),
+            background = Dark.PAGE, onBackground = Dark.TEXT,
+            surface = Dark.PAGE, onSurface = Dark.TEXT,
+            surfaceVariant = Dark.VARIANT, onSurfaceVariant = Dark.TEXT_2ND,
+            surfaceTint = Dark.TEXT,
+            inverseSurface = Dark.TEXT, inverseOnSurface = TC_1ST,
+            // White on TC-Red is 3.4:1; TC-1st on it is 4.6:1.
+            error = TC_RED, onError = TC_1ST,
+            errorContainer = Dark.CARD, onErrorContainer = TC_RED,
+            outline = Dark.TEXT_2ND, outlineVariant = Dark.RAISED,
+            scrim = Color.Black,
+            surfaceBright = Dark.RAISED, surfaceDim = Dark.PAGE,
+            surfaceContainerLowest = Dark.CARD, surfaceContainerLow = Dark.CARD,
+            surfaceContainer = Dark.CARD, surfaceContainerHigh = Dark.CARD, surfaceContainerHighest = Dark.CARD,
+            primaryFixed = FIXED.primary, primaryFixedDim = FIXED.primaryDim,
+            onPrimaryFixed = TC_1ST, onPrimaryFixedVariant = Aa.TC_2ND,
+            secondaryFixed = BC_2ND, secondaryFixedDim = BC_4TH,
+            onSecondaryFixed = TC_1ST, onSecondaryFixedVariant = Aa.TC_2ND,
+            tertiaryFixed = BC_ACCENT, tertiaryFixedDim = BC_ACCENT,
+            onTertiaryFixed = TC_1ST, onTertiaryFixedVariant = TC_1ST,
         )
+    }
+
+    /** Material's "fixed" roles stay the same in light and dark. */
+    private object FIXED {
+        val primary = Tokens.BC_4TH
+        val primaryDim = Color(0xFFD6D6D6)
     }
 
     /**

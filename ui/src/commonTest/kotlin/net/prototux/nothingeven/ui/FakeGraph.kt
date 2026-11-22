@@ -30,12 +30,15 @@ import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.graph.BackendMode
 import net.prototux.nothingeven.ui.graph.BatterySample
+import net.prototux.nothingeven.ui.graph.DebugBundle
 import net.prototux.nothingeven.ui.graph.DeviceBackend
 import net.prototux.nothingeven.ui.graph.Diagnostics
 import net.prototux.nothingeven.ui.graph.EndpointTester
 import net.prototux.nothingeven.ui.graph.HealthHistory
 import net.prototux.nothingeven.ui.graph.LogLine
 import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.nothingeven.ui.graph.PermissionGate
+import net.prototux.nothingeven.ui.graph.PermissionItem
 import net.prototux.nothingeven.ui.graph.SettingsStore
 import net.prototux.nothingeven.ui.graph.SimulatorControls
 import net.prototux.nothingeven.ui.model.AppSettings
@@ -177,6 +180,25 @@ class FakeGraph : AppGraph {
     override val installedApps = MutableStateFlow<List<NotificationApp>>(emptyList())
     override var simulator: SimulatorControls? = null
     override val apps = FakeApps()
+    override val permissions = FakePermissions()
+    override var debugBundle: DebugBundle? = null
+}
+
+class FakePermissions : PermissionGate {
+    override val items = MutableStateFlow<List<PermissionItem>>(emptyList())
+    val requested = mutableListOf<String>()
+    var refreshes = 0
+
+    /** Grants what is asked for. */
+    override suspend fun request(id: String): Outcome {
+        requested += id
+        items.update { list -> list.map { if (it.id == id) it.copy(granted = true) else it } }
+        return Outcome.Ok()
+    }
+
+    override suspend fun refresh() {
+        refreshes++
+    }
 }
 
 /**

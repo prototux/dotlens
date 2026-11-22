@@ -17,7 +17,8 @@ class AppSettingsTest {
     fun evenCloudIsOffByDefaultForEveryFeature() {
         val s = AppSettings()
         assertFalse(s.evenCloud)
-        assertEquals(ThemeId.Material, s.theme)
+        assertEquals(ThemeId.Nothing, s.theme)
+        assertFalse(s.firstRunDone)
         assertTrue(Feature.entries.none { s.mayUseEvenCloud(it) })
         assertTrue(WidgetKind.entries.none { w -> w.provider(s.dashboard.widget(w).provider)?.evenCloud == true })
     }

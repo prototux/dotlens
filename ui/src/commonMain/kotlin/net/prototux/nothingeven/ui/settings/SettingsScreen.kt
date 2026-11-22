@@ -20,17 +20,23 @@ import net.prototux.nothingeven.ui.common.SwitchRow
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.DarkMode
 import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.nothingeven.ui.shell.Route
+import net.prototux.nothingeven.ui.shell.RouteLink
 import net.prototux.nothingeven.ui.theme.supportsDynamicColor
 
+/** The Settings tab: the look, Even cloud, features, the config file, and the way to Providers and the Console. */
 @Composable
-fun SettingsScreen(model: SettingsModel) {
+fun SettingsScreen(model: SettingsModel, onOpen: (Route) -> Unit, onRunSetup: () -> Unit) {
     val ui by model.state.collectAsState()
     ScreenColumn("Settings") {
         NoticeBar(ui.actions, model::dismissNotice)
+        SectionCard {
+            RouteLink(Route.Providers, "Servers, models and API keys for every feature", onOpen)
+            RouteLink(Route.Console, "Link state, metrics, unknown frames, debug bundle", onOpen)
+        }
         AppearanceCard(ui.settings, model)
         EvenCloudCard(ui, model)
         FeaturesCard(ui.settings, model)
-        EndpointsCard(ui, model)
         SectionCard("Configuration") {
             SupportingText(
                 "Export writes the whole config.toml (these settings, Providers, Even AI and Dashboard); import " +
@@ -40,6 +46,10 @@ fun SettingsScreen(model: SettingsModel) {
                 OutlinedButton(onClick = { model.exportConfig() }) { Text("Export") }
                 OutlinedButton(onClick = { model.importConfig() }) { Text("Import") }
             }
+        }
+        SectionCard("Setup") {
+            SupportingText("Walk through the first-run steps again: theme, permissions, pairing and providers.")
+            OutlinedButton(onClick = onRunSetup) { Text("Run setup again") }
         }
     }
 }

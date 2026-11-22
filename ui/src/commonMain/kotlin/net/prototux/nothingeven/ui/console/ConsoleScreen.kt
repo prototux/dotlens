@@ -1,5 +1,6 @@
 package net.prototux.nothingeven.ui.console
 
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -7,42 +8,74 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.FontFamily
+import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.nothingeven.ui.common.EmptyState
 import net.prototux.nothingeven.ui.common.InfoRow
 import net.prototux.nothingeven.ui.common.NoticeBar
 import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.theme.LocalThemeSpec
 
 @Composable
 fun ConsoleScreen(model: ConsoleModel) {
     val ui by model.state.collectAsState()
     ScreenColumn("Console") {
         NoticeBar(ui.actions, model::dismissNotice)
+        DebugBundleCard(ui, model)
+        LinksCard(ui)
         if (ui.simulator) SimulatorCard(model)
         SectionCard("Input (${ui.input.size})") {
             SupportingText("What the glasses forward, as decoded. Shortcuts the glasses run themselves never show here.")
-            if (ui.input.isEmpty()) SupportingText("Nothing received yet.")
+            if (ui.input.isEmpty()) EmptyState("Nothing received yet. Tap a touchpad while a phone-drawn page is up.")
             ui.input.forEach { Text("${it.at}  ${it.text}", style = mono()) }
         }
-        SectionCard("Links (${ui.mode.name})") {
-            ui.links.forEach { (name, state) -> InfoRow(name, state?.name ?: "not running") }
-        }
         SectionCard("Metrics") {
-            if (ui.metrics.isEmpty()) SupportingText("No link metrics yet.")
+            if (ui.metrics.isEmpty()) EmptyState("No link metrics yet: they count bad heartbeats, recoveries and lost acks.")
             ui.metrics.forEach { (name, count) -> InfoRow(name, count.toString()) }
         }
         SectionCard("Unknown frames (${ui.unknownFrames.size})") {
-            if (ui.unknownFrames.isEmpty()) SupportingText("None: every frame so far was decoded.")
+            if (ui.unknownFrames.isEmpty()) EmptyState("None: every frame so far was decoded.")
             ui.unknownFrames.forEach { f ->
                 Text("${f.at}  ch ${f.channel} cmd ${f.command}  fw ${f.firmware}  ${f.size} B", style = MaterialTheme.typography.bodySmall)
                 Text(f.hex, style = mono())
             }
         }
-        SectionCard("Log") {
+        SectionCard("Log (${ui.log.size})") {
             TextButton(onClick = model::clear) { Text("Clear log, metrics, frames and input") }
+            if (ui.log.isEmpty()) EmptyState("The driver has logged nothing yet.")
             ui.log.forEach { Text("${it.at}  ${it.text}", style = mono()) }
         }
     }
+}
+
+/** D43: one file for the hardware test kit; the Console's lists are its preview. */
+@Composable
+private fun DebugBundleCard(ui: ConsoleUi, model: ConsoleModel) {
+    SectionCard("Debug bundle") {
+        SupportingText("Link metrics, unknown frames, the logs and the app and firmware versions in one file, to attach to a hardware test report. No keys, passwords or tokens are in it.")
+        if (ui.debugBundle) {
+            val running = ui.actions.isRunning(ConsoleModel.EXPORT)
+            Button(onClick = model::exportDebugBundle, enabled = !running) { Text(if (running) "Exporting…" else "Export debug bundle") }
+        } else {
+            SupportingText("This build cannot write a debug bundle yet.", MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+@Composable
+private fun LinksCard(ui: ConsoleUi) {
+    SectionCard("Links (${ui.mode.name})") {
+        ui.backendError?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
+        ui.links.forEach { (name, state) -> InfoRow(name, state?.name ?: "not running", linkColor(state)) }
+    }
+}
+
+@Composable
+private fun linkColor(state: LinkState?) = when (state) {
+    LinkState.Ready, LinkState.Probing -> LocalThemeSpec.current.tokens.success
+    LinkState.Error -> MaterialTheme.colorScheme.error
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 @Composable

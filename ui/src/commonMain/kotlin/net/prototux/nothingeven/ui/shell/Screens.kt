@@ -11,25 +11,13 @@ import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.health.HealthModel
 import net.prototux.nothingeven.ui.home.HomeModel
 import net.prototux.nothingeven.ui.notifications.NotificationsModel
+import net.prototux.nothingeven.ui.onboarding.FirstRunModel
 import net.prototux.nothingeven.ui.providers.ProvidersModel
 import net.prototux.nothingeven.ui.settings.SettingsModel
 
-enum class Screen(val title: String) {
-    Home("Home"),
-    Devices("Devices"),
-    Glasses("Glasses"),
-    Health("Health"),
-    EvenAi("Even AI"),
-    Apps("Apps"),
-    Dashboard("Dashboard"),
-    Notifications("Notifications"),
-    Providers("Providers"),
-    Settings("Settings"),
-    Console("Console"),
-}
-
 /** One state holder per screen, alive as long as the app UI, so switching screens keeps their state. */
 class ScreenModels(graph: AppGraph, scope: CoroutineScope) {
+    val firstRun = FirstRunModel(graph, scope)
     val home = HomeModel(graph, scope)
     val devices = DevicesModel(graph, scope)
     val glasses = GlassesSettingsModel(graph, scope)

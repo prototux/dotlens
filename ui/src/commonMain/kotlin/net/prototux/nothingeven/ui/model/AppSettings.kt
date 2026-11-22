@@ -11,7 +11,8 @@ enum class DarkMode(val label: String) { System("System"), Light("Light"), Dark(
  * keys, D5) belongs to :core:data, which maps to and from it.
  */
 data class AppSettings(
-    val theme: ThemeId = ThemeId.Material,
+    /** Nothing by default: the design direction for P6. */
+    val theme: ThemeId = ThemeId.Nothing,
     val darkMode: DarkMode = DarkMode.System,
     /** Android 12+ wallpaper colours for the Material theme. */
     val dynamicColor: Boolean = true,
@@ -25,6 +26,8 @@ data class AppSettings(
     val providers: ProviderSettings = ProviderSettings(),
     /** Conversate, Translate, Navigate and the other P5 apps. */
     val apps: AppsSettings = AppsSettings(),
+    /** The first-run flow was finished or skipped; it does not show again (Settings can start it again). */
+    val firstRunDone: Boolean = false,
 ) {
     fun feature(f: Feature): FeatureSettings = features[f] ?: FeatureSettings()
 

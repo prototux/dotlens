@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +21,8 @@ import net.prototux.nothingeven.ui.common.ScreenColumn
 import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SupportingText
 import net.prototux.nothingeven.ui.model.DashboardSettings
+import net.prototux.nothingeven.ui.shell.LocalNavigator
+import net.prototux.nothingeven.ui.shell.Route
 
 @Composable
 fun DashboardScreen(model: DashboardModel) {
@@ -29,6 +32,7 @@ fun DashboardScreen(model: DashboardModel) {
         SectionCard("Widgets") {
             SupportingText("Shown on the glasses in this order. Set up each provider's server on the Providers screen.")
             ui.widgets.forEachIndexed { i, w -> WidgetRow(w, first = i == 0, last = i == ui.widgets.lastIndex, model) }
+            LocalNavigator.current?.let { nav -> OutlinedButton(onClick = { nav.open(Route.Providers) }) { Text("Set up providers") } }
         }
         WeatherCard(ui.weather, model)
         StocksCard(ui, model)

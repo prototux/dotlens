@@ -16,3 +16,10 @@ internal fun configFile(env: (String) -> String? = System::getenv): Path {
         ?: Paths.get(System.getProperty("user.home"), ".config")
     return base.resolve("nothingeven").resolve("config.toml")
 }
+
+/** `$XDG_STATE_HOME/nothingeven`, else `~/.local/state/nothingeven`: window geometry and other UI state. */
+internal fun stateDir(env: (String) -> String? = System::getenv): Path {
+    val base = env("XDG_STATE_HOME")?.takeIf { it.isNotBlank() }?.let { Paths.get(it) }
+        ?: Paths.get(System.getProperty("user.home"), ".local", "state")
+    return base.resolve("nothingeven")
+}

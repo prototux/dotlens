@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 import net.prototux.nothingeven.core.data.db.teleprompt.ScriptRepository
 import net.prototux.nothingeven.core.features.teleprompt.TeleprompterFeature
 import net.prototux.nothingeven.ui.graph.AppSecrets
+import net.prototux.nothingeven.ui.graph.AppSessions
+import net.prototux.nothingeven.ui.graph.NotesBackend
 import net.prototux.nothingeven.ui.graph.NativeApps
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.Script
@@ -20,12 +22,14 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * The P5 backends wired so far: the apps' secrets and Teleprompt. The others still answer "not wired"
- * ([NativeApps]'s defaults); see docs/status.md P5.
+ * The P5 backends wired so far: the apps' secrets, Teleprompt, Notes and the running sessions. The others still
+ * answer "not wired" ([NativeApps]'s defaults); see docs/status.md P6.
  */
 class LiveNativeApps(
     private val appSecrets: LiveAppSecrets,
     override val teleprompt: TelepromptBackend,
+    override val sessions: AppSessions,
+    override val notes: NotesBackend,
     scope: CoroutineScope,
 ) : NativeApps {
     override val secrets: AppSecrets get() = appSecrets

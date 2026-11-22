@@ -17,8 +17,11 @@ import net.prototux.nothingeven.ui.common.ActionStatus
 import net.prototux.nothingeven.ui.common.ActionTracker
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.nothingeven.ui.graph.Guidance
 import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.nothingeven.ui.graph.SessionApp
 import net.prototux.nothingeven.ui.graph.toOutcome
+import net.prototux.nothingeven.ui.model.Feature
 
 data class LensUi(val lens: Lens, val link: LinkState?, val connection: Connection, val battery: Int?, val firmware: String?)
 
@@ -61,11 +64,32 @@ data class HomeUi(
     val silentMode: Boolean? = null,
     /** As the glasses last reported it; with it off the firmware may not report wear at all (unverified). */
     val wearDetection: Boolean? = null,
+    val sessions: SessionsUi = SessionsUi(),
+    /** Enabled dashboard widgets, in the glasses' order. */
+    val widgets: List<String> = emptyList(),
     val actions: ActionStatus = ActionStatus(),
 ) {
     val wear: Wear get() = Wear.of(wearing)
 
     val connected: Boolean get() = glasses == Connection.Connected
+
+    /** The lower lens: what runs out first. Null until a lens reports. */
+    val battery: Int? get() = lenses.mapNotNull { it.battery }.minOrNull()
+}
+
+/** The session apps as Home shows them: what runs now (with its detail line) and which are off in Settings. */
+data class SessionsUi(
+    val running: Set<SessionApp> = emptySet(),
+    val off: Set<SessionApp> = emptySet(),
+    /** The script on the glasses while Teleprompt runs. */
+    val script: String? = null,
+    val guidance: Guidance? = null,
+) {
+    fun detail(app: SessionApp): String? = when (app) {
+        SessionApp.Teleprompt -> script
+        SessionApp.Navigate -> guidance?.let { "${it.instruction} · to ${it.destination.name}" }
+        else -> null
+    }
 }
 
 class HomeModel(private val graph: AppGraph, scope: CoroutineScope) {
@@ -76,9 +100,32 @@ class HomeModel(private val graph: AppGraph, scope: CoroutineScope) {
         DeviceSnapshot(p, g, r, s)
     }
 
+    private val apps = graph.apps
+
+    private val sessions = combine(apps.sessions.running, graph.settings.settings, apps.teleprompt.showing, apps.navigate.guidance) { r, s, script, g ->
+        SessionsUi(r, SessionApp.entries.filterTo(mutableSetOf()) { !s.feature(it.feature).enabled }, script, g)
+    }
+
+    private val extras = combine(sessions, graph.settings.settings) { s, settings ->
+        s to settings.dashboard.widgets.filter { it.enabled }.map { it.kind.label }
+    }
+
     val state: StateFlow<HomeUi> =
-        combine(device, devices.mode, devices.backendError, actions.status) { d, mode, error, a -> d.toUi(mode, error, a) }
-            .stateIn(scope, SharingStarted.Eagerly, HomeUi())
+        combine(device, devices.mode, devices.backendError, extras, actions.status) { d, mode, error, x, a ->
+            d.toUi(mode, error, a).copy(sessions = x.first, widgets = x.second)
+        }.stateIn(scope, SharingStarted.Eagerly, HomeUi())
+
+    /** Starts [app] on the glasses; Teleprompt and Navigate open their screens instead (the UI does that). */
+    fun start(app: SessionApp) {
+        val problem = when {
+            app in state.value.sessions.off -> "${app.label} is turned off in Settings > Features"
+            !state.value.connected -> "Connect the glasses first"
+            else -> null
+        }
+        if (problem != null) actions.report(startName(app), Outcome.Failed(problem)) else actions.run(startName(app)) { apps.sessions.start(app) }
+    }
+
+    fun stop(app: SessionApp) = actions.run(stopName(app)) { apps.sessions.stop(app) }
 
     fun sendTestNotification() = actions.run(TEST_NOTIFICATION) { devices.sendTestNotification().toOutcome() }
 
@@ -119,5 +166,17 @@ class HomeModel(private val graph: AppGraph, scope: CoroutineScope) {
         const val TEST_NOTIFICATION = "Test notification"
         const val REFRESH_DASHBOARD = "Refresh dashboard"
         const val SILENT_MODE = "Silent mode"
+
+        fun startName(app: SessionApp) = "Start ${app.label}"
+        fun stopName(app: SessionApp) = "Stop ${app.label}"
     }
+}
+
+/** The Settings > Features switch each session app obeys. */
+val SessionApp.feature: Feature get() = when (this) {
+    SessionApp.Conversate -> Feature.Conversate
+    SessionApp.Translate -> Feature.Translate
+    SessionApp.Transcribe -> Feature.Transcribe
+    SessionApp.Teleprompt -> Feature.Teleprompt
+    SessionApp.Navigate -> Feature.Navigate
 }

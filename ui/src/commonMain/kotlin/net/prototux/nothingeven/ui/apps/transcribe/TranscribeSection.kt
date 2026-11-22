@@ -19,12 +19,11 @@ import net.prototux.nothingeven.ui.common.SectionCard
 import net.prototux.nothingeven.ui.common.SwitchRow
 import net.prototux.nothingeven.ui.graph.Transcript
 import net.prototux.nothingeven.ui.model.Languages
-import net.prototux.nothingeven.ui.providers.ProviderCards
+import net.prototux.nothingeven.ui.providers.ProviderLinkCard
 
 @Composable
 fun TranscribeSection(model: TranscribeModel) {
     val ui by model.state.collectAsState()
-    val providers by model.providers.state.collectAsState()
     NoticeBar(ui.actions, model::dismissNotice)
     FeatureOffNote("Transcribe", ui.enabled)
     SectionCard("Transcribe") {
@@ -34,8 +33,7 @@ fun TranscribeSection(model: TranscribeModel) {
     val open = ui.history.open
     if (open != null) TranscriptCard(open, model)
     else HistoryList("Past transcripts", ui.history, model::search, { it.title }, { "${minutesLabel(it.seconds)} · ${it.words} words" }, model::open)
-    NoticeBar(providers.actions, model.providers::dismissNotice)
-    ProviderCards(providers, model.providers)
+    ProviderLinkCard(model.providers, "Your speech-to-text provider writes the transcript.")
 }
 
 @Composable

@@ -95,7 +95,7 @@ class ConfigBundleTest {
             assertIs<BundleImport.Refused>(ConfigBundle.import(bundle, store, db))
             assertEquals(listOf("kept"), db.suggestions.top(5).first().map { it.text })
         }
-        assertEquals("material", store.config.value.ui.theme)
+        assertEquals(UiConfig().theme, store.config.value.ui.theme)
     }
 
     @Test

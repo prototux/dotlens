@@ -22,7 +22,7 @@ import net.prototux.nothingeven.ui.common.SwitchRow
 import net.prototux.nothingeven.ui.graph.EvalReport
 import net.prototux.nothingeven.ui.model.ConversateSettings
 import net.prototux.nothingeven.ui.model.DecisionBackendId
-import net.prototux.nothingeven.ui.providers.ProviderCards
+import net.prototux.nothingeven.ui.providers.ProviderLinkCard
 
 /** Conversate's settings, prep notes and knowledge base, past sessions and the eval runner. */
 @Composable
@@ -35,8 +35,7 @@ fun ConversateSection(models: ConversateModels) {
     PrepNotesCards(models.prep)
     ConversateHistoryCards(models.history)
     EvalCard(ui, models.settings)
-    val d by models.settings.diarisationProviders.state.collectAsState()
-    ProviderCards(d, models.settings.diarisationProviders)
+    ProviderLinkCard(models.settings.diarisationProviders, "Speaker separation, when set up, adds the talk ratio to a session's insights.")
 }
 
 @Composable
@@ -52,9 +51,7 @@ private fun DecisionCard(ui: ConversateUi, model: ConversateModel) {
         if (picked == DecisionBackendId.Laya) ui.layaWarning?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
     }
     if (ui.settings.decision != DecisionBackendId.Rules) {
-        val p by model.decisionProviders.state.collectAsState()
-        NoticeBar(p.actions, model.decisionProviders::dismissNotice)
-        ProviderCards(p, model.decisionProviders)
+        ProviderLinkCard(model.decisionProviders, "${ui.settings.decision.label} runs on your own server.")
     }
 }
 

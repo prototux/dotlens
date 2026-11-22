@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.nothingeven.ui.theme.Themed
 
 /** A scrolling screen with its title and the theme's margins and section spacing. */
 @Composable
@@ -51,9 +52,10 @@ fun ScreenColumn(title: String, content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun SectionCard(title: String? = null, container: Color? = null, content: @Composable ColumnScope.() -> Unit) {
     val tokens = LocalThemeSpec.current.tokens
-    val colors = if (container != null) CardDefaults.cardColors(containerColor = container) else CardDefaults.cardColors()
-    Card(modifier = Modifier.fillMaxWidth(), colors = colors) {
-        Column(Modifier.padding(tokens.cardInset), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val themed = Themed.cardColors()
+    val colors = if (container != null) CardDefaults.cardColors(containerColor = container) else themed
+    Card(modifier = Modifier.fillMaxWidth(), shape = Themed.components.card.shape, colors = colors, border = Themed.cardBorder()) {
+        Column(Modifier.padding(tokens.cardInset), verticalArrangement = Arrangement.spacedBy(tokens.itemGap)) {
             if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
             content()
         }
@@ -68,7 +70,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, enab
             if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled, colors = Themed.switchColors())
     }
 }
 
@@ -90,7 +92,12 @@ fun SupportingText(text: String, color: Color = MaterialTheme.colorScheme.onSurf
 fun <T> ChoiceButton(label: String, options: List<T>, optionLabel: (T) -> String, onPick: (T) -> Unit, enabled: Boolean = true) {
     var open by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { open = true }, enabled = enabled) { Text(label) }
+        OutlinedButton(
+            onClick = { open = true },
+            enabled = enabled,
+            colors = Themed.outlinedButtonColors(),
+            border = Themed.outlinedButtonBorder(enabled),
+        ) { Text(label) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option ->
                 DropdownMenuItem(text = { Text(optionLabel(option)) }, onClick = {

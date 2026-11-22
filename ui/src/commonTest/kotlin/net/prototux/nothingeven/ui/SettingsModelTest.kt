@@ -5,8 +5,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.Endpoint
-import net.prototux.nothingeven.ui.model.EndpointKind
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.ThemeId
 import net.prototux.nothingeven.ui.settings.SettingsModel
@@ -85,33 +83,6 @@ class SettingsModelTest {
         runCurrent()
         assertFalse(model.state.value.settings.feature(Feature.Conversate).enabled)
         assertTrue(model.state.value.settings.feature(Feature.Translate).enabled)
-    }
-
-    @Test
-    fun aBadUrlIsReportedWithoutARequest() = runTest {
-        val graph = FakeGraph()
-        val model = SettingsModel(graph, backgroundScope)
-        model.testEndpoint(Endpoint(EndpointKind.Llm, "llm.lan"))
-        runCurrent()
-        assertTrue(graph.endpoints.tested.isEmpty())
-        assertTrue(model.state.value.checks[EndpointKind.Llm]?.result is Outcome.Failed)
-    }
-
-    @Test
-    fun aGoodUrlIsTestedAndSavedSeparately() = runTest {
-        val graph = FakeGraph()
-        val model = SettingsModel(graph, backgroundScope)
-        val llm = Endpoint(EndpointKind.Llm, "http://llm.lan:8080/v1", "qwen")
-        model.testEndpoint(llm)
-        runCurrent()
-        assertEquals(listOf(llm), graph.endpoints.tested)
-        assertEquals(Outcome.Ok("200 OK"), model.state.value.checks[EndpointKind.Llm]?.result)
-        assertEquals("", graph.settings.settings.value.endpoint(EndpointKind.Llm).url, "testing does not save")
-
-        model.setEndpoint(EndpointKind.Llm, llm.url, llm.model)
-        runCurrent()
-        assertEquals(llm, graph.settings.settings.value.endpoint(EndpointKind.Llm))
-        assertEquals(null, model.state.value.checks[EndpointKind.Llm], "an edit clears the old result")
     }
 
     @Test

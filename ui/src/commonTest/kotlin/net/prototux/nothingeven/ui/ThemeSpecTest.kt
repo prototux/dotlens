@@ -39,7 +39,7 @@ class ThemeSpecTest {
     fun nothingUsesTheDotMatrixFontForHeadingsOnly() {
         val t = ThemeSpecs.build(ThemeId.Nothing, false, fonts).typography
         assertEquals(FontFamily.Monospace, t.headlineSmall.fontFamily)
-        assertEquals(FontFamily.Monospace, t.titleLarge.fontFamily)
+        assertEquals(FontFamily.SansSerif, t.titleLarge.fontFamily)
         assertTrue(t.bodyMedium.fontFamily != FontFamily.Monospace)
     }
 
@@ -49,10 +49,10 @@ class ThemeSpecTest {
         assertEquals(Color(0xFFEEEEEE), spec.colors.background, "BC-3rd page")
         assertEquals(Color(0xFFFFFFFF), spec.colors.surfaceContainerHighest, "BC-1st cards")
         assertEquals(Color(0xFF232323), spec.colors.onSurface, "TC-1st")
-        assertEquals(Color(0xFF7B7B7B), spec.colors.onSurfaceVariant, "TC-2nd")
-        assertEquals(Color(0xFF4BB956), spec.tokens.success, "TC-Green")
+        assertEquals(Color(0xFF666666), spec.colors.onSurfaceVariant, "TC-2nd, AA tone")
+        assertEquals(Color(0xFF1E7B34), spec.tokens.success, "TC-Green, AA tone")
         assertEquals(Color(0xFFFEF991), spec.tokens.ongoing, "BC-Accent")
-        assertEquals(Color(0xFFFF453A), spec.colors.error, "TC-Red")
+        assertEquals(Color(0xFFD70015), spec.colors.error, "TC-Red, AA tone")
         assertEquals(12.dp, spec.tokens.screenMargin)
         assertEquals(16.dp, spec.tokens.cardInset)
         assertEquals(15.sp, spec.typography.bodyMedium.fontSize)

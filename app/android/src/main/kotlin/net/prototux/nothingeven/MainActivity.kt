@@ -2,6 +2,7 @@ package net.prototux.nothingeven
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CoroutineScope
@@ -17,11 +18,13 @@ import net.prototux.nothingeven.platform.android.permissions.granted
 import net.prototux.nothingeven.platform.android.permissions.missingRuntimePermissions
 import net.prototux.nothingeven.service.LinkService
 import net.prototux.nothingeven.ui.NothingEvenApp
+import net.prototux.nothingeven.ui.shell.Navigator
 
 /**
  * The shared UI on the phone. While visible it starts the link service whenever glasses are paired: only a
  * foreground Activity may start it (Android 12+), and only with BLUETOOTH_CONNECT granted (Android 14+). It asks
- * for READ_CALENDAR when the dashboard's calendar is switched to the phone's calendars.
+ * for READ_CALENDAR when the dashboard's calendar is switched to the phone's calendars. Until the first-run flow
+ * is done, that flow asks for the permissions (with its reasons) instead of a prompt at start.
  */
 class MainActivity : ComponentActivity() {
     private val graph get() = (application as NothingEvenApplication).graph
@@ -29,17 +32,35 @@ class MainActivity : ComponentActivity() {
     private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok) graph.diagnostics.append("phone calendar: READ_CALENDAR denied; the calendar widget stays empty")
     }
+    private val onePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        graph.permissionGate.answered()
+        startLinkIfPaired()
+    }
     private var watch: Job? = null
+
+    /** The shell's tab stacks; the system back pops them and leaves the app at a tab's root. */
+    private val navigator = Navigator()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { NothingEvenApp(graph) }
-        val missing = missingRuntimePermissions(this, phoneCalendar = AndroidGraph.usesPhoneCalendar(graph.settings.settings.value))
-        if (missing.isNotEmpty()) permissions.launch(missing.toTypedArray())
+        setContent { NothingEvenApp(graph, navigator) }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!navigator.back()) {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
+        val settings = graph.settings.settings.value
+        val missing = missingRuntimePermissions(this, phoneCalendar = AndroidGraph.usesPhoneCalendar(settings))
+        if (settings.firstRunDone && missing.isNotEmpty()) permissions.launch(missing.toTypedArray())
     }
 
     override fun onStart() {
         super.onStart()
+        graph.permissionGate.prompt = { onePermission.launch(it) }
         watch = CoroutineScope(Dispatchers.Default).launch {
             launch { graph.devices.pairing.collect { startLinkIfPaired() } }
             // Changes only: the value at start was part of onCreate's request.
@@ -52,6 +73,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        graph.permissionGate.prompt = null
         watch?.cancel()
         super.onStop()
     }

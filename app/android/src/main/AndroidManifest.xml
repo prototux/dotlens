@@ -8,6 +8,8 @@
 
     <!-- Providers and endpoint tests; every request goes through core:net's policy (Even cloud off by default). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The unsynced notes retry when the network comes back (D40); a normal permission, granted at install. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- The phone calendar dashboard provider (CalendarContract); asked only once it is chosen. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />

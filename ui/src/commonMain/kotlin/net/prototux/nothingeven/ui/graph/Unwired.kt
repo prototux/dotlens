@@ -87,6 +87,12 @@ internal object Unwired {
         override val notes = none(emptyList<NoteSummary>())
         override val conflicts = none(emptyList<NoteConflict>())
         override val problem = none<String?>(null)
+        override val unsynced = none(emptyList<UnsyncedNote>())
+        override suspend fun sendAgain(id: String) = no
+        override suspend fun choose(id: String, choice: UnsyncedChoice) = no
+        override suspend fun note(id: String): Loaded<NoteDraft> = Loaded.Failed(no)
+        override suspend fun save(note: NoteDraft) = no
+        override suspend fun delete(id: String) = no
         override suspend fun pickFolder(): Loaded<FolderPick> = Loaded.Failed(no)
         override suspend fun resolve(conflictId: String, choice: ConflictChoice) = no
         override suspend fun refresh() = no
@@ -95,5 +101,11 @@ internal object Unwired {
 
     object Terminal : TerminalBackend {
         override suspend fun sessions(): Loaded<List<TerminalSession>> = Loaded.Failed(no)
+    }
+
+    object Sessions : AppSessions {
+        override val running = none(emptySet<SessionApp>())
+        override suspend fun start(app: SessionApp) = no
+        override suspend fun stop(app: SessionApp) = no
     }
 }
