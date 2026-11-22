@@ -1,9 +1,13 @@
 package net.prototux.nothingeven.ui.graph.live
 
+import kotlin.concurrent.Volatile
+import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.StateFlow
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.db.AppDatabase
+import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.audio.AudioIn
 import net.prototux.nothingeven.core.features.Feature
 import net.prototux.nothingeven.core.features.conversate.ConversateDeps
@@ -36,7 +40,6 @@ import net.prototux.nothingeven.core.features.translate.TranslateDeps
 import net.prototux.nothingeven.core.features.translate.TranslateFeature
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.providers.Provider
 import net.prototux.nothingeven.core.providers.ProviderKind
 import net.prototux.nothingeven.core.providers.ProviderRegistry
@@ -53,9 +56,6 @@ import net.prototux.nothingeven.core.providers.tasks.TaskBackend
 import net.prototux.nothingeven.core.providers.terminal.TerminalServer
 import net.prototux.nothingeven.core.providers.translate.TranslateProvider
 import net.prototux.nothingeven.ui.model.ProviderRef
-import kotlin.concurrent.Volatile
-import kotlin.time.Duration
-import kotlin.time.Instant
 
 /** What the P5 apps need from the platform; each is null or empty where the platform has none. */
 class NativePlatform(
@@ -141,7 +141,9 @@ class NativeAppsGraph(
 
     fun features(): NativeFeatures {
         val quickList = QuickListFeature(QuickListDeps { quickListBackends.build(config.value.quicklist) })
-        val notes = NotesFeature(NotesDeps({ notesBackends.build(config.value.notes) }, platform.audioIn, utcOffset))
+        val notes = NotesFeature(
+            NotesDeps({ notesBackends.build(config.value.notes) }, platform.audioIn, utcOffset) { build("stt", "openai", NotesFeature.ID) },
+        )
         val stt: suspend () -> SttProvider? = { build("stt", "openai", TranscribeFeature.ID) }
         return NativeFeatures(
             conversate = ConversateFeature(
@@ -196,11 +198,8 @@ class NativeAppsGraph(
      */
     private suspend inline fun <reified P : Provider> build(kind: String, id: String, feature: FeatureId, pick: Boolean = true): P? {
         val c = config.value
-        val settings = c.providerSettings()
-        val ref = ProviderRef(kind, (if (pick) settings.selected[kind] else null) ?: id)
-        val values = settings.values(ref)
-        val evenCloud = feature in c.netSettings().evenCloudFeatures
-        return when (val b = builder.build(ref, values, feature, evenCloud)) {
+        val ref = ProviderRef(kind, (if (pick) c.providerSettings().selected[kind] else null) ?: id)
+        return when (val b = builder.fromConfig(c, ref, feature)) {
             is ProviderBuild.Ok -> b.provider as? P
             is ProviderBuild.Missing -> null.also { log("${feature.value}: ${b.why}") }
         }

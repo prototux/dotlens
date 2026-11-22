@@ -2,6 +2,8 @@ package net.prototux.nothingeven.ui.graph.live
 
 import net.prototux.nothingeven.core.data.config.conversate.ConversateConfig
 import net.prototux.nothingeven.core.features.conversate.ConversateConfigs
+import net.prototux.nothingeven.core.features.conversate.ConversateSettings
+import net.prototux.nothingeven.core.providers.settings.SchemaResult
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 
 /**
@@ -38,3 +40,7 @@ internal fun conversateValues(c: ConversateConfig): Map<String, SettingValue> = 
 private fun int(v: Int, min: Int, max: Int) = SettingValue.Integer(v.coerceIn(min, max).toLong())
 
 private fun real(v: Double, min: Double, max: Double) = SettingValue.Real(v.coerceIn(min, max))
+
+/** `[conversate]` as the feature reads it (`ne conversate-eval`); the defaults when the section is invalid. */
+fun ConversateConfig.featureSettings(): ConversateSettings =
+    (ConversateConfigs.schema.resolve(conversateValues(this)) as? SchemaResult.Valid)?.let { ConversateConfigs.parse(it.values) } ?: ConversateSettings()

@@ -1,0 +1,14 @@
+{
+  "name": "stand-up (made up, for ne conversate-eval)",
+  "answer_latency_s": 1.5,
+  "segments": [
+    {"at": 2.0, "text": "morning everyone, let's go round quickly"},
+    {"at": 6.5, "text": "so which one of you is going to present the Q3 plan on Friday?", "label": "question"},
+    {"at": 11.0, "text": "I think Marek volunteered last time and he knows the numbers"},
+    {"at": 16.0, "text": "the vendor said the pooling tier costs forty percent less than last year", "label": "fact_check"},
+    {"at": 22.0, "text": "okay, and what do you think we should do about the hiring freeze?", "label": "question"},
+    {"at": 28.5, "text": "right, let's move on to the release"},
+    {"at": 33.0, "text": "the build is green again since Tuesday"}
+  ],
+  "pauses": [{"at": 30.0, "silence": 3.2}]
+}

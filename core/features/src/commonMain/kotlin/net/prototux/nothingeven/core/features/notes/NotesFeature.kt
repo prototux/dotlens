@@ -41,6 +41,8 @@ class NotesDeps(
     val backend: suspend () -> NotesBackend?,
     val audioIn: AudioIn? = null,
     val utcOffset: (Instant) -> Duration = { Duration.ZERO },
+    /** The user's speech to text for voice drafts, read when the back-end is served; null: the context's. */
+    val stt: suspend () -> SttProvider? = { null },
 )
 
 /**
@@ -81,7 +83,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
             ctx.log("notes: no '${s.backend}' back-end set up; the glasses' notes app gets no answers")
             awaitCancellation()
         }
-        val stt = ctx.providers.first(SttProvider)
+        val stt = deps.stt() ?: ctx.providers.first(SttProvider)
         val layout = NoteLayout(LocalTime(deps.utcOffset)) { ctx.clock.now() }
         val session = NotesSession(
             port, backend, layout, stt?.let { Dictation(it, SttOptions(language = s.language)) }, microphone(ctx), this, ctx.log,

@@ -2,6 +2,7 @@ package net.prototux.nothingeven.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import net.prototux.nothingeven.core.data.SecretKeys
+import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.HttpFactory
@@ -91,3 +92,10 @@ fun secretKey(ref: SecretRef): String {
 }
 
 private val SECTIONS = mapOf("llm" to "llm", "stt" to "stt", "tts" to "tts", "translate" to "translate", "search" to "search", "weather" to "weather")
+
+/**
+ * The provider config.toml configures under [ref] (the Providers screen's values, typed sections included, plus
+ * the stored secrets), built on behalf of [feature] with its Even-cloud switch.
+ */
+suspend fun ProviderBuilder.fromConfig(c: AppConfig, ref: ProviderRef, feature: FeatureId): ProviderBuild<Provider> =
+    build(ref, c.providerSettings().values(ref), feature, feature in c.netSettings().evenCloudFeatures)
