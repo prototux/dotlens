@@ -17,7 +17,7 @@ import net.prototux.nothingeven.device.g2.protocol.G2MenuApp
 import net.prototux.nothingeven.device.g2.protocol.MenuMessages
 import net.prototux.nothingeven.device.g2.protocol.NewsMessages
 import net.prototux.nothingeven.device.g2.protocol.SettingMessages
-import net.prototux.nothingeven.device.g2.protocol.ShortcutPlan
+import net.prototux.nothingeven.device.g2.input.ShortcutPlan
 import net.prototux.nothingeven.device.g2.protocol.StockData
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

@@ -33,10 +33,12 @@ import net.prototux.nothingeven.core.device.ShortcutPattern
 import net.prototux.nothingeven.core.device.StockQuote
 import net.prototux.nothingeven.core.device.UnknownFrame
 import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.LinkState
 import net.prototux.nothingeven.core.link.MonotonicClock
 import net.prototux.nothingeven.device.g2.G2Driver
 import net.prototux.nothingeven.device.g2.G2DriverConfig
+import net.prototux.nothingeven.device.g2.ring.RingRegistrationPort
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -123,6 +125,24 @@ class DriverOnSimTest {
     }
 
     @Test
+    fun aRingRegisteredAtRunTimeReachesTheGlassesAndIsSentAgainAfterAReconnect() = runTest {
+        val r = connected()
+        val ring = BdAddr.of("02:00:00:00:03:01")
+        assertEquals(PortResult.Ok, assertNotNull(r.driver.port(RingRegistrationPort)).register(ring))
+        assertEquals(ring, r.glasses.view.value.ring)
+
+        val from = r.world.env.now()
+        r.world.faults.dropLink(r.glasses.right)
+        withTimeout(STEP) { r.driver.status.first { it.links[Lens.Right] != LinkState.Ready } }
+        withTimeout(STEP) { r.driver.status.first { it.links[Lens.Right] == LinkState.Ready } }
+        val resent = r.world.env.log().filterIsInstance<SimRecord.Received>().count {
+            it.at > from && it.peer == r.glasses.right.addr &&
+                G2Svc.sid(it.service) == G2Svc.DEV_SETTINGS && it.command == RING_CONNECT_INFO_CMD
+        }
+        assertEquals(1, resent, "the run-time ring is re-sent by the init sequence's ring step")
+    }
+
+    @Test
     fun nativeModeKeepsTheEvenHubSessionAliveWithoutWaitingForAcks() = runTest {
         // PROTOCOL_NATIVE.md §2.2: without `e0-20` the firmware refuses SID 0x01 dashboard pushes (decision I31).
         val r = connected()
@@ -157,6 +177,7 @@ class DriverOnSimTest {
         /** Longer than the watchdog's 6 bad ticks of 3 s plus the 5 s request timeout. */
         val KEEPALIVE_WINDOW = 60.seconds
         const val TIME_SYNC_CMD = 128 // eDevCfgCommandId.TIME_SYNC
+        const val RING_CONNECT_INFO_CMD = 6 // eDevCfgCommandId.RING_CONNECT_INFO
 
         val NO_UNKNOWN_LOG = object : UnknownLog {
             override suspend fun record(frame: UnknownFrame) = Unit

@@ -3,6 +3,9 @@ package net.prototux.nothingeven.core.sim
 import kotlinx.coroutines.Job
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.CharId
+import net.prototux.nothingeven.core.sim.ring.RingCommandService
+import net.prototux.nothingeven.device.g2.protocol.R1Gatt
+import net.prototux.nothingeven.device.g2.ring.R1StandardGatt
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
@@ -21,6 +24,11 @@ data class RingSimConfig(
      * on motion/tap"; the idle delay is unknown, so null (never sleeps) is the default.
      */
     val sleepAfterIdle: Duration? = null,
+    /**
+     * Also sleep while connected once [sleepAfterIdle] passes without motion or command traffic, dropping the
+     * link (supervision timeout). Whether the R1 does this is unverified; it models "the ring went quiet".
+     */
+    val sleepWhileConnected: Boolean = false,
 )
 
 /**
@@ -28,8 +36,8 @@ data class RingSimConfig(
  * wake on motion. A sleeping ring neither advertises nor accepts connections (`RING.md` lists "asleep"
  * next to "another central owns it" as why nothing answers; how it sleeps is unverified on hardware).
  *
- * Not modelled (stub): the ring command protocol on `bae80012`/`bae80013` (CRC-32C batches, `RING.md`
- * "Framing"). Writes there are logged and never answered, as when the official app holds the ring.
+ * The command protocol on `bae80012`/`bae80013` is [RingCommandService]: pairAuth, device status and info,
+ * and the daily health records set with [setHealth].
  */
 class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
     SimPeripheral(world, config.addr) {
@@ -40,6 +48,7 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
     private var asleep = false
     private var battery = config.battery
     private var sleepTimer: Job? = null
+    private val commands = RingCommandService(this, config.firmware)
 
     init {
         world.register(this)
@@ -56,6 +65,15 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
         scheduleSleep()
     }
 
+    /** Sets the daily record the ring answers for [metric] (`RING.md` 1-6), e.g. built with `RingSimHealth`. */
+    suspend fun setHealth(metric: Int, payload: ByteArray) = env.locked { commands.setRecord(metric, payload) }
+
+    /**
+     * Another app on the phone (the official Even app) holds the ring's command session: the GATT link and the
+     * standard services still work, commands go unanswered (`RING.md` "One central at a time").
+     */
+    suspend fun holdSession(held: Boolean) = env.locked { commands.heldElsewhere = held }
+
     /** Battery level changes; subscribed centrals get a standard Battery Level notification. */
     suspend fun setBattery(level: Int) = env.locked {
         battery = level.coerceIn(0, 100)
@@ -65,7 +83,12 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
     override fun reachable(): Boolean = !asleep && super.reachable()
 
     override fun onWrite(conn: SimConnection, ch: CharId, data: ByteArray) {
-        env.record(SimRecord.Note(env.now(), addr, "ring command write of ${data.size} B on $ch not answered (not modelled)"))
+        if (ch != RingGatt.WRITE) {
+            env.record(SimRecord.Note(env.now(), addr, "ring write of ${data.size} B on $ch not modelled"))
+            return
+        }
+        if (config.sleepWhileConnected) scheduleSleep()
+        commands.onWrite(conn, data)
     }
 
     override fun onRead(ch: CharId): ByteArray? = when (ch) {
@@ -77,39 +100,45 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
         else -> null
     }
 
-    override fun onDisconnected(conn: SimConnection) = scheduleSleep()
+    override fun onConnected(conn: SimConnection) {
+        if (config.sleepWhileConnected) scheduleSleep()
+    }
+
+    override fun onDisconnected(conn: SimConnection) {
+        commands.forget(conn)
+        scheduleSleep()
+    }
 
     private fun scheduleSleep() {
         val idle = config.sleepAfterIdle ?: return
         sleepTimer?.cancel()
         sleepTimer = env.after(idle) {
-            if (connections.isEmpty() && !asleep) {
-                asleep = true
-                env.record(SimRecord.Note(env.now(), addr, "asleep"))
-            }
+            if (asleep || (connections.isNotEmpty() && !config.sleepWhileConnected)) return@after
+            asleep = true
+            env.record(SimRecord.Note(env.now(), addr, "asleep"))
+            dropAll(SimTimings.HCI_CONNECTION_TIMEOUT, "ring asleep")
         }
     }
 }
 
-/** R1 GATT table (`RING.md` "Phone ↔ ring link"; v1 `protocol/Services.kt` for the standard UUIDs). */
+/**
+ * R1 GATT table (`RING.md` "Phone ↔ ring link"). The command channel and standard services come from
+ * :device:g2 (I13); the status and phone-notify characteristics are listed only so the sim exposes them.
+ */
 object RingGatt {
     private fun vendor(suffix: String) = Uuid.parse("bae8$suffix-4f05-4503-8e65-3af1f7329d1f")
-    private fun sig(short: String) = Uuid.parse("0000$short-0000-1000-8000-00805f9b34fb")
 
     val SERVICE: Uuid = vendor("0001")
-    val WRITE = CharId(SERVICE, vendor("0012"))
-    val NOTIFY = CharId(SERVICE, vendor("0013"))
+    val WRITE = R1Gatt.COMMAND_WRITE
+    val NOTIFY = R1Gatt.COMMAND_NOTIFY
     val STATUS = CharId(SERVICE, vendor("0010"))
     val PHONE_NOTIFY = CharId(SERVICE, vendor("0011"))
 
-    val BATTERY_SERVICE: Uuid = sig("180f")
-    val BATTERY_LEVEL = CharId(BATTERY_SERVICE, sig("2a19"))
-
-    val DIS_SERVICE: Uuid = sig("180a")
-    val DIS_MODEL = CharId(DIS_SERVICE, sig("2a24"))
-    val DIS_SERIAL = CharId(DIS_SERVICE, sig("2a25"))
-    val DIS_FIRMWARE = CharId(DIS_SERVICE, sig("2a26"))
-    val DIS_HARDWARE = CharId(DIS_SERVICE, sig("2a27"))
+    val BATTERY_LEVEL = R1StandardGatt.BATTERY_LEVEL
+    val DIS_MODEL = R1StandardGatt.DIS_MODEL
+    val DIS_SERIAL = R1StandardGatt.DIS_SERIAL
+    val DIS_FIRMWARE = R1StandardGatt.DIS_FIRMWARE
+    val DIS_HARDWARE = R1StandardGatt.DIS_HARDWARE
 
     val ALL: Set<CharId> =
         setOf(WRITE, NOTIFY, STATUS, PHONE_NOTIFY, BATTERY_LEVEL, DIS_MODEL, DIS_SERIAL, DIS_FIRMWARE, DIS_HARDWARE)

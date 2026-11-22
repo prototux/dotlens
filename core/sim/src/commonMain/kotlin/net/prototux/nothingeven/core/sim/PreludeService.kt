@@ -4,7 +4,7 @@ import net.prototux.nothingeven.core.link.BdAddr
 
 /**
  * The connection-time prelude of `G2_BLE_PROTOCOL.md` §4: auth, capability, time sync (`80`),
- * display trigger (`81`), commit (`20`), the unknown `30` step and R1 registration (`91`).
+ * display trigger (`81`), commit (`20`), the unknown `30` step and R1 registration (`91`, and v1's `80` command 6).
  * Request layouts follow v1 `protocol/SystemMsgs.kt` and `V2.kt` (`Init`).
  */
 internal class PreludeService(private val fw: G2Firmware) {
@@ -27,6 +27,7 @@ internal class PreludeService(private val fw: G2Firmware) {
             if (fw.keepaliveWedged) fw.drop(req.peer, req.service, DropReason.KeepaliveWedged)
             else listOf(fw.ack(req, timings.keepaliveAck))
         CAPABILITY -> listOf(fw.ack(req))
+        RING_CONNECT_INFO -> ringConnectInfo(req)
         else -> fw.unmodelled(req)
     }
 
@@ -46,18 +47,34 @@ internal class PreludeService(private val fw: G2Firmware) {
 
     /** §4 step 11; layout per v1 `SystemMsgs.ringRegister` (experimental): `f3 = {f1 = MAC reversed, f2 = 1}`. */
     private fun registerRing(req: Request): List<Reply> {
-        val mac = req.fields.message(3)?.bytes(1)?.takeIf { it.size == MAC_LEN }
-        if (mac == null) {
-            fw.note(req.peer, "91-20 without a 6-byte MAC")
-        } else {
-            val text = mac.reversed().joinToString(":") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
-            fw.update { it.copy(ring = BdAddr.parse(text)) }
-        }
+        storeRing(req, req.fields.message(3)?.bytes(1), "91-20")
         return listOf(fw.ack(req))
+    }
+
+    /**
+     * RING_CONNECT_INFO as v1 `session.register_ring` sent it: `f5 RingInfo {f1 connectRing, f2 MAC little-endian}`
+     * (I20). Whether the real firmware acks it is unverified on hardware; the sim acks, as v1 expected.
+     */
+    private fun ringConnectInfo(req: Request): List<Reply> {
+        val info = req.fields.message(RING_INFO_FIELD)
+        // proto3 omits connectRing = false, so only an explicit true registers.
+        if (info != null && info.varint(1) != 1L) fw.update { it.copy(ring = null) } else storeRing(req, info?.bytes(2), "80-20 cmd 6")
+        return listOf(fw.ack(req))
+    }
+
+    private fun storeRing(req: Request, mac: ByteArray?, what: String) {
+        if (mac == null || mac.size != MAC_LEN) {
+            fw.note(req.peer, "$what without a 6-byte MAC")
+            return
+        }
+        val text = mac.reversed().joinToString(":") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
+        fw.update { it.copy(ring = BdAddr.parse(text)) }
     }
 
     private companion object {
         const val CAPABILITY = 5
+        const val RING_CONNECT_INFO = 6
+        const val RING_INFO_FIELD = 5
         const val AUTH = 4
         const val SYNC_TRIGGER = 14
         const val TIME_SYNC = 0x80
