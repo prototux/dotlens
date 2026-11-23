@@ -705,6 +705,16 @@ Not verified (needs hardware test 2)
   the frame trace on.
 - The host restart at 22:11:46 in the bundle (msgId back to 1, right lens re-ran init) is not explained.
 
+Review fix (D49 ring bond, 2026-11-23): the bond receiver was registered `RECEIVER_NOT_EXPORTED`, and the result
+came only from that broadcast. ACTION_BOND_STATE_CHANGED is sent by the Bluetooth module's own uid, which a
+not-exported receiver does not accept (AOSP `checkComponentPermission` lets only root, system and the same app
+through: read from the source, not seen on a device), so a bond Android completed could still end in "no answer"
+after 60 s and the ring was never saved. Now `awaitBond` (BondWait.kt) polls the device's bond state every second
+and re-reads it at the deadline, waits for a bond already under way instead of failing (createBond answers false
+then), and trusts a broadcast BONDED only once the state confirms it; the receiver is `RECEIVER_EXPORTED` (a
+protected broadcast, so no app can send it). Tests: BondWaitTest (8 of 10 failed on the old behaviour).
+Not verified: on a device, whether the not-exported receiver really missed the broadcast on Android 17.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
