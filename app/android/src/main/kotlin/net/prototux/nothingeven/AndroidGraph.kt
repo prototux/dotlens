@@ -126,10 +126,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
     override val endpoints = NetEndpointTester(http)
 
     /** Fed by the system's notification listener; the Notifications feature filters it again. */
-    val notificationFeed = PhoneNotificationFeed(app.packageName) { pkg ->
-        val n = settings.settings.value.notifications
-        n.enabled && n.apps.any { it.appId == pkg && it.enabled }
-    }
+    val notificationFeed = PhoneNotificationFeed(app.packageName) { pkg -> settings.settings.value.notifications.forwards(pkg) }
 
     private val backends: List<Backend> = listOf(
         AndroidBluetoothBackend(app, FilePairingStore(app.filesDir.toPath().resolve("pairing.json"), diagnostics::append), diagnostics::append),

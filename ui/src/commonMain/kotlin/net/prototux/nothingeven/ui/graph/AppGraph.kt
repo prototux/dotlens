@@ -101,6 +101,9 @@ interface DeviceBackend {
 
     suspend fun applySetting(change: SettingChange): PortResult
     suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult
+
+    /** D57 "Forward all apps": switches the glasses' own app filter off (G2: whitelist disabled). */
+    suspend fun allowAllApps(): PortResult = PortResult.Unsupported
     suspend fun sendTestNotification(): PortResult
 
     /** Fetches every enabled dashboard widget from its provider and pushes it now. */

@@ -6,6 +6,8 @@ import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.nothingeven.ui.graph.live.toSettings
+import net.prototux.nothingeven.ui.graph.live.withSettings
 import net.prototux.nothingeven.ui.model.AppSettings
 import net.prototux.nothingeven.ui.model.NotificationSettings
 import net.prototux.nothingeven.ui.notifications.NotificationsModel
@@ -33,6 +35,38 @@ class NotificationsModelTest {
 
         assertTrue(graph.settings.settings.value.notifications.apps.all { it.enabled })
         assertEquals(listOf(listOf(chat, mail.copy(enabled = true))), graph.devices.allowLists)
+    }
+
+    @Test
+    fun forwardAllIsOffByDefaultAndOnSwitchesTheGlassesFilterOff() = runTest {
+        // D57: an explicit switch, saved, the per-app list kept for when it goes off again.
+        val graph = graphWith(chat, mail)
+        val model = NotificationsModel(graph, backgroundScope)
+        assertFalse(model.state.value.forwardAll)
+        assertFalse(graph.settings.settings.value.notifications.forwards("org.example.other"))
+
+        model.setForwardAll(true)
+        settle()
+        assertTrue(model.state.value.forwardAll)
+        assertTrue(graph.settings.settings.value.notifications.forwards("org.example.other"))
+        assertEquals(listOf("allowAllApps"), graph.devices.calls)
+        assertEquals(listOf(chat, mail), graph.settings.settings.value.notifications.apps)
+
+        model.setForwardAll(false)
+        settle()
+        assertEquals(listOf(listOf(chat, mail)), graph.devices.allowLists)
+        assertFalse(graph.settings.settings.value.notifications.forwards(mail.appId), "mail is off in the list")
+    }
+
+    @Test
+    fun forwardAllIsItsOwnConfigKey() {
+        val config = net.prototux.nothingeven.core.data.config.AppConfig()
+        assertFalse(config.notifications.forwardAll)
+        val on = config.withSettings(AppSettings(notifications = NotificationSettings(forwardAll = true)))
+        assertTrue(on.notifications.forwardAll)
+        assertEquals(emptyList(), on.notifications.allowedApps)
+        assertTrue(on.toSettings().notifications.forwardAll)
+        assertTrue(net.prototux.nothingeven.core.data.config.ConfigToml.encode(on).contains("forward_all = true"))
     }
 
     @Test

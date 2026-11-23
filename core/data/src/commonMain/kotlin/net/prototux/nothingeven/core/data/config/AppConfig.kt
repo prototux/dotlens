@@ -322,7 +322,8 @@ data class DashboardConfig(
 
 /**
  * Phone/desktop notifications forwarded to the glasses. Off by default, as in v1 Python.
- * [allowedApps] holds app ids (Android package, desktop app name); empty forwards every app.
+ * [allowedApps] holds app ids (Android package, desktop app name); only they are forwarded, so an empty list
+ * forwards nothing. [forwardAll] (D57, off by default) forwards every app instead, the list kept for later.
  * v1's `apps` held `[id, name]` pairs; the name comes from the OS, or from [appNames] (`id=name`) for apps
  * the user added by hand or switched off (an app in [appNames] but not in [allowedApps] is listed, off).
  */
@@ -333,6 +334,8 @@ data class NotificationsConfig(
     @SerialName("display_seconds") val displaySeconds: Int = 5,
     @SerialName("do_not_disturb") val doNotDisturb: Boolean = false,
     @SerialName("allowed_apps") val allowedApps: List<String> = emptyList(),
+    /** D57: forward every app's notifications, not only [allowedApps]. */
+    @SerialName("forward_all") val forwardAll: Boolean = false,
     /** Desktop: read notifications from the D-Bus session bus. */
     @SerialName("linux_dbus") val linuxDbus: Boolean = true,
     @SerialName("app_names") val appNames: List<String> = emptyList(),

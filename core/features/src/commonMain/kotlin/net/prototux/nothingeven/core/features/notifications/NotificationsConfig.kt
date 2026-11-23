@@ -18,10 +18,15 @@ internal data class NotificationsConfig(
     val window: Duration,
     val queueMax: Int,
     val display: NotificationDisplay = NotificationDisplay(),
+    /** D57: every app is forwarded and the glasses' own filter is off; [allowed] is kept for when it goes off. */
+    val forwardAll: Boolean = false,
 ) {
     private val allowedIds = allowed.mapTo(HashSet()) { it.appId }
 
-    fun allows(appId: String): Boolean = appId in allowedIds
+    fun allows(appId: String): Boolean = forwardAll || appId in allowedIds
+
+    /** What the glasses' filter gets: every app, or the allow list. */
+    val glassesFilter: GlassesFilter get() = if (forwardAll) GlassesFilter.AllApps else GlassesFilter.Listed(allowed)
 
     companion object {
         val schema = SettingsSchema(
@@ -30,6 +35,8 @@ internal data class NotificationsConfig(
                 Feature.enabledField(default = false),
                 // v1 key: [notifications] apps = [["org.example.app", "Name"], ...]. Empty forwards nothing.
                 SettingField("apps", SettingType.Pairs, "Allowed apps", default = SettingValue.Pairs(emptyList())),
+                // D57: `[notifications] forward_all`, off by default.
+                SettingField("forward_all", SettingType.Flag, "Forward all apps", default = SettingValue.Flag(false)),
                 SettingField("burst", SettingType.Integer, "Burst size", default = SettingValue.Integer(3), range = 1.0..20.0),
                 SettingField(
                     "burst_window_s", SettingType.Real, "Burst window (s)",
@@ -57,6 +64,14 @@ internal data class NotificationsConfig(
                 displaySeconds = v.int("display_seconds").toInt(),
                 doNotDisturb = v.flag("do_not_disturb"),
             ),
+            forwardAll = v.flag("forward_all"),
         )
     }
+}
+
+/** What the glasses' own app filter is set to (G2: the whitelist switch, then the whitelist file). */
+internal sealed interface GlassesFilter {
+    data object AllApps : GlassesFilter
+
+    data class Listed(val apps: List<NotificationApp>) : GlassesFilter
 }

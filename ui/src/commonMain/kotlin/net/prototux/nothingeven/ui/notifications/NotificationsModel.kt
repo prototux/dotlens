@@ -23,6 +23,8 @@ data class NotificationsUi(
     /** Configured apps plus installed ones not configured yet (off), sorted by name. */
     val apps: List<NotificationApp> = emptyList(),
     val actions: ActionStatus = ActionStatus(),
+    /** D57: every app is forwarded; the per-app switches are kept for when this goes off. */
+    val forwardAll: Boolean = false,
 )
 
 /**
@@ -38,7 +40,7 @@ class NotificationsModel(private val graph: AppGraph, scope: CoroutineScope) {
 
     val state: StateFlow<NotificationsUi> =
         combine(graph.settings.settings, graph.installedApps, actions.status) { s, installed, a ->
-            NotificationsUi(s.notifications.enabled, merge(s.notifications.apps, installed), a)
+            NotificationsUi(s.notifications.enabled, merge(s.notifications.apps, installed), a, s.notifications.forwardAll)
         }.stateIn(scope, SharingStarted.Eagerly, NotificationsUi())
 
     init {
@@ -46,6 +48,9 @@ class NotificationsModel(private val graph: AppGraph, scope: CoroutineScope) {
     }
 
     fun setEnabled(on: Boolean) = edit { it.copy(enabled = on) }
+
+    /** D57: off by default; on forwards every app, off goes back to the allow list. */
+    fun setForwardAll(on: Boolean) = edit { it.copy(forwardAll = on) }
 
     fun setAllowed(appId: String, on: Boolean) = edit { n ->
         val known = n.apps.any { it.appId == appId }
@@ -85,8 +90,10 @@ class NotificationsModel(private val graph: AppGraph, scope: CoroutineScope) {
         editor.edit(SAVE, then = ::sendNow) { s -> s.copy(notifications = change(s.notifications)) }
 
     private suspend fun push() {
-        val apps = graph.settings.settings.value.notifications.effectiveApps()
-        val outcome = guarded { graph.devices.setAllowedApps(apps).toOutcome() }
+        val n = graph.settings.settings.value.notifications
+        val outcome = guarded {
+            if (n.enabled && n.forwardAll) graph.devices.allowAllApps().toOutcome() else graph.devices.setAllowedApps(n.effectiveApps()).toOutcome()
+        }
         actions.report(SEND, outcome)
     }
 

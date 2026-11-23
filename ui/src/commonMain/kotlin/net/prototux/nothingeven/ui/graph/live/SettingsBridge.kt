@@ -41,6 +41,7 @@ internal fun featureValues(c: AppConfig, id: FeatureId): Map<String, SettingValu
     NotificationsFeature.ID -> mapOf(
         RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id) && c.notifications.enabled),
         "apps" to SettingValue.Pairs(c.notifications.allowedApps.map { it to (c.appName(it) ?: it) }),
+        "forward_all" to SettingValue.Flag(c.notifications.forwardAll),
         "auto_display" to SettingValue.Flag(c.notifications.autoDisplay),
         // The feature's range; the config allows more, which would disable the feature.
         "display_seconds" to SettingValue.Integer(c.notifications.displaySeconds.coerceIn(1, MAX_DISPLAY_S).toLong()),

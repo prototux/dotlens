@@ -35,7 +35,7 @@ fun AppConfig.toSettings(): AppSettings = AppSettings(
         endpoint(kind).takeIf { it.url.isNotEmpty() || it.model.isNotEmpty() }?.let { kind to it }
     }.toMap(),
     dashboard = dashboardSettings(),
-    notifications = NotificationSettings(enabled = notifications.enabled, apps = notificationApps()),
+    notifications = NotificationSettings(enabled = notifications.enabled, apps = notificationApps(), forwardAll = notifications.forwardAll),
     evenAi = evenAiSettings(),
     providers = providerSettings(),
     apps = appsSettings(),
@@ -175,6 +175,7 @@ private fun AppConfig.notificationApps(): List<NotificationApp> {
 private fun AppConfig.withNotifications(n: NotificationSettings): AppConfig = copy(
     notifications = notifications.copy(
         enabled = n.enabled,
+        forwardAll = n.forwardAll,
         allowedApps = n.apps.filter { it.enabled }.map { it.appId },
         appNames = n.apps.map { "${it.appId}=${it.name}" },
     ),

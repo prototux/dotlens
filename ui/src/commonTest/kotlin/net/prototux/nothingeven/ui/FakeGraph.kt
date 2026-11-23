@@ -105,6 +105,8 @@ class FakeDevices : DeviceBackend {
 
     override suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult = port("setAllowedApps") { allowLists += apps }
 
+    override suspend fun allowAllApps(): PortResult = port("allowAllApps") {}
+
     override suspend fun sendTestNotification(): PortResult = port("testNotification") {}
 
     override suspend fun refreshDashboard(): PortResult = port("refreshDashboard") {}

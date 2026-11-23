@@ -30,11 +30,19 @@ fun NotificationsScreen(model: NotificationsModel) {
         NoticeBar(ui.actions, model::dismissNotice)
         SectionCard {
             SwitchRow("Show notifications on the glasses", ui.enabled, model::setEnabled)
+            SwitchRow(
+                "Forward all apps",
+                ui.forwardAll,
+                model::setForwardAll,
+                enabled = ui.enabled,
+                supporting = if (ui.forwardAll) "Every app's notifications go to the glasses; the list below is kept for later."
+                else "Off: only the apps switched on below are forwarded.",
+            )
             ThemedOutlinedButton(onClick = { model.sendNow() }) { Text("Send allow-list again") }
         }
         SectionCard("Allowed apps") {
-            if (ui.apps.isEmpty()) SupportingText("No apps yet.")
-            ui.apps.forEach { AppRow(it, ui.enabled, model) }
+            if (ui.apps.isEmpty()) SupportingText("No apps yet: nothing is forwarded until you switch one on (or Forward all apps).")
+            ui.apps.forEach { AppRow(it, ui.enabled && !ui.forwardAll, model) }
         }
         AddAppCard(model)
     }

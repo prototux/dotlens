@@ -216,6 +216,9 @@ class LiveDevices(
     override suspend fun setAllowedApps(apps: List<NotificationApp>): PortResult =
         session.value?.driver?.port(NotificationPort)?.setAllowed(apps) ?: PortResult.NotConnected
 
+    override suspend fun allowAllApps(): PortResult =
+        session.value?.driver?.port(NotificationPort)?.allowAllApps() ?: PortResult.NotConnected
+
     override suspend fun sendTestNotification(): PortResult {
         val port = session.value?.driver?.port(NotificationPort) ?: return PortResult.NotConnected
         return port.notify(

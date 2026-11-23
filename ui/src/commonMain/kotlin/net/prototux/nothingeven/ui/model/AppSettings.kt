@@ -77,7 +77,12 @@ data class NotificationSettings(
     /** Master switch: off sends an empty allow-list to the glasses. */
     val enabled: Boolean = true,
     val apps: List<NotificationApp> = emptyList(),
+    /** D57: every app is forwarded, not only the allowed ones (off by default; [apps] is kept for when it goes off). */
+    val forwardAll: Boolean = false,
 ) {
     /** What the glasses get: every app disabled while the master switch is off. */
     fun effectiveApps(): List<NotificationApp> = if (enabled) apps else apps.map { it.copy(enabled = false) }
+
+    /** Whether a notification from [appId] goes to the glasses (the phone-side filter). */
+    fun forwards(appId: String): Boolean = enabled && (forwardAll || apps.any { it.appId == appId && it.enabled })
 }

@@ -77,6 +77,35 @@ class NotificationsFeatureTest {
     }
 
     @Test
+    fun anEmptyAllowListForwardsNothing() = runTest {
+        // D57: the empty list never meant "every app".
+        val h = started("apps" to SettingValue.Pairs(emptyList()))
+        h.post(this, "chat.app" to 1L)
+        assertEquals(emptyList(), port.shown)
+        assertEquals(listOf(emptyList()), port.allowLists)
+        assertEquals(0, port.allowAll)
+    }
+
+    @Test
+    fun forwardAllAppsSwitchesTheGlassesFilterOffAndBackToTheList() = runTest {
+        val h = started("forward_all" to SettingValue.Flag(true))
+        assertEquals(1, port.allowAll)
+        assertEquals(emptyList(), port.allowLists, "no allow list while every app goes")
+        h.post(this, "bank.app" to 1L, "chat.app" to 2L)
+        assertEquals(listOf("bank.app", "chat.app"), port.shown.map { it.appId })
+
+        h.config[NotificationsFeature.ID] = mapOf(
+            "enabled" to SettingValue.Flag(true),
+            "apps" to SettingValue.Pairs(listOf("chat.app" to "Chat")),
+            "forward_all" to SettingValue.Flag(false),
+        )
+        testScheduler.runCurrent()
+        assertEquals(listOf(listOf(NotificationApp("chat.app", "Chat", true))), port.allowLists)
+        h.post(this, "bank.app" to 3L)
+        assertEquals(2, port.shown.size, "the list applies again")
+    }
+
+    @Test
     fun aBurstIsPacedToTheWindow() = runTest {
         val h = started()
         h.post(this, *(1L..5L).map { "chat.app" to it }.toTypedArray())

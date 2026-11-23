@@ -102,6 +102,13 @@ class FakeNotifications : NotificationPort {
         return PortResult.Ok
     }
 
+    var allowAll = 0
+
+    override suspend fun allowAllApps(): PortResult {
+        allowAll++
+        return PortResult.Ok
+    }
+
     val displays = mutableListOf<NotificationDisplay>()
 
     override suspend fun setDisplay(display: NotificationDisplay): PortResult {

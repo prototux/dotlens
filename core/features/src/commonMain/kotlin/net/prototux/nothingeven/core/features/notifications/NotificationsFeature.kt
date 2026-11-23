@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.device.NotificationPort
 import net.prototux.nothingeven.core.device.PortKey
 import net.prototux.nothingeven.core.device.PortResult
@@ -39,8 +38,9 @@ data class NotificationStats(
 )
 
 /**
- * Forwards phone notifications from allowed apps to the glasses. The allow list also goes to the glasses
- * (G2: `notify_whitelist.json`) on every connect and whenever it changes. Bursts are paced: at most `burst`
+ * Forwards phone notifications from allowed apps to the glasses, or from every app with `forward_all` (D57; an
+ * empty allow list forwards nothing). The allow list also goes to the glasses (G2: `notify_whitelist.json`), or
+ * their filter is switched off for `forward_all`, on every connect and whenever it changes. Bursts are paced: at most `burst`
  * per `burst_window_s`, the rest wait in a small queue.
  */
 class NotificationsFeature : Feature {
@@ -58,7 +58,7 @@ class NotificationsFeature : Feature {
         val wake = Channel<Unit>(Channel.CONFLATED)
         coroutineScope {
             launch {
-                ctx.settings.map { NotificationsConfig.from(it).allowed }.distinctUntilChanged().collect { pushAllowList(port, it, ctx) }
+                ctx.settings.map { NotificationsConfig.from(it).glassesFilter }.distinctUntilChanged().collect { pushFilter(port, it, ctx) }
             }
             // Re-sent on every change; the driver also sends it again on every connect.
             launch {
@@ -112,9 +112,13 @@ class NotificationsFeature : Feature {
         }
     }
 
-    private suspend fun pushAllowList(port: NotificationPort, apps: List<NotificationApp>, ctx: FeatureContext) {
-        val r = port.setAllowed(apps)
-        if (r != PortResult.Ok) ctx.log("notifications: allow list not set: $r")
+    /** D57: "Forward all apps" turns the glasses' filter off ([NotificationPort.allowAllApps]); else the allow list. */
+    private suspend fun pushFilter(port: NotificationPort, filter: GlassesFilter, ctx: FeatureContext) {
+        val r = when (filter) {
+            GlassesFilter.AllApps -> port.allowAllApps()
+            is GlassesFilter.Listed -> port.setAllowed(filter.apps)
+        }
+        if (r != PortResult.Ok) ctx.log("notifications: glasses filter (${if (filter == GlassesFilter.AllApps) "all apps" else "allow list"}) not set: $r")
         statsState.update { it.copy(allowList = r) }
     }
 
