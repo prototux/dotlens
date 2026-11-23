@@ -57,6 +57,12 @@ enum class DropReason {
     /** Keepalive ack withheld by the wedge fault ([FaultInjector.wedgeKeepaliveAcks]). */
     KeepaliveWedged,
 
+    /** An Android notification while NOTIFICATION_CTRL has not turned notifications on (openCFW, hardware test 1). */
+    NotificationsOff,
+
+    /** An Android notification from an app the glasses' whitelist does not let through (openCFW). */
+    NotOnWhitelist,
+
     /** Input with no EvenHub page up: the firmware handles it itself (`G2_BLE_PROTOCOL.md` §6.6). */
     NoHubPage,
 

@@ -205,10 +205,10 @@ class LiveDevices(
         return port.notify(
             GlassesNotification(
                 id = notificationIds.updateAndGet { it + 1 },
-                appId = APP_ID,
+                appId = NotificationPort.OWN_APP_ID,
                 appName = APP_NAME,
                 title = "Test notification",
-                body = "Sent from NothingEven on the desktop.",
+                body = "Sent from NothingEven.",
                 postedAt = clock.now(),
             ),
         )
@@ -297,7 +297,6 @@ class LiveDevices(
     }
 
     private companion object {
-        const val APP_ID = "net.prototux.nothingeven"
         const val APP_NAME = "NothingEven"
 
         /** Generous for one settings write and its ack; a timeout still leaves the matrix saved for the next connect. */

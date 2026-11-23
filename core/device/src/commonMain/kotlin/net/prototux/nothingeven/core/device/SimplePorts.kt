@@ -23,13 +23,42 @@ data class GlassesNotification(
 
 data class NotificationApp(val appId: String, val name: String, val enabled: Boolean)
 
+/**
+ * How the glasses show a notification that reaches them (G2: NOTIFICATION_CTRL, SID 4 cmd 1). The firmware
+ * drops every notification while its notification switch is off and shows none on its own while auto display is
+ * off (openCFW `service_android_notify.c`, `service_ancc.c`); that state is in RAM, so it is sent on every connect.
+ */
+data class NotificationDisplay(
+    val autoDisplay: Boolean = true,
+    /** How long a notification stays up; the official app sends 5. */
+    val displaySeconds: Int = DEFAULT_SECONDS,
+    /** With it on the firmware also holds back popups while an app is in front (inferred from openCFW). */
+    val doNotDisturb: Boolean = false,
+) {
+    companion object {
+        const val DEFAULT_SECONDS = 5
+    }
+}
+
 interface NotificationPort : Port {
     suspend fun notify(n: GlassesNotification): PortResult
 
-    /** Which apps the glasses may show (G2: the `notify_whitelist.json` file push, `G2_BLE_PROTOCOL.md` §8). */
+    /**
+     * Which apps the glasses may show (G2: the `notify_whitelist.json` file push, `G2_BLE_PROTOCOL.md` §8). The
+     * app's own id ([OWN_APP_ID], the test notification) is always allowed too.
+     */
     suspend fun setAllowed(apps: List<NotificationApp>): PortResult
 
-    companion object Key : PortKey<NotificationPort>("notification")
+    /** Lets every app through on the glasses' side (G2: whitelistDisable = 1); the phone still filters. */
+    suspend fun allowAllApps(): PortResult = PortResult.Unsupported
+
+    /** Sets [NotificationDisplay] now and on every later connect. */
+    suspend fun setDisplay(display: NotificationDisplay): PortResult = PortResult.Unsupported
+
+    companion object Key : PortKey<NotificationPort>("notification") {
+        /** The app id this app's own notifications (the test notification) carry. */
+        const val OWN_APP_ID = "net.prototux.nothingeven"
+    }
 }
 
 /** Raw frames for debugging and the `ne` CLI; never used by features. */

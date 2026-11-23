@@ -123,7 +123,7 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     fun handleFile(lens: Lens, peer: BdAddr, msg: AaMessage): List<Reply> {
         env.record(SimRecord.Received(env.now(), peer, msg.service, null, null, msg.payload.size))
         if (lens == Lens.Left) return drop(peer, msg.service, DropReason.LeftLensIgnores)
-        return notification.file(msg)
+        return notification.file(msg, peer)
     }
 
     /** The generic reply: `{f1 = [type], f2 = msgId}` on `<sid>-00`. Echoing f1 is unverified for native services. */

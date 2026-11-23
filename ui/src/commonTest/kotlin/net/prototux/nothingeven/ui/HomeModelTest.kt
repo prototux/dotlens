@@ -16,6 +16,11 @@ import net.prototux.nothingeven.ui.home.Connection
 import net.prototux.nothingeven.ui.home.HomeModel
 import net.prototux.nothingeven.ui.home.LinkSummary
 import net.prototux.nothingeven.ui.home.Wear
+import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.Feature
+import net.prototux.nothingeven.ui.model.FeatureSettings
+import net.prototux.nothingeven.ui.model.NotificationSettings
+import kotlin.test.assertIs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -90,6 +95,24 @@ class HomeModelTest {
         model.sendTestNotification()
         runCurrent()
         assertEquals(Outcome.Failed("Glasses not connected"), model.state.value.actions.last?.outcome)
+    }
+
+    @Test
+    fun theTestNotificationExplainsWhenNotificationsAreOff() = runTest {
+        // Hardware test 1: nothing showed and nothing said why (I113).
+        val graph = FakeGraph()
+        graph.settings.settings.value = AppSettings(notifications = NotificationSettings(enabled = false))
+        val model = HomeModel(graph, backgroundScope)
+        model.sendTestNotification()
+        runCurrent()
+        val outcome = assertIs<Outcome.Failed>(model.state.value.actions.last?.outcome)
+        assertTrue("Apps > Notifications" in outcome.detail, outcome.detail)
+        assertTrue("testNotification" !in graph.devices.calls, "nothing is sent")
+
+        graph.settings.settings.value = AppSettings(features = Feature.entries.associateWith { FeatureSettings(enabled = it != Feature.Notifications) })
+        model.sendTestNotification()
+        runCurrent()
+        assertEquals(Outcome.Failed("Notifications are turned off in Settings > Features"), model.state.value.actions.last?.outcome)
     }
 
     @Test

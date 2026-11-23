@@ -40,6 +40,10 @@ internal fun featureValues(c: AppConfig, id: FeatureId): Map<String, SettingValu
     NotificationsFeature.ID -> mapOf(
         RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id) && c.notifications.enabled),
         "apps" to SettingValue.Pairs(c.notifications.allowedApps.map { it to (c.appName(it) ?: it) }),
+        "auto_display" to SettingValue.Flag(c.notifications.autoDisplay),
+        // The feature's range; the config allows more, which would disable the feature.
+        "display_seconds" to SettingValue.Integer(c.notifications.displaySeconds.coerceIn(1, MAX_DISPLAY_S).toLong()),
+        "do_not_disturb" to SettingValue.Flag(c.notifications.doNotDisturb),
     )
     DashboardFeature.ID -> mapOf(
         RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
@@ -125,6 +129,7 @@ private fun AppConfig.appName(id: String): String? =
 
 private const val MIN_REFRESH_S = 60
 private const val MAX_REFRESH_S = 86_400
+private const val MAX_DISPLAY_S = 60
 private const val MAX_DAYS_AHEAD = 31
 private const val MIN_WPM = 30
 private const val MAX_WPM = 400

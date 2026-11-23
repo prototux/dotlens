@@ -13,6 +13,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.prototux.nothingeven.core.device.Lens
@@ -80,7 +81,7 @@ internal class G2Host(
 
     private sealed interface Cmd {
         class Input(val input: LinkInput) : Cmd
-        class Submit(val request: G2Request, val done: CompletableDeferred<G2Reply>) : Cmd
+        class Submit(val request: G2Request, val done: CompletableDeferred<G2Reply>, val written: CompletableDeferred<Unit>) : Cmd
         class Received(val lens: Lens, val inbound: Inbound) : Cmd
         class Expire(val done: CompletableDeferred<G2Reply>) : Cmd
     }
@@ -94,6 +95,8 @@ internal class G2Host(
         val match: Match?,
         val group: String?,
         val msgId: Int?,
+        /** Completed when the first packet is handed to the radio. */
+        val written: CompletableDeferred<Unit>,
     ) {
         var reply: Inbound? = null
         var expired = false
@@ -128,8 +131,16 @@ internal class G2Host(
     override suspend fun send(request: G2Request): G2Reply {
         if (!running) return G2Reply.Failed(PortResult.NotConnected)
         val done = CompletableDeferred<G2Reply>()
-        cmds.send(Cmd.Submit(request, done))
+        val written = CompletableDeferred<Unit>()
+        cmds.send(Cmd.Submit(request, done, written))
         val timeout = request.timeout ?: return done.await()
+        if (request.timeoutFromWrite) {
+            // Queue time does not count; a frame that ends without being written (link lost) ends the wait too.
+            select {
+                written.onAwait {}
+                done.onAwait {}
+            }
+        }
         return withTimeoutOrNull(timeout) { done.await() } ?: run {
             // The engine answers the cancel with FrameDone(Cancelled), which completes [done] as TimedOut.
             cmds.send(Cmd.Expire(done))
@@ -195,7 +206,7 @@ internal class G2Host(
         val now = clock.now()
         return when (cmd) {
             is Cmd.Input -> engine.handle(cmd.input, now)
-            is Cmd.Submit -> submit(cmd.request, cmd.done)
+            is Cmd.Submit -> submit(cmd.request, cmd.done, cmd.written)
             is Cmd.Received -> received(cmd.lens, cmd.inbound)
             is Cmd.Expire -> {
                 val p = pending.values.firstOrNull { it.done === cmd.done } ?: return emptyList()
@@ -205,7 +216,11 @@ internal class G2Host(
         }
     }
 
-    private fun submit(request: G2Request, done: CompletableDeferred<G2Reply>): List<LinkOutput> {
+    private fun submit(
+        request: G2Request,
+        done: CompletableDeferred<G2Reply>,
+        written: CompletableDeferred<Unit> = CompletableDeferred(),
+    ): List<LinkOutput> {
         if (!running) return done.fail(PortResult.NotConnected)
         val file = request.sid == ServiceTable.FILE_CMD || request.sid == ServiceTable.FILE_DATA
         val msgId = request.fixedMsgId ?: if (file) 0 else msgIds.next()
@@ -228,7 +243,7 @@ internal class G2Host(
         }
         // A timed request gets its own group so expiry cancels exactly this frame.
         val group = if (request.timeout != null) "timeout-${token.value}" else request.group
-        pending[token] = Pending(request, done, match, group, msgId.takeIf { !file })
+        pending[token] = Pending(request, done, match, group, msgId.takeIf { !file }, written)
         if (!file) ledger.sent(request.sid, msgId, request.lens, writeOnly = match == null, now = clock.now())
         val frame = OutFrame(
             token = token,
@@ -297,7 +312,10 @@ internal class G2Host(
                     val status = link.tune(o.priority, o.phy)
                     if (status != TuneStatus.Applied) delegate.log("[${o.link}] tune ${o.priority}/${o.phy}: $status")
                 }
-                is LinkOutput.WriteFrame -> writers[o.link]?.trySend(o) ?: delegate.log("write for unknown link ${o.link}")
+                is LinkOutput.WriteFrame -> {
+                    if (o.packet == 0) pending[o.token]?.written?.complete(Unit)
+                    writers[o.link]?.trySend(o) ?: delegate.log("write for unknown link ${o.link}")
+                }
                 is LinkOutput.Heartbeat -> withLens(o.link) { lens ->
                     delegate.heartbeat(lens, o.kind)?.let { execute(scope, submit(it, CompletableDeferred())) }
                 }
@@ -401,8 +419,12 @@ internal class G2Host(
         /** At most one summary line of expected echoes per this interval. */
         val ECHO_SUMMARY: Duration = 60.seconds
 
-        /** §1.3 lists the file characteristic as "Write" (with response), the main one as "Write, no-response". */
-        val FILE_WRITE_MODE = WriteMode.WithResponse
+        /**
+         * Without response, like the main characteristic: G2CC's GATT dump of real glasses lists …7401 as
+         * write-without-response only (`EVENHUB_FINDING.md`, `[W]`), and MentraOS writes it that way
+         * (`G2.kt`, WRITE_TYPE_NO_RESPONSE). §1.3's "(Write)" is a capture label, not a property dump (I113).
+         */
+        val FILE_WRITE_MODE = WriteMode.WithoutResponse
     }
 }
 

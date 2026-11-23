@@ -1,12 +1,18 @@
 package net.prototux.nothingeven.core.sim
 
+import net.prototux.nothingeven.core.link.BdAddr
+
 /**
  * SID 4 notification control (`PROTOCOL_NATIVE.md` §10, `proto/g2/notification.proto`) and the `c4`/`c5`
  * file push that carries the whitelist and notification JSON (`G2_BLE_PROTOCOL.md` §8).
  */
 internal class NotificationService(private val fw: G2Firmware) {
     private var pendingPath: String? = null
+    private var pendingType = -1
     private var buffer = ByteArray(0)
+
+    /** The last whitelist file (fileType 0). Notifications are sent under the same name, so the type tells. */
+    private var whitelist: String? = null
 
     fun handle(req: Request): List<Reply> = when (req.command) {
         CMD_CTRL -> {
@@ -38,7 +44,7 @@ internal class NotificationService(private val fw: G2Firmware) {
      * and `02 00` on the file notify char, begin is not (PROTOCOL_NOTES.md, "Handshake sequence per file push").
      * The digest is not checked (its algorithm is unknown, v1 `FilePush.kt`).
      */
-    fun file(msg: AaMessage): List<Reply> {
+    fun file(msg: AaMessage, peer: BdAddr): List<Reply> {
         val p = msg.payload
         return when {
             // PROTOCOL_NOTES.md "Handshake sequence per file push": BEGIN is not acked; the payload is, `01 00` on c5.
@@ -48,12 +54,13 @@ internal class NotificationService(private val fw: G2Firmware) {
             }
             p.size == META_SIZE -> {
                 pendingPath = p.copyOfRange(PATH_OFFSET, p.size).takeWhile { it != 0.toByte() }.toByteArray().decodeToString()
+                pendingType = p[TYPE_OFFSET].toInt() and 0xFF
                 buffer = ByteArray(0)
                 listOf(fileAck(STEP_META))
             }
             p.contentEquals(byteArrayOf(STEP_BEGIN.toByte())) -> emptyList()
             p.contentEquals(byteArrayOf(STEP_END.toByte())) -> {
-                store()
+                store(peer)
                 listOf(fileAck(STEP_END))
             }
             else -> {
@@ -63,10 +70,20 @@ internal class NotificationService(private val fw: G2Firmware) {
         }
     }
 
-    private fun store() {
+    /**
+     * The file is acked SUCCESS whatever happens next, as on the glasses. A notification is then dropped while
+     * notifications are off (the boot state here: the real boot value is unknown) or its app fails the whitelist,
+     * and stored without a popup while auto display is off (openCFW `service_android_notify.c`,
+     * `display_ble_ancc_whitelist.c`, `service_ancc.c`; notify diagnosis H1). Only shown ones land in `shown`.
+     */
+    private fun store(peer: BdAddr) {
         val path = pendingPath ?: return fw.note(null, "file end without metadata")
         val file = SimFile(path, buffer)
-        val shown = file.text().takeIf { NOTIFICATION_KEY in it }
+        if (pendingType == TYPE_WHITELIST) whitelist = file.text()
+        val notification = file.text().takeIf { NOTIFICATION_KEY in it }
+        val blocked = notification?.let(::gate)
+        if (blocked != null) fw.drop(peer, G2Svc.reply(G2Svc.FILE_DATA), blocked)
+        val shown = notification?.takeIf { blocked == null && fw.view.value.notifications.autoDisplay == true }
         fw.update { v ->
             v.copy(
                 files = v.files + (path to file),
@@ -75,6 +92,17 @@ internal class NotificationService(private val fw: G2Firmware) {
         }
         pendingPath = null
         buffer = ByteArray(0)
+    }
+
+    private fun gate(json: String): DropReason? {
+        val state = fw.view.value.notifications
+        if (state.enabled != true) return DropReason.NotificationsOff
+        if (state.whitelistDisabled == true) return null
+        val app = APP_ID.find(json)?.groupValues?.get(1) ?: return DropReason.NotOnWhitelist
+        if (EVEN_PREFIXES.any { app.startsWith(it) }) return null
+        val list = whitelist ?: return DropReason.NotOnWhitelist
+        val listed = APPS_ENABLED in list && "\"id\":\"$app\"" in list
+        return if (listed) null else DropReason.NotOnWhitelist
     }
 
     private fun fileAck(step: Int, sid: Int = G2Svc.FILE_CMD) =
@@ -106,5 +134,14 @@ internal class NotificationService(private val fw: G2Firmware) {
 
         /** v1 `FilePush.notificationJson` top-level key; content layout per `PROTOCOL_V2.md` §8 (unverified). */
         const val NOTIFICATION_KEY = "\"android_notification\""
+
+        /** START: `[00 | fileType u32 LE | ...]`; 0 is the whitelist (`eEvenFileServiceType`). */
+        const val TYPE_OFFSET = 1
+        const val TYPE_WHITELIST = 0
+        const val APPS_ENABLED = "\"app\":{\"enable\":true"
+        val APP_ID = Regex("\"app_identifier\":\"([^\"]*)\"")
+
+        /** Always let through by the firmware (openCFW `display_ble_ancc_whitelist.c`). */
+        val EVEN_PREFIXES = listOf("com.even.sg", "com.even.g1")
     }
 }

@@ -127,7 +127,23 @@ class HomeModel(private val graph: AppGraph, scope: CoroutineScope) {
 
     fun stop(app: SessionApp) = actions.run(stopName(app)) { apps.sessions.stop(app) }
 
-    fun sendTestNotification() = actions.run(TEST_NOTIFICATION) { devices.sendTestNotification().toOutcome() }
+    /**
+     * Says why nothing would show instead of sending: with notifications off the glasses get no allow list and
+     * drop the test notification without telling us (hardware test 1, I113).
+     */
+    fun sendTestNotification() {
+        val s = graph.settings.settings.value
+        val problem = when {
+            !s.feature(Feature.Notifications).enabled -> "Notifications are turned off in Settings > Features"
+            !s.notifications.enabled -> "Notifications are off: turn on \"Show notifications on the glasses\" in Apps > Notifications"
+            else -> null
+        }
+        if (problem != null) {
+            actions.report(TEST_NOTIFICATION, Outcome.Failed(problem))
+        } else {
+            actions.run(TEST_NOTIFICATION) { devices.sendTestNotification().toOutcome() }
+        }
+    }
 
     fun refreshDashboard() = actions.run(REFRESH_DASHBOARD) { devices.refreshDashboard().toOutcome() }
 

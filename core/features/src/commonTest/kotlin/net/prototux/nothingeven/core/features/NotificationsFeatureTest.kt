@@ -3,6 +3,7 @@ package net.prototux.nothingeven.core.features
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.NotificationDisplay
 import net.prototux.nothingeven.core.device.NotificationPort
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
@@ -39,6 +40,21 @@ class NotificationsFeatureTest {
         h.post(this, "chat.app" to 1L)
         assertEquals(emptyList(), port.shown)
         assertEquals(emptyList(), port.allowLists)
+    }
+
+    @Test
+    fun theDisplaySettingsGoToTheGlassesAtStartAndOnEveryChange() = runTest {
+        val h = started()
+        assertEquals(listOf(NotificationDisplay()), port.displays)
+        h.config[NotificationsFeature.ID] = mapOf(
+            "enabled" to SettingValue.Flag(true),
+            "apps" to SettingValue.Pairs(listOf("chat.app" to "Chat", "mail.app" to "Mail")),
+            "display_seconds" to SettingValue.Integer(8),
+            "do_not_disturb" to SettingValue.Flag(true),
+        )
+        testScheduler.runCurrent()
+        assertEquals(NotificationDisplay(autoDisplay = true, displaySeconds = 8, doNotDisturb = true), port.displays.last())
+        assertEquals(1, port.allowLists.size, "an unchanged allow list is not pushed again")
     }
 
     @Test

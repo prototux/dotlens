@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.core.features.notifications
 
 import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.NotificationDisplay
 import net.prototux.nothingeven.core.features.Feature
 import net.prototux.nothingeven.core.providers.settings.SettingField
 import net.prototux.nothingeven.core.providers.settings.SettingType
@@ -16,6 +17,7 @@ internal data class NotificationsConfig(
     val burst: Int,
     val window: Duration,
     val queueMax: Int,
+    val display: NotificationDisplay = NotificationDisplay(),
 ) {
     private val allowedIds = allowed.mapTo(HashSet()) { it.appId }
 
@@ -34,6 +36,14 @@ internal data class NotificationsConfig(
                     default = SettingValue.Real(10.0), range = 1.0..600.0,
                 ),
                 SettingField("queue_max", SettingType.Integer, "Waiting at most", default = SettingValue.Integer(10), range = 1.0..100.0),
+                // How the glasses show them (G2 NOTIFICATION_CTRL); `[notifications]` auto_display, display_seconds,
+                // do_not_disturb in config.toml.
+                SettingField("auto_display", SettingType.Flag, "Show on arrival", default = SettingValue.Flag(true)),
+                SettingField(
+                    "display_seconds", SettingType.Integer, "Shown for (s)",
+                    default = SettingValue.Integer(NotificationDisplay.DEFAULT_SECONDS.toLong()), range = 1.0..60.0,
+                ),
+                SettingField("do_not_disturb", SettingType.Flag, "Do not disturb", default = SettingValue.Flag(false)),
             ),
         )
 
@@ -42,6 +52,11 @@ internal data class NotificationsConfig(
             burst = v.int("burst").toInt(),
             window = v.real("burst_window_s").seconds,
             queueMax = v.int("queue_max").toInt(),
+            display = NotificationDisplay(
+                autoDisplay = v.flag("auto_display"),
+                displaySeconds = v.int("display_seconds").toInt(),
+                doNotDisturb = v.flag("do_not_disturb"),
+            ),
         )
     }
 }

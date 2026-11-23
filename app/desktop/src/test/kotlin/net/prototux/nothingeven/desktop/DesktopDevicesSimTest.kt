@@ -20,6 +20,7 @@ import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
 import net.prototux.nothingeven.ui.graph.live.featureSession
 import net.prototux.nothingeven.core.providers.ProviderSet
 import net.prototux.nothingeven.core.data.config.AppConfig
+import net.prototux.nothingeven.core.data.config.NotificationsConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -40,7 +41,9 @@ class DesktopDevicesSimTest {
     private val config = G2DriverConfig(utcOffset = { Duration.ZERO }, log = diagnostics::append)
 
     private val bluetooth = BluetoothBackend { throw IllegalStateException("no adapter") }
-    private val settings = MutableStateFlow(AppConfig())
+    // Notifications on: the feature pushes the allow list (with the app's own id) that lets the test notification
+    // through the glasses' whitelist, which the simulator now enforces like the firmware (I113).
+    private val settings = MutableStateFlow(AppConfig(notifications = NotificationsConfig(enabled = true)))
 
     private val devices = LiveDevices(
         scope = scope,

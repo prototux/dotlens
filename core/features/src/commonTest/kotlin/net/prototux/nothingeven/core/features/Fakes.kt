@@ -16,6 +16,7 @@ import net.prototux.nothingeven.core.device.GlassesSettings
 import net.prototux.nothingeven.core.device.GlassesStatus
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.NotificationDisplay
 import net.prototux.nothingeven.core.device.NotificationPort
 import net.prototux.nothingeven.core.device.OpenResult
 import net.prototux.nothingeven.core.device.Port
@@ -98,6 +99,13 @@ class FakeNotifications : NotificationPort {
 
     override suspend fun setAllowed(apps: List<NotificationApp>): PortResult {
         allowLists += apps
+        return PortResult.Ok
+    }
+
+    val displays = mutableListOf<NotificationDisplay>()
+
+    override suspend fun setDisplay(display: NotificationDisplay): PortResult {
+        displays += display
         return PortResult.Ok
     }
 }

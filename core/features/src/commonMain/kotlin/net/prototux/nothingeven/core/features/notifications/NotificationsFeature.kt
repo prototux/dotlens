@@ -60,6 +60,13 @@ class NotificationsFeature : Feature {
             launch {
                 ctx.settings.map { NotificationsConfig.from(it).allowed }.distinctUntilChanged().collect { pushAllowList(port, it, ctx) }
             }
+            // Re-sent on every change; the driver also sends it again on every connect.
+            launch {
+                ctx.settings.map { NotificationsConfig.from(it).display }.distinctUntilChanged().collect { d ->
+                    val r = port.setDisplay(d)
+                    if (r != PortResult.Ok && r != PortResult.Unsupported) ctx.log("notifications: display settings not set: $r")
+                }
+            }
             launch {
                 ctx.phoneNotifications.collect { n ->
                     if (!config(ctx).allows(n.appId)) {

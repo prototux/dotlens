@@ -24,6 +24,12 @@ import net.prototux.nothingeven.core.device.DashboardWidget
 import net.prototux.nothingeven.core.device.GlassesNotification
 import net.prototux.nothingeven.core.device.Lens
 import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.nothingeven.core.device.NotificationDisplay
+import net.prototux.nothingeven.core.device.NotificationPort
+import g2.notification.NotificationDataPackage
+import g2.notification.eNotificationCommandId
+import net.prototux.nothingeven.device.g2.protocol.NotificationMessages
+import net.prototux.nothingeven.device.g2.frame.toHex
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.core.link.LinkMode
@@ -106,19 +112,64 @@ class PortsTest {
     }
 
     @Test
-    fun whitelistKeepsEnabledAppsAndIsRevived() = runTest {
+    fun whitelistKeepsEnabledAppsAlwaysListsOurOwnIdAndIsRevived() = runTest {
         val t = FakeTransport()
         val port = G2NotificationPort(t, utc, timeout)
         val apps = listOf(NotificationApp("org.a", "A", true), NotificationApp("org.b", "B", false))
         assertEquals(PortResult.Ok, port.setAllowed(apps))
-        val file = t.sent[2].payload.decodeToString()
+        // The whitelist switch (SID 4 cmd 3, whitelist on), then the file.
+        val ctrl = NotificationDataPackage.ADAPTER.decode(t.sent[0].payload)
+        assertEquals(eNotificationCommandId.NOTIFICATION_WHITELIST_CTRL, ctrl.commandId)
+        assertEquals(0, ctrl.whitelistCtrl!!.whitelistDisable)
+        val file = t.sent[3].payload.decodeToString()
         assertTrue("org.a" in file && "org.b" !in file, file)
-        assertContentEquals(FileService.start(FileService.TYPE_WHITELIST, t.sent[2].payload), t.sent[0].payload)
+        assertTrue("\"id\":\"${NotificationPort.OWN_APP_ID}\"" in file, "the test notification must pass: $file")
+        assertContentEquals(FileService.start(FileService.TYPE_WHITELIST, t.sent[3].payload), t.sent[1].payload)
         t.sent.clear()
         assertEquals(StepOutcome.Passed, port.reviveWhitelist(Lens.Right))
-        assertEquals(4, t.sent.size)
-        assertEquals(PortResult.Rejected(null, "the glasses keep at most 100 apps"),
-            port.setAllowed(List(101) { NotificationApp("a$it", "A", true) }))
+        assertEquals(5, t.sent.size)
+        assertEquals(PortResult.Rejected(null, "the glasses keep at most 99 apps"),
+            port.setAllowed(List(100) { NotificationApp("a$it", "A", true) }))
+    }
+
+    @Test
+    fun allAppsDisablesTheGlassesWhitelistAndIsRevived() = runTest {
+        val t = FakeTransport()
+        val port = G2NotificationPort(t, utc, timeout)
+        assertEquals(PortResult.Ok, port.allowAllApps())
+        t.sent.clear()
+        assertEquals(StepOutcome.Passed, port.reviveWhitelist(Lens.Right))
+        val ctrl = NotificationDataPackage.ADAPTER.decode(t.sent.single().payload)
+        assertEquals(1, ctrl.whitelistCtrl!!.whitelistDisable)
+    }
+
+    @Test
+    fun theControlTurnsNotificationsOnAndMatchesTheOfficialBytes() = runTest {
+        // even-g2-protocol test_notification_enable_matches_app_bytes: 08 01 10 33 1a 06 08 01 10 01 18 05.
+        assertEquals("080110331a06080110011805", NotificationMessages.control(0x33, NotificationDisplay()).toHex())
+        val t = FakeTransport()
+        val port = G2NotificationPort(t, utc, timeout)
+        assertEquals(StepOutcome.Passed, port.reviveControl(Lens.Right))
+        assertEquals(StepOutcome.Skipped("notifications are driven on the right lens"), port.reviveControl(Lens.Left))
+        assertEquals(PortResult.Ok, port.setDisplay(NotificationDisplay(autoDisplay = false, displaySeconds = 9, doNotDisturb = true)))
+        val ctrl = NotificationDataPackage.ADAPTER.decode(t.sent.last().payload).ctrl!!
+        assertEquals(listOf(1, 0, 9, 1), listOf(ctrl.notifEnable, ctrl.autoDispEnable, ctrl.dispTime, ctrl.avoidDisturbEnable))
+        assertEquals(ServiceTable.NOTIFICATION, t.sent.last().request.sid)
+        assertEquals(StepOutcome.Passed, port.reviveControl(Lens.Right))
+        assertEquals(9, NotificationDataPackage.ADAPTER.decode(t.sent.last().payload).ctrl!!.dispTime, "the setting is kept for revives")
+    }
+
+    @Test
+    fun anUnansweredControlDoesNotFailTheRevive() = runTest {
+        val t = FakeTransport { G2Reply.TimedOut }
+        assertEquals(StepOutcome.Passed, G2NotificationPort(t, utc, timeout).reviveControl(Lens.Right))
+    }
+
+    @Test
+    fun filePhasesTimeOutFromTheirFirstWrite() = runTest {
+        val t = FakeTransport()
+        G2NotificationPort(t, utc, timeout).notify(note)
+        assertTrue(t.sent.filter { it.request.timeout != null }.all { it.request.timeoutFromWrite })
     }
 
     // --- dashboard ---------------------------------------------------------------------------------

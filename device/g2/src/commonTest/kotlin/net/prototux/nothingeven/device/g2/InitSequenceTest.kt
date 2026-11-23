@@ -18,6 +18,8 @@ import net.prototux.nothingeven.device.g2.frame.toHex
 import net.prototux.nothingeven.device.g2.link.G2Steps
 import net.prototux.nothingeven.device.g2.link.InitSequence
 import net.prototux.nothingeven.device.g2.link.StepRunner
+import net.prototux.nothingeven.device.g2.link.StepAction
+import net.prototux.nothingeven.device.g2.link.StepOutcome
 import net.prototux.nothingeven.device.g2.protocol.ServiceTable
 import net.prototux.nothingeven.device.g2.transport.G2Reply
 
@@ -27,8 +29,13 @@ class InitSequenceTest {
         override fun now() = Instant.fromEpochSeconds(1_700_000_000)
     }
 
+    /** The ports own the notification steps (G2NotificationPort, tested in PortsTest); here they only pass. */
+    private val portSteps = listOf(G2Steps.NOTIFICATION_CTRL, G2Steps.NOTIFICATION_WHITELIST).associateWith<_, StepAction> {
+        { StepOutcome.Skipped("owned by a port") }
+    }
+
     private fun runner(transport: FakeTransport, ring: BdAddr? = null) =
-        StepRunner(InitSequence(transport, clock, { (-5).hours }) { ring }.actions(), log = {})
+        StepRunner(InitSequence(transport, clock, { (-5).hours }) { ring }.actions() + portSteps, log = {})
 
     private fun FakeTransport.trace() = sent.map { it.request.sid to it.command }
 

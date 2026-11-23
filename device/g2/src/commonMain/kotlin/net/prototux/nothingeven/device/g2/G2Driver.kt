@@ -146,7 +146,7 @@ class G2Driver(
 
     private val ringPort = G2RingPort(transport, config.portTimeout) { ring }
     private val settingsPort = G2SettingsPort(transport, config.portTimeout) { ringPort.ring }
-    private val notificationPort = G2NotificationPort(transport, config.utcOffset, config.portTimeout)
+    private val notificationPort = G2NotificationPort(transport, config.utcOffset, config.portTimeout, log = config.log)
     private val dashboardPort = G2DashboardPort(transport, config.wallClock, config.utcOffset, config.portTimeout, config.log)
     private val menuPort = G2MenuPort(transport, config.portTimeout)
     private val textPort = G2TextPort(transport, config.portTimeout) { mode -> host?.setMode(mode) }
@@ -196,6 +196,7 @@ class G2Driver(
 
     private val steps = StepRunner(
         init.actions() + mapOf(
+            G2Steps.NOTIFICATION_CTRL to notificationPort.reviveControl,
             G2Steps.NOTIFICATION_WHITELIST to notificationPort.reviveWhitelist,
             G2Steps.DASHBOARD to dashboardPort.reviveDashboard,
             G2Steps.MENU to menuPort.reviveMenu,

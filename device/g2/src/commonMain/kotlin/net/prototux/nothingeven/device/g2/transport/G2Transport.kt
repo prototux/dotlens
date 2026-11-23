@@ -33,6 +33,8 @@ class G2Request(
     val purpose: FramePurpose = FramePurpose.Content,
     /** Reuse the glasses' magic when answering them (dashboard cmd 3, `PROTOCOL_NATIVE.md` §2.5). */
     val fixedMsgId: Int? = null,
+    /** [timeout] runs from the frame's first write instead of from the submit (file phases queued behind content). */
+    val timeoutFromWrite: Boolean = false,
     val build: (msgId: Int) -> ByteArray,
 ) {
     override fun toString(): String = "G2Request(sid=$sid, $lens, $reply, $purpose)"
