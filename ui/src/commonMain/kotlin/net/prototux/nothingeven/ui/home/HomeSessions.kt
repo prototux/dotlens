@@ -75,10 +75,11 @@ internal fun StartCard(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit) {
                 ) {
                     GlyphIcon(app.route.glyph, null, size = 18.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(app.label + if (app.startsFromHome) "" else "…")
+                    Text(app.label)
                 }
             }
         }
+        if (idle.any { !it.startsFromHome }) SupportingText("Teleprompt and Navigate open their screen first, to pick a script or a destination.")
         when {
             idle.any { it in ui.sessions.off } -> SupportingText("Greyed out: turned off in Settings > Features.")
             !ui.connected -> SupportingText("Conversate, Translate and Transcribe need the glasses connected.")
