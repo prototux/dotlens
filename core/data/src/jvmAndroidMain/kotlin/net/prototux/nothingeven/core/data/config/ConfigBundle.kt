@@ -22,6 +22,8 @@ sealed interface BundleImport {
         val config: AppConfig,
         val databaseRestored: Boolean,
         val security: List<SecurityDiff> = emptyList(),
+        /** This device's config just before the import, for the caller's D53 check of repointed providers. */
+        val previous: AppConfig? = null,
     ) : BundleImport
     data class Refused(val reason: String) : BundleImport
 }
@@ -93,12 +95,14 @@ object ConfigBundle {
             false
         }
         var security = emptyList<SecurityDiff>()
+        var previous: AppConfig? = null
         val update = configs.update { current ->
+            previous = current
             security = ImportSecurity.diffs(current, config, replaceSecurity)
             ImportSecurity.merge(current, config, replaceSecurity)
         }
         return when (val saved = update) {
-            is ConfigUpdate.Saved -> BundleImport.Imported(saved.config, restored, security)
+            is ConfigUpdate.Saved -> BundleImport.Imported(saved.config, restored, security, previous)
             is ConfigUpdate.Invalid -> BundleImport.Refused("$CONFIG_ENTRY: ${saved.problems.joinToString("; ")}")
             is ConfigUpdate.WriteFailed -> BundleImport.Refused(saved.message)
         }

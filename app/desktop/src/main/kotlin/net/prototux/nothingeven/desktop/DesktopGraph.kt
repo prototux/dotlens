@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import net.prototux.nothingeven.core.data.FilePairingStore
+import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.config.FileConfigStore
 import net.prototux.nothingeven.core.data.db.JvmDatabase
 import net.prototux.nothingeven.core.device.NotificationApp
@@ -54,6 +55,7 @@ import net.prototux.nothingeven.ui.graph.SimulatorControls
 import net.prototux.nothingeven.ui.graph.live.AssistantGraph
 import net.prototux.nothingeven.ui.graph.live.Backend
 import net.prototux.nothingeven.ui.graph.live.ConfigSettingsStore
+import net.prototux.nothingeven.ui.graph.live.ImportedSecrets
 import net.prototux.nothingeven.ui.graph.live.LiveAppSecrets
 import net.prototux.nothingeven.ui.graph.live.LiveDevices
 import net.prototux.nothingeven.ui.graph.live.LiveNativeApps
@@ -138,12 +140,16 @@ internal class DesktopGraph private constructor(
             val parentWindow = ParentWindow()
             // The xdg-desktop-portal chooser when the session has one (a short D-Bus check), else AWT's.
             val picker = desktopFilePicker(parentWindow::frame, diagnostics::append)
-            val settings = ConfigSettingsStore(store, scope, DesktopConfigTransfer(picker, store, db))
             val secrets = desktopSecrets(dataDir(), ::consolePassphrase, diagnostics::append)
+            val registry = builtinProviders(secrets = secrets.store)
+            // D53: an import that repoints a provider deletes its stored secrets.
+            val dropRepointed: suspend (AppConfig, AppConfig) -> String = { before, after ->
+                ImportedSecrets.drop(secrets.store, registry, before, after).text()
+            }
+            val settings = ConfigSettingsStore(store, scope, DesktopConfigTransfer(picker, store, db, dropRepointed))
             // D35: the firmware gate opens Even's firmware hosts for one confirmed check or download only.
             val firmwareGate = FirmwareDownloadGate()
             val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings().copy(scopedGrant = firmwareGate.grant.value) }, ::systemReverseLookup))
-            val registry = builtinProviders(secrets = secrets.store)
             val providerClients = SharedClients(http)
             val providers = SettingsProviders(settings.config, registry, providerClients, diagnostics::append)
             val featureConfig = SettingsFeatureConfig(settings.config)

@@ -64,7 +64,7 @@ class DesktopConfigTransferTest {
         val here = FileConfigStore.open(dir.resolve("here.toml"))
         val imported = assertIs<Outcome.Ok>(DesktopConfigTransfer(FakePicker(bundle), here, null).import())
         assertTrue(imported.detail!!.contains("llm.base_url: llm.other.example (was none)"), imported.detail)
-        assertTrue(imported.detail!!.contains("sent to them"), imported.detail)
+        assertTrue(imported.detail!!.contains("does not keep the keys and passwords"), imported.detail)
     }
 
     @Test

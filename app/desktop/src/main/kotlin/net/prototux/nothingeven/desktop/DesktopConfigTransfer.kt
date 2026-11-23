@@ -2,6 +2,7 @@ package net.prototux.nothingeven.desktop
 
 import java.io.IOException
 import java.time.LocalDate
+import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.config.BundleImport
 import net.prototux.nothingeven.core.data.config.ConfigBundle
 import net.prototux.nothingeven.core.data.config.ConfigStore
@@ -21,6 +22,8 @@ internal class DesktopConfigTransfer(
     private val picker: FilePicker,
     private val store: ConfigStore,
     private val database: AppDatabase?,
+    /** D53: deletes the stored secrets of the providers the import repointed and says which ([ImportedSecrets.drop]). */
+    private val dropRepointed: (suspend (before: AppConfig, after: AppConfig) -> String)? = null,
     private val today: () -> LocalDate = LocalDate::now,
 ) : ConfigTransfer {
     override suspend fun export(): Outcome {
@@ -45,7 +48,10 @@ internal class DesktopConfigTransfer(
         } ?: return CANCELLED
         return when (val r = ConfigBundle.import(source, store, database)) {
             is BundleImport.Refused -> Outcome.Failed("Not imported, nothing changed: ${r.reason}")
-            is BundleImport.Imported -> Outcome.Ok(importedText(source.fileName.toString(), r))
+            is BundleImport.Imported -> {
+                val dropped = r.previous?.let { before -> dropRepointed?.invoke(before, r.config) }.orEmpty()
+                Outcome.Ok(listOf(importedText(source.fileName.toString(), r), dropped).filter { it.isNotEmpty() }.joinToString(" "))
+            }
         }
     }
 
@@ -69,7 +75,7 @@ internal class DesktopConfigTransfer(
             if (applied.isNotEmpty()) {
                 append(" New servers from the file: ")
                 append(applied.joinToString("; ") { "${it.key}: ${it.bundled} (was ${it.current})" })
-                append(". Passwords and keys stored on this device are sent to them; check them in Providers.")
+                append(". A provider whose server changed does not keep the keys and passwords stored on this device.")
             }
         }
 
