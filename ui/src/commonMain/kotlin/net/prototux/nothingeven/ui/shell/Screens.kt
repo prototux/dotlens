@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import net.prototux.nothingeven.ui.apps.AppsModels
 import net.prototux.nothingeven.ui.console.ConsoleModel
 import net.prototux.nothingeven.ui.dashboard.DashboardModel
+import net.prototux.nothingeven.ui.devices.BackgroundModel
 import net.prototux.nothingeven.ui.devices.DevicesModel
 import net.prototux.nothingeven.ui.evenai.EvenAiModel
 import net.prototux.nothingeven.ui.firmware.FirmwareModel
@@ -22,6 +23,9 @@ class ScreenModels(graph: AppGraph, scope: CoroutineScope) {
     val firstRun = FirstRunModel(graph, scope)
     val home = HomeModel(graph, scope)
     val devices = DevicesModel(graph, scope)
+
+    /** D50; null where the platform has nothing to allow (desktop). */
+    val background = graph.background?.let { BackgroundModel(it, scope) }
     val glasses = GlassesSettingsModel(graph, scope)
     val health = HealthModel(graph, scope)
     val firmware = FirmwareModel(graph, scope)

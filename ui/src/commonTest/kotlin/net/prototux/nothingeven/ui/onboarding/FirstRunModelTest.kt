@@ -73,7 +73,8 @@ class FirstRunModelTest {
 
         graph.permissions.items.value = listOf(bluetooth)
         runCurrent()
-        assertEquals(FirstRunStep.entries, model.state.value.steps)
+        // FakeGraph has no background access (desktop-like), so no D50 step.
+        assertEquals(FirstRunStep.entries - FirstRunStep.Background, model.state.value.steps)
     }
 
     @Test

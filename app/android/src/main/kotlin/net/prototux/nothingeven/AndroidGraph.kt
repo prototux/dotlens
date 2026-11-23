@@ -49,6 +49,9 @@ import net.prototux.nothingeven.platform.android.audio.AndroidMic
 import net.prototux.nothingeven.platform.android.audio.ForegroundMic
 import net.prototux.nothingeven.platform.android.audio.Lc3Jni
 import net.prototux.nothingeven.platform.android.calendar.CalendarContractSource
+import net.prototux.nothingeven.platform.android.companion.AndroidCompanion
+import net.prototux.nothingeven.ui.graph.BackgroundAccess
+import net.prototux.nothingeven.ui.graph.live.LiveBackgroundAccess
 import net.prototux.nothingeven.platform.android.link.LinkedWakePolicy
 import net.prototux.nothingeven.platform.android.link.ForegroundType
 import net.prototux.nothingeven.platform.android.link.WakePolicy
@@ -133,10 +136,15 @@ internal class AndroidGraph(context: Context) : AppGraph {
     /** Fed by the system's notification listener; the Notifications feature filters it again. */
     val notificationFeed = PhoneNotificationFeed(app.packageName) { pkg -> settings.settings.value.notifications.forwards(pkg) }
 
-    private val backends: List<Backend> = listOf(
-        AndroidBluetoothBackend(app, FilePairingStore(app.filesDir.toPath().resolve("pairing.json"), diagnostics::append), diagnostics::append),
-        AndroidSimulatorBackend(scope),
-    )
+    private val bluetooth = AndroidBluetoothBackend(app, FilePairingStore(app.filesDir.toPath().resolve("pairing.json"), diagnostics::append), diagnostics::append)
+
+    private val backends: List<Backend> = listOf(bluetooth, AndroidSimulatorBackend(scope))
+
+    /** D50: the companion dialogs; MainActivity sets its launcher while visible. */
+    val companion = AndroidCompanion(app, diagnostics::append)
+
+    /** Associations follow the phone's Bluetooth pairing only, never the simulator's. */
+    override val background: BackgroundAccess = LiveBackgroundAccess(bluetooth.pairing.state, AndroidCompanionDevices(companion), scope, diagnostics::append)
 
     /** Every session's link metrics, kept capped in the app's files until the user exports them. */
     private val metrics = LinkMetricRecorder()

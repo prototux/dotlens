@@ -44,6 +44,9 @@ interface AppGraph {
     /** What the platform must allow (the first-run flow explains and asks); desktop asks for nothing. */
     val permissions: PermissionGate get() = NoPermissions
 
+    /** D50: background running (Android's companion association and battery exemption); null where nothing is asked. */
+    val background: BackgroundAccess? get() = null
+
     /** The D43 debug bundle; null where this build cannot write one (the Console says so). */
     val debugBundle: DebugBundle? get() = null
 

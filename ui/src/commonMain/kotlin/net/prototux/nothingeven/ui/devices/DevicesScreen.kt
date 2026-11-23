@@ -39,7 +39,7 @@ import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
 /** The Glasses tab: pairing of the glasses and ring, the backend, and the way to their settings and health. */
 @Composable
-fun DevicesScreen(model: DevicesModel, onOpen: (Route) -> Unit) {
+fun DevicesScreen(model: DevicesModel, onOpen: (Route) -> Unit, background: BackgroundModel? = null) {
     val ui by model.state.collectAsState()
     ScreenColumn("Glasses") {
         NoticeBar(ui.actions, model::dismissNotice)
@@ -51,6 +51,8 @@ fun DevicesScreen(model: DevicesModel, onOpen: (Route) -> Unit) {
         }
         PairedCard(ui, model)
         RingCard(ui, model)
+        // D50: shown once something is paired on the phone's Bluetooth (the simulator needs no association).
+        if (background != null && ui.mode == BackendMode.Bluetooth && ui.pairing != null) BackgroundCard(background)
         ScanCard(ui.scan, model)
         if (ui.modes.size > 1) BackendCard(ui, model)
     }

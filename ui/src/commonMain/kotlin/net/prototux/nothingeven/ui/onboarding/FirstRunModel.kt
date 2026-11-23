@@ -27,6 +27,9 @@ enum class FirstRunStep(val title: String) {
     Permissions("What the app needs"),
     Glasses("Pair your glasses"),
     Ring("Pair your ring"),
+
+    /** D50: only where the platform has something to allow ([AppGraph.background]). */
+    Background("Allow background connection"),
     EvenCloud("Even cloud stays off"),
     Providers("Your own servers"),
 }
@@ -82,7 +85,7 @@ class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineSco
         flags,
         actions.status,
     ) { s, pairing, permissions, f, a ->
-        val steps = stepsFor(permissions)
+        val steps = stepsFor(permissions, background = graph.background != null)
         FirstRunUi(
             active = !f.closed && (f.started || needed(s, pairing?.lenses?.keys)),
             step = f.step.takeIf { it in steps } ?: steps.first(),
@@ -109,6 +112,7 @@ class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineSco
         started.value = true
         if (ui.last) finish() else step.value = ui.steps[ui.index + 1]
         if (step.value == FirstRunStep.Permissions) refreshPermissions()
+        if (step.value == FirstRunStep.Background) graph.background?.let { b -> scope.launch { b.refresh() } }
     }
 
     /** One step back; false on the first step (the system back then leaves the app, Escape does nothing). */
@@ -174,7 +178,8 @@ class FirstRunModel(private val graph: AppGraph, private val scope: CoroutineSco
          */
         fun configured(s: AppSettings): Boolean = s.userUrls().any { it.isNotBlank() }
 
-        fun stepsFor(permissions: List<PermissionItem>): List<FirstRunStep> =
-            FirstRunStep.entries.filter { it != FirstRunStep.Permissions || permissions.isNotEmpty() }
+        fun stepsFor(permissions: List<PermissionItem>, background: Boolean = false): List<FirstRunStep> = FirstRunStep.entries.filter {
+            (it != FirstRunStep.Permissions || permissions.isNotEmpty()) && (it != FirstRunStep.Background || background)
+        }
     }
 }

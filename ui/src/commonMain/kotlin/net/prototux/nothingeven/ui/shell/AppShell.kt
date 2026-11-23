@@ -60,7 +60,7 @@ fun AppShell(models: ScreenModels, navigator: Navigator) {
                 navigator.interceptBack(models.firstRun::back)
                 onDispose { navigator.interceptBack(null) }
             }
-            Box(frame) { FirstRunScreen(models.firstRun, models.devices, navigator::open) }
+            Box(frame) { FirstRunScreen(models.firstRun, models.devices, navigator::open, models.background) }
             return@CompositionLocalProvider
         }
         BoxWithConstraints(frame) {

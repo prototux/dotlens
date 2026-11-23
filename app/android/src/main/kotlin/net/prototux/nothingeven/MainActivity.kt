@@ -1,10 +1,13 @@
 package net.prototux.nothingeven
 
+import android.content.Intent
+import android.content.IntentSender
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import net.prototux.nothingeven.platform.android.companion.AndroidCompanion
 import net.prototux.nothingeven.platform.android.permissions.Permission
 import net.prototux.nothingeven.platform.android.permissions.canStartLinkService
 import net.prototux.nothingeven.platform.android.permissions.granted
@@ -36,6 +40,16 @@ class MainActivity : ComponentActivity() {
     private val onePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         graph.permissionGate.answered()
         startLinkIfPaired()
+    }
+    /** D50: Android's companion dialog and the battery prompt, answered here and handed to the graph. */
+    private val companionDialog = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        graph.companion.dialogResult(r.resultCode, r.data)
+    }
+    private val batteryPrompt = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { graph.companion.batteryResult() }
+    private val companionLauncher = object : AndroidCompanion.Launcher {
+        override fun dialog(sender: IntentSender) = runOnUiThread { companionDialog.launch(IntentSenderRequest.Builder(sender).build()) }
+
+        override fun settings(intent: Intent) = runOnUiThread { batteryPrompt.launch(intent) }
     }
     private var watch: Job? = null
 
@@ -65,7 +79,10 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         graph.permissionGate.prompt = { onePermission.launch(it) }
+        graph.companion.launcher = companionLauncher
         watch = CoroutineScope(Dispatchers.Default).launch {
+            // The user may have changed the association or the battery setting in the system settings meanwhile.
+            launch { graph.background.refresh() }
             launch { graph.devices.pairing.collect { startLinkIfPaired() } }
             // Changes only: the value at start was part of onCreate's request.
             graph.settings.settings.map { AndroidGraph.usesPhoneCalendar(it) }.distinctUntilChanged().drop(1).collect { phone ->
@@ -78,6 +95,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         graph.permissionGate.prompt = null
+        graph.companion.launcher = null
         watch?.cancel()
         super.onStop()
     }

@@ -6,6 +6,18 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
 
+    <!-- D50 background running through the Companion Device Manager (all install-time permissions, effective only
+         while the user's association exists): run and start the link service from the background, which also
+         exempts the app from battery optimisation; observe the associated glasses and ring coming into range (also
+         after a reboot). REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is for the fallback prompt when the association is
+         declined or unavailable. No device profile (DEVICE_PROFILE_GLASSES would grant phone, SMS, contacts and
+         microphone roles the app does not need), and no REQUEST_COMPANION_USE_DATA_IN_BACKGROUND (Data Saver). -->
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <!-- Providers and endpoint tests; every request goes through core:net's policy (Even cloud off by default). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The unsynced notes retry when the network comes back (D40); a normal permission, granted at install. -->
@@ -70,6 +82,17 @@
             android:name=".service.LinkService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|microphone|location" />
+
+        <!-- D50: bound by the system (only it holds BIND_COMPANION_DEVICE_SERVICE) when an associated device appears. -->
+        <service
+            android:name=".service.GlassesPresenceService"
+            android:exported="true"
+            android:label="NothingEven glasses presence"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
 
         <service
             android:name="net.prototux.nothingeven.platform.android.notify.PhoneNotificationListener"

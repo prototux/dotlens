@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.common.NoticeBar
+import net.prototux.nothingeven.ui.devices.BackgroundCard
+import net.prototux.nothingeven.ui.devices.BackgroundModel
 import net.prototux.nothingeven.ui.devices.DevicesModel
 import net.prototux.nothingeven.ui.shell.Route
 import net.prototux.nothingeven.ui.theme.LocalThemeSpec
@@ -33,8 +35,9 @@ import net.prototux.nothingeven.ui.theme.ThemedButton
  * a screen of the app (Providers), ending it first.
  */
 @Composable
-fun FirstRunScreen(model: FirstRunModel, devices: DevicesModel, onOpen: (Route) -> Unit) {
+fun FirstRunScreen(model: FirstRunModel, devices: DevicesModel, onOpen: (Route) -> Unit, background: BackgroundModel? = null) {
     val ui by model.state.collectAsState()
+    val allowed = background?.state?.collectAsState()?.value?.view?.allowed ?: true
     val tokens = LocalThemeSpec.current.tokens
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
@@ -51,6 +54,7 @@ fun FirstRunScreen(model: FirstRunModel, devices: DevicesModel, onOpen: (Route) 
                 FirstRunStep.Permissions -> PermissionsStep(ui, model)
                 FirstRunStep.Glasses -> GlassesStep(ui, devices)
                 FirstRunStep.Ring -> RingStep(ui, devices)
+                FirstRunStep.Background -> background?.let { BackgroundCard(it, title = null) }
                 FirstRunStep.EvenCloud -> EvenCloudStep()
                 FirstRunStep.Providers -> ProvidersStep(model) {
                     model.finish()
@@ -58,12 +62,12 @@ fun FirstRunScreen(model: FirstRunModel, devices: DevicesModel, onOpen: (Route) 
                 }
             }
         }
-        StepBar(ui, model)
+        StepBar(ui, model, allowed)
     }
 }
 
 @Composable
-private fun StepBar(ui: FirstRunUi, model: FirstRunModel) {
+private fun StepBar(ui: FirstRunUi, model: FirstRunModel, backgroundAllowed: Boolean) {
     val tokens = LocalThemeSpec.current.tokens
     Row(
         Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth().padding(horizontal = tokens.screenMargin, vertical = tokens.cardGap),
@@ -73,15 +77,16 @@ private fun StepBar(ui: FirstRunUi, model: FirstRunModel) {
         if (ui.index > 0) TextButton(onClick = { model.back() }) { Text("Back") }
         Spacer(Modifier.weight(1f))
         if (!ui.last) TextButton(onClick = model::finish) { Text("Skip setup") }
-        ThemedButton(onClick = model::next) { Text(nextLabel(ui)) }
+        ThemedButton(onClick = model::next) { Text(nextLabel(ui, backgroundAllowed)) }
     }
 }
 
 /** "Later" where the step was not done, so skipping a pairing reads as a choice. */
-private fun nextLabel(ui: FirstRunUi): String = when {
+private fun nextLabel(ui: FirstRunUi, backgroundAllowed: Boolean): String = when {
     ui.last -> "Finish"
     ui.step == FirstRunStep.Glasses && !ui.glassesPaired -> "Later"
     ui.step == FirstRunStep.Ring && !ui.ringPaired -> "No ring / later"
+    ui.step == FirstRunStep.Background && !backgroundAllowed -> "Later"
     else -> "Next"
 }
 

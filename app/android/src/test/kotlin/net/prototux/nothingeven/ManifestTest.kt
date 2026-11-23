@@ -33,6 +33,27 @@ class ManifestTest {
         assertEquals(setOf("system", "user"), anchors.toSet())
     }
 
+    @Test
+    fun thePresenceServiceIsBoundOnlyByTheSystemAndTheCompanionPermissionsAreDeclared() {
+        // D50: only the system holds BIND_COMPANION_DEVICE_SERVICE; the companion permissions are install-time ones.
+        val manifest = xml("AndroidManifest.xml")
+        val service = manifest.children("application").single().children("service")
+            .single { it.android("name") == ".service.GlassesPresenceService" }
+        assertEquals("android.permission.BIND_COMPANION_DEVICE_SERVICE", service.android("permission"))
+        assertEquals("true", service.android("exported"))
+        val actions = service.children("intent-filter").flatMap { it.children("action") }.map { it.android("name") }
+        assertEquals(listOf("android.companion.CompanionDeviceService"), actions)
+
+        val permissions = manifest.children("uses-permission").map { it.android("name") }.toSet()
+        for (p in listOf("REQUEST_COMPANION_RUN_IN_BACKGROUND", "REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND", "REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS")) {
+            assertTrue("android.permission.$p" in permissions, p)
+        }
+        // No device profile and its role grants (D50 report): no REQUEST_COMPANION_PROFILE_* permission.
+        assertTrue(permissions.none { "REQUEST_COMPANION_PROFILE" in it })
+        val feature = manifest.children("uses-feature").single { it.android("name") == "android.software.companion_device_setup" }
+        assertEquals("false", feature.android("required"), "the app still installs, with the battery fallback")
+    }
+
     private companion object {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
     }

@@ -31,7 +31,7 @@ internal fun RouteContent(route: Route, models: ScreenModels, open: (Route) -> U
     when (route) {
         Route.Home -> HomeScreen(models.home, models.evenAi, open)
         Route.AppsHub -> AppsHubScreen(apps.hub, open)
-        Route.GlassesHub -> DevicesScreen(models.devices, open)
+        Route.GlassesHub -> DevicesScreen(models.devices, open, models.background)
         Route.SettingsHub -> SettingsScreen(models.settings, open, models.firstRun::restart)
 
         Route.EvenAi -> EvenAiScreen(models.evenAi)
