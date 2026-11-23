@@ -664,6 +664,47 @@ Not verified
   glasses: that leaving AWAIT_USER closes a stale query overlay is inferred (api doc §6).
 - `fork` and an explicit `drive` on `/prompt` are not used.
 
+## Hardware test 1 fixes (2026-11-23)
+
+First real-hardware run: Nothing Phone (Android 17), G2 fw 2.4.0.24 on both lenses, R1 ring. Evidence: the user's
+debug bundle (logs.txt, link-metrics.jsonl) and five read-only diagnoses (left lens, EvenHub, notifications, ring,
+each cross-checked). Decisions I110-I116; facts from openCFW and g2-kit-unofficial (MIT), MentraOS (Apache-2.0),
+G2CC and damage-wm (facts only, docs/provenance.md). The simulator now behaves like the glasses seen there, so
+each fix has a test that failed the old way.
+
+| # | Symptom on hardware | Fix | Based on |
+|---|---|---|---|
+| 1 | Left lens torn down every ~25 s, all 14 features restarted each time | Left lens unwatched, time sync write-only, Probing only once a probe frame is sent, features gated on the right lens (I110) | Bundle: left time-sync reply on the right link 70/70; G2CC/MentraOS left-lens handling |
+| 6 | 697 UnmatchedAck in 28 min | `SentLedger` sorts echoes, write-only replies, duplicates and late replies out (I111) | Bundle key analysis (0x80 echoes and heartbeat replies; 0x01 write-only replies inferred) |
+| 2 | Pong drew one frame, then froze and took no input | sync_info never closes a page; ABNORMAL_EXIT does; every 0d-01 and page end logged; raw create ack logged (I112) | G2CC probe log payloads, PROTOCOL_NATIVE §11, everything-evenhub lifecycle |
+| 3 | Test notification never showed | NOTIFICATION_CTRL + whitelist switch/file (with our own id) on every connect; file writes without response; phase timeout from first write; the button explains when notifications are off (I113) | openCFW firmware gates, official prelude §4, MentraOS, G2CC GATT dump |
+| 5 | "the glasses offer no news slots" on every push | A count of 0 sends the default batch, no clear-all (I114) | fw 2.4.0.24 answered 0 also after a clear-all; field names; G2CC capture notes |
+| 4 | Ring connected, pairAuth never answered, dropped by the ring after ~25 s | Framing per openCFW, rebuilt byte for byte from five captured official requests; D49 bond before use; random static dial for the ring on Android 13+; "the ring did not answer" (I115) | openCFW protocol.md; g2-kit-unofficial captures |
+| 7 | 500 log lines, mostly metrics; the evidence fell out | 5000 lines, frequent metrics summarised; opt-in frame trace into frame-trace.jsonl; hw-test.md uses it (I116) | The bundle itself |
+| 8 | (uncommitted work) | Logo committed; Providers screen with statusOk dot token and `LiveProviderConfig.policyRefusal` (I109) | Writer's notes |
+
+Simulator changes: left-lens time sync answered on the right link, heartbeats on both, left auth echoed on the
+right; 0d-01 announced after a Hub launch, on head-up and wear in the captured shapes; notifications dropped while
+NOTIFICATION_CTRL has not enabled them or the app fails the whitelist, not shown while auto display is off; the
+news FIFO reports what it holds (0 when empty); the ring checks requests with its own CRCs (`RingWire`) and
+answers only correctly framed ones (a bad batch id gets a transport error).
+
+Not verified (needs hardware test 2)
+- Everything above on the glasses and the ring: all of it is tested against the simulator and unit tests only.
+- Left lens: that no left watchdog is safe (a left lens that stops answering is now noticed only by GATT loss or a
+  failed heartbeat write); left battery is still never read (only the right lens answers device info).
+- EvenHub: whether Pong now animates and takes input (H1 fixed; H2/H3 only logged). Which 0d-01 shapes go with
+  which event is inferred.
+- Notifications: the firmware's boot state; whether …7401 accepts writes without response (G2CC's dump says it
+  only has that property); DND semantics.
+- News: whether 5 articles are what the FIFO takes, and the meaning of `totalNewsCount`.
+- Ring: whether the ring answers ring→phone with MODBUS (openCFW "Proven"; g2-kit's RX vectors do not check, they
+  look edited); the Android pairing prompt and what the ring does if it is declined; the random-address dial
+  after a phone restart; deviceStatus battery layout; health queries (status bit question, openCFW §3.3).
+- The SID 0x01 and 0xE0 UnmatchedAck readings (no frame trace in bundle 1); the next bundle should be taken with
+  the frame trace on.
+- The host restart at 22:11:46 in the bundle (msgId back to 1, right lens re-ran init) is not explained.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in

@@ -21,6 +21,11 @@ licence; anything not listed was written for this project.
 | platform/native/lc3/liblc3 | google/liblc3 (as vendored in evenapp v1) | Apache-2.0 (LICENSE beside it) | Vendored unmodified |
 | platform/native/lc3/{lc3_jni.c,build_host.sh,CMakeLists.txt} | evenapp v1 `android/app/src/main/cpp/` (same author) | MIT | Ported, bounds checks added |
 | device/g2 audio `MicPacketFilter`, `G2Mic`; core/device `FallbackAudioIn`; platform/android `AndroidMic` | evenapp v1 `android/…/audio/`, `native/NativeAudioSource.kt`, `host/AppHost.kt` (same author) | MIT | Behaviour ported |
+| core/sim `ring/RingWire.kt`, device/g2 `ring/RingFrame.kt`, `RingFragments.kt` checksums and system layout (I115) | kalanihelekunihi/evenRealities-openCFW `r1/docs/protocol.md` §3-§5, `r1/src/r1_crc.c`, `r1_protocol.c` | MIT | Facts re-implemented; no code copied |
+| testdata/vectors/ring_and_file.json `ring.*` vectors | Commute773/g2-kit-unofficial `ble/ring.test.ts` @33da3a7 (HCI captures of the official app) | MIT | Five captured byte strings copied as test data |
+| G2 notification control and whitelist gates, sim notification model (I113) | openCFW `service_android_notify.c`, `display_ble_ancc_whitelist.c`, `message_notify_ctrl`, `service_ancc.c` | MIT | Behaviour re-implemented; no code copied |
+| SID 4 control order and 400 ms gap, file writes without response (I113) | MentraOS `G2.kt`, `EvenFileService.kt` | Apache-2.0 | Facts only; no code copied |
+| Left-lens handling, sync_info, file characteristic properties, news stream (I110-I114) | expectbugs/G2CC docs and behaviour; damage-wm overview | AGPL-3.0 / no licence | Facts only; no code copied |
 | core/providers lapin client, OpenAI endpoint rule, chat/STT/TTS | evenapp v1 `python/eveng2/lapin/{client,assistant}.py`, `backends/` (same author) | MIT | Protocol and behaviour ported |
 | core/features Even AI pipeline and voice intents | evenapp v1 `python/eveng2/native/even_ai.py` (same author) | MIT | Turn flow ported |
 
