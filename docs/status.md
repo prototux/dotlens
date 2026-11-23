@@ -714,6 +714,7 @@ and re-reads it at the deadline, waits for a bond already under way instead of f
 then), and trusts a broadcast BONDED only once the state confirms it; the receiver is `RECEIVER_EXPORTED` (a
 protected broadcast, so no app can send it). Tests: BondWaitTest (8 of 10 failed on the old behaviour).
 Not verified: on a device, whether the not-exported receiver really missed the broadcast on Android 17.
+Test kit: dist/nothingeven-0.1.0-3f9a05bdb3-debug.apk (SHA256SUMS refreshed).
 
 ## P4 dependency requests
 
