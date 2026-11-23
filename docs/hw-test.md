@@ -29,12 +29,19 @@ In the **Result** column write `pass`, `fail`, `skip` or `n/a`, plus a short not
 
 The **Capture** column uses these codes. Collect them right after the failure, before trying again.
 
+**Before the session, turn on the frame trace** (no computer or adb needed): Settings > Console > **Frame trace**.
+It keeps the last 3000 messages to and from each lens in memory, and the debug bundle then carries them as
+`frame-trace.jsonl` (time, lens, direction, service id, flags, msgId, raw hex). It is off by default and off again
+after the app restarts, because the frames hold what the glasses show (notification text, transcripts); turning it
+off deletes what it held. With it on, a bundle shows which request went unanswered and on which lens, which the log
+alone could not (hardware test 1).
+
 | Code | What | How |
 |---|---|---|
 | **T** | the time | the clock time (hh:mm:ss) you saw it, in the Result column |
 | **S** | the screen | a screenshot of the named screen (phone: power + volume down) |
 | **P** | the glasses | a photo through the lens if the display is wrong (hard, but often decisive) |
-| **B** | debug bundle | Settings > Console > **Export debug bundle**, then on the computer `scripts/pull-debug.sh` |
+| **B** | debug bundle | Settings > Console > **Export debug bundle**: it lands in Downloads (share it from the phone's Files app; no computer needed). It holds the last 5000 log lines (frequent link metrics are summarised there, all of them are in `link-metrics.jsonl`) and, with the frame trace on, `frame-trace.jsonl`. `scripts/pull-debug.sh` still fetches it over adb if you prefer |
 | **L** | app log | `scripts/pull-debug.sh --logcat` (the app must still be running) |
 | **H** | HCI snoop log | see below; needed for anything about the link, frames, acks, or a gesture that did nothing |
 | **R** | hwcheck report | the JSON `ne hwcheck` wrote (desktop only) |

@@ -47,6 +47,8 @@ data class ConsoleUi(
     val simulator: Boolean = false,
     /** This build can write the D43 debug bundle. */
     val debugBundle: Boolean = false,
+    /** The opt-in frame trace is on (this run only). */
+    val frameTrace: Boolean = false,
     /** Why the backend cannot run (Bluetooth off, BlueZ missing), or null. */
     val backendError: String? = null,
     val actions: ActionStatus = ActionStatus(),
@@ -81,7 +83,9 @@ class ConsoleModel(private val graph: AppGraph, scope: CoroutineScope, private v
         }
 
     val state: StateFlow<ConsoleUi> =
-        combine(base, input, actions.status) { ui, events, a -> ui.copy(input = events, actions = a) }
+        combine(base, input, actions.status, diagnostics.frameTraceOn) { ui, events, a, trace ->
+            ui.copy(input = events, actions = a, frameTrace = trace)
+        }
             .stateIn(scope, SharingStarted.Eagerly, ConsoleUi())
 
     init {
@@ -115,6 +119,9 @@ class ConsoleModel(private val graph: AppGraph, scope: CoroutineScope, private v
         val bundle = graph.debugBundle
         if (bundle == null) actions.report(EXPORT, Outcome.Unsupported("this version cannot write a debug bundle")) else actions.run(EXPORT) { bundle.export() }
     }
+
+    /** Off drops what the trace held; it is off again after a restart. */
+    fun setFrameTrace(on: Boolean) = diagnostics.setFrameTrace(on)
 
     fun dismissNotice() = actions.dismiss()
 

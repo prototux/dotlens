@@ -71,6 +71,10 @@ class DesktopDevicesSimTest {
         assertEquals(sim.ring.addr, devices.pairing.value?.ring)
         assertTrue(devices.ring.value != null, "a paired ring is listed")
 
+        // The feature's allow list (with the app's own id) must be on the glasses first, as on hardware.
+        withTimeout(10.seconds) {
+            sim.glasses.view.first { v -> v.files.values.any { "\"id\":\"net.prototux.nothingeven\"" in it.text() } }
+        }
         assertEquals(PortResult.Ok, devices.sendTestNotification())
         withTimeout(10.seconds) { sim.glasses.view.first { v -> v.notifications.shown.any { "Test notification" in it } } }
     }

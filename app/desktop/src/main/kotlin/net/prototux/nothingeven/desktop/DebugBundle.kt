@@ -34,6 +34,8 @@ internal data class DebugSnapshot(
     val log: List<LogLine>,
     val metricCounts: Map<String, Int>,
     val unknownFrames: List<UnknownFrame>,
+    /** The opt-in frame trace as JSON Lines; null when it was off. */
+    val frameTrace: String? = null,
     /** The stored secret values ([debugSecretValues]), masked wherever they appear in the bundle. */
     val secrets: List<String> = emptyList(),
     val system: Map<String, String> = systemInfo(),
@@ -85,6 +87,7 @@ internal class DebugBundle(
                 zip.text(LINK_METRICS, redact.text(metrics))
                 zip.text(METRIC_COUNTS, redact.text(countsText(s.metricCounts)))
                 zip.text(UNKNOWN_FRAMES, redact.text(s.unknownFrames.joinToString("") { unknownFrameLine(it) + "\n" }))
+                s.frameTrace?.let { zip.text(FRAME_TRACE, redact.text(it)) }
             }
             Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
             Unit
@@ -107,6 +110,7 @@ internal class DebugBundle(
         const val LINK_METRICS = "link-metrics.jsonl"
         const val METRIC_COUNTS = "metric-counts.txt"
         const val UNKNOWN_FRAMES = "unknown-frames.jsonl"
+        const val FRAME_TRACE = "frame-trace.jsonl"
 
         fun readme(): String = """
             |NothingEven debug bundle (desktop)
@@ -116,6 +120,7 @@ internal class DebugBundle(
             |$LINK_METRICS    link metrics (JSON Lines, kept capped on disk)
             |$METRIC_COUNTS   link metric counts since start-up
             |$UNKNOWN_FRAMES  frames nobody decodes yet, raw bytes in hex; they can contain text shown on the glasses
+            |$FRAME_TRACE     only when Console > Frame trace was on: the last frames to and from each lens (raw hex)
             |
             |Masked (<redacted>): the stored API keys, passwords and tokens, and credentials in URLs.
             |Not included: config.toml, device addresses.

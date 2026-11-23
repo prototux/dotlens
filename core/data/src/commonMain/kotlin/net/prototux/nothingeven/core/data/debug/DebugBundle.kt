@@ -32,6 +32,8 @@ class DebugReport(
     val logs: List<String> = emptyList(),
     val unknownFrames: List<UnknownFrame> = emptyList(),
     val linkMetricsJsonl: ByteArray? = null,
+    /** The opt-in frame trace (Settings > Console), JSON Lines; null when it was off. */
+    val frameTraceJsonl: String? = null,
 )
 
 /** One file of the bundle. */
@@ -53,6 +55,7 @@ object DebugBundle {
     const val LOGS = "logs.txt"
     const val UNKNOWN_FRAMES = "unknown-frames.jsonl"
     const val LINK_METRICS = "link-metrics.jsonl"
+    const val FRAME_TRACE = "frame-trace.jsonl"
 
     /** Every secret key this app's own code names; provider secrets are added per [AppConfig] by [secretKeys]. */
     val KNOWN_SECRET_KEYS: List<String> = SecretKeys.ALL + listOf(QuickListConfig.CALDAV_PASSWORD, NotesConfig.CALDAV_PASSWORD)
@@ -92,6 +95,7 @@ object DebugBundle {
             if (report.logs.isNotEmpty()) add(text(LOGS, report.logs.joinToString("\n", postfix = "\n"), redact))
             if (report.unknownFrames.isNotEmpty()) add(text(UNKNOWN_FRAMES, report.unknownFrames.joinToString("") { frameLine(it) + "\n" }, redact))
             report.linkMetricsJsonl?.takeIf { it.isNotEmpty() }?.let { add(text(LINK_METRICS, it.decodeToString(), redact)) }
+            report.frameTraceJsonl?.takeIf { it.isNotEmpty() }?.let { add(text(FRAME_TRACE, it, redact)) }
         }
     }
 
@@ -123,6 +127,7 @@ object DebugBundle {
         put("log_lines", r.logs.size)
         put("unknown_frames", r.unknownFrames.size)
         put("link_metrics_bytes", r.linkMetricsJsonl?.size ?: 0)
+        put("frame_trace_lines", r.frameTraceJsonl?.count { it == '\n' } ?: 0)
     }
 
     private fun Map<String, String>.toJson() = JsonObject(mapValues { JsonPrimitive(it.value) })
@@ -146,6 +151,8 @@ object DebugBundle {
         $LOGS              the app's recent log lines, oldest first
         $UNKNOWN_FRAMES    frames from the glasses nobody decodes yet (raw hex; may hold transcripts)
         $LINK_METRICS      link metrics (JSON Lines, format v1)
+        $FRAME_TRACE       only when the frame trace was on: the last frames to and from each lens (raw hex;
+                               holds what the glasses showed, such as notification text)
 
         Every stored secret value is masked wherever it appears.
     """.trimIndent() + "\n"

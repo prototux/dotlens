@@ -59,10 +59,14 @@ class DebugBundleTest {
             config = config,
             logs = keys.map { "auth with ${store.map.getValue(it)} failed" } + "Authorization: Bearer $token",
             linkMetricsJsonl = """{"note":"$token"}""".encodeToByteArray(),
+            frameTraceJsonl = """{"lens":"Right","raw":"00","note":"$llmKey"}""" + "\n",
         )
         val secrets = DebugBundle.secretValues(store, DebugBundle.secretKeys(config))
         val entries = DebugBundle.entries(report, secrets)
-        assertEquals(setOf(DebugBundle.README, DebugBundle.REPORT, DebugBundle.CONFIG, DebugBundle.LOGS, DebugBundle.LINK_METRICS), entries.map { it.name }.toSet())
+        assertEquals(
+            setOf(DebugBundle.README, DebugBundle.REPORT, DebugBundle.CONFIG, DebugBundle.LOGS, DebugBundle.LINK_METRICS, DebugBundle.FRAME_TRACE),
+            entries.map { it.name }.toSet(),
+        )
         for (e in entries) {
             for ((key, value) in store.map) assertFalse(value in e.text, "${e.name} leaks $key")
         }

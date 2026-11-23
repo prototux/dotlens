@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.prototux.nothingeven.core.device.FrameTrace
 import net.prototux.nothingeven.core.device.Capabilities
 import net.prototux.nothingeven.core.device.DashboardPort
 import net.prototux.nothingeven.core.device.EvenAiPort
@@ -104,6 +105,8 @@ class G2DriverConfig(
     val lc3: Lc3DecoderFactory? = null,
     /** `[navigation] sign_offset` (v1): shifts the turn-icon table, read on every guidance frame (`RoadSigns`). */
     val navigationSignOffset: () -> Int = { 0 },
+    /** The opt-in frame trace for the debug bundle (off unless the user turns it on). */
+    val frameTrace: FrameTrace? = null,
 )
 
 /**
@@ -246,7 +249,7 @@ class G2Driver(
         val delegate = G2HostDelegate(
             statusState, router, steps, textPort, init::timeSyncProbe, config.log, config.metrics, { mic?.feed(it) }, pages::probe,
         )
-        val h = G2Host(central, config.engineClock, engine, delegate, config.sleep)
+        val h = G2Host(central, config.engineClock, engine, delegate, config.sleep, config.frameTrace)
         host = h
         try {
             coroutineScope {

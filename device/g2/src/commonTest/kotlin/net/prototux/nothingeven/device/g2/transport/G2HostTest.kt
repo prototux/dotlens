@@ -3,6 +3,8 @@ package net.prototux.nothingeven.device.g2.transport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import net.prototux.nothingeven.core.device.FrameTrace
+import net.prototux.nothingeven.core.device.TracedFrame
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -67,7 +69,7 @@ class G2HostTest {
 
     private val basePolicy: LinkPolicy = G2LinkConfig.policy.copy(initSteps = emptyList(), reviveSteps = emptyMap())
 
-    private fun TestScope.rig(policy: LinkPolicy = basePolicy, probe: ProbePlan = ProbePlan(emptyMap())): Rig {
+    private fun TestScope.rig(policy: LinkPolicy = basePolicy, probe: ProbePlan = ProbePlan(emptyMap()), trace: FrameTrace? = null): Rig {
         val link = FakeG2Link(ADDR)
         val central = object : BleCentral {
             override fun scan(filter: ScanFilter) = emptyFlow<Nothing>()
@@ -77,7 +79,7 @@ class G2HostTest {
             override fun now() = Instant.fromEpochMilliseconds(testScheduler.currentTime)
         }
         val recorder = Recorder()
-        val host = G2Host(central, clock, LinkEngine(policy, HeartbeatPlan.NONE, probe), recorder)
+        val host = G2Host(central, clock, LinkEngine(policy, HeartbeatPlan.NONE, probe), recorder, trace = trace)
         backgroundScope.launch { host.run(mapOf(Lens.Right to ADDR)) }
         runCurrent()
         assertEquals(LinkState.Ready, recorder.states.last())
@@ -166,6 +168,27 @@ class G2HostTest {
         runCurrent()
         assertEquals(G2Reply.Written, reply)
         assertTrue(r.recorder.metrics.none { it is LinkMetric.UnmatchedAck }, "${r.recorder.metrics}")
+    }
+
+    @Test
+    fun theFrameTraceSeesEveryMessageBothWaysOnlyWhileOn() = runTest {
+        val trace = object : FrameTrace {
+            override var enabled = false
+            val frames = mutableListOf<TracedFrame>()
+            override fun record(frame: TracedFrame) {
+                frames += frame
+            }
+        }
+        val r = rig(trace = trace)
+        r.link.respond = { listOf(FakeG2Link.echo(it)) }
+        r.host.send(hub())
+        assertTrue(trace.frames.isEmpty(), "off by default")
+        trace.enabled = true
+        r.host.send(hub())
+        runCurrent()
+        assertEquals(listOf(true, false), trace.frames.map { it.outgoing })
+        assertTrue(trace.frames.all { it.sid == ServiceTable.EVENHUB && it.lens == Lens.Right && it.msgId != null })
+        assertEquals(trace.frames[0].msgId, trace.frames[1].msgId)
     }
 
     private companion object {

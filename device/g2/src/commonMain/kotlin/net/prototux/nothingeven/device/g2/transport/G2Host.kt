@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import net.prototux.nothingeven.core.device.FrameTrace
 import net.prototux.nothingeven.core.device.Lens
+import net.prototux.nothingeven.core.device.TracedFrame
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.BleCentral
@@ -64,6 +66,8 @@ internal class G2Host(
     private val delegate: Delegate,
     /** Waits for the engine's next deadline; injectable so tests can stretch it like Doze (fix 11). */
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    /** The opt-in frame trace (Settings > Console); every AA message in and out while it is on. */
+    private val trace: FrameTrace? = null,
 ) : G2Transport {
     interface Delegate {
         /** Every decoded frame, in arrival order, after reply matching. */
@@ -230,7 +234,9 @@ internal class G2Host(
             return done.fail(PortResult.Rejected(null, e.message ?: "invalid request"))
         }
         if (payload.size > AaFrame.MAX_PAYLOAD) return done.fail(PortResult.Rejected(null, "message of ${payload.size} B too large"))
-        val packets = AaFrame.encode(request.sid, payload, seq.next(), if (file) AaFrame.FLAG_FILE else AaFrame.FLAG_REQUEST)
+        val flags = if (file) AaFrame.FLAG_FILE else AaFrame.FLAG_REQUEST
+        val packets = AaFrame.encode(request.sid, payload, seq.next(), flags)
+        trace(request.lens, outgoing = true, request.sid, flags, msgId.takeIf { !file }, payload)
 
         val token = FrameToken(nextToken++)
         val match = when (val r = request.reply) {
@@ -261,6 +267,7 @@ internal class G2Host(
     private fun received(lens: Lens, frame: Inbound): List<LinkOutput> {
         inbound.trySend(lens to frame)
         val m = frame.message
+        trace(lens, outgoing = false, m.sid, m.flags, frame.msgId, m.payload)
         val match = when {
             // File acks are matched whatever their flags: the capture shows `00` but nothing guarantees it.
             m.sid == ServiceTable.FILE_CMD || m.sid == ServiceTable.FILE_DATA ->
@@ -280,6 +287,11 @@ internal class G2Host(
         if (match.channel != FILE_CHANNEL) ledger.answered(match.channel, match.key)
         pending[token]?.reply = frame
         return engine.handle(LinkInput.Ack(id, ackKey(match)), clock.now())
+    }
+
+    private fun trace(lens: Lens, outgoing: Boolean, sid: Int, flags: Int, msgId: Int?, payload: ByteArray) {
+        val t = trace?.takeIf { it.enabled } ?: return
+        t.record(TracedFrame(clock.now(), lens, outgoing, sid, flags, msgId, payload))
     }
 
     /**

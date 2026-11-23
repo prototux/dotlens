@@ -31,6 +31,8 @@ internal class AndroidDebugExport(
     private val session: () -> GlassesSession?,
     private val diagnostics: Diagnostics,
     private val metrics: LinkMetricsFile,
+    /** The opt-in frame trace as JSON Lines, null when it was off. */
+    private val frameTrace: () -> String? = { null },
     private val clock: Clock = Clock.System,
 ) {
     suspend fun save(): Outcome {
@@ -48,6 +50,7 @@ internal class AndroidDebugExport(
                 logs = diagnostics.log.value.map { "${it.at} ${it.text}" },
                 unknownFrames = diagnostics.unknownFrames.value,
                 linkMetricsJsonl = ByteArrayOutputStream().also { metrics.exportTo(it) }.toByteArray(),
+                frameTraceJsonl = frameTrace(),
             )
             val entries = DebugBundle.entries(report, debugSecretValues(secrets, cfg, registry))
             DownloadsExport.save(app, name, DebugZip.MIME) { DebugZip.write(entries, it) }

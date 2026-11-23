@@ -137,5 +137,12 @@ interface Diagnostics {
     /** Oldest first, capped by the implementation. */
     val unknownFrames: StateFlow<List<UnknownFrame>>
 
+    /** The opt-in frame trace for the debug bundle (off by default; frames hold what the glasses show). */
+    val frameTraceOn: StateFlow<Boolean> get() = NO_TRACE
+
+    fun setFrameTrace(on: Boolean) = Unit
+
     fun clear()
 }
+
+private val NO_TRACE: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)

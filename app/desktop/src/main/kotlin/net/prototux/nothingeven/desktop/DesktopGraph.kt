@@ -166,6 +166,7 @@ internal class DesktopGraph private constructor(
                 log = diagnostics::append,
                 metrics = { m -> g2Metrics(m); linkQuality.record(m) },
                 lc3 = lc3,
+                frameTrace = diagnostics.frameTrace,
             )
             var devicesRef: LiveDevices? = null
             val mic = JavaSoundMic()
@@ -292,6 +293,7 @@ internal class DesktopGraph private constructor(
             log = diagnostics.log.value,
             metricCounts = diagnostics.metrics.value,
             unknownFrames = diagnostics.unknownFrames.value,
+            frameTrace = diagnostics.frameTrace.jsonl(),
         )
 
         /** The Notes screen's "pick a folder": a directory path is what `DirectoryNoteFolder` opens. */

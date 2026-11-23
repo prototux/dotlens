@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.FontFamily
 import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.nothingeven.ui.common.SwitchRow
 import net.prototux.nothingeven.ui.common.EmptyState
 import net.prototux.nothingeven.ui.common.InfoRow
 import net.prototux.nothingeven.ui.common.NoticeBar
@@ -52,6 +53,12 @@ fun ConsoleScreen(model: ConsoleModel) {
     }
 }
 
+/** Shown under the switch: what the trace keeps and who sees it. */
+internal const val FRAME_TRACE_NOTE =
+    "Keeps the last 3000 messages to and from each lens, raw, for the debug bundle (frame-trace.jsonl). They hold " +
+        "what the glasses show and send, such as notification text and transcripts. Off by default, kept in memory " +
+        "only, off again after a restart; turning it off deletes what it held."
+
 /** D43: one file for the hardware test kit; the Console's lists are its preview. */
 @Composable
 private fun DebugBundleCard(ui: ConsoleUi, model: ConsoleModel) {
@@ -63,6 +70,8 @@ private fun DebugBundleCard(ui: ConsoleUi, model: ConsoleModel) {
         } else {
             SupportingText("This version cannot write a debug bundle yet.", MaterialTheme.colorScheme.error)
         }
+        SwitchRow("Frame trace", ui.frameTrace, model::setFrameTrace)
+        SupportingText(FRAME_TRACE_NOTE)
     }
 }
 
