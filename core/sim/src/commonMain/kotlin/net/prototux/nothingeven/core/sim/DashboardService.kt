@@ -11,13 +11,16 @@ internal class DashboardService(private val fw: G2Firmware) {
         CMD_RECEIVE -> receive(req)
         CMD_REQUEST_NEWS_INFO -> {
             fw.update { v -> v.copy(dashboard = v.dashboard.copy(newsSlotRequests = v.dashboard.newsSlotRequests + 1)) }
-            listOf(reply(req, CMD_RESPONSE_NEWS_INFO, NEWS_INFO_FIELD, PbWriter().varint(1, fw.newsSlots)))
+            // Hardware test 1 (fw 2.4.0.24) answered 0, absent on the wire, every time, also right after a clear-all:
+            // modelled as the count of stored news (`DeviceResponseNewsInfo{totalNewsCount, newsId}`), inferred.
+            val stored = fw.view.value.dashboard.news.keys.sorted()
+            val info = PbWriter().apply { if (stored.isNotEmpty()) varint(1, stored.size) }
+            stored.forEach { info.varint(2, it) }
+            listOf(reply(req, CMD_RESPONSE_NEWS_INFO, NEWS_INFO_FIELD, info))
         }
         CMD_SEND_NEWS -> news(req)
         CMD_CLEAR_ALL -> {
-            // §2.4: wipes at least news; schedule and stock are INFERRED from the name. §2.2 step 6: it resets the
-            // news queue, so the FIFO offers its slots again.
-            fw.newsSlots = fw.config.newsSlots
+            // §2.4: wipes at least news; schedule and stock are INFERRED from the name.
             fw.update {
                 val d = it.dashboard
                 it.copy(dashboard = d.copy(news = emptyMap(), schedule = emptyMap(), stocks = emptyMap(), clears = d.clears + 1))

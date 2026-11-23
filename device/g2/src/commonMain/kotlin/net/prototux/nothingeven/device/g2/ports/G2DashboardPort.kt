@@ -33,7 +33,7 @@ import net.prototux.nothingeven.device.g2.transport.toPortResult
 /**
  * [DashboardPort] for the native dashboard (SID 1, `PROTOCOL_NATIVE.md` §2): weather in the status bar, then the
  * calendar, stock and news widgets, in the order of §2.4. The last accepted widget of each kind is kept for
- * revive and for the news reset. The glasses' news requests (cmd 11, cmd 3 `applyEvent`) arrive through
+ * revive. The glasses' news requests (cmd 11, cmd 3 `applyEvent`) arrive through
  * [onNewsWanted] and are served by [serveGlassesRequests], which the driver runs next to the link host.
  */
 class G2DashboardPort(
@@ -45,7 +45,7 @@ class G2DashboardPort(
 ) : DashboardPort {
     private val lock = Mutex()
     private val shown = mutableMapOf<WidgetKind, DashboardWidget>()
-    private val news = G2NewsFeed(transport, wallClock, timeout)
+    private val news = G2NewsFeed(transport, wallClock, timeout, log)
     private val newsWanted = Channel<Unit>(Channel.CONFLATED)
     private val clearDone = Channel<Unit>(Channel.CONFLATED)
 
@@ -120,7 +120,7 @@ class G2DashboardPort(
         is DashboardWidget.Weather -> transport.send(request(purpose) { weather(it, widget) }).toPortResult()
         is DashboardWidget.Calendar -> transport.sendAll(calendarRequests(widget.events, purpose))
         is DashboardWidget.Stocks -> transport.sendAll(stockRequests(widget.quotes, purpose))
-        is DashboardWidget.News -> news.push(widget.headlines, purpose) { resetForNews(purpose) }
+        is DashboardWidget.News -> news.push(widget.headlines, purpose)
     }
 
     private suspend fun resend(purpose: FramePurpose, kinds: List<WidgetKind>): PortResult {
@@ -130,16 +130,6 @@ class G2DashboardPort(
             if (result != PortResult.Ok) return result
         }
         return PortResult.Ok
-    }
-
-    /**
-     * §2.2 step 6: clear-all resets the news queue when the glasses report no slots. It probably wipes the other
-     * widgets too, so they go out again.
-     */
-    private suspend fun resetForNews(purpose: FramePurpose): PortResult {
-        val cleared = sendClearAll(purpose)
-        if (cleared != PortResult.Ok) return cleared
-        return resend(purpose, WidgetKind.entries - WidgetKind.News)
     }
 
     /**

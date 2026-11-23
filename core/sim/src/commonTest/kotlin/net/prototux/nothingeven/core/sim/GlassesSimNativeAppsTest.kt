@@ -79,13 +79,15 @@ class GlassesSimNativeAppsTest {
     }
 
     @Test
-    fun newsFillsTheSlotsTheFifoOffers() = runTest {
+    fun newsIsStoredAndTheFifoReportsWhatItHolds() = runTest {
         val r = rig()
         r.send(0x01, NewsMessages.slotRequest(5))
-        assertEquals(5, r.phone.repliesTo(0x01, 5).single().message(10)?.int(1))
+        assertEquals(null, r.phone.repliesTo(0x01, 5).single().message(10)?.int(1), "hardware test 1: 0, absent")
         r.send(0x01, NewsMessages.article(6, 0, 5, "One", "Src", "Body one", 1_700_000_000_000))
         r.send(0x01, NewsMessages.article(7, 1, 5, "Two", "Src", "Body two", 1_700_000_000_000))
         assertEquals(listOf("One", "Two"), r.glasses.view.value.dashboard.news.values.map { it.title })
+        r.send(0x01, NewsMessages.slotRequest(9))
+        assertEquals(2, r.phone.repliesTo(0x01, 9).single().message(10)?.int(1))
         assertEquals(0, r.phone.repliesTo(0x01, 7).single().message(12)?.int(5), "stored")
 
         r.send(0x01, NewsMessages.empty(8))
@@ -93,21 +95,19 @@ class GlassesSimNativeAppsTest {
     }
 
     @Test
-    fun clearAllWipesTheWidgetsAndResetsTheNewsQueue() = runTest {
+    fun clearAllWipesTheWidgetsAndTheNews() = runTest {
         val r = rig()
         r.send(0x01, DashboardMessages.schedule(2, 0, 1, "Standup", "10:00", 1_700_000_000, null))
-        r.glasses.setNewsSlots(0)
-        r.send(0x01, NewsMessages.slotRequest(3))
-        assertEquals(0, r.phone.repliesTo(0x01, 3).single().message(10)?.int(1))
+        r.send(0x01, NewsMessages.article(3, 0, 1, "One", "Src", "Body", 1_700_000_000_000))
 
         r.send(0x01, DashboardMessages.clearAll(4))
         assertEquals(1, r.phone.repliesTo(0x01, 4).size, "cmd 14")
         r.send(0x01, NewsMessages.slotRequest(5))
-        assertEquals(5, r.phone.repliesTo(0x01, 5).single().message(10)?.int(1))
+        assertEquals(null, r.phone.repliesTo(0x01, 5).single().message(10)?.int(1), "still 0 after the clear, as on hardware")
         val d = r.glasses.view.value.dashboard
         assertTrue(d.schedule.isEmpty())
         assertEquals(1, d.clears)
-        assertEquals(2, d.newsSlotRequests)
+        assertEquals(1, d.newsSlotRequests)
     }
 
     @Test

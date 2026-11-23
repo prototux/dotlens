@@ -151,21 +151,22 @@ class DashboardPortTest {
     }
 
     @Test
-    fun zeroSlotsResetsTheQueueAndRepushesTheOtherWidgets() = runTest {
-        val t = newsGlasses(0, 2)
+    fun zeroStoredNewsStillSendsTheDefaultBatchAndClearsNothing() = runTest {
+        // Hardware test 1 (fw 2.4.0.24): every cmd 8 said 0 (totalNewsCount absent), even after a clear-all, and the
+        // old reading ("no slots") ended every push with "the glasses offer no news slots" (I114).
+        val t = newsGlasses(0)
         val port = port(t)
         assertEquals(PortResult.Ok, port.push(listOf(DashboardWidget.Weather(20.0, "sunny"), DashboardWidget.News(headlines))))
-        assertEquals(
-            listOf(CMD_RECEIVE, CMD_SLOTS, CMD_CLEAR_ALL, CMD_RECEIVE, CMD_SLOTS, CMD_ARTICLE, CMD_ARTICLE),
-            t.commands(),
-        )
-        assertEquals(ReplyKey.None, t.sent[2].request.reply, "cmd 14 is signalled by the router, not matched")
+        assertEquals(listOf(CMD_RECEIVE, CMD_SLOTS) + List(NewsMessages.DEFAULT_SLOTS) { CMD_ARTICLE }, t.commands())
+        val articles = t.sent.filter { it.command == CMD_ARTICLE }.map(::article)
+        assertTrue(articles.all { it.sessionTotalCount == NewsMessages.DEFAULT_SLOTS })
     }
 
     @Test
-    fun noSlotsAfterTheResetFailsThePush() = runTest {
-        val t = newsGlasses(0, 0)
-        assertEquals(PortResult.Rejected(null, "the glasses offer no news slots"), port(t).push(listOf(DashboardWidget.News(headlines))))
+    fun fewerHeadlinesThanSlotsSayHowManyCome() = runTest {
+        val t = newsGlasses(5)
+        assertEquals(PortResult.Ok, port(t).push(listOf(DashboardWidget.News(headlines.take(2)))))
+        assertEquals(listOf(2, 2), t.sent.filter { it.command == CMD_ARTICLE }.map(::article).map { it.sessionTotalCount })
     }
 
     @Test

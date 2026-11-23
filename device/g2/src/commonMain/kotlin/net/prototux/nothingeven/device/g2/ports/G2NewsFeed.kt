@@ -6,6 +6,7 @@ import kotlin.time.Duration
 import net.prototux.nothingeven.core.device.Headline
 import net.prototux.nothingeven.core.device.PortResult
 import net.prototux.nothingeven.core.link.FramePurpose
+import net.prototux.nothingeven.device.g2.frame.toHex
 import net.prototux.nothingeven.device.g2.protocol.Inbound
 import net.prototux.nothingeven.device.g2.protocol.NewsMessages
 import net.prototux.nothingeven.device.g2.protocol.ReplyCheck
@@ -16,52 +17,53 @@ import net.prototux.nothingeven.device.g2.transport.G2Transport
 import net.prototux.nothingeven.device.g2.transport.toPortResult
 
 /**
- * The FIFO slot handshake of the V3 news flow (`PROTOCOL_NATIVE.md` §2.2 steps 1-4 and 6), ported from evenapp
- * v1 `native/dashboard.py` (`push_news`). The caller holds the dashboard lock.
+ * The V3 news flow (`PROTOCOL_NATIVE.md` §2.2 steps 1-4): ask the glasses about their news FIFO (cmd 7, answered by
+ * cmd 8 `DeviceResponseNewsInfo{totalNewsCount, repeated newsId}`), then send one `AppSendNewsData` per article
+ * (cmd 9, answered by cmd 10). Ported from evenapp v1 `native/dashboard.py` (`push_news`), with one change from
+ * hardware test 1 (fw 2.4.0.24): the glasses answered 0 (field absent) every time, also right after a clear-all,
+ * so 0 is read as "the FIFO holds no news" (the field names say a count of stored news, not of free slots), not as
+ * "no slots": [DEFAULT_SLOTS] articles go out and nothing is cleared (I114). The official app sends cmd 7 once and
+ * then streams articles (G2CC PROTOCOL_NOTES "Service 0x01-20"). The caller holds the dashboard lock.
  */
 internal class G2NewsFeed(
     private val transport: G2Transport,
     private val wallClock: Clock,
     private val timeout: Duration,
+    private val log: (String) -> Unit = {},
 ) {
-    /**
-     * Fills the slots the glasses ask for with the first [headlines]. [reset] runs the clear-all of step 6 when the
-     * glasses report 0 slots; the count is asked once more after it.
-     */
-    suspend fun push(headlines: List<Headline>, purpose: FramePurpose, reset: suspend () -> PortResult): PortResult {
+    /** Sends the first headlines: as many as a positive count asks for, else [NewsMessages.DEFAULT_SLOTS]. */
+    suspend fun push(headlines: List<Headline>, purpose: FramePurpose): PortResult {
         if (headlines.isEmpty()) return transport.send(request(purpose) { NewsMessages.empty(it) }).toPortResult()
-        var slots = when (val s = askSlots(purpose)) {
+        val reported = when (val s = askSlots(purpose)) {
             is Slots.Failed -> return s.result
             is Slots.Count -> s.n
         }
-        if (slots == 0) {
-            val r = reset()
-            if (r != PortResult.Ok) return r
-            slots = when (val s = askSlots(purpose)) {
-                is Slots.Failed -> return s.result
-                is Slots.Count -> s.n
-            }
-            if (slots == 0) return PortResult.Rejected(null, "the glasses offer no news slots")
+        val batch = headlines.take(if (reported != null && reported > 0) reported else NewsMessages.DEFAULT_SLOTS)
+        if (reported == null || reported == 0) {
+            log("dashboard: the glasses report ${reported ?: "no"} stored news; sending ${batch.size} article(s)")
         }
         // Headline has no publication time yet, so every article carries the push time.
         val reportTimeMs = wallClock.now().toEpochMilliseconds()
-        headlines.take(slots).forEachIndexed { i, h ->
-            val r = sendArticle(i, slots, h, reportTimeMs, purpose)
+        batch.forEachIndexed { i, h ->
+            val r = sendArticle(i, batch.size, h, reportTimeMs, purpose)
             if (r != PortResult.Ok) return r
         }
         return PortResult.Ok
     }
 
     private sealed interface Slots {
-        data class Count(val n: Int) : Slots
+        /** Null when the reply carried no count at all (or none came back). */
+        data class Count(val n: Int?) : Slots
         data class Failed(val result: PortResult) : Slots
     }
 
     private suspend fun askSlots(purpose: FramePurpose): Slots = when (val r = transport.send(request(purpose) { NewsMessages.slotRequest(it) })) {
-        is G2Reply.Replied -> ReplyCheck.error(r.inbound)?.let { Slots.Failed(PortResult.Rejected(it.code, it.detail)) }
-            ?: Slots.Count(dashboard(r)?.let(NewsMessages::slotCount) ?: NewsMessages.DEFAULT_SLOTS)
+        is G2Reply.Replied -> ReplyCheck.error(r.inbound)?.let { Slots.Failed(PortResult.Rejected(it.code, it.detail)) } ?: run {
+            log("dashboard: news info reply ${r.inbound.message.payload.toHex()}")
+            Slots.Count(dashboard(r)?.let(NewsMessages::slotCount))
+        }
         // v1 went on with the default when the count did not come back.
-        G2Reply.TimedOut, G2Reply.Written -> Slots.Count(NewsMessages.DEFAULT_SLOTS)
+        G2Reply.TimedOut, G2Reply.Written -> Slots.Count(null)
         is G2Reply.Failed -> Slots.Failed(r.result)
     }
 

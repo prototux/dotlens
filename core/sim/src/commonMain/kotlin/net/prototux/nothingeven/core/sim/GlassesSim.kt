@@ -39,8 +39,6 @@ data class GlassesSimConfig(
     val firmwareLeft: String = "2.2.2.202",
     val firmwareRight: String = "2.2.2.208",
     val battery: Int = 90,
-    /** News FIFO slots offered (`PROTOCOL_NATIVE.md` §2.2 step 2: "usually 5"). */
-    val newsSlots: Int = 5,
     /** Requests other than `80` auth/sync before `80 type 4` on that lens are ignored. Unverified on hardware. */
     val requireAuth: Boolean = true,
     val timings: SimTimings = SimTimings(),
@@ -191,8 +189,6 @@ class GlassesSim(private val world: SimWorld, val config: GlassesSimConfig = Gla
         right.push(G2Svc.notify(G2Svc.DASHBOARD), frame.toByteArray())
     }
 
-    /** How many news slots the FIFO offers from now on; a clear-all restores [GlassesSimConfig.newsSlots]. */
-    suspend fun setNewsSlots(slots: Int) = world.env.locked { firmware.newsSlots = slots }
 
     private companion object {
         const val DEVICE_INFO = 2

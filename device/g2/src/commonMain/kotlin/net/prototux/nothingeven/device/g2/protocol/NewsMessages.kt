@@ -12,7 +12,10 @@ import g2.dashboard.eDashboardCommandId
  * after the first hardware report").
  */
 object NewsMessages {
-    /** §2.2 step 2: "usually 5". Used when the glasses do not answer the slot request. Unverified on hardware. */
+    /**
+     * §2.2 step 2: "usually 5". Sent when the glasses report no count or 0 (fw 2.4.0.24 always answered 0,
+     * hardware test 1). Unverified on hardware as a FIFO size.
+     */
     const val DEFAULT_SLOTS = 5
 
     /** v1 `dashboard_news_article` caps; the firmware limits are unverified on hardware. */
@@ -36,8 +39,8 @@ object NewsMessages {
         ).encode()
 
     /**
-     * The slot count of a reply: V3 cmd 8 at f10 (`totalNewsCount`), or V2's cmd 6 at f8. Null when the reply
-     * carries neither, e.g. a plain ack.
+     * The count of a reply: V3 cmd 8 at f10 (`totalNewsCount`; 0 when absent, proto3), or V2's cmd 6 at f8. Null
+     * when the reply carries neither, e.g. a plain ack.
      */
     fun slotCount(reply: DashboardDataPackage): Int? = reply.ResNewsInfo?.totalNewsCount ?: reply.ResNewsMsg?.count
 

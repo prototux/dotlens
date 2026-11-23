@@ -55,9 +55,6 @@ internal class G2Firmware(private val env: SimEnv, val config: GlassesSimConfig)
     var firmwareLeft = config.firmwareLeft
     var firmwareRight = config.firmwareRight
 
-    /** What the news FIFO offers on the next slot request (`PROTOCOL_NATIVE.md` §2.2 step 2). */
-    var newsSlots = config.newsSlots
-
     /** Delivers replies meant for the other lens's link ([Reply.lens]); set by [GlassesSim]. */
     var relay: (Lens, List<Reply>) -> Unit = { _, _ -> }
 
