@@ -23,6 +23,7 @@ import net.prototux.nothingeven.core.features.translate.TranslateFeature
 import net.prototux.nothingeven.core.net.FeatureId
 import net.prototux.nothingeven.core.net.NetSettings
 import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.nothingeven.ui.model.Cleartext
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.WidgetKind
 import net.prototux.nothingeven.core.features.Feature as RunnableFeature
@@ -164,10 +165,4 @@ private fun AppConfig.userUrls(): List<String> =
         listOf(search.openserpUrl, stocks.proxyUrl, terminal.url, quicklist.caldavUrl, notes.caldavUrl) +
         news.feeds + calendar.icsUrls + evenAi.searchEngineUrl + providerUrls() + appsSettings().urls()
 
-internal fun cleartextHost(url: String): String? {
-    val u = url.trim()
-    val scheme = listOf("http://", "ws://").firstOrNull { u.startsWith(it, ignoreCase = true) } ?: return null
-    val authority = u.substring(scheme.length).substringBefore('/').substringBefore('?').substringAfterLast('@')
-    val host = if (authority.startsWith('[')) authority.substringBefore(']').removePrefix("[") else authority.substringBefore(':')
-    return host.lowercase().takeIf { it.isNotEmpty() }
-}
+internal fun cleartextHost(url: String): String? = Cleartext.hostOf(url)

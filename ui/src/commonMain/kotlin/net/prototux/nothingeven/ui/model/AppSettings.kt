@@ -26,6 +26,8 @@ data class AppSettings(
     val providers: ProviderSettings = ProviderSettings(),
     /** Conversate, Translate, Navigate and the other P5 apps. */
     val apps: AppsSettings = AppsSettings(),
+    /** `[network]`: the hosts allowed over plain HTTP besides those of entered URLs (D9, D52). */
+    val network: NetworkSettings = NetworkSettings(),
     /** The first-run flow was finished or skipped; it does not show again (Settings can start it again). */
     val firstRunDone: Boolean = false,
 ) {

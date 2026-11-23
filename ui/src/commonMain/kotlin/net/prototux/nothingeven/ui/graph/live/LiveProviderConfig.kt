@@ -15,6 +15,7 @@ import net.prototux.nothingeven.core.providers.ProviderResult
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.graph.ProviderConfig
+import net.prototux.nothingeven.ui.model.Cleartext
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.SecretRef
 
@@ -80,7 +81,7 @@ class LiveProviderConfig(
                 Verdict.Allow -> Unit
                 Verdict.BlockedOffline -> return OFFLINE
                 Verdict.BlockedEvenCloud -> return "$host is an Even server and the Even cloud is closed to this feature"
-                Verdict.BlockedCleartext -> return "$host is reached over plain http and is not in the allowed list"
+                Verdict.BlockedCleartext -> return "$host ${Cleartext.NOT_ALLOWED} yet: Allow it on the field or in Settings > Network"
             }
         }
         return if (net.offline && urls.isEmpty()) OFFLINE else null

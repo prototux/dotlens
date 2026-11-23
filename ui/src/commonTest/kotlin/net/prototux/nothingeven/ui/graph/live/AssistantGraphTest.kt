@@ -131,7 +131,10 @@ class AssistantGraphTest {
 
         assertNull(live.policyRefusal(llm, url("https://llm.example/v1")))
         assertEquals("api.evenrealities.com is an Even server and the Even cloud is closed to this feature", live.policyRefusal(llm, url("https://api.evenrealities.com/v1")))
-        assertEquals("llm.example is reached over plain http and is not in the allowed list", live.policyRefusal(llm, url("http://llm.example/v1")))
+        assertEquals(
+            "llm.example is reached over plain HTTP and is not allowed yet: Allow it on the field or in Settings > Network",
+            live.policyRefusal(llm, url("http://llm.example/v1")),
+        )
         // An IP literal is not reverse-resolved here (cheap: it runs on every screen update).
         assertNull(live.policyRefusal(llm, url("https://192.0.2.7/v1")))
 

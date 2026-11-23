@@ -11,16 +11,27 @@ import net.prototux.nothingeven.ui.common.ActionTracker
 import net.prototux.nothingeven.ui.common.SettingsEditor
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.Cleartext
+import net.prototux.nothingeven.ui.model.CleartextHost
 import net.prototux.nothingeven.ui.model.DarkMode
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.nothingeven.ui.model.allowingCleartext
+import net.prototux.nothingeven.ui.model.cleartextHosts
+import net.prototux.nothingeven.ui.model.withoutCleartext
 
 data class SettingsUi(
     val settings: AppSettings = AppSettings(),
     /** The "turn Even cloud on?" confirmation is showing. */
     val confirmingEvenCloud: Boolean = false,
     val actions: ActionStatus = ActionStatus(),
-)
+    /** Settings > Network's "add a host" text and why it cannot be added (null when fine or untried). */
+    val hostDraft: String = "",
+    val hostProblem: String? = null,
+) {
+    /** D52: every host reached over plain HTTP, listed or entered. */
+    val cleartextHosts: List<CleartextHost> get() = settings.cleartextHosts()
+}
 
 /**
  * App settings. Theme changes only edit [AppSettings]: the theme is pure UI state and never touches the
@@ -31,10 +42,31 @@ class SettingsModel(private val graph: AppGraph, scope: CoroutineScope) {
     private val actions = ActionTracker(scope)
     private val editor = SettingsEditor(graph.settings, actions, scope)
     private val confirming = MutableStateFlow(false)
+    private val hostDraft = MutableStateFlow("" to null as String?)
 
     val state: StateFlow<SettingsUi> =
-        combine(graph.settings.settings, confirming, actions.status) { s, confirm, a -> SettingsUi(s, confirm, a) }
-            .stateIn(scope, SharingStarted.Eagerly, SettingsUi(graph.settings.settings.value))
+        combine(graph.settings.settings, confirming, actions.status, hostDraft) { s, confirm, a, (draft, problem) ->
+            SettingsUi(s, confirm, a, draft, problem)
+        }.stateIn(scope, SharingStarted.Eagerly, SettingsUi(graph.settings.settings.value))
+
+    fun editHost(text: String) {
+        hostDraft.value = text to null
+    }
+
+    /** D52: lists the typed host in `[network] cleartext_hosts`, or says why it cannot be. */
+    fun addCleartextHost() {
+        val text = hostDraft.value.first.trim()
+        val problem = Cleartext.problem(text)
+        if (problem != null) {
+            hostDraft.value = text to problem
+            return
+        }
+        hostDraft.value = "" to null
+        editor.edit(SAVE) { it.allowingCleartext(text) }
+    }
+
+    /** Takes [host] off the list; an entered `http://` URL with it keeps it allowed (D9). */
+    fun removeCleartextHost(host: String) = editor.edit(SAVE) { it.withoutCleartext(host) }
 
     fun setTheme(theme: ThemeId) = editor.edit(SAVE) { it.copy(theme = theme) }
 

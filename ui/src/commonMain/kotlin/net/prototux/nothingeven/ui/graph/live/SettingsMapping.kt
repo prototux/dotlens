@@ -11,6 +11,7 @@ import net.prototux.nothingeven.ui.model.Endpoint
 import net.prototux.nothingeven.ui.model.EndpointKind
 import net.prototux.nothingeven.ui.model.Feature
 import net.prototux.nothingeven.ui.model.FeatureSettings
+import net.prototux.nothingeven.ui.model.NetworkSettings
 import net.prototux.nothingeven.ui.model.NotificationSettings
 import net.prototux.nothingeven.ui.model.ThemeId
 import net.prototux.nothingeven.ui.model.WeatherLocation
@@ -38,6 +39,7 @@ fun AppConfig.toSettings(): AppSettings = AppSettings(
     evenAi = evenAiSettings(),
     providers = providerSettings(),
     apps = appsSettings(),
+    network = NetworkSettings(cleartextHosts = network.cleartextHosts),
 ).normalized()
 
 /** [this] config with what [s] holds written over it. */
@@ -56,6 +58,7 @@ fun AppConfig.withSettings(s: AppSettings): AppConfig {
             disabled = features.disabled.filter { it !in knownIds } + Feature.entries.filter { !s.feature(it).enabled }.map { it.id.value },
         ),
         evenCloud = evenCloud.copy(enabled = s.evenCloud, features = evenCloud.features.filter { it !in knownIds } + evenCloudIds),
+        network = network.copy(cleartextHosts = s.network.cleartextHosts),
     ).withProviders(s.providers).withEndpoints(s, was = this).withDashboard(s.dashboard).withNotifications(s.notifications).withEvenAi(s.evenAi)
         .withApps(s.apps, was = this)
 }

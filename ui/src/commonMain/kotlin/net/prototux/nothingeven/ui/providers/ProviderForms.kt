@@ -8,14 +8,29 @@ import net.prototux.nothingeven.core.providers.settings.SettingType
 import net.prototux.nothingeven.core.providers.settings.SettingValue
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.Cleartext
+import net.prototux.nothingeven.ui.model.CleartextState
 import net.prototux.nothingeven.ui.model.DashboardOwned
 import net.prototux.nothingeven.ui.model.Parsed
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.nothingeven.ui.model.cleartextState
 import net.prototux.nothingeven.ui.model.cleartextWarning
 import kotlin.time.Instant
 
 data class FactoryOption(val id: String, val label: String, val evenCloud: Boolean)
+
+/** A field's `http://` or `ws://` host and its D52 state. */
+data class FieldCleartext(val host: String, val state: CleartextState) {
+    /** What the field says under the value. */
+    val text: String
+        get() = "Plain HTTP (unencrypted) to $host: " + when (state) {
+            CleartextState.Listed -> "allowed in Settings > Network."
+            CleartextState.Entered -> "allowed (you entered http://)."
+            CleartextState.Unsaved -> "allowed once saved (you entered http://)."
+            CleartextState.NotAllowed -> "not allowed."
+        }
+}
 
 /** The last connection test of one provider this session; [at] is when it ended. */
 data class TestState(val testing: Boolean = false, val result: Outcome? = null, val at: Instant? = null)
@@ -30,6 +45,8 @@ data class FieldUi(
     val error: String?,
     /** The D9 cleartext warning for an `http://` or `ws://` value. */
     val warning: String?,
+    /** D52: the value's plain-HTTP host and whether it is allowed, for the field's Allow / Remove action. */
+    val cleartext: FieldCleartext? = null,
 ) {
     val key: String get() = this.field.key
     val secret: Boolean get() = this.field.type == SettingType.Secret
@@ -64,6 +81,17 @@ data class ProviderFormUi(
     val status: ProviderStatus = ProviderStatus(),
 ) {
     val ref: ProviderRef? get() = selected?.let { ProviderRef(kind, it.id) }
+
+    /**
+     * D52: the plain-HTTP host the last test was refused for (a draft's host is not allowed until saved), so the
+     * form offers Allow instead of a dead end; null when the test was not refused for that reason.
+     */
+    val blockedHost: String?
+        get() {
+            val failed = test.result as? Outcome.Failed ?: return null
+            if (!Cleartext.isBlocked(failed.detail)) return null
+            return fields.mapNotNull { it.cleartext }.firstOrNull { it.state != CleartextState.Listed }?.host
+        }
 }
 
 /** Drafts are by provider, then field key; a field absent from the draft shows its saved value. */
@@ -129,7 +157,10 @@ internal class FormBuilder(private val registry: ProviderRegistry) {
         val text = draft[f.key] ?: if (secret) "" else s.providers.values(ref)[f.key]?.let(FieldText::show).orEmpty()
         val error = (FieldText.parse(f, text) as? Parsed.Bad)?.problem
         val warning = if (secret) null else text.lines().firstNotNullOfOrNull { cleartextWarning(it) }
-        return FieldUi(f, text, f.default?.let(FieldText::show), SecretRef(ref, f.key) in secrets, error, warning)
+        val cleartext = if (secret) null else text.lines().firstNotNullOfOrNull(Cleartext::hostOf)?.let { host ->
+            FieldCleartext(host, s.cleartextState(host, saved = draft[f.key] == null))
+        }
+        return FieldUi(f, text, f.default?.let(FieldText::show), SecretRef(ref, f.key) in secrets, error, warning, cleartext)
     }
 
     private fun blockedByEvenCloud(kind: String, s: AppSettings): Boolean {

@@ -19,7 +19,10 @@ import net.prototux.nothingeven.ui.common.guarded
 import net.prototux.nothingeven.ui.graph.AppGraph
 import net.prototux.nothingeven.ui.graph.Outcome
 import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.nothingeven.ui.model.Cleartext
 import net.prototux.nothingeven.ui.model.DashboardOwned
+import net.prototux.nothingeven.ui.model.allowingCleartext
+import net.prototux.nothingeven.ui.model.withoutCleartext
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.model.SecretRef
 import kotlin.time.Clock
@@ -90,6 +93,19 @@ class ProvidersModel(
         drafts.update { it + (ref to (it[ref].orEmpty() + (key to text))) }
         tests.update { it - ref }
     }
+
+    /**
+     * D52: lists [host] in `[network] cleartext_hosts` (Settings > Network shows it); a test refused for it is
+     * cleared, so the form no longer offers Allow for a result that no longer holds.
+     */
+    fun allowCleartext(host: String) = actions.run(allowName(host)) {
+        graph.settings.update { it.allowingCleartext(host) }.also { r ->
+            if (r is Outcome.Ok) tests.update { t -> t.filterValues { !Cleartext.isBlocked((it.result as? Outcome.Failed)?.detail) } }
+        }
+    }
+
+    /** D52: takes [host] off the list; a URL the user entered with it stays allowed (D9). */
+    fun removeCleartext(host: String) = actions.run(removeCleartextName(host)) { graph.settings.update { it.withoutCleartext(host) } }
 
     fun discard(ref: ProviderRef) {
         drafts.update { it - ref }
@@ -185,5 +201,7 @@ class ProvidersModel(
         fun saveName(ref: ProviderRef) = "Save ${ProviderLabels.factory(ref.id)}"
         fun removeName(ref: ProviderRef) = "Remove ${ProviderLabels.factory(ref.id)} secret"
         fun testName(ref: ProviderRef) = "Test ${ProviderLabels.factory(ref.id)}"
+        fun allowName(host: String) = "Allow plain HTTP to $host"
+        fun removeCleartextName(host: String) = "Stop allowing plain HTTP to $host"
     }
 }

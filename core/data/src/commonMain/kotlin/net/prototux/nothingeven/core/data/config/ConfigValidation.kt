@@ -102,7 +102,7 @@ fun AppConfig.problems(): List<String> = buildList {
     pairs(notifications.appNames, "notifications.app_names", APP_NAME_ENTRY)
 
     rule(evenCloud.features.none { it.isBlank() }, "even_cloud.features") { "blank feature id" }
-    val badHosts = network.cleartextHosts.filterNot { HOST_NAME.matches(it) || IPV6_LITERAL.matches(it) }
+    val badHosts = network.cleartextHosts.filterNot(::isCleartextHost)
     rule(badHosts.isEmpty(), "network.cleartext_hosts") { "$badHosts: host names only, no scheme, port or path" }
 
     addAll(conversate.problems())
@@ -120,5 +120,8 @@ private val PROVIDER_VALUE = Regex("""[a-z_]+\.[a-z0-9_-]+\.[a-z0-9_]+=.+""")
 private val PROVIDER_ID = Regex("""[a-z0-9_-]+""")
 private val SECRET_MOVE = Regex("""[a-z0-9_.-]+=[a-z0-9_.-]+""")
 private val APP_NAME_ENTRY = Regex("""[^=\s][^=]*=.*""")
+/** A valid `[network] cleartext_hosts` entry: a host name, an IPv4 or an IPv6 literal; no scheme, port or path. */
+fun isCleartextHost(host: String): Boolean = HOST_NAME.matches(host) || IPV6_LITERAL.matches(host)
+
 private val HOST_NAME = Regex("""^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*\.?$""")
 private val IPV6_LITERAL = Regex("""^\[?[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*]?$""")

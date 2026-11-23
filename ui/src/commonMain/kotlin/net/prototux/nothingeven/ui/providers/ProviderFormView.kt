@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import net.prototux.nothingeven.ui.common.ChoiceButton
 import net.prototux.nothingeven.ui.common.SupportingText
+import net.prototux.nothingeven.ui.model.CleartextState
 import net.prototux.nothingeven.ui.model.ProviderRef
 import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
 
@@ -28,9 +29,25 @@ private fun ProviderFields(form: ProviderFormUi, ref: ProviderRef, saving: Boole
     if (form.fields.isEmpty()) SupportingText("Nothing to configure.")
     form.fields.forEach { f ->
         FieldEditor(f, { model.edit(ref, f.key, it) }, { model.removeSecret(ref, f.key) })
+        f.cleartext?.let { CleartextRow(it, model) }
     }
     if (form.touched) form.problems.forEach { SupportingText(it, MaterialTheme.colorScheme.error) }
+    form.blockedHost?.let { host ->
+        SupportingText("The test was refused: plain HTTP to $host is not allowed yet.", MaterialTheme.colorScheme.error)
+        ThemedOutlinedButton(onClick = { model.allowCleartext(host) }) { Text("Allow plain HTTP to $host") }
+    }
     FormActions(form, ref, saving, model)
+}
+
+/** D52: what a field's plain-HTTP host is allowed by, with the action that changes it. */
+@Composable
+private fun CleartextRow(c: FieldCleartext, model: ProvidersModel) {
+    SupportingText(c.text, if (c.state == CleartextState.NotAllowed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+    when (c.state) {
+        CleartextState.Listed -> TextButton(onClick = { model.removeCleartext(c.host) }) { Text("Allowed — remove") }
+        CleartextState.NotAllowed -> ThemedOutlinedButton(onClick = { model.allowCleartext(c.host) }) { Text("Allow") }
+        CleartextState.Entered, CleartextState.Unsaved -> Unit
+    }
 }
 
 @Composable

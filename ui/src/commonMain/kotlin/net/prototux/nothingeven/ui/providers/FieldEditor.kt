@@ -43,7 +43,8 @@ internal fun FieldEditor(f: FieldUi, onEdit: (String) -> Unit, onRemoveSecret: (
             minLines = if (field.type.multiLine) 2 else 1,
             isError = f.error != null,
             keyboardOptions = KeyboardOptions(keyboardType = field.type.keyboard),
-            supportingText = { (f.error ?: f.warning ?: field.help ?: field.type.hint)?.let { Text(it) } },
+            // A plain-HTTP value says so in its own row below (D52), with the Allow / remove action.
+            supportingText = { (f.error ?: f.warning.takeIf { f.cleartext == null } ?: field.help ?: field.type.hint)?.let { Text(it) } },
         )
     }
 }

@@ -36,6 +36,7 @@ fun SettingsScreen(model: SettingsModel, onOpen: (Route) -> Unit, onRunSetup: ()
         }
         AppearanceCard(ui.settings, model)
         EvenCloudCard(ui, model)
+        NetworkCard(ui, model)
         FeaturesCard(ui.settings, model)
         SectionCard("Configuration") {
             SupportingText(
