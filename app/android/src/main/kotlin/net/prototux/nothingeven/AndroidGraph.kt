@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.prototux.nothingeven.core.data.FilePairingStore
 import net.prototux.nothingeven.core.data.config.FileConfigStore
+import net.prototux.nothingeven.core.data.config.PrivateLinkStore
 import net.prototux.nothingeven.core.data.db.AndroidDatabase
 import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.device.RingDriver
@@ -112,15 +113,19 @@ internal class AndroidGraph(context: Context) : AppGraph {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val diagnostics = LogDiagnostics(echo = { Log.i(TAG, it) })
-    // A small file read at start; a broken file is reported and kept aside on the first save (D25).
-    private val configStore = runBlocking(Dispatchers.IO) { FileConfigStore.open(app.filesDir.toPath().resolve("config.toml")) }
+    private val secrets = androidSecretStore(app)
+
+    // A small file read at start; a broken file is reported and kept aside on the first save (D25). The private
+    // calendar and feed links are kept in the secret store and moved there from an older file (D55).
+    private val configStore = runBlocking(Dispatchers.IO) {
+        PrivateLinkStore.open(FileConfigStore.open(app.filesDir.toPath().resolve("config.toml")), secrets, diagnostics::append)
+    }
     override val settings = ConfigSettingsStore(configStore, scope)
 
     /** D35: opens Even's firmware hosts for one confirmed check or download only. */
     private val firmwareGate = FirmwareDownloadGate()
     private val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings().copy(scopedGrant = firmwareGate.grant.value) }, ::systemReverseLookup))
     private val phoneCalendar = CalendarContractSource(app)
-    private val secrets = androidSecretStore(app)
     private val registry = builtinProviders(phoneCalendar, secrets)
     private val featureProviders = SettingsProviders(settings.config, registry, SharedClients(http), diagnostics::append)
     override val endpoints = NetEndpointTester(http)

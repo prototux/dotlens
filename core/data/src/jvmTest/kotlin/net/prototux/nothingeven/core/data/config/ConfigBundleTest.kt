@@ -89,7 +89,8 @@ class ConfigBundleTest {
                 secretMoves = listOf("providers.llm.openai.api_key=providers.llm.custom.api_key"),
             ),
         )
-        ConfigBundle.export(bundle, risky, null)
+        // A crafted file: the app's own export would leave the feed links out (D55).
+        zip(ConfigBundle.CONFIG_ENTRY to ConfigToml.encode(risky))
         val store = FileConfigStore.open(dir.resolve("config.toml"))
         store.update {
             it.copy(
@@ -152,6 +153,18 @@ class ConfigBundleTest {
         assertIs<BundleImport.Refused>(ConfigBundle.import(bundle, store, null))
         zip("other.txt" to "x")
         assertIs<BundleImport.Refused>(ConfigBundle.import(bundle, store, null))
+    }
+
+    @Test
+    fun theExportLeavesThePrivateLinksOut() = runTest {
+        // D55: they act like passwords, which an export never carries either.
+        val ics = "https://cloud.example/remote.php/dav/public-calendars/s3cr3t?export"
+        val config = AppConfig(calendar = CalendarConfig(icsUrls = listOf(ics)), news = NewsConfig(feeds = listOf("https://news.example/rss?key=k")))
+        ConfigBundle.export(bundle, config, null)
+        val store = FileConfigStore.open(dir.resolve("config.toml"))
+        assertIs<BundleImport.Imported>(ConfigBundle.import(bundle, store, null))
+        assertEquals(emptyList(), store.config.value.calendar.icsUrls)
+        assertEquals(NewsConfig().feeds, store.config.value.news.feeds)
     }
 
     private fun zip(vararg entries: Pair<String, String>) {

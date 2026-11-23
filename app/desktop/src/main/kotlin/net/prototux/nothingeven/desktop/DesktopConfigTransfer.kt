@@ -80,7 +80,7 @@ internal class DesktopConfigTransfer(
         }
 
         /** What the export holds besides settings and history (release review: private links are not masked). */
-        const val EXPORT_NOTE = "API keys and passwords are not in it; enter them again on the other device. " +
-            "Private calendar and feed links are in it as typed: share the file only with yourself."
+        const val EXPORT_NOTE = "API keys, passwords and private calendar and feed links are not in it; enter them " +
+            "again on the other device. Server addresses are: share the file only with yourself."
     }
 }

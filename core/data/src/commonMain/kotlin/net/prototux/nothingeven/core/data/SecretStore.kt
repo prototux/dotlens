@@ -41,10 +41,16 @@ object SecretKeys {
     /** The Even request-signing key extracted from the official app (`EvenSignature`, docs/FIRMWARE-API.md); never shipped. */
     const val FIRMWARE_SIGN_KEY = "firmware.sign_key"
 
+    /**
+     * D55: the private calendar and feed links (ICS, RSS), one JSON object of config path to links
+     * ([net.prototux.nothingeven.core.data.config.PrivateLinks]); config.toml holds none.
+     */
+    const val PRIVATE_LINKS = "config.private_links"
+
     /** Every key above (the debug bundle masks their values). */
     val ALL: List<String> = listOf(
         WEATHER_API_KEY, LLM_API_KEY, STT_API_KEY, TTS_API_KEY, TRANSLATE_API_KEY, SEARCH_API_KEY, LAPIN_TOKEN,
-        FIRMWARE_EVEN_TOKEN, FIRMWARE_SIGN_KEY,
+        FIRMWARE_EVEN_TOKEN, FIRMWARE_SIGN_KEY, PRIVATE_LINKS,
     )
 
     /** The key of an OpenAI-compatible section's API key (`llm` -> `llm.api_key`). */

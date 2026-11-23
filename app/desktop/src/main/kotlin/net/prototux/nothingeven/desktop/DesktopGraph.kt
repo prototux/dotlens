@@ -17,6 +17,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import net.prototux.nothingeven.core.data.FilePairingStore
 import net.prototux.nothingeven.core.data.config.AppConfig
 import net.prototux.nothingeven.core.data.config.FileConfigStore
+import net.prototux.nothingeven.core.data.config.PrivateLinkStore
 import net.prototux.nothingeven.core.data.db.JvmDatabase
 import net.prototux.nothingeven.core.device.NotificationApp
 import net.prototux.nothingeven.core.device.RingDriver
@@ -134,13 +135,15 @@ internal class DesktopGraph private constructor(
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             val diagnostics = LogDiagnostics(echo = { line: String -> println(line) }.takeIf { options.verbose })
             // A small file read before the window opens; a broken file is reported and kept aside (D25).
-            val store = runBlocking(Dispatchers.IO) { FileConfigStore.open(configFile()) }
-            store.loadProblem?.let { diagnostics.append("config: ${configFile()} not used: $it") }
+            val file = runBlocking(Dispatchers.IO) { FileConfigStore.open(configFile()) }
+            file.loadProblem?.let { diagnostics.append("config: ${configFile()} not used: $it") }
             val db = JvmDatabase.open(dataDir().resolve(JvmDatabase.FILE_NAME))
             val parentWindow = ParentWindow()
             // The xdg-desktop-portal chooser when the session has one (a short D-Bus check), else AWT's.
             val picker = desktopFilePicker(parentWindow::frame, diagnostics::append)
             val secrets = desktopSecrets(dataDir(), ::consolePassphrase, diagnostics::append)
+            // D55: the private calendar and feed links live in the secret store (moved there from an older file).
+            val store = runBlocking(Dispatchers.IO) { PrivateLinkStore.open(file, secrets.store, diagnostics::append) }
             val registry = builtinProviders(secrets = secrets.store)
             // D53: an import that repoints a provider deletes its stored secrets.
             val dropRepointed: suspend (AppConfig, AppConfig) -> String = { before, after ->

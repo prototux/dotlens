@@ -59,7 +59,7 @@ class DesktopConfigTransferTest {
         val other = FileConfigStore.open(dir.resolve("other.toml"))
         other.update { it.copy(llm = EndpointConfig("http://llm.other.example/v1", "m")) }
         val exported = assertIs<Outcome.Ok>(DesktopConfigTransfer(FakePicker(bundle), other, null).export())
-        assertTrue(exported.detail!!.contains("Private calendar and feed links are in it"), exported.detail)
+        assertTrue(exported.detail!!.contains("private calendar and feed links are not in it"), exported.detail)
 
         val here = FileConfigStore.open(dir.resolve("here.toml"))
         val imported = assertIs<Outcome.Ok>(DesktopConfigTransfer(FakePicker(bundle), here, null).import())

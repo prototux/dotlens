@@ -31,8 +31,8 @@ sealed interface BundleImport {
 /**
  * The export/import bundle (decision D5): a zip of [CONFIG_ENTRY] (the TOML) and [DATABASE_ENTRY] (the
  * database dump, absent when no database is given). Stored secrets are never in it: API keys, tokens and passwords
- * stay in the SecretStore of the device they were entered on. Every config value is, as typed: that includes
- * private calendar (ICS) and feed links, whose path is a secret. The unknown-frame log is not in it (D23).
+ * stay in the SecretStore of the device they were entered on, and so do the private calendar (ICS) and feed links
+ * since D55. Every other config value is, as typed. The unknown-frame log is not in it (D23).
  */
 object ConfigBundle {
     const val CONFIG_ENTRY = "config.toml"
@@ -42,14 +42,18 @@ object ConfigBundle {
     const val MAX_CONFIG_BYTES = 1L shl 20
     const val MAX_DATABASE_BYTES = 64L shl 20
 
-    /** Writes the bundle to [target], replacing it atomically. Throws [IOException]. */
+    /**
+     * Writes the bundle to [target], replacing it atomically. Throws [IOException]. The private calendar and feed
+     * links are left out like the other secrets (D55: [PrivateLinks]); the other device needs them entered again.
+     */
     suspend fun export(target: Path, config: AppConfig, database: AppDatabase?) {
+        val shared = PrivateLinks.strip(config)
         val dump = database?.let { db -> StringBuilder().also { db.dump(it) }.toString() }
         withContext(Dispatchers.IO) {
             writeAtomically(target) { out ->
                 val zip = ZipOutputStream(out)
                 zip.putNextEntry(ZipEntry(CONFIG_ENTRY))
-                zip.write(ConfigToml.encode(config).encodeToByteArray())
+                zip.write(ConfigToml.encode(shared).encodeToByteArray())
                 zip.closeEntry()
                 if (dump != null) {
                     zip.putNextEntry(ZipEntry(DATABASE_ENTRY))

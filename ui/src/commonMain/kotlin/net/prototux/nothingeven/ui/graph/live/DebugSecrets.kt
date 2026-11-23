@@ -2,6 +2,7 @@ package net.prototux.nothingeven.ui.graph.live
 
 import net.prototux.nothingeven.core.data.SecretStore
 import net.prototux.nothingeven.core.data.config.AppConfig
+import net.prototux.nothingeven.core.data.config.PrivateLinks
 import net.prototux.nothingeven.core.data.debug.DebugBundle
 import net.prototux.nothingeven.core.providers.ProviderInstances
 import net.prototux.nothingeven.core.providers.ProviderRegistry
@@ -32,5 +33,7 @@ fun ProviderRegistry.instanceSecretRefs(config: AppConfig): List<SecretRef> =
  */
 suspend fun debugSecretValues(store: SecretStore, config: AppConfig?, registry: ProviderRegistry): List<String> {
     val refs = registry.secretRefs() + config?.let { registry.instanceSecretRefs(it) }.orEmpty()
-    return DebugBundle.secretValues(store, DebugBundle.secretKeys(config, refs.map(::secretKey)))
+    // D55: each private calendar and feed link too, wherever a log line repeats one.
+    val links = config?.let { PrivateLinks.of(it).all() }.orEmpty()
+    return DebugBundle.secretValues(store, DebugBundle.secretKeys(config, refs.map(::secretKey))) + links
 }
