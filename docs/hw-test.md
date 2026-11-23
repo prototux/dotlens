@@ -124,6 +124,7 @@ settings, then try again. Notifications screen: pick which apps go to the glasse
 | 3.5 | Notifications master switch off, then a message from an allowed app | nothing on the glasses | B | |
 | 3.6 | Five messages in 10 s | all arrive, in order, none twice | T, B, H | |
 | 3.7 | Glasses settings > Silent mode on, then a message | nothing on the glasses; off again: they come back | B | |
+| 3.8 | Notifications > Forward all apps on, then a message from an app not in the list; off again | on: it shows; off: it does not (D57) | B | |
 
 ## Phase 4: menu
 
@@ -337,6 +338,21 @@ second, battery. Swipe on the temple (or the ring) moves the paddle, tap pauses,
 | 20.2 | Export the configuration on the phone, import it on the desktop | the same providers and app settings (keys re-entered) | S | |
 | 20.3 | Desktop: phases 2, 3, 5 again | as on the phone | as above | |
 | 20.4 | Export a debug bundle, open the zip | README.txt, report.json, logs.txt, link-metrics.jsonl (the phone also adds config.toml); no password, token or key in any file | B | |
+
+## Phase 21: background running and plain HTTP (D50-D55)
+
+Phone, except 21.6. Before: the first-run step or Devices > Background connection says "Glasses: allowed" (note on the
+sheet if you used the battery fallback instead). `adb shell dumpsys companiondevice` lists the association(s)
+(look for the right lens's address and whether it is observed); attach its output.
+
+| # | Do | Expect | Capture | Result |
+|---|---|---|---|---|
+| 21.1 | Lock the phone for 30 min with the glasses on, then send yourself a message from an allowed app | it shows on the glasses; Console: no stop of the link service | B, H | |
+| 21.2 | Reboot the phone, do not open the app, glasses on | within a few minutes the link notification is back and a test message arrives (log: "background: ... link service started") | B | |
+| 21.3 | Walk out of range (or put the glasses in the case) for 5 min, then come back | the glasses reconnect by themselves; notifications arrive again | B, H | |
+| 21.4 | Devices > Forget ring, then `dumpsys companiondevice` | the ring's association is gone; the glasses' stays | B | |
+| 21.5 | A provider on `http://<lan host>`: Test before saving, tap "Allow plain HTTP", test again | first refused with the Allow button, then the test reaches the server; Settings > Network lists the host | S | |
+| 21.6 | Desktop: Settings > Export, open config.toml in the zip; on the phone, the debug bundle's config.toml | the export has none of your ICS or feed links; the debug bundle shows them as `https://host/<redacted>` only (D55) | B | |
 
 ---
 

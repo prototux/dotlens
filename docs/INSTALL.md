@@ -51,8 +51,13 @@ on a new phone, install again and use the config export (desktop) or set it up a
 If Android says the package conflicts with an existing one, a build signed with another debug key is
 installed: uninstall it first (`adb uninstall net.prototux.nothingeven`), which deletes its settings and history.
 
-Recommended for the test: Settings > Apps > NothingEven > Battery > **Unrestricted**. Note on the test sheet
-whether you did; a link that drops only with battery optimisation on is a finding too.
+Background running (D50): the first run (and Devices > Background connection) asks Android to associate the
+glasses, then the ring, with the app ("Allow background connection"; Android's own dialog, one per device, with
+Bluetooth and Location on). That lets the app run and start its link service in the background, exempts it from
+battery optimisation, and brings the link back after a reboot or when the glasses come back in range, without
+opening the app. If you decline or the phone has no companion setup, the step offers **Allow unrestricted
+battery** instead (the same as Settings > Apps > NothingEven > Battery > Unrestricted); then, after a reboot,
+open the app once. Note on the test sheet which one you used.
 
 ## 3. Run the desktop app (optional)
 
@@ -94,7 +99,7 @@ tar -C ~/opt -xzf dist/ne-*.tar.gz
 
 ## 5. First run on the phone
 
-Open NothingEven. The first-run flow has six steps; each can be skipped and run again later from
+Open NothingEven. The first-run flow has seven steps; each can be skipped and run again later from
 Settings > Run setup again.
 
 1. **Pick a look**: Nothing, Even-style or Material. Only the look changes; you can switch any time.
@@ -106,8 +111,11 @@ Settings > Run setup again.
 3. **Pair your glasses**: scan, then pick "Even G2 · XX". Both lenses must show (left and right). They connect
    by themselves from then on.
 4. **Pair your ring** (optional): scan, "Use as ring", then the app tells the glasses about it.
-5. **Even cloud stays off**: read and continue.
-6. **Your own servers**: opens Providers (next section), or finish and do it later.
+5. **Allow background connection**: "Allow background connection" opens Android's dialog for the glasses (keep
+   them on and near the phone; it searches for up to 20 s), then the same for the ring. Declined or not found:
+   "Ask again", or "Allow unrestricted battery" (see section 2).
+6. **Even cloud stays off**: read and continue.
+7. **Your own servers**: opens Providers (next section), or finish and do it later.
 
 ## 6. Providers: your own servers
 
@@ -115,10 +123,12 @@ Settings > Providers holds every server, model and key (decisions D41, D44, D46)
 provider they use and link back here. Each provider has a **Test** button: use it before the hardware test, so a
 failure on the glasses is not a typo.
 
-> **Phone: use `https://` addresses.** This debug build has no Android network-security exception, so Android
-> itself refuses plain `http://` and `ws://` connections, even to your LAN. Put your servers behind TLS (a
-> reverse proxy with a certificate the phone trusts) or test that feature on the desktop, which allows
-> `http://` to the hosts you entered.
+> **Plain `http://` and `ws://` (D51, D52).** The app allows plain HTTP only to hosts you chose: a URL you
+> entered with `http://` (the field says "allowed (you entered http://)" once saved) or a host listed in
+> Settings > **Network**. A field with a plain-HTTP address shows its state and an **Allow** or **Allowed —
+> remove** action; a connection test refused for plain HTTP (before saving, say) offers **Allow plain HTTP to
+> <host>**. Self-hosted HTTPS with your own CA works once the CA is installed on the phone (Settings > Security
+> > Encryption & credentials > Install a certificate > CA certificate).
 
 | Provider (kind) | Used by | What to enter |
 |---|---|---|

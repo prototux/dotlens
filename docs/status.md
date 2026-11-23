@@ -716,6 +716,29 @@ protected broadcast, so no app can send it). Tests: BondWaitTest (8 of 10 failed
 Not verified: on a device, whether the not-exported receiver really missed the broadcast on Android 17.
 Test kit: dist/nothingeven-0.1.0-3f9a05bdb3-debug.apk (SHA256SUMS refreshed).
 
+## Architect decisions D50-D57 implemented (2026-11-23)
+
+- D51/D52 (I117): Android lets plain HTTP through to NetPolicy (network_security_config, user CAs trusted);
+  provider fields show a plain-HTTP host's state with Allow / Allowed — remove; a test refused for plain HTTP
+  offers Allow; Settings > Network lists, adds and removes allowed hosts (desktop has the same screens).
+- D53 (I118): a config import that points a provider at a new host deletes that provider's stored secrets and
+  says which (desktop; the phone has no import yet).
+- D55 (I119): private calendar and feed links live in the SecretStore (`PrivateLinkStore`), moved there from
+  config.toml at start; left out of exports, masked in debug bundles. An unreadable or refusing store keeps them
+  in the file as before.
+- D57 (I120): Notifications > Forward all apps (`[notifications] forward_all`, off); an empty list forwards nothing.
+- D50 (I121, I122): companion association for the glasses (right lens) and the ring, presence observation that
+  starts the link service from the background (also after a reboot), "Allow background connection" first-run
+  step and Devices card with the "Unrestricted battery" fallback; forgetting a device disassociates it.
+
+Not verified (hardware test 2, docs/hw-test.md phase 21): everything on a real phone. In particular whether the
+companion dialog finds the right lens while this app holds its connection (a connected lens may not advertise;
+the name filter assumes v1's `Even G2_<key>_R_<MAC tail>`), whether the system's presence scan sees the lens's
+address type, the reboot path (presence observation is persisted by Android per AOSP, not stated in the public
+docs), and that Nothing OS honours the association's battery exemption. API limits: on 31-32 the association
+has no id (address only), presence by id needs 36; the battery fallback alone does not restart the app after a
+reboot. The desktop CLI tools read config.toml directly, so they do not see the private links.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
