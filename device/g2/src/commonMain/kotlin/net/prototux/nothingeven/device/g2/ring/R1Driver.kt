@@ -49,7 +49,7 @@ class R1DriverConfig(
  * [RingDriver] for the Even R1 on its own [GattLink] (`RING.md`): battery and DIS by GATT read, then the
  * command session (pairAuth) and a health sync every [SYNC_PERIOD]. The ring serves one central at a time:
  * a refused connect is reported as [RingDiagnosis.Unreachable], a connection without answers as
- * [RingDiagnosis.HeldByAnotherApp] (link [LinkState.Recovering] while pairAuth is retried). A sleeping ring
+ * [RingDiagnosis.NoAnswer] (link [LinkState.Recovering] while pairAuth is retried). A sleeping ring
  * neither advertises nor connects; the driver keeps a connect to the paired address pending (no rescan, fix 14),
  * so it is back shortly after the ring wakes on motion.
  *
@@ -170,8 +170,8 @@ class R1Driver(
         while (!session.open(SESSION_TIMEOUT)) {
             // Waiting, not in setup: on Android, Reviving would hold the wake lock as long as the other app.
             setLink(LinkState.Recovering)
-            diagnose(RingDiagnosis.HeldByAnotherApp)
-            config.log("R1: no answer to pairAuth; another app holds the ring? Retrying in $HELD_RETRY")
+            diagnose(RingDiagnosis.NoAnswer)
+            config.log("R1: the ring did not answer pairAuth; retrying in $HELD_RETRY")
             delay(HELD_RETRY)
             readBattery(link)
         }
@@ -213,8 +213,12 @@ class R1Driver(
         when {
             frame.module == RingFrame.MODULE_HEALTH && frame.sub == RingHealth.HEALTH_SUB_DAILY &&
                 frame.status != RingFrame.STATUS_REQUEST -> onHealth(frame.command, frame.data)
-            frame.module == RingFrame.MODULE_SYSTEM && frame.command == RingFrame.CMD_DEVICE_INFO -> onDeviceInfo(frame.data)
-            // deviceStatus carries the battery, in a layout not decoded yet (G2_BLE_PROTOCOL.md §10 residual item).
+            frame.module == RingFrame.MODULE_SYSTEM && frame.command == RingFrame.CMD_SYSTEM -> when (frame.sub) {
+                RingFrame.SUB_DEVICE_INFO -> onDeviceInfo(frame.data)
+                RingFrame.SUB_DEVICE_STATUS -> onDeviceStatus(frame.data)
+                RingFrame.SUB_PAIR_AUTH -> Unit
+                else -> config.log("R1: $frame not decoded: ${frame.data.toHex()}")
+            }
             else -> config.log("R1: $frame not decoded: ${frame.data.toHex()}")
         }
     }
@@ -237,6 +241,19 @@ class R1Driver(
     private fun onDeviceInfo(data: ByteArray) {
         val version = FIRMWARE_STRING.find(data.decodeToString())?.value ?: return
         statusState.update { if (it.firmware == null) it.copy(firmware = version) else it }
+    }
+
+    /**
+     * deviceStatus: `[percent, state, ...]`, state 1 charging, 2 not, 3 full (openCFW protocol.md §5.1 row 0001;
+     * unverified on hardware with this app). The ring has no Battery service (openCFW's GATT inventory), so this
+     * is where its battery comes from.
+     */
+    private fun onDeviceStatus(data: ByteArray) {
+        if (data.size < 2) return config.log("R1: deviceStatus of ${data.size} B")
+        val level = data[0].toInt() and 0xFF
+        val state = data[1].toInt() and 0xFF
+        if (level !in 0..100) return config.log("R1: deviceStatus battery $level ignored")
+        statusState.update { it.copy(battery = level, charging = if (state in 1..3) state == STATE_CHARGING else it.charging) }
     }
 
     /** A failing store must not take the ring link down; the next sync re-sends the day anyway. */
@@ -272,7 +289,9 @@ class R1Driver(
         /** How long pairAuth waits for any answer before the ring counts as held. Ours, unverified on hardware. */
         val SESSION_TIMEOUT: Duration = 3.seconds
 
-        /** Retry of pairAuth while another app holds the session. Ours. */
+        private const val STATE_CHARGING = 1
+
+        /** Retry of pairAuth while the ring does not answer. Ours. */
         val HELD_RETRY: Duration = 30.seconds
 
         /** Health sync and battery re-read while connected. Ours; the official app's cadence is unknown. */

@@ -150,7 +150,7 @@ class R1DriverOnSimTest {
         r.ring.holdSession(true)
         start(r)
 
-        r.driver.diagnoses { it == RingDiagnosis.HeldByAnotherApp }
+        r.driver.diagnoses { it == RingDiagnosis.NoAnswer }
         testScheduler.advanceTimeBy(1.seconds)
         // Waiting to retry, not in setup: Reviving would hold Android's wake lock for as long as the other app.
         assertEquals(LinkState.Recovering, r.driver.status.value.link)

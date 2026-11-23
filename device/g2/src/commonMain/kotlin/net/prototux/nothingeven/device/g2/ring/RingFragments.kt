@@ -6,18 +6,23 @@ import net.prototux.nothingeven.device.g2.frame.u8
 
 /**
  * Ring transport fragments (`RING.md` Framing): `[0]=index u8 [1..4]=batch id u32 LE [5..]=payload`.
- * The batch id is the canonical CRC-32C of the reassembled inner frame; fragments are concatenated in
+ * The batch id is CRC-32C in its MSB-first form (poly 0x1EDC6F41, init 0, no xor-out, [Crc.crc32cMsb]) of the
+ * reassembled inner frame: openCFW protocol.md §4 ("Proven"), and the official app's captured requests carry it.
+ * The ring checks it and answers a mismatch with a transport error (§3.1). Fragments are concatenated in
  * DESCENDING index order, so the first fragment sent carries the highest index.
  */
 object RingFragments {
     const val HEADER_LEN = 5
 
-    /** v1 default fragment payload; the ring's real limit is unverified on hardware. */
-    const val DEFAULT_CHUNK = 20
+    /**
+     * Payload per fragment: the ring sizes its buffer as (first index + 1) x 239 B, so non-final fragments carry
+     * 239 B (openCFW §3.1; inferred, every request we send fits one fragment).
+     */
+    const val DEFAULT_CHUNK = 239
 
     fun split(frame: ByteArray, chunk: Int = DEFAULT_CHUNK): List<ByteArray> {
         require(chunk >= 1) { "chunk must be positive" }
-        val batch = Crc.crc32c(frame)
+        val batch = Crc.crc32cMsb(frame)
         val count = maxOf(1, (frame.size + chunk - 1) / chunk)
         require(count <= 0x100) { "frame needs more than 256 fragments" }
         return List(count) { i ->
@@ -34,7 +39,7 @@ object RingFragments {
 sealed interface RingAssembly {
     data object Pending : RingAssembly
 
-    /** [batchOk] false: the batch id is not the CRC-32C of [frame] (reported, not hidden). */
+    /** [batchOk] false: the batch id is not the CRC-32C (MSB-first) of [frame] (reported, not hidden). */
     class Complete(val frame: ByteArray, val batchOk: Boolean) : RingAssembly
 
     data class Corrupt(val reason: String) : RingAssembly
@@ -63,6 +68,6 @@ class RingAssembler(private val maxPending: Int = 8) {
         if (blob.size < need) return RingAssembly.Pending
         batches.remove(batch)
         val frame = blob.copyOfRange(0, need)
-        return RingAssembly.Complete(frame, Crc.crc32c(frame) == batch)
+        return RingAssembly.Complete(frame, Crc.crc32cMsb(frame) == batch)
     }
 }

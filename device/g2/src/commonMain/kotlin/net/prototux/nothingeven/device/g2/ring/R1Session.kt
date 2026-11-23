@@ -28,12 +28,12 @@ internal class R1Session(
     private var seq = 0
 
     /**
-     * Sends pairAuth, which opens the command session (`RING.md`), and waits for any frame from the ring.
-     * False when nothing comes back: another app holds the ring's session (`RING.md` "One central at a time").
+     * Sends pairAuth (phone role), which opens the command session and starts the ring's link security, and waits
+     * for any frame from the ring. False when nothing comes back in [timeout].
      */
     suspend fun open(timeout: Duration): Boolean {
         val before = framesIn.value
-        if (ask(RingFrame.MODULE_SYSTEM, RingFrame.CMD_PAIR_AUTH) != WriteStatus.Ok) return false
+        if (send(RingFrame.pairAuth(nextSeq())) != WriteStatus.Ok) return false
         return withTimeoutOrNull(timeout) { framesIn.first { it > before } } != null
     }
 
@@ -43,12 +43,12 @@ internal class R1Session(
      * it hands the ring the time, a write whose layout is unknown.
      */
     suspend fun sync() {
-        for (command in SYSTEM_QUERIES) {
-            ask(RingFrame.MODULE_SYSTEM, command)
+        for (sub in SYSTEM_QUERIES) {
+            send(RingFrame.system(sub, nextSeq()))
             delay(REQUEST_GAP)
         }
         for (metric in RingHealth.METRICS) {
-            ask(RingFrame.MODULE_HEALTH, metric, RingHealth.HEALTH_SUB_DAILY)
+            send(RingFrame(RingFrame.MODULE_HEALTH, metric, RingHealth.HEALTH_SUB_DAILY, seq = nextSeq()))
             delay(REQUEST_GAP)
         }
     }
@@ -71,13 +71,16 @@ internal class R1Session(
         }
     }
 
-    private suspend fun ask(module: Int, command: Int, sub: Int = 0): WriteStatus {
+    private fun nextSeq(): Int {
         seq = seq % MAX_SEQ + 1
-        val frame = RingFrame(module, command, sub, seq = seq).encode()
-        for (fragment in RingFragments.split(frame, chunk())) {
+        return seq
+    }
+
+    private suspend fun send(request: RingFrame): WriteStatus {
+        for (fragment in RingFragments.split(request.encode(), chunk())) {
             val status = link.write(R1Gatt.COMMAND_WRITE, fragment, WriteMode.WithoutResponse)
             if (status != WriteStatus.Ok) {
-                log("R1: write of module $module command $command failed: $status")
+                log("R1: write of $request failed: $status")
                 return status
             }
         }
@@ -87,7 +90,7 @@ internal class R1Session(
     private fun chunk(): Int = (mtu - ATT_OVERHEAD - RingFragments.HEADER_LEN).coerceIn(1, RingFragments.DEFAULT_CHUNK)
 
     private companion object {
-        val SYSTEM_QUERIES = listOf(RingFrame.CMD_DEVICE_STATUS, RingFrame.CMD_DEVICE_INFO)
+        val SYSTEM_QUERIES = listOf(RingFrame.SUB_DEVICE_STATUS, RingFrame.SUB_DEVICE_INFO)
 
         /** v1 `ring.py` paced its requests 200 ms apart; whether the ring needs it is unverified on hardware. */
         val REQUEST_GAP = 200.milliseconds

@@ -4,10 +4,16 @@ import net.prototux.nothingeven.device.g2.frame.Crc
 import net.prototux.nothingeven.device.g2.frame.u8
 
 /**
- * The R1 ring's inner frame on its own GATT link (`RING.md` Framing; not AA-framed):
+ * The R1 ring's inner frame on its own GATT link (not AA-framed):
  * `[0]=0x64 [1]=module [2]=0x64 [3..4]=seq u16 LE [5]=status [6]=command [7]=sub
- * [8..9]=total length u16 LE [10..11]=CRC-16/MODBUS u16 LE [12..]=data`.
- * The CRC covers the whole frame with bytes 10-11 zeroed. Ported from evenapp v1 `ring_frame.py`.
+ * [8..9]=total length u16 LE [10..11]=CRC-16 u16 LE [12..]=data`.
+ *
+ * The checksum differs by direction (openCFW `r1/docs/protocol.md` §4, MIT): phone→ring ([encode]) is
+ * CRC-16/CCITT-FALSE over the compact preimage `[b0 b1 b2 b3 b5 b6 b7 b8 00]` then the data ("Strong", 11 TX
+ * models of the first-party app); ring→phone ([parse], [encodeFromRing]) is CRC-16/MODBUS over the whole frame
+ * with bytes 10-11 zeroed ("Proven"). [encode] reproduces the official app's captured requests byte for byte
+ * (`testdata/vectors/ring_and_file.json`, from g2-kit-unofficial, MIT). Layout ported from evenapp v1
+ * `ring_frame.py`, whose phone→ring checksum was wrong (hardware test 1: pairAuth never answered).
  */
 class RingFrame(
     val module: Int,
@@ -22,7 +28,21 @@ class RingFrame(
         require(HEADER_LEN + data.size <= 0xFFFF) { "frame too long" }
     }
 
+    /** A phone→ring request. */
     fun encode(): ByteArray {
+        val out = layout()
+        out.putU16(10, phoneChecksum(out))
+        return out
+    }
+
+    /** A ring→phone frame (the simulator's answers and tests). */
+    fun encodeFromRing(): ByteArray {
+        val out = layout()
+        out.putU16(10, Crc.crc16Modbus(out))
+        return out
+    }
+
+    private fun layout(): ByteArray {
         val out = ByteArray(HEADER_LEN + data.size)
         out[0] = MARKER.toByte()
         out[1] = module.toByte()
@@ -33,7 +53,6 @@ class RingFrame(
         out[7] = sub.toByte()
         out.putU16(8, out.size)
         data.copyInto(out, HEADER_LEN)
-        out.putU16(10, Crc.crc16Modbus(out))
         return out
     }
 
@@ -65,13 +84,34 @@ class RingFrame(
         const val STATUS_ACK = 3
 
         /**
-         * Read-only system commands (`RING.md` Commands). Everything mutating is deliberately absent. Health
-         * requests are module [MODULE_HEALTH], command = metric, sub [RingHealth.HEALTH_SUB_DAILY].
+         * System module requests are command 0 with the function as sub (openCFW protocol.md §5.1, keys
+         * `command<<8|sub`; the captured pairAuth is `.. 00 08 ..`). Only read-only functions and pairAuth are
+         * used; everything mutating is deliberately absent. Health requests are module [MODULE_HEALTH],
+         * command = metric, sub [RingHealth.HEALTH_SUB_DAILY].
          */
-        const val CMD_DEVICE_STATUS = 0x01
-        const val CMD_DEVICE_INFO = 0x02
-        const val CMD_SYSTEM_TIME = 0x05
-        const val CMD_PAIR_AUTH = 0x08
+        const val CMD_SYSTEM = 0x00
+        const val SUB_DEVICE_STATUS = 0x01
+        const val SUB_DEVICE_INFO = 0x02
+        const val SUB_SYSTEM_TIME = 0x05
+        const val SUB_PAIR_AUTH = 0x08
+
+        /** pairAuth's data: 1 selects the phone role and triggers link security (openCFW §5.1, "Proven (physical)"). */
+        const val PAIR_AUTH_PHONE_ROLE = 0x01
+
+        fun system(sub: Int, seq: Int, data: ByteArray = ByteArray(0)) =
+            RingFrame(MODULE_SYSTEM, CMD_SYSTEM, sub, seq = seq, data = data)
+
+        fun pairAuth(seq: Int) = system(SUB_PAIR_AUTH, seq, byteArrayOf(PAIR_AUTH_PHONE_ROLE.toByte()))
+
+        /** CRC-16/CCITT-FALSE over `[b0 b1 b2 b3 b5 b6 b7 b8 00]`, then over the data. */
+        internal fun phoneChecksum(frame: ByteArray): Int {
+            val compact = byteArrayOf(frame[0], frame[1], frame[2], frame[3], frame[5], frame[6], frame[7], frame[8], 0)
+            return Crc.crc16Ccitt(frame.copyOfRange(HEADER_LEN, frame.size), init = Crc.crc16Ccitt(compact))
+        }
+
+        /** Whether [bytes] carries a valid phone→ring checksum (the simulator's and the tests' check). */
+        fun requestChecksumOk(bytes: ByteArray): Boolean =
+            bytes.size >= HEADER_LEN && phoneChecksum(bytes) == bytes.u16(10)
 
         fun parse(bytes: ByteArray): Parsed {
             if (bytes.size < HEADER_LEN || bytes.u8(0) != MARKER || bytes.u8(2) != MARKER) {

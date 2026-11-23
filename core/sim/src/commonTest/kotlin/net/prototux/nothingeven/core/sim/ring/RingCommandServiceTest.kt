@@ -29,11 +29,15 @@ import net.prototux.nothingeven.device.g2.ring.RingHealth
 class RingCommandServiceTest {
     private val opts = ConnectOpts(attempts = 1, attemptTimeout = 1.seconds, notify = setOf(RingGatt.NOTIFY))
 
-    private suspend fun SimGattLink.ask(module: Int, command: Int, sub: Int = 0, seq: Int = 1) {
-        for (f in RingFragments.split(RingFrame(module, command, sub, seq = seq).encode())) {
+    private suspend fun SimGattLink.send(frame: RingFrame) {
+        for (f in RingFragments.split(frame.encode(), chunk = 15)) {
             assertEquals(WriteStatus.Ok, write(RingGatt.WRITE, f, WriteMode.WithoutResponse))
         }
     }
+
+    private suspend fun SimGattLink.pairAuth(seq: Int = 1) = send(RingFrame.pairAuth(seq))
+
+    private suspend fun SimGattLink.deviceInfo(seq: Int) = send(RingFrame.system(RingFrame.SUB_DEVICE_INFO, seq))
 
     private suspend fun SimGattLink.answers(): List<RingFrame> {
         val asm = RingAssembler()
@@ -49,17 +53,43 @@ class RingCommandServiceTest {
         val link = world.central().link(ring.addr)
         assertIs<ConnectResult.Connected>(link.connect(opts))
 
-        link.ask(RingFrame.MODULE_SYSTEM, RingFrame.CMD_DEVICE_INFO)
+        link.deviceInfo(seq = 1)
         testScheduler.advanceTimeBy(1.seconds)
         assertEquals(emptyList(), link.answers())
 
-        link.ask(RingFrame.MODULE_SYSTEM, RingFrame.CMD_PAIR_AUTH, seq = 2)
-        link.ask(RingFrame.MODULE_SYSTEM, RingFrame.CMD_DEVICE_INFO, seq = 3)
+        link.pairAuth(seq = 2)
+        link.deviceInfo(seq = 3)
         testScheduler.advanceTimeBy(1.seconds)
         val answers = link.answers()
         assertEquals(listOf(2, 3), answers.map { it.seq })
         assertTrue(answers.all { it.status == RingFrame.STATUS_ACK })
-        assertEquals("2.2.0.0014", answers.last().data.decodeToString())
+        assertEquals("2.2.0.0014", answers.last().data.copyOf(16).decodeToString().trimEnd('\u0000'))
+    }
+
+    @Test
+    fun onlyCorrectlyFramedRequestsAreAnswered() = runTest {
+        // Hardware test 1: v1's framing (command 8 as the command byte, no role byte, MODBUS inner CRC, reflected
+        // CRC-32C batch id) was never answered. Each mistake alone must stay unanswered too.
+        val world = SimWorld(backgroundScope, testScheduler.timeSource)
+        val ring = RingSim(world)
+        val link = world.central().link(ring.addr)
+        assertIs<ConnectResult.Connected>(link.connect(opts))
+        val good = RingFrame.pairAuth(1).encode()
+        val noRole = RingFrame.system(RingFrame.SUB_PAIR_AUTH, 2).encode()
+        val oldLayout = RingFrame(RingFrame.MODULE_SYSTEM, RingFrame.SUB_PAIR_AUTH, 0, seq = 3, data = byteArrayOf(1)).encode()
+        val modbus = RingFrame.pairAuth(4).encodeFromRing()
+        for (bad in listOf(noRole, oldLayout, modbus)) {
+            assertEquals(WriteStatus.Ok, link.write(RingGatt.WRITE, RingFragments.split(bad).single(), WriteMode.WithoutResponse))
+        }
+        val wrongBatch = RingFragments.split(good).single().also { it[1] = (it[1] + 1).toByte() }
+        link.write(RingGatt.WRITE, wrongBatch, WriteMode.WithoutResponse)
+        testScheduler.advanceTimeBy(1.seconds)
+        assertEquals(emptyList(), link.answers())
+        assertTrue(link.history().any { it is GattEvent.Notify && it.bytes.size == 6 }, "a bad batch id gets a transport error")
+
+        link.pairAuth(seq = 5)
+        testScheduler.advanceTimeBy(1.seconds)
+        assertEquals(listOf(5), link.answers().map { it.seq })
     }
 
     @Test
@@ -72,8 +102,8 @@ class RingCommandServiceTest {
         val link = world.central().link(ring.addr)
         assertIs<ConnectResult.Connected>(link.connect(opts))
 
-        link.ask(RingFrame.MODULE_SYSTEM, RingFrame.CMD_PAIR_AUTH)
-        link.ask(RingFrame.MODULE_HEALTH, RingHealth.ACTIVITY, RingHealth.HEALTH_SUB_DAILY, seq = 2)
+        link.pairAuth()
+        link.send(RingFrame(RingFrame.MODULE_HEALTH, RingHealth.ACTIVITY, RingHealth.HEALTH_SUB_DAILY, seq = 2))
         testScheduler.advanceTimeBy(1.seconds)
 
         val notifies = link.history().filterIsInstance<GattEvent.Notify>()
@@ -89,7 +119,7 @@ class RingCommandServiceTest {
         assertIs<ConnectResult.Connected>(link.connect(opts))
 
         testScheduler.advanceTimeBy(30.seconds)
-        link.ask(RingFrame.MODULE_SYSTEM, RingFrame.CMD_PAIR_AUTH) // traffic restarts the idle time
+        link.pairAuth() // traffic restarts the idle time
         testScheduler.advanceTimeBy(45.seconds)
         assertFalse(ring.isAsleep())
         testScheduler.advanceTimeBy(20.seconds)

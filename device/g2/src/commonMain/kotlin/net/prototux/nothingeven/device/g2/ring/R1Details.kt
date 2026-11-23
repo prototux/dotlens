@@ -18,10 +18,10 @@ sealed interface RingDiagnosis {
     data class Unreachable(val detail: String) : RingDiagnosis
 
     /**
-     * Connected, but no command is answered: another app on this phone (usually the official Even app) holds
-     * the ring's command session (`RING.md` "One central at a time"). Battery and DIS still read.
+     * Connected, but the ring did not answer pairAuth. Hardware test 1 showed this with our own malformed
+     * requests, so it says nothing about another app holding the ring; the session is retried.
      */
-    data object HeldByAnotherApp : RingDiagnosis
+    data object NoAnswer : RingDiagnosis
 
     /** Bluetooth off, no adapter, or permission denied. */
     data class AdapterUnavailable(val detail: String) : RingDiagnosis

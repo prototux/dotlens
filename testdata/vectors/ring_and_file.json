@@ -1,32 +1,82 @@
 [
   {
-    "name": "ring.device_status",
-    "source": "evenapp-v1 python/tests/test_ring_frame.py::test_frame_roundtrip_and_batch_reassembly (bytes from v1 rf.build)",
+    "name": "ring.pair_auth",
+    "source": "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, first pairAuth of a bond; checks with openCFW r1/docs/protocol.md §4 (CRC-32C MSB batch id, CCITT compact inner CRC)",
     "dir": "tx",
     "lens": null,
-    "hex": "64016434120001000c00b74f",
+    "hex": "00971953f964016401000000080d003f0101",
     "decoded": {
-      "kind": "ring_frame",
+      "kind": "ring_request",
       "module": 1,
-      "command": 1,
-      "sub": 0,
+      "command": 0,
+      "sub": 8,
       "status": 0,
-      "seq": 4660
+      "seq": 1,
+      "data": "01"
     }
   },
   {
-    "name": "ring.device_status.fragments",
-    "source": "evenapp-v1 python/tests/test_ring_frame.py::test_frame_roundtrip_and_batch_reassembly (v1 rf.fragment, chunk 7)",
+    "name": "ring.link_to_glasses",
+    "source": "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, a 0a/12 send of the app's pair init (data = glasses MAC reversed)",
     "dir": "tx",
     "lens": null,
-    "hex": "64016434120001000c00b74f",
+    "hex": "00c50c1248640164070000000a120045c963a3a7375bd4",
     "decoded": {
-      "kind": "ring_fragments",
-      "chunk": 7,
-      "fragments": [
-        "01e964c4c464016434120001",
-        "00e964c4c4000c00b74f"
-      ]
+      "kind": "ring_request",
+      "module": 1,
+      "command": 0,
+      "sub": 10,
+      "status": 0,
+      "seq": 7,
+      "data": "63a3a7375bd4"
+    }
+  },
+  {
+    "name": "ring.config_1",
+    "source": "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, config read at seq 0x28",
+    "dir": "tx",
+    "lens": null,
+    "hex": "00d5faceaf640164280000000e0c00912f",
+    "decoded": {
+      "kind": "ring_request",
+      "module": 1,
+      "command": 0,
+      "sub": 14,
+      "status": 0,
+      "seq": 40,
+      "data": ""
+    }
+  },
+  {
+    "name": "ring.config_2",
+    "source": "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, config read at seq 0x29",
+    "dir": "tx",
+    "lens": null,
+    "hex": "0000045a68640164290000000f0c00015d",
+    "decoded": {
+      "kind": "ring_request",
+      "module": 1,
+      "command": 0,
+      "sub": 15,
+      "status": 0,
+      "seq": 41,
+      "data": ""
+    }
+  },
+  {
+    "name": "ring.user_info",
+    "source": "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, the 'HRV init' (openCFW: userInfo, sub 4, 12 B of data)",
+    "dir": "tx",
+    "lens": null,
+    "hex": "000e8624a96401642c0000000418001ede020000000000000000000000",
+    "decoded": {
+      "kind": "ring_request",
+      "module": 1,
+      "command": 0,
+      "sub": 4,
+      "status": 0,
+      "seq": 44,
+      "data": "020000000000000000000000"
     }
   },
   {

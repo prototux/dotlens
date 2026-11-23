@@ -157,11 +157,11 @@ class LinkSupervisorTest {
         val job = launch { LinkSupervisor(driver, lock, { summaries += it }, ring = ring).run() }
         driver.links(LinkState.Recovering, LinkState.Recovering)
         advanceTimeBy(R1Driver.SESSION_TIMEOUT + 1.seconds)
-        assertEquals(RingDiagnosis.HeldByAnotherApp, ring.details.value.diagnosis)
+        assertEquals(RingDiagnosis.NoAnswer, ring.details.value.diagnosis)
 
         advanceTimeBy(LinkedWakePolicy.RECONNECT_HANDOFF + R1Driver.HELD_RETRY * 3)
         assertFalse(lock.held, "a held ring waits like unreachable glasses")
-        assertEquals(RingDiagnosis.HeldByAnotherApp, ring.details.value.diagnosis, "and is still retried")
+        assertEquals(RingDiagnosis.NoAnswer, ring.details.value.diagnosis, "and is still retried")
         job.cancel()
     }
 

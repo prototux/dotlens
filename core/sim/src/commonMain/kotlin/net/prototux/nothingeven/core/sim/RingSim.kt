@@ -57,7 +57,7 @@ class RingSim(world: SimWorld, val config: RingSimConfig = RingSimConfig()) :
      */
     internal var inBootloader = false
     private var sleepTimer: Job? = null
-    private val commands = RingCommandService(this, config.firmware)
+    private val commands = RingCommandService(this, config.firmware) { battery }
 
     init {
         world.register(this)

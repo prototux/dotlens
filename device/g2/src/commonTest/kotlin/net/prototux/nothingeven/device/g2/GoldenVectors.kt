@@ -2,7 +2,7 @@
 package net.prototux.nothingeven.device.g2
 
 internal object GoldenVectors {
-    const val COUNT = 37
+    const val COUNT = 40
 
     val all: List<GoldenVector> = listOf(
         GoldenVector(
@@ -312,22 +312,49 @@ internal object GoldenVectors {
             extra = mapOf("fields" to "APP_REQUEST_CLEAR_ALL_DATA ResClearAllData{cmd=1}"),
         ),
         GoldenVector(
-            file = "ring_and_file.json", name = "ring.device_status",
-            source = "evenapp-v1 python/tests/test_ring_frame.py::test_frame_roundtrip_and_batch_reassembly (bytes from v1 rf.build)",
-            dir = "tx", lens = null, hex = "64016434120001000c00b74f",
-            kind = "ring_frame", reencode = null,
-            sid = null, flags = null, type = null, seq = 4660, command = 1, msgId = null,
+            file = "ring_and_file.json", name = "ring.pair_auth",
+            source = "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, first pairAuth of a bond; checks with openCFW r1/docs/protocol.md §4 (CRC-32C MSB batch id, CCITT compact inner CRC)",
+            dir = "tx", lens = null, hex = "00971953f964016401000000080d003f0101",
+            kind = "ring_request", reencode = null,
+            sid = null, flags = null, type = null, seq = 1, command = 0, msgId = null,
             payload = null, schemaMismatch = false,
-            extra = mapOf("module" to "1", "sub" to "0", "status" to "0"),
+            extra = mapOf("module" to "1", "sub" to "8", "status" to "0", "data" to "01"),
         ),
         GoldenVector(
-            file = "ring_and_file.json", name = "ring.device_status.fragments",
-            source = "evenapp-v1 python/tests/test_ring_frame.py::test_frame_roundtrip_and_batch_reassembly (v1 rf.fragment, chunk 7)",
-            dir = "tx", lens = null, hex = "64016434120001000c00b74f",
-            kind = "ring_fragments", reencode = null,
-            sid = null, flags = null, type = null, seq = null, command = null, msgId = null,
+            file = "ring_and_file.json", name = "ring.link_to_glasses",
+            source = "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, a 0a/12 send of the app's pair init (data = glasses MAC reversed)",
+            dir = "tx", lens = null, hex = "00c50c1248640164070000000a120045c963a3a7375bd4",
+            kind = "ring_request", reencode = null,
+            sid = null, flags = null, type = null, seq = 7, command = 0, msgId = null,
             payload = null, schemaMismatch = false,
-            extra = mapOf("chunk" to "7", "fragments" to "01e964c4c464016434120001,00e964c4c4000c00b74f"),
+            extra = mapOf("module" to "1", "sub" to "10", "status" to "0", "data" to "63a3a7375bd4"),
+        ),
+        GoldenVector(
+            file = "ring_and_file.json", name = "ring.config_1",
+            source = "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, config read at seq 0x28",
+            dir = "tx", lens = null, hex = "00d5faceaf640164280000000e0c00912f",
+            kind = "ring_request", reencode = null,
+            sid = null, flags = null, type = null, seq = 40, command = 0, msgId = null,
+            payload = null, schemaMismatch = false,
+            extra = mapOf("module" to "1", "sub" to "14", "status" to "0", "data" to ""),
+        ),
+        GoldenVector(
+            file = "ring_and_file.json", name = "ring.config_2",
+            source = "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, config read at seq 0x29",
+            dir = "tx", lens = null, hex = "0000045a68640164290000000f0c00015d",
+            kind = "ring_request", reencode = null,
+            sid = null, flags = null, type = null, seq = 41, command = 0, msgId = null,
+            payload = null, schemaMismatch = false,
+            extra = mapOf("module" to "1", "sub" to "15", "status" to "0", "data" to ""),
+        ),
+        GoldenVector(
+            file = "ring_and_file.json", name = "ring.user_info",
+            source = "g2-kit-unofficial ble/ring.test.ts @33da3a7 (MIT): HCI snoop of com.even.sg, the 'HRV init' (openCFW: userInfo, sub 4, 12 B of data)",
+            dir = "tx", lens = null, hex = "000e8624a96401642c0000000418001ede020000000000000000000000",
+            kind = "ring_request", reencode = null,
+            sid = null, flags = null, type = null, seq = 44, command = 0, msgId = null,
+            payload = null, schemaMismatch = false,
+            extra = mapOf("module" to "1", "sub" to "4", "status" to "0", "data" to "020000000000000000000000"),
         ),
         GoldenVector(
             file = "ring_and_file.json", name = "file.start.check",

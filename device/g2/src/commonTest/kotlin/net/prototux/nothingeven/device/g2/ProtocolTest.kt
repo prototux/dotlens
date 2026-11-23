@@ -112,7 +112,7 @@ class ProtocolTest {
 
     @Test
     fun ringCorruptionIsReported() {
-        val frame = RingFrame(RingFrame.MODULE_SYSTEM, RingFrame.CMD_DEVICE_INFO, seq = 9).encode()
+        val frame = RingFrame.system(RingFrame.SUB_DEVICE_INFO, seq = 9).encodeFromRing()
         val damaged = frame.copyOf().also { it[6] = 0x05 }
         assertFalse(assertIs<RingFrame.Parsed.Frame>(RingFrame.parse(damaged)).crcOk)
         assertIs<RingFrame.Parsed.NotRing>(RingFrame.parse(ByteArray(12)))

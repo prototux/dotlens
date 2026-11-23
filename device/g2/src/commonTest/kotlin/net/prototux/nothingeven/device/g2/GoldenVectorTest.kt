@@ -158,30 +158,40 @@ class GoldenVectorTest {
         assertTrue(missing.isEmpty(), "vectors without a builder: $missing")
     }
 
+    /**
+     * The official app's captured ring requests, rebuilt byte for byte: fragment header with the CRC-32C (MSB)
+     * batch id, system command 0 with the function as sub, the CCITT compact inner checksum (hardware test 1:
+     * pairAuth was never answered with v1's framing).
+     */
     @Test
-    fun ringFrame() {
-        val v = kind("ring_frame").single()
-        val built = RingFrame(
-            module = v.extra.getValue("module").toInt(),
-            command = v.command!!,
-            sub = v.extra.getValue("sub").toInt(),
-            status = v.extra.getValue("status").toInt(),
-            seq = v.seq!!,
-        )
-        assertEquals(v.hex, built.encode().toHex())
-        val parsed = assertIs<RingFrame.Parsed.Frame>(RingFrame.parse(v.hex.hexToBytes()))
-        assertTrue(parsed.crcOk)
-        assertEquals(built, parsed.frame)
+    fun ringRequestsMatchTheOfficialApp() {
+        val vectors = kind("ring_request")
+        assertEquals(5, vectors.size)
+        for (v in vectors) {
+            val request = RingFrame(
+                module = v.extra.getValue("module").toInt(),
+                command = v.command!!,
+                sub = v.extra.getValue("sub").toInt(),
+                status = v.extra.getValue("status").toInt(),
+                seq = v.seq!!,
+                data = v.extra.getValue("data").hexToBytes(),
+            )
+            val fragments = RingFragments.split(request.encode())
+            assertEquals(listOf(v.hex), fragments.map { it.toHex() }, v.name)
+            val done = assertIs<RingAssembly.Complete>(RingAssembler().feed(v.hex.hexToBytes()), v.name)
+            assertTrue(done.batchOk, v.name)
+            assertTrue(RingFrame.requestChecksumOk(done.frame), v.name)
+        }
+        assertEquals(kind("ring_request").first { it.name == "ring.pair_auth" }.hex, RingFragments.split(RingFrame.pairAuth(1).encode()).single().toHex())
     }
 
     @Test
-    fun ringFragments() {
-        val v = kind("ring_fragments").single()
-        val frame = v.hex.hexToBytes()
-        val expected = v.extra.getValue("fragments").split(',')
-        val fragments = RingFragments.split(frame, v.extra.getValue("chunk").toInt())
-        assertEquals(expected, fragments.map { it.toHex() })
-
+    fun ringAnswersUseModbusAndSplitIntoDescendingFragments() {
+        val frame = RingFrame.system(RingFrame.SUB_DEVICE_INFO, seq = 0x1234, data = ByteArray(32) { it.toByte() }).encodeFromRing()
+        val parsed = assertIs<RingFrame.Parsed.Frame>(RingFrame.parse(frame))
+        assertTrue(parsed.crcOk)
+        val fragments = RingFragments.split(frame, chunk = 20)
+        assertEquals(listOf(2, 1, 0), fragments.map { it[0].toInt() })
         val assembler = RingAssembler()
         val results = fragments.map { assembler.feed(it) }
         results.dropLast(1).forEach { assertEquals(RingAssembly.Pending, it) }
