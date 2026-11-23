@@ -43,6 +43,7 @@ import net.prototux.nothingeven.core.device.SettingChange
 import net.prototux.nothingeven.core.device.SettingsPort
 import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.nothingeven.core.link.BondResult
 import net.prototux.nothingeven.core.link.ScanFilter
 import net.prototux.nothingeven.ui.graph.BackendMode
 import net.prototux.nothingeven.ui.graph.BatteryDevice
@@ -154,8 +155,23 @@ class LiveDevices(
 
     override suspend fun forgetGlasses(): Outcome = editPairing { it.copy(lenses = emptyMap()) }
 
+    /**
+     * D49: the ring is bonded with the phone's Bluetooth first (Android shows its pairing prompt; the desktop and
+     * the simulator keep no bonds), and saved, which starts the ring driver, only once that bond exists.
+     */
     override suspend fun pairRing(addr: BdAddr): Outcome {
-        val store = current().pairing
+        val backend = current()
+        val central = try {
+            backend.central()
+        } catch (e: Exception) {
+            return Outcome.Failed(e.message ?: "Bluetooth unavailable")
+        }
+        when (val b = central.bond(addr)) {
+            BondResult.Bonded -> log("ring: $addr bonded with this phone")
+            BondResult.NotNeeded -> Unit
+            is BondResult.Failed -> return Outcome.Failed("$RING_NOT_PAIRED ${b.detail}.")
+        }
+        val store = backend.pairing
         store.save((store.load() ?: Pairing(GlassesModel.G2, emptyMap(), null, clock.now())).copy(ring = addr))
         return restart()
     }
@@ -298,6 +314,7 @@ class LiveDevices(
 
     private companion object {
         const val APP_NAME = "NothingEven"
+        const val RING_NOT_PAIRED = "The ring was not paired with this phone; tap \"Use as ring\" again and accept Android's pairing request."
 
         /** Generous for one settings write and its ack; a timeout still leaves the matrix saved for the next connect. */
         val INPUT_CONFIRM = 10.seconds

@@ -58,6 +58,16 @@ class AndroidGattLinkTest {
     }
 
     @Test
+    fun theRandomStaticHintReachesTheDialer() = runTest {
+        val dialer = FakeDialer(DialScript.Connect)
+        assertEquals(ConnectResult.Connected(ATT_DEFAULT_MTU), link(dialer).connect(opts.copy(mayBeRandomStatic = true)))
+        assertEquals(listOf(true), dialer.randomHints)
+        val glasses = FakeDialer(DialScript.Connect)
+        link(glasses).connect(opts)
+        assertEquals(listOf(false), glasses.randomHints, "glasses keep the old dial")
+    }
+
+    @Test
     fun failedAttemptsRetryTenTimesHalfASecondApart() = runTest {
         // g2cc fix 4: autoConnect + 10 x 500 ms; every failed attempt releases its client.
         val dialer = FakeDialer(DialScript.Drop(GattCodes.GATT_ERROR))
@@ -379,13 +389,15 @@ class AndroidGattLinkTest {
 
     @Test
     fun theGattSeamCannotBond() {
-        // g2cc fix 9: no OS bond. The seam has no such call, and the binding never makes one.
+        // g2cc fix 9: no OS bond on the GATT path. The seam has no such call; the one createBond is AndroidBond's,
+        // reached only through BleCentral.bond, which the app asks for the R1 ring alone (D49).
         val seams = listOf(GattPort::class.java, GattDialer::class.java, GattCallbacks::class.java)
         assertTrue(seams.flatMap { it.methods.toList() }.none { m -> listOf("bond", "pair").any { m.name.contains(it, ignoreCase = true) } })
         val sources = java.io.File("src/main/kotlin")
         assertTrue(sources.isDirectory, "run from the module directory (Gradle's default)")
-        val offenders = sources.walk().filter { it.extension == "kt" && "createBond" in it.readText() }.toList()
-        assertEquals(emptyList(), offenders)
+        val kt = sources.walk().filter { it.extension == "kt" }.toList()
+        assertEquals(listOf("AndroidBond.kt"), kt.filter { "createBond" in it.readText() }.map { it.name })
+        assertEquals(listOf("AndroidBleCentral.kt"), kt.filter { "AndroidBond(" in it.readText() && it.name != "AndroidBond.kt" }.map { it.name })
     }
 }
 

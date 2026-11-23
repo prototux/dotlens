@@ -303,7 +303,9 @@ class R1Driver(
          */
         const val RING_MTU = 247
 
-        private val CONNECT = ConnectOpts(attempts = 1, attemptTimeout = CONNECT_WINDOW, notify = setOf(R1Gatt.COMMAND_NOTIFY))
+        private val CONNECT = ConnectOpts(
+            attempts = 1, attemptTimeout = CONNECT_WINDOW, notify = setOf(R1Gatt.COMMAND_NOTIFY), mayBeRandomStatic = true,
+        )
 
         /** v1 `ring.py`: firmware versions look like "2.2.0.0014". */
         private val FIRMWARE_STRING = Regex("""\d+\.\d+\.\d+\.\d+""")

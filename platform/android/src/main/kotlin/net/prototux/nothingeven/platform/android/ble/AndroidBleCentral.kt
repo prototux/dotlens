@@ -7,6 +7,7 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
+import android.os.Build
 import android.os.ParcelUuid
 import android.util.Log
 import kotlinx.coroutines.channels.Channel
@@ -17,9 +18,11 @@ import kotlinx.coroutines.flow.callbackFlow
 import net.prototux.nothingeven.core.link.Advert
 import net.prototux.nothingeven.core.link.BdAddr
 import net.prototux.nothingeven.core.link.BleCentral
+import net.prototux.nothingeven.core.link.BondResult
 import net.prototux.nothingeven.core.link.GattLink
 import net.prototux.nothingeven.core.link.ScanFilter
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration
 import android.bluetooth.le.ScanFilter as RadioScanFilter
 
 /** Bluetooth is off, absent, or BLUETOOTH_SCAN/CONNECT is not granted. */
@@ -29,9 +32,10 @@ class BluetoothUnavailableException(val detail: String, cause: Throwable? = null
 class ScanFailedException(val code: Int) : Exception("BLE scan failed (code $code)")
 
 /**
- * [BleCentral] over `android.bluetooth`. Never bonds (g2cc fix 9): the G2 authenticates at the application
- * level and the PairingStore remembers its addresses, so [link] reconnects without a scan (fix 14). A link dials
- * the handle a scan of this process saw when there is one ([ScannedDevices]: it keeps the address type).
+ * [BleCentral] over `android.bluetooth`. Never bonds the glasses (g2cc fix 9): the G2 authenticates at the
+ * application level and the PairingStore remembers its addresses, so [link] reconnects without a scan (fix 14).
+ * [bond] is only for the R1 (D49, [AndroidBond]). A link dials the handle a scan of this process saw when there
+ * is one ([ScannedDevices]: it keeps the address type).
  *
  * [scan] fails with [BluetoothUnavailableException] or [ScanFailedException].
  */
@@ -86,6 +90,26 @@ class AndroidBleCentral(
      * has its own short wake lock for connects the stack completes while the phone sleeps (D26); the tag
      * carries no address, since wake-lock tags show up in the system's battery statistics.
      */
+    private val bonds = AndroidBond(app, log)
+
+    @SuppressLint("MissingPermission")
+    override suspend fun bond(addr: BdAddr, timeout: Duration): BondResult {
+        val adapter = manager?.adapter ?: return BondResult.Failed("no Bluetooth adapter")
+        return try {
+            val random = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && AddressTypes.looksRandomStatic(addr)
+            val device = scanned[addr] ?: if (random) {
+                adapter.getRemoteLeDevice(addr.value, BluetoothDevice.ADDRESS_TYPE_RANDOM)
+            } else {
+                adapter.getRemoteDevice(addr.value)
+            }
+            bonds.bond(adapter, device, addr, timeout)
+        } catch (e: SecurityException) {
+            BondResult.Failed("BLUETOOTH_CONNECT not granted: ${e.message}")
+        } catch (e: IllegalArgumentException) {
+            BondResult.Failed("invalid address $addr: ${e.message}")
+        }
+    }
+
     override fun link(addr: BdAddr): GattLink = links.computeIfAbsent(addr) { a ->
         AndroidGattLink(a, BluetoothGattDialer(app, manager, a, log) { scanned[a] }, stackWake = PartialStackWake(app, STACK_WAKE_TAG), log = log)
     }

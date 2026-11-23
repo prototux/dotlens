@@ -91,8 +91,12 @@ private fun PairedCard(ui: DevicesUi, model: DevicesModel) {
 private fun RingCard(ui: DevicesUi, model: DevicesModel) {
     SectionCard("R1 ring") {
         val ring = ui.pairing?.ring
+        if (DevicesModel.PAIR_RING in ui.actions.running) {
+            SupportingText(RING_PROMPT)
+            return@SectionCard
+        }
         if (ring == null) {
-            SupportingText("No ring paired. Scan, then pick \"Use as ring\".")
+            SupportingText("No ring paired. Scan, then pick \"Use as ring\". $RING_BOND_NOTE")
             return@SectionCard
         }
         val diagnosis = ui.ringDiagnosis
@@ -114,6 +118,11 @@ private fun RingCard(ui: DevicesUi, model: DevicesModel) {
         SupportingText("The glasses take ring gestures only from a ring they were told about; registering tells them again.")
     }
 }
+
+/** D49: the ring, unlike the glasses, is paired with Android; the system asks the user to confirm. */
+internal const val RING_PROMPT =
+    "Android now asks to pair with the ring: tap Pair in the system dialog (no code is needed). Keep this screen open until it is done."
+internal const val RING_BOND_NOTE = "Android will ask to pair the ring with this phone; the glasses are never paired that way."
 
 @Composable
 private fun LensRows(lens: Lens, addr: String?, status: GlassesStatus) {

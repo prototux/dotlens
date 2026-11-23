@@ -110,6 +110,7 @@ internal class FakeDialer(
     private val script = script.toMutableList()
     val ports = mutableListOf<FakePort>()
     val autoConnect = mutableListOf<Boolean>()
+    val randomHints = mutableListOf<Boolean>()
     lateinit var callbacks: GattCallbacks
 
     /** Applied to each new port before its connection callback fires. */
@@ -117,7 +118,8 @@ internal class FakeDialer(
 
     val port: FakePort get() = ports.last()
 
-    override fun dial(autoConnect: Boolean, callbacks: GattCallbacks): Dial {
+    override fun dial(autoConnect: Boolean, callbacks: GattCallbacks, mayBeRandomStatic: Boolean): Dial {
+        this.randomHints += mayBeRandomStatic
         this.autoConnect += autoConnect
         this.callbacks = callbacks
         // The last entry repeats.

@@ -66,5 +66,6 @@ internal sealed interface Dial {
 
 /** Opens a GATT client to one address (`BluetoothDevice.connectGatt`). */
 internal interface GattDialer {
-    fun dial(autoConnect: Boolean, callbacks: GattCallbacks): Dial
+    /** [mayBeRandomStatic]: see [net.prototux.nothingeven.core.link.ConnectOpts.mayBeRandomStatic]. */
+    fun dial(autoConnect: Boolean, callbacks: GattCallbacks, mayBeRandomStatic: Boolean): Dial
 }

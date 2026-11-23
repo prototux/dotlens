@@ -1,6 +1,7 @@
 package net.prototux.nothingeven.platform.android.ble
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
@@ -20,9 +21,10 @@ import kotlin.uuid.Uuid
 
 /**
  * [GattDialer] over `BluetoothDevice.connectGatt` (LE transport). A missing BLUETOOTH_CONNECT grant
- * surfaces as a SecurityException on every call; it is caught here and mapped to a status. [scanned] is the
- * handle a scan of this process saw for [addr] (it carries the address type), else null: then the device is
- * looked up by address, which the stack takes for a public address.
+ * surfaces as a SecurityException on every call; it is caught here and mapped to a status. The handle comes,
+ * in order, from a scan of this process ([scanned], it carries the address type), the bonded devices (the ring
+ * after D49, the stack keeps its type), else the address: as random on Android 13+ for a device that may use a
+ * random static address ([AddressTypes]), otherwise as public.
  */
 @SuppressLint("MissingPermission")
 internal class BluetoothGattDialer(
@@ -35,14 +37,11 @@ internal class BluetoothGattDialer(
     @Volatile
     private var toldAddressOnly = false
 
-    override fun dial(autoConnect: Boolean, callbacks: GattCallbacks): Dial {
+    override fun dial(autoConnect: Boolean, callbacks: GattCallbacks, mayBeRandomStatic: Boolean): Dial {
         val adapter = manager?.adapter ?: return Dial.Unavailable("no Bluetooth adapter")
         if (!adapter.isEnabled) return Dial.Unavailable("Bluetooth is off")
         return try {
-            val device = scanned() ?: adapter.getRemoteDevice(addr.value).also {
-                if (!toldAddressOnly) log("$addr: dialling by address only (no scan saw it since the app started)")
-                toldAddressOnly = true
-            }
+            val device = scanned() ?: bonded(adapter) ?: byAddress(adapter, mayBeRandomStatic)
             device.connectGatt(context, autoConnect, CallbackBridge(callbacks), BluetoothDevice.TRANSPORT_LE)
                 ?.let { Dial.Started(BluetoothGattPort(it, log)) }
                 ?: Dial.Failed("connectGatt returned null")
@@ -50,6 +49,22 @@ internal class BluetoothGattDialer(
             Dial.Unavailable("BLUETOOTH_CONNECT not granted: ${e.message}")
         } catch (e: IllegalArgumentException) {
             Dial.Failed("invalid address $addr: ${e.message}")
+        }
+    }
+
+    private fun bonded(adapter: BluetoothAdapter): BluetoothDevice? =
+        adapter.bondedDevices.orEmpty().firstOrNull { it.address.equals(addr.value, ignoreCase = true) }
+
+    private fun byAddress(adapter: BluetoothAdapter, mayBeRandomStatic: Boolean): BluetoothDevice {
+        val random = AddressTypes.dialAsRandom(addr, mayBeRandomStatic, Build.VERSION.SDK_INT)
+        if (!toldAddressOnly) {
+            log("$addr: dialling by address as ${if (random) "random static" else "public"} (no scan or bond knows it)")
+            toldAddressOnly = true
+        }
+        return if (random && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            adapter.getRemoteLeDevice(addr.value, BluetoothDevice.ADDRESS_TYPE_RANDOM)
+        } else {
+            adapter.getRemoteDevice(addr.value)
         }
     }
 }

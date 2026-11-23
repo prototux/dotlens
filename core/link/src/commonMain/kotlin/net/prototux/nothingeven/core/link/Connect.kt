@@ -20,6 +20,13 @@ data class ConnectOpts(
     val attemptTimeout: Duration = 20.seconds,
     /** Characteristics whose notifications (CCCD 0x0100) the adapter enables before returning. */
     val notify: Set<CharId> = emptySet(),
+    /**
+     * The device may use a random static address (the R1; the official capture's ring address has its top two bits
+     * set, a Nordic default). Android 13+ then dials an address whose first octet has bits 0xC0 set as random when
+     * neither a scan nor a bond told the stack its type. Not set for the glasses: their type is unknown and a public
+     * address can have those bits too.
+     */
+    val mayBeRandomStatic: Boolean = false,
 ) {
     init {
         require(attempts >= 1) { "attempts must be >= 1, was $attempts" }

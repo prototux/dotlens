@@ -110,7 +110,7 @@ internal class AndroidGattLink(
         val c = adoptPending(opts) ?: Client(opts.autoConnect)
         if (c.port == null) {
             current.set(c)
-            c.port = when (val d = dialer.dial(opts.autoConnect, Callbacks(c))) {
+            c.port = when (val d = dialer.dial(opts.autoConnect, Callbacks(c), opts.mayBeRandomStatic)) {
                 is Dial.Started -> d.port
                 is Dial.Unavailable -> {
                     current.compareAndSet(c, null)

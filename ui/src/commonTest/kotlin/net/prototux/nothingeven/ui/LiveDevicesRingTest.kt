@@ -43,7 +43,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.test.assertIs
+import net.prototux.nothingeven.core.link.BondResult
 import kotlin.time.Instant
 
 /** The live backend with a ring driver in the session: status, history, events and registration. */
@@ -81,12 +84,14 @@ class LiveDevicesRingTest {
         override suspend fun registerWith(glasses: GlassesDriver): PortResult = PortResult.Ok.also { registeredWith += glasses }
     }
 
-    private class FakeBackend : Backend {
+    private class FakeBackend(paired: BdAddr? = RING, private val bondAnswer: BondResult = BondResult.NotNeeded) : Backend {
         override val mode = BackendMode.Simulator
-        override val pairing = ObservablePairingStore(initial = pairing(ring = RING))
+        override val pairing = ObservablePairingStore(initial = pairing(ring = paired))
+        val bonds = mutableListOf<BdAddr>()
         private val central = object : BleCentral {
             override fun scan(filter: ScanFilter): Flow<Advert> = emptyFlow()
             override fun link(addr: BdAddr): GattLink = error("not used")
+            override suspend fun bond(addr: BdAddr, timeout: Duration): BondResult = bondAnswer.also { bonds += addr }
         }
 
         override fun central(): BleCentral = central
@@ -96,9 +101,9 @@ class LiveDevicesRingTest {
     private val driver = FakeDriver()
     private val ring = FakeRing()
 
-    private fun TestScope.devices(session: (Backend) -> GlassesSession) = LiveDevices(
+    private fun TestScope.devices(backend: FakeBackend = FakeBackend(), session: (Backend) -> GlassesSession) = LiveDevices(
         scope = backgroundScope,
-        backends = mapOf(BackendMode.Simulator to FakeBackend()),
+        backends = mapOf(BackendMode.Simulator to backend),
         initial = BackendMode.Simulator,
         newSession = session,
         log = {},
@@ -146,6 +151,22 @@ class LiveDevicesRingTest {
         runCurrent()
         assertEquals(null, devices.ring.value)
         assertEquals(Outcome.Failed("No ring paired"), devices.registerRing())
+    }
+
+    @Test
+    fun aRingIsSavedOnlyOnceAndroidBondedIt() = runTest {
+        // D49: the bond comes first; a declined pairing prompt leaves no ring paired and says what to do.
+        val declined = FakeBackend(paired = null, bondAnswer = BondResult.Failed("Android did not pair it"))
+        val devices = devices(declined) { GlassesSession(driver, ring = ring) }
+        val failed = assertIs<Outcome.Failed>(devices.pairRing(RING))
+        assertTrue("accept Android's pairing request" in failed.detail, failed.detail)
+        assertEquals(null, devices.pairing.value?.ring)
+        assertEquals(listOf(RING), declined.bonds)
+
+        val bonded = FakeBackend(paired = null, bondAnswer = BondResult.Bonded)
+        val ok = devices(bonded) { GlassesSession(driver, ring = ring) }
+        assertEquals(Outcome.Ok(), ok.pairRing(RING))
+        assertEquals(RING, ok.pairing.value?.ring)
     }
 
     @Test
