@@ -48,7 +48,8 @@
 
     <!-- No Android backup or device transfer of the app's data (data_extraction_rules.xml, I103). No action bar:
          the Compose UI draws edge to edge (enforced from targetSdk 35) and pads itself for the system bars and
-         the keyboard, which needs adjustResize to report the keyboard's height. -->
+         the keyboard, which needs adjustResize to report the keyboard's height. Plain HTTP and user-installed CAs are
+         allowed at the platform level and gated per host by NetPolicy (network_security_config.xml, D51, D9). -->
     <application
         android:name=".NothingEvenApplication"
         android:label="NothingEven"
@@ -56,6 +57,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>

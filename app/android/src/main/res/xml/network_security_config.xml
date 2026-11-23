@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  D51 (architect decision, docs/decisions.md): Android's own cleartext block (on by default from targetSdk 28) is
+  lifted at the platform level because the app's NetPolicy (core:net, D9) is the per-host gate: plain HTTP reaches
+  only the hosts of http:// and ws:// URLs the user entered and the hosts listed in [network] cleartext_hosts
+  (Settings > Network); every other plain request is refused before it leaves OkHttp. Trust anchors: the system CAs
+  and the CAs the user installed on the phone, so a self-hosted server with a private CA works over HTTPS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
