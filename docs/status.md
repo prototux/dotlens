@@ -756,7 +756,8 @@ core:sim 121 (jvmTest); :ui:jvmTest 349; :platform:android:testDebugUnitTest 113
 id is not on the simulated whitelist); the same check failed before the rename by reading, not re-run on the old tree.
 Not verified: the directory move and the keyring move on a real desktop session (tests use temp dirs and a
 fake Secret Service bus); the new APK on a phone; that the old and the new Android app are not both installed.
-Test kit: @@APK@@ (SHA256SUMS refreshed).
+Test kit: dist/dotlens-0.1.0-849b79f63f-debug.apk (from 849b79f, a clean tree; package net.prototux.dotlens, label
+DotLens per aapt2; SHA256SUMS refreshed).
 
 ## P4 dependency requests
 
