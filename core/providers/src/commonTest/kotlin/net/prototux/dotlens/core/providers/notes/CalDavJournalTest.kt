@@ -80,6 +80,28 @@ class CalDavJournalTest {
     }
 
     @Test
+    fun aPinWrittenBeforeTheRenameIsReadAndReplacedOnEdit() = runTest {
+        val legacy = jtxNote.replace("CATEGORIES:Home", "CATEGORIES:Home\r\n${CalDavJournal.LEGACY_PINNED}:TRUE")
+        var put: String? = null
+        val http = MockHttp { req ->
+            when (req.method) {
+                HttpMethod.Get -> respond(legacy, HttpStatusCode.OK, headersOf(HttpHeaders.ETag, "\"j1\""))
+                HttpMethod("REPORT") -> respond(report.replace("CATEGORIES:Home", "CATEGORIES:Home\r\n${CalDavJournal.LEGACY_PINNED}:TRUE"), HttpStatusCode.MultiStatus)
+                else -> {
+                    put = (req.body as TextContent).text
+                    respond("", HttpStatusCode.NoContent, headersOf(HttpHeaders.ETag, "\"j2\""))
+                }
+            }
+        }
+        val b = backend(http)
+        val note = b.list().ok().value.single()
+        assertTrue(note.pinned)
+        assertIs<NoteWrite.Saved>(b.update(note, note.title, note.body, pinned = true))
+        assertTrue("${CalDavJournal.PINNED}:TRUE" in put!!, put)
+        assertFalse(CalDavJournal.LEGACY_PINNED in put!!, put)
+    }
+
+    @Test
     fun aNewNoteIsAJournalWithoutStartDate() = runTest {
         val http = MockHttp { respond("", HttpStatusCode.Created, headersOf(HttpHeaders.ETag, "\"n\"")) }
         val saved = assertIs<NoteWrite.Saved>(backend(http).create("Voice note", "remember the milk"))

@@ -159,6 +159,15 @@ class AppDatabaseTest {
     }
 
     @Test
+    fun aDumpExportedBeforeTheRenameStillRestores() = runTest {
+        val dump = StringBuilder().also { db.dump(it) }.toString()
+        val legacy = DatabaseDump.LEGACY_HEADER + dump.substring(dump.indexOf('\n'))
+        db.suggestions.learn("Weather", t0)
+        db.restore(legacy)
+        assertTrue(db.suggestions.top(10).first().isEmpty())
+    }
+
+    @Test
     fun aDoctoredDumpIsRefusedWhole() = runTest {
         db.suggestions.learn("kept", t0)
         val header = "-- DotLens database dump\n-- schema_version ${AppDatabase.SCHEMA_VERSION}\n"

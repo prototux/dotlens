@@ -1,7 +1,6 @@
 package net.prototux.dotlens.cli
 
 import java.nio.file.Path
-import java.nio.file.Paths
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +18,7 @@ import net.prototux.dotlens.core.net.OkHttpFactory
 import net.prototux.dotlens.core.net.systemReverseLookup
 import net.prototux.dotlens.core.providers.ProviderSet
 import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.platform.desktop.AppDirs
 import net.prototux.dotlens.platform.desktop.secret.desktopSecrets
 import net.prototux.dotlens.ui.graph.live.AssistantProviders
 import net.prototux.dotlens.ui.graph.live.ProviderBuilder
@@ -80,13 +80,9 @@ class Ask(private val question: String, private val configFile: Path, private va
 
     companion object {
         /** `$XDG_CONFIG_HOME/dotlens/config.toml`, else `~/.config/dotlens/config.toml`. */
-        fun defaultConfig(env: (String) -> String? = System::getenv): Path =
-            (env("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }?.let { Paths.get(it) } ?: Paths.get(System.getProperty("user.home"), ".config"))
-                .resolve("dotlens").resolve("config.toml")
+        fun defaultConfig(env: (String) -> String? = System::getenv): Path = AppDirs(env).configFile
 
         /** The desktop app's data directory, where the passphrase-protected secrets file lives (D9). */
-        fun dataDir(env: (String) -> String? = System::getenv): Path =
-            (env("XDG_DATA_HOME")?.takeIf { it.isNotBlank() }?.let { Paths.get(it) } ?: Paths.get(System.getProperty("user.home"), ".local", "share"))
-                .resolve("dotlens")
+        fun dataDir(env: (String) -> String? = System::getenv): Path = AppDirs(env).data
     }
 }

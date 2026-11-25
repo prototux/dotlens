@@ -112,6 +112,22 @@ class SecretServiceStoreTest {
     }
 
     @Test
+    fun aKeySavedUnderTheCodenameIsMovedOnFirstRead() = runTest {
+        val legacy = mapOf(SecretServiceStore.ATTR_APPLICATION to SecretServiceStore.LEGACY_APPLICATION, SecretServiceStore.ATTR_KEY to "llm.api_key")
+        bus.store("legacy: llm.api_key", legacy, "sk-old".encodeToByteArray())
+
+        assertEquals("sk-old", store.get("llm.api_key"))
+        val attrs = bus.items.values.single().first
+        assertEquals(SecretServiceStore.APPLICATION, attrs[SecretServiceStore.ATTR_APPLICATION])
+        assertEquals("sk-old", store.get("llm.api_key"))
+        assertTrue(log.single().contains("moved"), "$log")
+
+        bus.store("legacy: stt.api_key", legacy + (SecretServiceStore.ATTR_KEY to "stt.api_key"), "x".encodeToByteArray())
+        store.delete("stt.api_key")
+        assertNull(store.get("stt.api_key"))
+    }
+
+    @Test
     fun withoutASecretServiceTheEncryptedFileIsUsed() {
         val dir = createTempDirectory("dotlens-pick")
         val messages = mutableListOf<String>()

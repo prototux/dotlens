@@ -3,6 +3,7 @@ package net.prototux.dotlens.cli
 import net.prototux.dotlens.cli.hwcheck.hwcheck
 import net.prototux.dotlens.cli.protosync.ProtoSyncArgs
 import net.prototux.dotlens.cli.protosync.ProtoSyncCommand
+import net.prototux.dotlens.platform.desktop.AppDirs
 import kotlin.system.exitProcess
 
 private const val USAGE =
@@ -10,6 +11,8 @@ private const val USAGE =
         "conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]|hwcheck [--hold <min>] [--rescan] [--out <file>]|capture|guide|replay|scrub|proto-sync> ..."
 
 fun main(args: Array<String>) {
+    // D59: the commands that read the desktop app's files move the codename's directories first, like the app.
+    if (args.firstOrNull() in setOf("ask", "conversate-eval", "hwcheck")) AppDirs().migrateFromCodename(System.err::println)
     val code = when (args.firstOrNull()) {
         "sim-demo" -> SimDemo(verbose = "-v" in args).run()
         "sim-features" -> SimFeatures(verbose = "-v" in args).run()

@@ -13,6 +13,9 @@ import net.prototux.dotlens.core.data.SecretStoreUnavailableException
  * Service (decision D9). One item per secret, found by the attributes [ATTR_APPLICATION] and [ATTR_KEY]; the
  * label names the key for the keyring's own UI, never the value.
  *
+ * Items saved under the retired codename's attributes ([LEGACY_APPLICATION], D59) are moved to the current ones
+ * the first time their key is read, so a rename keeps the user's keys.
+ *
  * [get] returns null when the keyring cannot answer (locked and the prompt dismissed, service gone) and logs
  * why, [read] throws [SecretStoreUnavailableException] then; [put] and [delete] throw [SecretServiceException]. Values are never logged.
  */
@@ -32,13 +35,26 @@ class SecretServiceStore internal constructor(
 
     override suspend fun read(key: String): String? = locked {
         try {
-            val found = bus.search(attributes(key))
-            val item = found.unlocked.firstOrNull() ?: found.locked.takeIf { it.isNotEmpty() }?.let { bus.unlock(it).firstOrNull() }
-            if (item == null && found.locked.isNotEmpty()) throw SecretStoreUnavailableException("the keyring stayed locked")
-            item?.let { bus.secret(it).decodeToString() }
+            readItem(attributes(key)) ?: migrateLegacy(key)
         } catch (e: SecretServiceException) {
             throw SecretStoreUnavailableException("keyring unavailable: ${e.message}", e)
         }
+    }
+
+    private fun readItem(attributes: Map<String, String>): String? {
+        val found = bus.search(attributes)
+        val item = found.unlocked.firstOrNull() ?: found.locked.takeIf { it.isNotEmpty() }?.let { bus.unlock(it).firstOrNull() }
+        if (item == null && found.locked.isNotEmpty()) throw SecretStoreUnavailableException("the keyring stayed locked")
+        return item?.let { bus.secret(it).decodeToString() }
+    }
+
+    /** Moves [key]'s item saved under the codename's attributes, if any, to the current attributes (D59). */
+    private fun migrateLegacy(key: String): String? {
+        val value = readItem(legacyAttributes(key)) ?: return null
+        bus.store("$LABEL_PREFIX$key", attributes(key), value.encodeToByteArray())
+        bus.search(legacyAttributes(key)).unlocked.forEach(bus::delete)
+        log("secret '$key': moved from the codename's keyring entry")
+        return value
     }
 
     override suspend fun put(key: String, value: String) = locked {
@@ -46,9 +62,14 @@ class SecretServiceStore internal constructor(
     }
 
     override suspend fun delete(key: String) = locked {
-        val found = bus.search(attributes(key))
+        deleteItems(attributes(key))
+        deleteItems(legacyAttributes(key))
+    }
+
+    private fun deleteItems(attributes: Map<String, String>) {
+        val found = bus.search(attributes)
         val deletable = found.unlocked + found.locked.takeIf { it.isNotEmpty() }?.let(bus::unlock).orEmpty()
-        if (deletable.size < found.unlocked.size + found.locked.size) throw SecretServiceException("secret '$key': the keyring stayed locked")
+        if (deletable.size < found.unlocked.size + found.locked.size) throw SecretServiceException("secret '${attributes[ATTR_KEY]}': the keyring stayed locked")
         deletable.forEach(bus::delete)
     }
 
@@ -58,6 +79,8 @@ class SecretServiceStore internal constructor(
 
     private fun attributes(key: String) = mapOf(ATTR_SCHEMA to SCHEMA, ATTR_APPLICATION to APPLICATION, ATTR_KEY to key)
 
+    private fun legacyAttributes(key: String) = mapOf(ATTR_APPLICATION to LEGACY_APPLICATION, ATTR_KEY to key)
+
     companion object {
         /** libsecret's schema attribute, so tools like seahorse group the items. */
         const val ATTR_SCHEMA = "xdg:schema"
@@ -66,5 +89,8 @@ class SecretServiceStore internal constructor(
         const val APPLICATION = "net.prototux.dotlens"
         const val ATTR_KEY = "key"
         const val LABEL_PREFIX = "DotLens: "
+
+        /** The application attribute of items saved before the rename to DotLens (D59), read once to move them. */
+        const val LEGACY_APPLICATION = "net.prototux.nothingeven"
     }
 }

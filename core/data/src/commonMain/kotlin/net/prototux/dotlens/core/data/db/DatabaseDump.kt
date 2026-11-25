@@ -17,6 +17,9 @@ class DumpException(message: String) : IllegalArgumentException(message)
  */
 internal object DatabaseDump {
     private const val HEADER = "-- DotLens database dump"
+
+    /** The header of dumps exported before the rename to DotLens (D59); still restored. */
+    internal const val LEGACY_HEADER = "-- NothingEven database dump"
     private const val VERSION_PREFIX = "-- schema_version "
 
     /** Parents before children: the delete order is the reverse. */
@@ -41,7 +44,7 @@ internal object DatabaseDump {
     fun restore(driver: SqlDriver, transacter: Transacter, dump: String) {
         val firstEnd = dump.indexOf('\n')
         val secondEnd = if (firstEnd < 0) -1 else dump.indexOf('\n', firstEnd + 1)
-        if (firstEnd < 0 || dump.substring(0, firstEnd) != HEADER) throw DumpException("not a DotLens database dump")
+        if (firstEnd < 0 || dump.substring(0, firstEnd) !in setOf(HEADER, LEGACY_HEADER)) throw DumpException("not a DotLens database dump")
         val versionLine = if (secondEnd < 0) dump.substring(firstEnd + 1) else dump.substring(firstEnd + 1, secondEnd)
         val version = versionLine.removePrefix(VERSION_PREFIX).takeIf { it != versionLine }?.toLongOrNull()
             ?: throw DumpException("the dump has no schema_version")

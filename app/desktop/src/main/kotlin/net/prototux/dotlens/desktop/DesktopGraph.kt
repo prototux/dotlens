@@ -34,6 +34,7 @@ import net.prototux.dotlens.device.g2.G2DriverConfig
 import net.prototux.dotlens.device.g2.ring.R1Driver
 import net.prototux.dotlens.device.g2.ring.R1DriverConfig
 import net.prototux.dotlens.device.g2.ring.RingHealthStore
+import net.prototux.dotlens.platform.desktop.AppDirs
 import net.prototux.dotlens.platform.desktop.audio.JavaSoundMic
 import net.prototux.dotlens.platform.desktop.audio.JavaSoundOut
 import net.prototux.dotlens.platform.desktop.audio.Lc3Jni
@@ -134,6 +135,8 @@ internal class DesktopGraph private constructor(
         fun create(options: DesktopOptions): DesktopGraph {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             val diagnostics = LogDiagnostics(echo = { line: String -> println(line) }.takeIf { options.verbose })
+            // D59: the codename's config, data and state directories move to dotlens once, before anything opens them.
+            AppDirs().migrateFromCodename(diagnostics::append)
             // A small file read before the window opens; a broken file is reported and kept aside (D25).
             val file = runBlocking(Dispatchers.IO) { FileConfigStore.open(configFile()) }
             file.loadProblem?.let { diagnostics.append("config: ${configFile()} not used: $it") }

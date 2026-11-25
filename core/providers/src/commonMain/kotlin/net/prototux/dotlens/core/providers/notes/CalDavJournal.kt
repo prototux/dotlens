@@ -21,7 +21,8 @@ import kotlin.time.Instant
  * Notes as VJOURNALs in one CalDAV collection (D29, RFC 5545 §3.6.3): SUMMARY is the title, DESCRIPTION the
  * body. jtx Board shows a VJOURNAL without DTSTART as a note, so new notes get none; journals with a DTSTART are
  * listed too. The pin is [PINNED] (an X- property: no standard property means "pinned"; whether jtx Board keeps
- * unknown X- properties when it edits a note is unverified). [Note.id] is the href, [Note.version] the ETag.
+ * unknown X- properties when it edits a note is unverified); [LEGACY_PINNED], written before the rename (D59), is
+ * read too and replaced on the next edit. [Note.id] is the href, [Note.version] the ETag.
  */
 class CalDavJournal internal constructor(
     cfg: DavConfig,
@@ -50,6 +51,7 @@ class CalDavJournal internal constructor(
         objects.edit(base.id, base.version) { ics ->
             ics.setText("SUMMARY", title)
             ics.setText("DESCRIPTION", body)
+            ics.remove(LEGACY_PINNED)
             if (pinned) ics.set(PINNED, "TRUE") else ics.remove(PINNED)
         }.toNoteWrite()
 
@@ -63,7 +65,7 @@ class CalDavJournal internal constructor(
             id = r.href,
             title = ics.text("SUMMARY").orEmpty(),
             body = ics.text("DESCRIPTION").orEmpty(),
-            pinned = ics.raw(PINNED)?.equals("TRUE", ignoreCase = true) == true,
+            pinned = (ics.raw(PINNED) ?: ics.raw(LEGACY_PINNED))?.equals("TRUE", ignoreCase = true) == true,
             modified = modified,
             version = r.etag,
         )
@@ -78,6 +80,9 @@ class CalDavJournal internal constructor(
     companion object {
         const val VJOURNAL = "VJOURNAL"
         const val PINNED = "X-DOTLENS-PINNED"
+
+        /** The pin property before the rename to DotLens (D59): still read, removed on the next edit. */
+        const val LEGACY_PINNED = "X-NOTHINGEVEN-PINNED"
 
         /** Clients are opened for the notes feature, so the net policy attributes them to it. */
         val FEATURE = FeatureId("notes")
