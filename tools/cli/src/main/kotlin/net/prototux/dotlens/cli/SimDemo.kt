@@ -36,7 +36,7 @@ import net.prototux.dotlens.device.g2.G2Driver
 import net.prototux.dotlens.device.g2.G2DriverConfig
 
 /**
- * `ne sim-demo`: the real G2 driver and link engine against the simulated G2, in real time. Runs
+ * `dotlens sim-demo`: the real G2 driver and link engine against the simulated G2, in real time. Runs
  * connect -> init -> notification -> dashboard calendar -> link drop -> reconnect and prints every link
  * state transition. Exit code 0 when every step had the expected effect on the simulated glasses.
  */

@@ -21,7 +21,7 @@ object ProcessRunner : Runner {
 }
 
 /**
- * `ne proto-sync`: turns an Even app release into a schema snapshot and a delta report against proto/g2.
+ * `dotlens proto-sync`: turns an Even app release into a schema snapshot and a delta report against proto/g2.
  *
  * The work is done by the Python and shell tools in tools/re (docs/PROTO-SYNC.md); this command finds the
  * checkout, works out the app version, and runs them in order:
@@ -56,7 +56,7 @@ class ProtoSyncCommand(
         val extract = listOf("bash", repo.resolve(AppPackage.EXTRACT).toString()) +
             listOfNotNull("--check".takeIf { args.check }) +
             listOf(version, input.toString()) + listOfNotNull(args.work?.let { cwd.resolve(it).toString() })
-        println("ne proto-sync: extracting Even app $version from ${input.fileName} (blutter can take several minutes)")
+        println("dotlens proto-sync: extracting Even app $version from ${input.fileName} (blutter can take several minutes)")
         val code = start(extract, repo) ?: return 2
         if (code != 0) return fail("extraction failed (exit $code); its messages are above")
         if (args.check) return 0
@@ -69,8 +69,8 @@ class ProtoSyncCommand(
             version?.let { listOf("--version", it) }.orEmpty()
         val code = start(command, repo) ?: return 2
         when (code) {
-            0 -> println("ne proto-sync: proto/g2 matches this app; read DELTA.md for the app's other changes")
-            1 -> println("ne proto-sync: proto/g2 differs; review DELTA.md and proto-g2.patch in $snapshot before applying")
+            0 -> println("dotlens proto-sync: proto/g2 matches this app; read DELTA.md for the app's other changes")
+            1 -> println("dotlens proto-sync: proto/g2 differs; review DELTA.md and proto-g2.patch in $snapshot before applying")
             else -> return fail("delta report failed (exit $code); its messages are above")
         }
         return code
@@ -102,7 +102,7 @@ class ProtoSyncCommand(
     }
 
     private fun fail(why: String): Int {
-        System.err.println("ne proto-sync: $why")
+        System.err.println("dotlens proto-sync: $why")
         return 2
     }
 }

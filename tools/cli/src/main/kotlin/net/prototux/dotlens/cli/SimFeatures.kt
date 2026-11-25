@@ -51,7 +51,7 @@ import net.prototux.dotlens.device.g2.G2Driver
 import net.prototux.dotlens.device.g2.G2DriverConfig
 
 /**
- * `ne sim-features`: the P2 features (settings, menu, notifications, dashboard) through the real FeatureHost,
+ * `dotlens sim-features`: the P2 features (settings, menu, notifications, dashboard) through the real FeatureHost,
  * driver and link engine against the simulated G2, in real time, with fixed demo providers (no network).
  * Prints what the simulated glasses show; exit code 0 when every feature had its effect.
  */

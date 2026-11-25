@@ -10,11 +10,11 @@
 #   scripts/pull-debug.sh [-s <serial>] [--all] [--logcat] [--hci] [--keep-bugreport] [--out <dir>]
 #
 # Files land in hw-reports/raw/<UTC time>/ (git-ignored): they are raw and can hold notification text,
-# transcripts and device addresses. Share the scrubbed `ne hwcheck` report or a redacted excerpt instead.
+# transcripts and device addresses. Share the scrubbed `dotlens hwcheck` report or a redacted excerpt instead.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-PKG=net.prototux.nothingeven
+PKG=net.prototux.dotlens
 DOWNLOADS=/sdcard/Download
 serial="" all=0 logcat=0 hci=0 keep_bugreport=0 out=""
 
@@ -54,19 +54,19 @@ pick_device() {
 
 sh_adb() { adb -s "$serial" shell "$@" | tr -d '\r'; }
 
-# Newest first by name: the app's names carry a UTC stamp (nothingeven-debug-20261122T101530Z.zip).
+# Newest first by name: the app's names carry a UTC stamp (dotlens-debug-20261122T101530Z.zip).
 newest() { sh_adb ls -1 "$DOWNLOADS" 2>/dev/null | grep -E "$1" | sort -r; }
 
 pull_downloads() {
     local bundles metrics
-    bundles=$(newest '^nothingeven-debug-.*\.zip$' || true)
+    bundles=$(newest '^dotlens-debug-.*\.zip$' || true)
     if [ -z "$bundles" ]; then
         say "no debug bundle in Downloads. On the phone: Settings > Console > Export debug bundle, then run this again"
     else
         [ $all -eq 1 ] || bundles=$(echo "$bundles" | head -1)
         while IFS= read -r f; do adb -s "$serial" pull "$DOWNLOADS/$f" "$out/" >/dev/null && say "pulled $f"; done <<< "$bundles"
     fi
-    metrics=$(newest '^nothingeven-link-metrics-.*\.jsonl$' | head -1 || true)
+    metrics=$(newest '^dotlens-link-metrics-.*\.jsonl$' | head -1 || true)
     [ -z "$metrics" ] || { adb -s "$serial" pull "$DOWNLOADS/$metrics" "$out/" >/dev/null && say "pulled $metrics"; }
 }
 

@@ -6,7 +6,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** The command line of `ne hwcheck`. */
+/** The command line of `dotlens hwcheck`. */
 data class HwCheckOptions(
     /** How long the link is held after the first pushes (PLAN H1 asks for 60 min; 10 is the quick check). */
     val hold: Duration = 10.minutes,
@@ -25,7 +25,7 @@ data class HwCheckOptions(
     val statusEvery: Duration = 30.seconds,
 ) {
     companion object {
-        const val USAGE = """usage: ne hwcheck [--hold <minutes>] [--scan <seconds>] [--rescan] [--adapter <hciN>] [--out <file>] [-v]
+        const val USAGE = """usage: dotlens hwcheck [--hold <minutes>] [--scan <seconds>] [--rescan] [--adapter <hciN>] [--out <file>] [-v]
   --hold <minutes>   how long to hold the link (default 10, 1-600)
   --scan <seconds>   how long to look for the glasses (default 20, 5-120)
   --rescan           scan even when the desktop app has saved a pairing

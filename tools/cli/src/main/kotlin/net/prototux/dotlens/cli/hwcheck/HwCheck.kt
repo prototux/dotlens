@@ -34,7 +34,7 @@ import net.prototux.dotlens.device.g2.G2Driver
 import net.prototux.dotlens.device.g2.G2DriverConfig
 
 /**
- * `ne hwcheck`: the guided link check of PLAN H1 on this computer's Bluetooth. Picks the glasses (saved pairing
+ * `dotlens hwcheck`: the guided link check of PLAN H1 on this computer's Bluetooth. Picks the glasses (saved pairing
  * or a scan), connects both lenses with the app's real G2 driver, pushes a notification and a dashboard calendar
  * item and asks the wearer whether they show, holds the link for [HwCheckOptions.hold], pushes a second
  * notification, and writes a scrubbed JSON report ([HwCheckReport]) after every step, so a check stopped with
@@ -78,7 +78,7 @@ class HwCheck(
     private fun intro() {
         prompter.say(
             """
-            |ne hwcheck: a guided check of the G2 link over this computer's Bluetooth.
+            |dotlens hwcheck: a guided check of the G2 link over this computer's Bluetooth.
             |Before you start:
             |  1. Force-stop the official Even app on your phone, or turn the phone's Bluetooth off:
             |     each lens talks to one device at a time.

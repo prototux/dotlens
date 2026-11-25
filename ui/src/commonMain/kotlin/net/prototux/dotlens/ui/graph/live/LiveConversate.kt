@@ -119,7 +119,7 @@ class LiveConversate(
     }
 
     override fun evaluate(backend: DecisionBackendId): Flow<EvalEvent> =
-        flowOf(EvalEvent.Done(Outcome.Unsupported("not in the apps yet; run `ne conversate-eval` with the labelled windows"), null))
+        flowOf(EvalEvent.Done(Outcome.Unsupported("not in the apps yet; run `dotlens conversate-eval` with the labelled windows"), null))
 
     private suspend fun readinessOf(id: DecisionBackendId): Readiness =
         if (id == DecisionBackendId.Rules) Readiness(true, RULES)

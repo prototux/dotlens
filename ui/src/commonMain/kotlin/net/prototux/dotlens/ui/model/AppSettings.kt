@@ -2,7 +2,7 @@ package net.prototux.dotlens.ui.model
 
 import net.prototux.dotlens.core.device.NotificationApp
 
-enum class ThemeId(val label: String) { Material("Material 3"), Nothing("Nothing"), Even("Even-style") }
+enum class ThemeId(val label: String) { Material("Material 3"), Nothing("Dot matrix"), Even("Even-style") }
 
 enum class DarkMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
 

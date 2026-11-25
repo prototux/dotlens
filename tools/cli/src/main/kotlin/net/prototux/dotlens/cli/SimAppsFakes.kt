@@ -45,7 +45,7 @@ import net.prototux.dotlens.core.providers.translate.TranslateProvider
 import java.util.Collections
 import kotlin.time.Duration.Companion.milliseconds
 
-// `ne sim-apps`' stand-ins for the user's servers and the phone's other apps. Nothing here leaves the process.
+// `dotlens sim-apps`' stand-ins for the user's servers and the phone's other apps. Nothing here leaves the process.
 
 /** A second of "speech" then a second of quiet, [utterances] times, then quiet: what the energy gates expect. */
 internal class Talker(private val utterances: Int) : AudioIn {

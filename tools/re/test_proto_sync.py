@@ -322,7 +322,7 @@ class ExtractNewTest(TempDir):
             z.writestr('manifest.json', '{"version_name":"9.9.9"}')
         self.versions = t / 'VERSIONS'
         self.pin(hashlib.sha256(b'libapp').hexdigest(), commit)
-        self.work = Path(os.path.expanduser('~')) / '.cache' / f'ne-proto-sync-test-{os.getpid()}'
+        self.work = Path(os.path.expanduser('~')) / '.cache' / f'dotlens-proto-sync-test-{os.getpid()}'
         self.addCleanup(shutil.rmtree, self.work, True)
         self.env = dict(os.environ, BLUTTER=str(blutter), BLUTTER_PY=str(py), HEAVY=str(heavy),
                         SNAPSHOTS=str(t / 'snapshots'), RE_VERSIONS=str(self.versions))

@@ -18,7 +18,7 @@
 #    (KEEP_WORK=1 keeps them for debugging)
 #
 # work-dir must be on disk, not on the tmpfs /tmp: the blutter output would otherwise sit in RAM.
-# Then run: tools/re/delta_report.py tools/re/snapshots/<version>   (or: ne proto-sync <app.xapk>)
+# Then run: tools/re/delta_report.py tools/re/snapshots/<version>   (or: dotlens proto-sync <app.xapk>)
 #
 # Environment: BLUTTER (checkout, default <workdir>/blutter), BLUTTER_PY (python with
 # pyelftools, default <workdir>/blutter-venv/bin/python3), HEAVY (memory-capped runner,

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Build the hardware test kit (D43) and copy it to dist/, named with the version and the git hash:
-#   dist/nothingeven-<version>-<hash>-debug.apk               the Android debug APK
-#   dist/nothingeven-desktop-<version>-<hash>-linux-<arch>.tar.gz   the desktop app (Compose distributable)
-#   dist/ne-<version>-<hash>.tar.gz                           the `ne` CLI (ne hwcheck, ne ask, ne sim-*)
+#   dist/dotlens-<version>-<hash>-debug.apk               the Android debug APK
+#   dist/dotlens-desktop-<version>-<hash>-linux-<arch>.tar.gz   the desktop app (Compose distributable)
+#   dist/dotlens-cli-<version>-<hash>.tar.gz                  the `dotlens` CLI (dotlens hwcheck, dotlens ask, dotlens sim-*)
 #   dist/SHA256SUMS
 #
 #   scripts/build-test-kit.sh [--apk] [--desktop] [--cli]     (no option: all three)
@@ -17,7 +17,7 @@ DIST=$ROOT/dist
 HEAVY=${HEAVY:-$HOME/.cache/amtest/heavy.sh}
 APK_OUT=$ROOT/app/android/build/outputs/apk/debug
 DESKTOP_OUT=$ROOT/app/desktop/build/compose/binaries/main/app
-CLI_OUT=$ROOT/tools/cli/build/install/ne
+CLI_OUT=$ROOT/tools/cli/build/install/dotlens
 
 want_apk=0 want_desktop=0 want_cli=0
 for arg in "$@"; do
@@ -88,24 +88,25 @@ made=()
 if [ $want_apk -eq 1 ]; then
     apk=$(find "$APK_OUT" -maxdepth 1 -name '*.apk' | head -1)
     [ -n "$apk" ] || die "no APK under $APK_OUT"
-    dest=$DIST/nothingeven-$VERSION-$HASH-debug.apk
+    dest=$DIST/dotlens-$VERSION-$HASH-debug.apk
     cp "$apk" "$dest"
     made+=("$dest")
 fi
 
 if [ $want_desktop -eq 1 ]; then
-    # Compose names the folder after the package name (the project name when none is set).
-    app_dir=$(find "$DESKTOP_OUT" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)
-    [ -n "$app_dir" ] || die "no desktop distribution under $DESKTOP_OUT"
-    dest=$DIST/nothingeven-desktop-$VERSION-$HASH-linux-$(uname -m).tar.gz
+    # Compose names the folder after the package name (app/desktop/build.gradle.kts); an older build may have
+    # left a folder under another name beside it.
+    app_dir=$DESKTOP_OUT/dotlens
+    [ -d "$app_dir" ] || die "no desktop distribution at $app_dir"
+    dest=$DIST/dotlens-desktop-$VERSION-$HASH-linux-$(uname -m).tar.gz
     tar -C "$(dirname "$app_dir")" -czf "$dest" "$(basename "$app_dir")"
     made+=("$dest")
 fi
 
 if [ $want_cli -eq 1 ]; then
     [ -d "$CLI_OUT" ] || die "no CLI under $CLI_OUT"
-    dest=$DIST/ne-$VERSION-$HASH.tar.gz
-    tar -C "$(dirname "$CLI_OUT")" -czf "$dest" ne
+    dest=$DIST/dotlens-cli-$VERSION-$HASH.tar.gz
+    tar -C "$(dirname "$CLI_OUT")" -czf "$dest" dotlens
     made+=("$dest")
 fi
 

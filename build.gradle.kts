@@ -1,1 +1,1 @@
-// All plugins come from build-logic; modules apply the ne.* conventions.
+// All plugins come from build-logic; modules apply the dotlens.* conventions.

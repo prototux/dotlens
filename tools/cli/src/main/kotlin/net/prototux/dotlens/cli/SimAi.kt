@@ -50,7 +50,7 @@ import net.prototux.dotlens.ui.graph.live.ProviderBuilder
 import net.prototux.dotlens.ui.graph.live.SettingsFeatureConfig
 
 /**
- * `ne sim-ai`: Even AI end to end on the simulated G2, in real time. A long press opens the popup, a fake
+ * `dotlens sim-ai`: Even AI end to end on the simulated G2, in real time. A long press opens the popup, a fake
  * microphone speaks, the real OpenAI-compatible STT and LLM providers talk to local fake servers ([FakeAiServers]),
  * the model calls `g2_brightness` (one skill card), the answer streams onto the glasses in paced REPLY packets,
  * the history page lists the turn from the database, and the popup is closed. Exit code 0 when every step held.

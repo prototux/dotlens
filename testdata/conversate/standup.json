@@ -1,5 +1,5 @@
 {
-  "name": "stand-up (made up, for ne conversate-eval)",
+  "name": "stand-up (made up, for dotlens conversate-eval)",
   "answer_latency_s": 1.5,
   "segments": [
     {"at": 2.0, "text": "morning everyone, let's go round quickly"},

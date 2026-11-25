@@ -11,7 +11,7 @@ import net.prototux.dotlens.core.data.FilePairingStore
 import net.prototux.dotlens.platform.desktop.ble.BluezCentral
 
 /**
- * `ne hwcheck [options]`: runs [HwCheck] on BlueZ (the system bus), with the desktop app's saved pairing
+ * `dotlens hwcheck [options]`: runs [HwCheck] on BlueZ (the system bus), with the desktop app's saved pairing
  * (`$XDG_DATA_HOME/dotlens/pairing.json`) as the default glasses. Returns the exit code.
  */
 fun hwcheck(args: List<String>): Int {

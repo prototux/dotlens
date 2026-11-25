@@ -15,7 +15,7 @@ import net.prototux.dotlens.core.providers.Providers
 import kotlin.time.Clock
 
 /**
- * A typed question answered without the glasses (the phone's test box while they are off, `ne ask`): the same
+ * A typed question answered without the glasses (the phone's test box while they are off, `dotlens ask`): the same
  * backends and history as a spoken turn, but no device tools and nothing shown on the glasses. With the glasses
  * connected, [EvenAiFeature.ask] is the one to use.
  */

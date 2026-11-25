@@ -17,7 +17,7 @@ import net.prototux.dotlens.core.sim.GlassesSim
 import net.prototux.dotlens.core.sim.SimWorld
 
 /**
- * `ne hwcheck` end to end on the simulated G2 (real driver, real time, a short hold): the scan finds the pair,
+ * `dotlens hwcheck` end to end on the simulated G2 (real driver, real time, a short hold): the scan finds the pair,
  * both lenses connect, the pushes reach the simulated glasses, and the report passes with the addresses shortened.
  */
 class HwCheckOnSimTest {

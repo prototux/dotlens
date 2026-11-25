@@ -20,7 +20,7 @@ internal object NetworkApiScanner {
     val rules: List<Rule> = listOf(
         // Any constructor call: `HttpClient(engine)`, `HttpClient { }` (engine from ServiceLoader, so OkHttp without
         // the policy) or the lambda on the next line. Imports and `: HttpClient` type positions are not calls.
-        // Ktor's MockEngine opens no connection: in-process fake servers (`ne sim-ai`) may build on it.
+        // Ktor's MockEngine opens no connection: in-process fake servers (`dotlens sim-ai`) may build on it.
         Rule(Regex("""^(?!\s*import\s).*(?<!:\s{0,8})\bHttpClient\s*([({](?!\s*MockEngine\b)|$)"""), "Ktor client built outside HttpFactory"),
         Rule(Regex("""\bio\.ktor\.client\.engine\b(?!\.mock\b)"""), "Ktor engine chosen outside :core:net"),
         Rule(Regex("""\bimport\s+java\.net\.\*"""), "java.net wildcard import"),

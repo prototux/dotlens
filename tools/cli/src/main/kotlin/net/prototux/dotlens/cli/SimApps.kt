@@ -73,7 +73,7 @@ import net.prototux.dotlens.device.g2.G2DriverConfig
 import net.prototux.dotlens.ui.graph.live.SettingsFeatureConfig
 
 /**
- * `ne sim-apps`: the P5 native apps on the simulated G2, in real time, each through the real driver and feature
+ * `dotlens sim-apps`: the P5 native apps on the simulated G2, in real time, each through the real driver and feature
  * with stand-in servers ([SimAppsFakes.kt]): Conversate (rules plus a fake Laya), Translate, Transcribe into a
  * note, Teleprompt following the voice, Navigate on our own route with a map frame then handed to an OsmAnd-like
  * app, a QuickList tick going back to the list, a dictated note, and a Terminal permission request answered on

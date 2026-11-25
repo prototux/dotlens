@@ -24,7 +24,7 @@ import net.prototux.dotlens.ui.graph.live.netSettings
 import net.prototux.dotlens.ui.model.ProviderRef
 
 /**
- * `ne conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]`: replays a labelled
+ * `dotlens conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]`: replays a labelled
  * transcript ([EvalTranscript]) through Conversate's cue engine with config.toml's `[conversate]` thresholds and
  * prints the cue precision per kind ([net.prototux.dotlens.core.features.conversate.eval.EvalReport]). The
  * model defaults to `[conversate] decision_model`; Laya and Jev are the servers the Providers screen configures,
@@ -72,7 +72,7 @@ class ConversateEvalCommand(
     }
 
     private fun fail(why: String): Int {
-        System.err.println("ne conversate-eval: $why")
+        System.err.println("dotlens conversate-eval: $why")
         return 2
     }
 

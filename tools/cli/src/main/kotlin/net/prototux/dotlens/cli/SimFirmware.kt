@@ -49,7 +49,7 @@ import net.prototux.dotlens.device.g2.firmware.EvenPackageInspector
 import net.prototux.dotlens.device.g2.firmware.SimOtaImage
 
 /**
- * `ne sim-firmware` (PLAN §5 P7, H7 step 1): the firmware feature, the real G2/R1 drivers and the package store
+ * `dotlens sim-firmware` (PLAN §5 P7, H7 step 1): the firmware feature, the real G2/R1 drivers and the package store
  * against the simulator. Imports a simulator glasses image and a fake Nordic DFU zip from files, runs the safety
  * checks, updates the glasses with one injected failure and a resume, updates the ring, and shows that the
  * real-hardware path refuses before any OTA frame. Exit code 0 when every step had the expected outcome.

@@ -31,7 +31,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * The desktop graph's device side end to end on the simulator, in real time (the driver and sim run on
- * their own clocks, as in `ne sim-demo`): pre-paired connect, a port call, a failing Bluetooth backend, and
+ * their own clocks, as in `dotlens sim-demo`): pre-paired connect, a port call, a failing Bluetooth backend, and
  * the P2 features feeding the simulated glasses.
  */
 class DesktopDevicesSimTest {

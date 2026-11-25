@@ -35,7 +35,7 @@ import net.prototux.dotlens.ui.theme.LocalThemeSpec
 import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 private fun ThemeId.blurb(): String = when (this) {
-    ThemeId.Nothing -> "Monochrome, one red accent, dot-matrix figures"
+    ThemeId.Nothing -> "Nothing-inspired: monochrome, one red accent, dot-matrix figures"
     ThemeId.Even -> "Light and calm, close to Even's own app"
     ThemeId.Material -> "Material You, coloured from your wallpaper where the system allows"
 }

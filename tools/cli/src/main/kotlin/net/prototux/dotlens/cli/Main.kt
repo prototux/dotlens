@@ -6,7 +6,7 @@ import net.prototux.dotlens.cli.protosync.ProtoSyncCommand
 import kotlin.system.exitProcess
 
 private const val USAGE =
-    "usage: ne <sim-demo [-v]|sim-features [-v]|sim-ring [-v]|sim-ai [-v]|sim-apps [-v]|sim-firmware [-v]|ask \"<question>\" [--config <file>] [-v]|" +
+    "usage: dotlens <sim-demo [-v]|sim-features [-v]|sim-ring [-v]|sim-ai [-v]|sim-apps [-v]|sim-firmware [-v]|ask \"<question>\" [--config <file>] [-v]|" +
         "conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]|hwcheck [--hold <min>] [--rescan] [--out <file>]|capture|guide|replay|scrub|proto-sync> ..."
 
 fun main(args: Array<String>) {

@@ -31,7 +31,7 @@ import kotlin.time.TimeSource
 
 /**
  * Throw-away simulated G2 glasses and R1 ring with the real drivers on the simulator's radio, for one firmware
- * rehearsal: the app's "Try it on the simulator" and `ne sim-firmware`. Nothing here can reach a real device:
+ * rehearsal: the app's "Try it on the simulator" and `dotlens sim-firmware`. Nothing here can reach a real device:
  * the drivers use [SimWorld.central] only, a `SimulatedRadio`, so the glasses' OTA port targets the simulator
  * (`flashTargetOf`), and the ring's engine is [RingDfuSim]. Each rig starts from fresh devices on the versions of
  * [glassesConfig]; [close] stops it.

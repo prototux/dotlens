@@ -37,7 +37,7 @@ data class GlassesFacts(
 enum class CheckResult { Pass, Fail, Incomplete }
 
 /**
- * The `ne hwcheck` report: a JSON file the user may attach to a bug report. Everything in it goes through
+ * The `dotlens hwcheck` report: a JSON file the user may attach to a bug report. Everything in it goes through
  * [Scrub] (addresses keep their last two bytes); unknown frames are counted, never copied. The format string
  * changes when a field changes meaning.
  */

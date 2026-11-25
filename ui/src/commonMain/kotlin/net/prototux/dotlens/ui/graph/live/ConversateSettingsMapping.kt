@@ -41,6 +41,6 @@ private fun int(v: Int, min: Int, max: Int) = SettingValue.Integer(v.coerceIn(mi
 
 private fun real(v: Double, min: Double, max: Double) = SettingValue.Real(v.coerceIn(min, max))
 
-/** `[conversate]` as the feature reads it (`ne conversate-eval`); the defaults when the section is invalid. */
+/** `[conversate]` as the feature reads it (`dotlens conversate-eval`); the defaults when the section is invalid. */
 fun ConversateConfig.featureSettings(): ConversateSettings =
     (ConversateConfigs.schema.resolve(conversateValues(this)) as? SchemaResult.Valid)?.let { ConversateConfigs.parse(it.values) } ?: ConversateSettings()

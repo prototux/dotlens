@@ -6,7 +6,7 @@ import java.nio.file.Path
 import java.util.zip.ZipException
 import java.util.zip.ZipFile
 
-/** What `ne proto-sync` needs to know about the app file and the checkout before running the Python tools. */
+/** What `dotlens proto-sync` needs to know about the app file and the checkout before running the Python tools. */
 object AppPackage {
     private val VERSION_NAME = Regex(""""version_name"\s*:\s*"([^"]+)"""")
 

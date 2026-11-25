@@ -26,7 +26,7 @@ import net.prototux.dotlens.ui.graph.live.evenAiFeatureSettings
 import net.prototux.dotlens.ui.graph.live.netSettings
 
 /**
- * `ne ask "<question>" [--config <file>] [-v]`: one typed question through the Even AI backend that config.toml
+ * `dotlens ask "<question>" [--config <file>] [-v]`: one typed question through the Even AI backend that config.toml
  * configures (your STT/LLM servers or lapin, with the same fallback), with the API keys from the desktop's
  * secret store; no glasses needed. The answer streams to stdout as it arrives; steps and errors go to stderr.
  * Nothing is saved: the history stays in memory.
@@ -35,7 +35,7 @@ class Ask(private val question: String, private val configFile: Path, private va
     fun run(): Int = runBlocking {
         val store = FileConfigStore.open(configFile)
         store.loadProblem?.let {
-            System.err.println("ne ask: cannot use $configFile: $it")
+            System.err.println("dotlens ask: cannot use $configFile: $it")
             return@runBlocking 2
         }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -61,7 +61,7 @@ class Ask(private val question: String, private val configFile: Path, private va
                 is AskProgress.Done -> {
                     println()
                     p.error?.let {
-                        System.err.println("ne ask: $it")
+                        System.err.println("dotlens ask: $it")
                         code = 1
                     }
                 }

@@ -4,7 +4,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 
 /**
- * Arguments of `ne proto-sync`.
+ * Arguments of `dotlens proto-sync`.
  *
  * @property input an `.xapk`/`.apk` to extract, or an existing snapshot directory to report on only
  * @property version app version; read from an xapk's manifest.json when null
@@ -22,7 +22,7 @@ data class ProtoSyncArgs(
     val check: Boolean = false,
 ) {
     companion object {
-        const val USAGE = "usage: ne proto-sync <app.xapk|app.apk|snapshot-dir> [--version X.Y.Z] [--work <dir>] " +
+        const val USAGE = "usage: dotlens proto-sync <app.xapk|app.apk|snapshot-dir> [--version X.Y.Z] [--work <dir>] " +
             "[--previous <snapshot-dir>|none] [--repo <dir>] [--check]"
 
         private val VALUED = setOf("--version", "--work", "--previous", "--repo")

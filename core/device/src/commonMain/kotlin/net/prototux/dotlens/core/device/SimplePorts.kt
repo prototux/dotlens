@@ -61,7 +61,7 @@ interface NotificationPort : Port {
     }
 }
 
-/** Raw frames for debugging and the `ne` CLI; never used by features. */
+/** Raw frames for debugging and the `dotlens` CLI; never used by features. */
 class RawFrame(val channel: Int, val payload: ByteArray, val lens: Lens?) {
     override fun equals(other: Any?): Boolean =
         other is RawFrame && other.channel == channel && other.lens == lens && other.payload.contentEquals(payload)

@@ -62,7 +62,7 @@ import net.prototux.dotlens.device.g2.ring.R1DriverConfig
 import net.prototux.dotlens.device.g2.ring.RingHealthStore
 
 /**
- * `ne sim-ring`: the real G2 and R1 drivers against the simulated glasses and ring, in real time (I14). Pairs
+ * `dotlens sim-ring`: the real G2 and R1 drivers against the simulated glasses and ring, in real time (I14). Pairs
  * both, registers the ring with the glasses, lets the ring fall asleep and wakes it with motion (no rescan), runs
  * every shortcut pattern on every source and prints what the simulated firmware executes and what reaches the
  * phone, then takes the glasses off and puts them on. Exit code 0 when every step had the expected effect.
@@ -159,7 +159,7 @@ class SimRing(private val verbose: Boolean) {
 
     /** Prints one row per cell; a forwarded event must decode in the driver, and only stock-forwarded cells forward. */
     private suspend fun runMatrix(r: Rig): Boolean = coroutineScope {
-        if (r.g2.port(TextPort)?.show("ne sim-ring") != PortResult.Ok) return@coroutineScope false
+        if (r.g2.port(TextPort)?.show("dotlens sim-ring") != PortResult.Ok) return@coroutineScope false
         val input = GlassesInput(r.world, r.glasses)
         val decoded = MutableSharedFlow<ForwardedInput>(extraBufferCapacity = G2Gestures.cells.size * 2)
         val relay = launch(start = CoroutineStart.UNDISPATCHED) {

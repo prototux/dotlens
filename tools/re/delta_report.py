@@ -300,7 +300,7 @@ def build_report(snapshot_dir, proto_dir, previous, version=None, patch_name='pr
     source = read_source(snap_dir)
     rel = lambda p: str(Path(p).resolve().relative_to(REPO)) if Path(p).resolve().is_relative_to(REPO) else str(p)
     out = [f'# Even app {d.snap.version or snap_dir.name}: delta report', '',
-           'Written by `ne proto-sync` (tools/re/delta_report.py). Review it before changing proto/g2.', '',
+           'Written by `dotlens proto-sync` (tools/re/delta_report.py). Review it before changing proto/g2.', '',
            f'- Snapshot: `{rel(snap_dir)}`',
            f'- proto/g2: `{rel(proto_dir)}`',
            f'- Previous snapshot: `{rel(prev)}`' if prev else '- Previous snapshot: none']
