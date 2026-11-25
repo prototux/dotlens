@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.evenai.tools
+package net.prototux.dotlens.core.features.evenai.tools
 
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.features.evenai.LocalTime
-import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
-import net.prototux.nothingeven.core.providers.search.SearchProvider
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SettingsPort
+import net.prototux.dotlens.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
+import net.prototux.dotlens.core.providers.search.SearchProvider
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.Duration

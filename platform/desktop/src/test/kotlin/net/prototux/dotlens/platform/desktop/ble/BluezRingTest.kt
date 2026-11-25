@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -8,16 +8,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.GattEvent
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.R1Scan
-import net.prototux.nothingeven.core.link.ReadResult
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.GattEvent
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.R1Scan
+import net.prototux.dotlens.core.link.ReadResult
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals

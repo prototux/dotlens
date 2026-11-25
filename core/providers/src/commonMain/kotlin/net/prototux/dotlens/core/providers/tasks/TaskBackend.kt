@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.providers.tasks
+package net.prototux.dotlens.core.providers.tasks
 
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.time.Instant
 
 /**

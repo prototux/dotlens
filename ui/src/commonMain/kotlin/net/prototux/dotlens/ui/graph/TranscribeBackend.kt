@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant

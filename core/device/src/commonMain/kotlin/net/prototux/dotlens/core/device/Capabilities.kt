@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.link.LinkState
 
 /** What the connected glasses can do: model, firmware per lens (from device info) and probed ports. */
 data class Capabilities(

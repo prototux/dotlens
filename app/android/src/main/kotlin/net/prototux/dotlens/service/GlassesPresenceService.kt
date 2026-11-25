@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.service
+package net.prototux.dotlens.service
 
 import android.companion.AssociationInfo
 import android.companion.CompanionDeviceService
 import android.companion.DevicePresenceEvent
 import android.util.Log
-import net.prototux.nothingeven.NothingEvenApplication
-import net.prototux.nothingeven.platform.android.companion.CompanionApi
-import net.prototux.nothingeven.platform.android.permissions.canStartLinkService
+import net.prototux.dotlens.DotLensApplication
+import net.prototux.dotlens.platform.android.companion.CompanionApi
+import net.prototux.dotlens.platform.android.permissions.canStartLinkService
 
 /**
  * D50: Android binds this service when an associated device (the glasses' right lens, the ring) comes into BLE range
@@ -20,7 +20,7 @@ import net.prototux.nothingeven.platform.android.permissions.canStartLinkService
  * is a no-op there, so a double delivery does no harm.
  */
 class GlassesPresenceService : CompanionDeviceService() {
-    private val app get() = application as? NothingEvenApplication
+    private val app get() = application as? DotLensApplication
 
     /** API 36+. */
     override fun onDevicePresenceEvent(event: DevicePresenceEvent) {
@@ -62,6 +62,6 @@ class GlassesPresenceService : CompanionDeviceService() {
     }
 
     private companion object {
-        const val TAG = "NothingEven.presence"
+        const val TAG = "DotLens.presence"
     }
 }

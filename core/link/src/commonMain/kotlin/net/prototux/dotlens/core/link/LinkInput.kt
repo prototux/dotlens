@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.link
+package net.prototux.dotlens.core.link
 
 /** Everything the engine reacts to. The host feeds adapter results and driver decisions back as inputs. */
 sealed interface LinkInput {

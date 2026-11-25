@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -7,20 +7,20 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.device.g2.G2Driver
-import net.prototux.nothingeven.device.g2.G2DriverConfig
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.live.LiveDevices
-import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
-import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
-import net.prototux.nothingeven.ui.graph.live.featureSession
-import net.prototux.nothingeven.core.providers.ProviderSet
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.NotificationsConfig
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.device.g2.G2Driver
+import net.prototux.dotlens.device.g2.G2DriverConfig
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.live.LiveDevices
+import net.prototux.dotlens.ui.graph.live.LogDiagnostics
+import net.prototux.dotlens.ui.graph.live.SettingsFeatureConfig
+import net.prototux.dotlens.ui.graph.live.featureSession
+import net.prototux.dotlens.core.providers.ProviderSet
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.NotificationsConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -73,7 +73,7 @@ class DesktopDevicesSimTest {
 
         // The feature's allow list (with the app's own id) must be on the glasses first, as on hardware.
         withTimeout(10.seconds) {
-            sim.glasses.view.first { v -> v.files.values.any { "\"id\":\"net.prototux.nothingeven\"" in it.text() } }
+            sim.glasses.view.first { v -> v.files.values.any { "\"id\":\"net.prototux.dotlens\"" in it.text() } }
         }
         assertEquals(PortResult.Ok, devices.sendTestNotification())
         withTimeout(10.seconds) { sim.glasses.view.first { v -> v.notifications.shown.any { "Test notification" in it } } }

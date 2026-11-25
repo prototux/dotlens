@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.evenai
+package net.prototux.dotlens.core.sim.evenai
 
 /** Which Even AI schema the simulated firmware speaks: 2.3.2 answers HOME/HISTORY with COMM_RSP NOT_SUPPORT. */
 enum class EvenAiSchema { V232, V241 }

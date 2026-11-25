@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 /**
  * Makes report text safe to share: Bluetooth addresses keep only their last two bytes (enough to tell the left

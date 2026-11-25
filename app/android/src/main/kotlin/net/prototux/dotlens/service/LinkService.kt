@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.service
+package net.prototux.dotlens.service
 
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Service
@@ -17,13 +17,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.platform.android.link.LinkPhase
-import net.prototux.nothingeven.platform.android.link.LinkSummary
-import net.prototux.nothingeven.platform.android.link.LinkSupervisor
-import net.prototux.nothingeven.platform.android.link.PartialWakeLock
-import net.prototux.nothingeven.platform.android.permissions.Permission
-import net.prototux.nothingeven.platform.android.permissions.granted
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.platform.android.link.LinkPhase
+import net.prototux.dotlens.platform.android.link.LinkSummary
+import net.prototux.dotlens.platform.android.link.LinkSupervisor
+import net.prototux.dotlens.platform.android.link.PartialWakeLock
+import net.prototux.dotlens.platform.android.permissions.Permission
+import net.prototux.dotlens.platform.android.permissions.granted
+import net.prototux.dotlens.ui.graph.Outcome
 
 /**
  * Foreground service (type `connectedDevice`, plus `microphone` while the Even AI capture uses the phone mic through
@@ -192,16 +192,16 @@ class LinkService : Service() {
     }
 
     companion object {
-        const val ACTION_STOP = "net.prototux.nothingeven.action.STOP_LINK"
-        const val ACTION_EXPORT_METRICS = "net.prototux.nothingeven.action.EXPORT_LINK_METRICS"
-        private const val TAG = "NothingEven.link"
+        const val ACTION_STOP = "net.prototux.dotlens.action.STOP_LINK"
+        const val ACTION_EXPORT_METRICS = "net.prototux.dotlens.action.EXPORT_LINK_METRICS"
+        private const val TAG = "DotLens.link"
 
         private fun foregroundTypes(mic: Boolean, location: Boolean): Int = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
             (if (mic) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0) or
             (if (location) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0)
 
         /**
-         * Call from the foreground (an Activity) after [net.prototux.nothingeven.platform.android.permissions.canStartLinkService]:
+         * Call from the foreground (an Activity) after [net.prototux.dotlens.platform.android.permissions.canStartLinkService]:
          * Android 12+ refuses foreground-service starts from the background, and 14+ the type without BLUETOOTH_CONNECT.
          */
         fun start(context: Context) {

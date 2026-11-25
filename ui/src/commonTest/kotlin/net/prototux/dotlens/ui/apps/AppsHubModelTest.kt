@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.graph.SessionApp
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.shell.Tab
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.graph.SessionApp
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.shell.Tab
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

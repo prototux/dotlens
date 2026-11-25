@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.conversate
+package net.prototux.dotlens.device.g2.conversate
 
 import g2.conversate.ConversateCommResp
 import g2.conversate.ConversateCommandId
@@ -17,17 +17,17 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.conversate.ConversateLanguage
-import net.prototux.nothingeven.core.device.conversate.ConversateRequest
-import net.prototux.nothingeven.core.device.conversate.ConversateSetup
-import net.prototux.nothingeven.core.device.conversate.CueCard
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.device.conversate.PrepNote
-import net.prototux.nothingeven.core.device.conversate.PrepNoteItem
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.conversate.ConversateLanguage
+import net.prototux.dotlens.core.device.conversate.ConversateRequest
+import net.prototux.dotlens.core.device.conversate.ConversateSetup
+import net.prototux.dotlens.core.device.conversate.CueCard
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.device.conversate.PrepNote
+import net.prototux.dotlens.core.device.conversate.PrepNoteItem
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.protocol.PbWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

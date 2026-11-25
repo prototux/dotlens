@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /**
  * Who decides which moments of a conversation get a cue card (PLAN §5 P5: rules -> Laya -> Jev). Every one of

@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.data.notes
+package net.prototux.dotlens.core.data.notes
 
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.NeDatabase
+import net.prototux.dotlens.core.data.db.DotLensDatabase
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
@@ -44,7 +44,7 @@ interface NoteOutboxStore {
 }
 
 /** [NoteOutboxStore] in the `note` and `note_outbox` tables. */
-class NoteOutbox internal constructor(private val db: NeDatabase, private val io: CoroutineContext) : NoteOutboxStore {
+class NoteOutbox internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) : NoteOutboxStore {
     private val q get() = db.noteOutboxQueries
     private val notes get() = db.noteQueries
 
@@ -104,7 +104,7 @@ class NoteOutbox internal constructor(private val db: NeDatabase, private val io
 }
 
 /** App-side pins for notes whose own format has no place for one (see NotePin.sq), per back-end [scope]. */
-class NotePinRepository internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class NotePinRepository internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     private val q get() = db.notePinQueries
 
     suspend fun pinned(scope: String): Set<String> = withContext(io) { q.pinned(scope).executeAsList().toSet() }

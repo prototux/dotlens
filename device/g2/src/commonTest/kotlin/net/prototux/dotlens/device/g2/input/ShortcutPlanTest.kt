@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.device.g2.input
+package net.prototux.dotlens.device.g2.input
 
 import g2.g2_setting.ShortcutApplicationType
 import g2.g2_setting.Shortcut_Glasses_Target
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutConfig
-import net.prototux.nothingeven.core.device.ShortcutPattern
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutConfig
+import net.prototux.dotlens.core.device.ShortcutPattern
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

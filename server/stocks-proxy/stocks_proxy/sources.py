@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
-USER_AGENT = "nothingeven-stocks-proxy/1"
+USER_AGENT = "dotlens-stocks-proxy/1"
 TIMEOUT_S = 10
 
 # Yahoo-style index symbols -> Stooq's. Unverified beyond the S&P 500 (Stooq's own symbol list is the reference).

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.dashboard
+package net.prototux.dotlens.core.features.dashboard
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -10,13 +10,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.DashboardPort
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.DashboardPort
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /**
  * The native head-up dashboard (G2 SID 1). On each connect: clear-all (when configured, so stale data from

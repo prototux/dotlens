@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /** The self-hosted services the providers talk to (PLAN §2 :core:providers). API keys live in the SecretStore. */
 enum class EndpointKind(val label: String, val hint: String) {

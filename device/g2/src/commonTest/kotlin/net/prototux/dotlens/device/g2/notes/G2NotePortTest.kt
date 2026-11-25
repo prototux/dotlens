@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.notes
+package net.prototux.dotlens.device.g2.notes
 
 import g2.common.eErrorCode
 import g2.note.NoteBatchDir
@@ -19,14 +19,14 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NoteRequest
-import net.prototux.nothingeven.core.device.notes.NoteSummary
-import net.prototux.nothingeven.core.device.notes.VoiceAction
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NoteRequest
+import net.prototux.dotlens.core.device.notes.NoteSummary
+import net.prototux.dotlens.core.device.notes.VoiceAction
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.protocol.PbWriter
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.teleprompt
+package net.prototux.dotlens.ui.apps.teleprompt
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -7,19 +7,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.apps.editApps
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Script
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.TelepromptMode
-import net.prototux.nothingeven.ui.model.TelepromptSettings
-import net.prototux.nothingeven.ui.model.readingMinutes
-import net.prototux.nothingeven.ui.model.wordCount
+import net.prototux.dotlens.ui.apps.editApps
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Script
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.TelepromptMode
+import net.prototux.dotlens.ui.model.TelepromptSettings
+import net.prototux.dotlens.ui.model.readingMinutes
+import net.prototux.dotlens.ui.model.wordCount
 
 /** A script in the list, with its reading time at the saved speed. */
 data class ScriptRow(val script: Script, val words: Int, val minutes: Int)

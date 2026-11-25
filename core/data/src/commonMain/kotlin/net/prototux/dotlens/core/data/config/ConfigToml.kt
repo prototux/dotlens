@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import com.akuleshov7.ktoml.Toml
 import com.akuleshov7.ktoml.TomlInputConfig
@@ -43,7 +43,7 @@ object ConfigToml {
         outputConfig = TomlOutputConfig(ignoreNullValues = true, ignoreDefaultValues = false),
     )
 
-    private const val HEADER = "# NothingEven configuration. API keys and tokens are kept in the secret store, never in this file.\n\n"
+    private const val HEADER = "# DotLens configuration. API keys and tokens are kept in the secret store, never in this file.\n\n"
 
     @Serializable
     private class Version(@SerialName("schema_version") val schemaVersion: Int? = null)

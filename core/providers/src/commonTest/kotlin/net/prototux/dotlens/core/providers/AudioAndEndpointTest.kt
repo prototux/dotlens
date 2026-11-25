@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.audio.leBytes
-import net.prototux.nothingeven.core.providers.audio.Wav
-import net.prototux.nothingeven.core.providers.http.apiRoot
-import net.prototux.nothingeven.core.providers.http.readSseData
-import net.prototux.nothingeven.core.providers.tts.PcmReader
+import net.prototux.dotlens.core.providers.audio.leBytes
+import net.prototux.dotlens.core.providers.audio.Wav
+import net.prototux.dotlens.core.providers.http.apiRoot
+import net.prototux.dotlens.core.providers.http.readSseData
+import net.prototux.dotlens.core.providers.tts.PcmReader
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2.transport
+package net.prototux.dotlens.device.g2.transport
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import net.prototux.nothingeven.core.device.FrameTrace
-import net.prototux.nothingeven.core.device.TracedFrame
+import net.prototux.dotlens.core.device.FrameTrace
+import net.prototux.dotlens.core.device.TracedFrame
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -20,27 +20,27 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.core.link.HeartbeatKind
-import net.prototux.nothingeven.core.link.HeartbeatPlan
-import net.prototux.nothingeven.core.link.LinkEngine
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.core.link.LinkPolicy
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.link.ProbeKind
-import net.prototux.nothingeven.core.link.ProbePlan
-import net.prototux.nothingeven.core.link.ReviveStep
-import net.prototux.nothingeven.core.link.ScanFilter
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.link.G2LinkConfig
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.HeartbeatKind
+import net.prototux.dotlens.core.link.HeartbeatPlan
+import net.prototux.dotlens.core.link.LinkEngine
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.core.link.LinkPolicy
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.link.ProbeKind
+import net.prototux.dotlens.core.link.ProbePlan
+import net.prototux.dotlens.core.link.ReviveStep
+import net.prototux.dotlens.core.link.ScanFilter
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.link.G2LinkConfig
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
 
 /** The link host against one scripted lens, on virtual time: reply matching, msgIds and link control order. */
 class G2HostTest {

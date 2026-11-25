@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.http
+package net.prototux.dotlens.core.providers.http
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ResponseException
@@ -8,8 +8,8 @@ import io.ktor.http.isSuccess
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.coroutines.cancellation.CancellationException
 
 /** How much of an error body ends up in [ProviderError.Http.message]. */

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.terminal
+package net.prototux.dotlens.core.sim.terminal
 
 /** One content item as the glasses draw it; [kind] is the wire's `TerminalContentKind` value. */
 data class SimContent(val id: Int, val kind: Int, val text: String)

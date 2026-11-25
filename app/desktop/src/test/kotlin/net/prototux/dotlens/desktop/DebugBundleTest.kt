@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -14,20 +14,20 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.LogLine
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.LogLine
+import net.prototux.dotlens.ui.graph.Outcome
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class DebugBundleTest {
-    private val dir: Path = createTempDirectory("ne-debug")
+    private val dir: Path = createTempDirectory("dotlens-debug")
     private val at = Instant.parse("2026-11-22T10:00:00Z")
 
     @AfterTest
@@ -51,7 +51,7 @@ class DebugBundleTest {
         val picker = FakePicker(target)
         val bundle = DebugBundle(picker, { snapshot }, { out -> out.write("{\"m\":1}\n".encodeToByteArray()) }) { LocalDate.of(2026, 11, 22) }
         assertIs<Outcome.Ok>(bundle.export())
-        assertEquals(listOf("nothingeven-debug-2026-11-22.zip"), picker.suggested)
+        assertEquals(listOf("dotlens-debug-2026-11-22.zip"), picker.suggested)
         ZipFile(target.toFile()).use { zip ->
             fun text(name: String) = zip.getInputStream(zip.getEntry(name)).readBytes().decodeToString()
             assertEquals(

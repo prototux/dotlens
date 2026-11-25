@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import java.nio.file.Path
-import net.prototux.nothingeven.platform.desktop.ui.files.FileFilter
-import net.prototux.nothingeven.platform.desktop.ui.files.FilePicker
-import net.prototux.nothingeven.platform.desktop.ui.files.FilePickerException
+import net.prototux.dotlens.platform.desktop.ui.files.FileFilter
+import net.prototux.dotlens.platform.desktop.ui.files.FilePicker
+import net.prototux.dotlens.platform.desktop.ui.files.FilePickerException
 
 /** Answers every chooser with [answer] (null = the user cancelled), or fails when [broken]. */
 internal class FakePicker(var answer: Path? = null, var broken: Boolean = false) : FilePicker {

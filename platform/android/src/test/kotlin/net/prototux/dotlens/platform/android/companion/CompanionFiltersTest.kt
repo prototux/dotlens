@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.platform.android.companion
+package net.prototux.dotlens.platform.android.companion
 
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.link.BdAddr
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

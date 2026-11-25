@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.sim.surface.SimImage
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.sim.surface.SimImage
 
 /** What the simulated glasses hold and show; tests assert on this ([GlassesSim.view]). */
 data class GlassesView(

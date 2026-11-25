@@ -1,23 +1,23 @@
-package net.prototux.nothingeven
+package net.prototux.dotlens
 
 import android.content.Context
 import android.os.Build
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlin.time.Clock
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.debug.DebugBundle
-import net.prototux.nothingeven.core.data.debug.DebugReport
-import net.prototux.nothingeven.core.data.debug.DebugZip
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.platform.android.metrics.DownloadsExport
-import net.prototux.nothingeven.platform.android.metrics.LinkMetricsFile
-import net.prototux.nothingeven.ui.graph.Diagnostics
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.live.GlassesSession
-import net.prototux.nothingeven.ui.graph.live.debugSecretValues
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.debug.DebugBundle
+import net.prototux.dotlens.core.data.debug.DebugReport
+import net.prototux.dotlens.core.data.debug.DebugZip
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.platform.android.metrics.DownloadsExport
+import net.prototux.dotlens.platform.android.metrics.LinkMetricsFile
+import net.prototux.dotlens.ui.graph.Diagnostics
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.live.GlassesSession
+import net.prototux.dotlens.ui.graph.live.debugSecretValues
 
 /**
  * The phone's "Export debug bundle" (D43): versions, the config without secrets, the recent log, unknown frames
@@ -64,6 +64,6 @@ internal class AndroidDebugExport(
 
     private fun appInfo(): Map<String, String> {
         val info = app.packageManager.getPackageInfo(app.packageName, 0)
-        return mapOf("name" to "NothingEven", "version" to (info.versionName ?: "?"), "build" to info.longVersionCode.toString(), "platform" to "android")
+        return mapOf("name" to "DotLens", "version" to (info.versionName ?: "?"), "build" to info.longVersionCode.toString(), "platform" to "android")
     }
 }

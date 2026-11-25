@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import g2.service_id_def.SID
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
 
 /** `proto/g2/manifest.toml` is the source of truth; [ServiceTable] must mirror it (PLAN §2.3). */
 class ManifestConsistencyTest {

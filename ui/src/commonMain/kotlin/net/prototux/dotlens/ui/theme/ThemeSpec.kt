@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.ThemeId
 
 /** What Material's [ColorScheme] and [Typography] have no slot for. */
 @Immutable

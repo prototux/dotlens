@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
-import net.prototux.nothingeven.device.g2.frame.Crc
-import net.prototux.nothingeven.device.g2.frame.concat
-import net.prototux.nothingeven.device.g2.frame.u8
+import net.prototux.dotlens.device.g2.frame.Crc
+import net.prototux.dotlens.device.g2.frame.concat
+import net.prototux.dotlens.device.g2.frame.u8
 
 /**
  * Ring transport fragments (`RING.md` Framing): `[0]=index u8 [1..4]=batch id u32 LE [5..]=payload`.

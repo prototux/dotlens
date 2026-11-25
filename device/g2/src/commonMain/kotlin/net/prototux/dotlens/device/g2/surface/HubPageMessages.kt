@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.surface
+package net.prototux.dotlens.device.g2.surface
 
 import g2.evenhub.CreateStartUpPageContainer
 import g2.evenhub.EvenHub_Cmd_List
@@ -9,12 +9,12 @@ import g2.evenhub.List_ItemContainerProperty
 import g2.evenhub.RebuildPageContainer
 import g2.evenhub.TextContainerProperty
 import g2.evenhub.evenhub_main_msg_ctx
-import net.prototux.nothingeven.core.device.Container
+import net.prototux.dotlens.core.device.Container
 import okio.ByteString.Companion.toByteString
 
 /**
  * EvenHub page frames for every container kind (`G2_BLE_PROTOCOL.md` §5, §6.1, §6.5). The text-only launch,
- * text update and shutdown stay in [net.prototux.nothingeven.device.g2.protocol.HubMessages]. Inside launch and
+ * text update and shutdown stay in [net.prototux.dotlens.device.g2.protocol.HubMessages]. Inside launch and
  * rebuild the containers are grouped by kind (lists, texts, images); Wire writes them in field order, which is
  * that grouping (§5 "load-bearing").
  */

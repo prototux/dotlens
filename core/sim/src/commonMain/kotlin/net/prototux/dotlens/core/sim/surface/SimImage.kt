@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.surface
+package net.prototux.dotlens.core.sim.surface
 
 /** What an image container shows: one grey level (0..15) per pixel, rows top-down. Tests compare pixels. */
 class SimImage(val width: Int, val height: Int, val levels: ByteArray) {

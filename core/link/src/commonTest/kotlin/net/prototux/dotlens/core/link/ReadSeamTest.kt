@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.link
+package net.prototux.dotlens.core.link
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow

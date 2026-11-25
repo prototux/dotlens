@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.navigate.map
+package net.prototux.dotlens.core.features.navigate.map
 
-import net.prototux.nothingeven.core.device.navigate.Gray4Image
-import net.prototux.nothingeven.core.device.navigate.MapSize
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.nav.Geo
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.MapTileProvider
-import net.prototux.nothingeven.core.providers.nav.Polyline
-import net.prototux.nothingeven.core.providers.nav.RasterTile
-import net.prototux.nothingeven.core.providers.nav.WebMercator
+import net.prototux.dotlens.core.device.navigate.Gray4Image
+import net.prototux.dotlens.core.device.navigate.MapSize
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.nav.Geo
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.MapTileProvider
+import net.prototux.dotlens.core.providers.nav.Polyline
+import net.prototux.dotlens.core.providers.nav.RasterTile
+import net.prototux.dotlens.core.providers.nav.WebMercator
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin

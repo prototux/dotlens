@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.tasks
+package net.prototux.dotlens.core.providers.tasks
 
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -8,9 +8,9 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
-import net.prototux.nothingeven.core.providers.MockHttp
-import net.prototux.nothingeven.core.providers.ok
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavConfig
+import net.prototux.dotlens.core.providers.MockHttp
+import net.prototux.dotlens.core.providers.ok
+import net.prototux.dotlens.core.providers.tasks.caldav.DavConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -186,7 +186,7 @@ class CalDavTasksTest {
             <d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>
         """.trimIndent()
         val events = MockHttp { respond(propfind, HttpStatusCode.MultiStatus) }
-        assertIs<net.prototux.nothingeven.core.providers.ProviderResult.Failed>(backend(events).testConnection())
+        assertIs<net.prototux.dotlens.core.providers.ProviderResult.Failed>(backend(events).testConnection())
         val tasks = MockHttp { respond(propfind.replace("VEVENT", "VTODO"), HttpStatusCode.MultiStatus) }
         assertEquals("https://dav.example: task list 'Errands'", backend(tasks).testConnection().ok().value)
         assertEquals("0", tasks.requests.single().headers["Depth"])

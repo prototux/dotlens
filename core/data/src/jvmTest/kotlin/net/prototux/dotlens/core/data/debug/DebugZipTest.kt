@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.debug
+package net.prototux.dotlens.core.data.debug
 
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files

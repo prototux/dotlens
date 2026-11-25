@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.quicklist
+package net.prototux.dotlens.core.features.quicklist
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.quicklist.QuickListPort
-import net.prototux.nothingeven.core.device.quicklist.QuickListTick
-import net.prototux.nothingeven.core.features.Harness
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.device.quicklist.QuickListPort
+import net.prototux.dotlens.core.device.quicklist.QuickListTick
+import net.prototux.dotlens.core.features.Harness
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -58,7 +58,7 @@ class QuickListFeatureTest {
         h.start()
         h.ready()
         assertEquals(listOf("call Alex"), port.shows.single().map { it.title })
-        feature.add(listOf(net.prototux.nothingeven.core.features.conversate.ActionItem("buy stamps")), "Conversation 1")
+        feature.add(listOf(net.prototux.dotlens.core.features.conversate.ActionItem("buy stamps")), "Conversation 1")
         testScheduler.runCurrent()
         assertEquals(listOf("call Alex", "buy stamps"), port.shows.last().map { it.title })
     }

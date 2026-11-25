@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.ScanFilter
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.ScanFilter
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.uuid.Uuid
 

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.link
+package net.prototux.dotlens.platform.android.link
 
 /**
  * One while-in-use foreground type of the link service, switched on only while something uses it: `microphone`

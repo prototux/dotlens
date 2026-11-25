@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.net
+package net.prototux.dotlens.core.net
 
 /** Host-name helpers shared by the policy and its hooks. */
 internal object Hosts {

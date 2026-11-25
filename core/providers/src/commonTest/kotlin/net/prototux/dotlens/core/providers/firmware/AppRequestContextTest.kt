@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,7 +20,7 @@ class AppRequestContextTest {
             "platform=linux&versionName=0.7%20beta&verL=2.2.2.202&verR=2.2.2.203&ringVer=2.2.0.0014&region=EU&ts=2026-11-22T10%3A00%3A00Z",
             common,
         )
-        assertEquals("NothingEven/0.7 beta (linux)", ctx.userAgent)
+        assertEquals("DotLens/0.7 beta (linux)", ctx.userAgent)
     }
 
     @Test

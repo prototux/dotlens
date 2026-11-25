@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -7,11 +7,11 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.ui.devices.DevicesModel
-import net.prototux.nothingeven.ui.devices.GlassesCandidate
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.ui.devices.DevicesModel
+import net.prototux.dotlens.ui.devices.GlassesCandidate
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

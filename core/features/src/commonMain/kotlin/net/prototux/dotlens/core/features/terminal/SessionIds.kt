@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.terminal
+package net.prototux.dotlens.core.features.terminal
 
 /**
  * The glasses number sessions with 32-bit ids, even-terminal with UUIDs: each server id gets the next small

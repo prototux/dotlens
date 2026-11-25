@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -9,15 +9,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.ui.graph.BackgroundAccess
-import net.prototux.nothingeven.ui.graph.BackgroundState
-import net.prototux.nothingeven.ui.graph.CompanionDevice
-import net.prototux.nothingeven.ui.graph.CompanionPhase
-import net.prototux.nothingeven.ui.graph.CompanionStatus
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.ui.graph.BackgroundAccess
+import net.prototux.dotlens.ui.graph.BackgroundState
+import net.prototux.dotlens.ui.graph.CompanionDevice
+import net.prototux.dotlens.ui.graph.CompanionPhase
+import net.prototux.dotlens.ui.graph.CompanionStatus
+import net.prototux.dotlens.ui.graph.Outcome
 
 /** One device to associate: which one and the address the association is made for. */
 data class CompanionTarget(val device: CompanionDevice, val addr: BdAddr)
@@ -168,7 +168,7 @@ class LiveBackgroundAccess(
         battery.value = companion.batteryUnrestricted()
         return when {
             battery.value -> Outcome.Ok("Unrestricted battery allowed")
-            shown is Outcome.Ok -> Outcome.Failed("Still optimised. Settings > Apps > NothingEven > Battery > Unrestricted does the same.")
+            shown is Outcome.Ok -> Outcome.Failed("Still optimised. Settings > Apps > DotLens > Battery > Unrestricted does the same.")
             else -> shown
         }
     }

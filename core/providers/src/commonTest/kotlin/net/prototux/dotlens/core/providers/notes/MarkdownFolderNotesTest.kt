@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.ok
+import net.prototux.dotlens.core.providers.ok
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

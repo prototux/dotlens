@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.CardApp
-import net.prototux.nothingeven.core.features.evenai.FakeMic.Companion.LOUD
-import net.prototux.nothingeven.core.features.evenai.FakeMic.Companion.block
-import net.prototux.nothingeven.core.features.evenai.backend.GateConfig
-import net.prototux.nothingeven.core.features.evenai.backend.UtteranceGate
-import net.prototux.nothingeven.core.features.evenai.backend.VoiceIntent
-import net.prototux.nothingeven.core.features.evenai.backend.VoiceIntents
-import net.prototux.nothingeven.core.features.evenai.backend.utterance
+import net.prototux.dotlens.core.device.CardApp
+import net.prototux.dotlens.core.features.evenai.FakeMic.Companion.LOUD
+import net.prototux.dotlens.core.features.evenai.FakeMic.Companion.block
+import net.prototux.dotlens.core.features.evenai.backend.GateConfig
+import net.prototux.dotlens.core.features.evenai.backend.UtteranceGate
+import net.prototux.dotlens.core.features.evenai.backend.VoiceIntent
+import net.prototux.dotlens.core.features.evenai.backend.VoiceIntents
+import net.prototux.dotlens.core.features.evenai.backend.utterance
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
-import net.prototux.nothingeven.core.data.config.conversate.ConversateConfig
-import net.prototux.nothingeven.core.features.conversate.ConversateConfigs
-import net.prototux.nothingeven.core.features.conversate.ConversateSettings
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.data.config.conversate.ConversateConfig
+import net.prototux.dotlens.core.features.conversate.ConversateConfigs
+import net.prototux.dotlens.core.features.conversate.ConversateSettings
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingValue
 
 /**
  * `[conversate]` (D25) -> the Conversate feature's settings. Values outside the feature's ranges are clamped, so a

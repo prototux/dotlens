@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 /** What the About and Licences dialogs and the debug bundle say about this build. */
 internal object AppInfo {

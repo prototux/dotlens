@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -9,25 +9,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.data.firmware.FirmwareImportException
-import net.prototux.nothingeven.core.data.firmware.FirmwarePackages
-import net.prototux.nothingeven.core.device.FirmwareImage
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.RingDriver
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FirmwareInspector
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.OtaPort
-import net.prototux.nothingeven.core.device.firmware.OtaProgress
-import net.prototux.nothingeven.core.device.firmware.OtaRequest
-import net.prototux.nothingeven.core.device.firmware.OtaStep
-import net.prototux.nothingeven.core.device.firmware.PackageInfo
-import net.prototux.nothingeven.core.device.firmware.RealFlash
-import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
-import net.prototux.nothingeven.core.device.firmware.RealFlashDecision
-import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
-import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
-import net.prototux.nothingeven.core.device.firmware.payload
+import net.prototux.dotlens.core.data.firmware.FirmwareImportException
+import net.prototux.dotlens.core.data.firmware.FirmwarePackages
+import net.prototux.dotlens.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FirmwareInspector
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.OtaPort
+import net.prototux.dotlens.core.device.firmware.OtaProgress
+import net.prototux.dotlens.core.device.firmware.OtaRequest
+import net.prototux.dotlens.core.device.firmware.OtaStep
+import net.prototux.dotlens.core.device.firmware.PackageInfo
+import net.prototux.dotlens.core.device.firmware.RealFlash
+import net.prototux.dotlens.core.device.firmware.RealFlashAuthorization
+import net.prototux.dotlens.core.device.firmware.RealFlashDecision
+import net.prototux.dotlens.core.device.firmware.RingDfuEngine
+import net.prototux.dotlens.core.device.firmware.RingDfuProgress
+import net.prototux.dotlens.core.device.firmware.payload
 
 /** Everything the firmware feature uses; the app graph builds it. */
 class FirmwareDeps(
@@ -52,7 +52,7 @@ class FirmwareDeps(
  * user's explicit confirmation, then flash the glasses through [OtaPort] or the ring through [RingDfuEngine], with
  * abort and resume. The checks run again right before the first frame. On real hardware it stops at
  * [FirmwareState.RealFlashDisabled] in this version; the engines refuse as well, so nothing here can reach real
- * devices. Not a [net.prototux.nothingeven.core.features.Feature]: it runs on the user's request and must outlive
+ * devices. Not a [net.prototux.dotlens.core.features.Feature]: it runs on the user's request and must outlive
  * the link drop of the restart that ends an update. [run] serves the commands until cancelled.
  *
  * A ring update that stops after the ring restarted into its bootloader leaves the ring there (it does not run its

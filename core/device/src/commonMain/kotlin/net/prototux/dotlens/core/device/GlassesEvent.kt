@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 sealed interface GlassesEvent {
     data class Wear(val on: Boolean) : GlassesEvent
 
-    /** The wearer picked a phone-owned menu entry ([net.prototux.nothingeven.core.device.plugins.HubMenuEntry]). */
+    /** The wearer picked a phone-owned menu entry ([net.prototux.dotlens.core.device.plugins.HubMenuEntry]). */
     data class HubAppOpened(val token: Int) : GlassesEvent
 
     /** A frame no decoder claimed; the driver also writes it to the [UnknownLog]. */

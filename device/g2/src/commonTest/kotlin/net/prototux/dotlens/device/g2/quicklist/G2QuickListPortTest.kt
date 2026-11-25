@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.quicklist
+package net.prototux.dotlens.device.g2.quicklist
 
 import g2.quicklist.QuicklistDataPackage
 import g2.quicklist.QuicklistEvent
@@ -13,11 +13,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.quicklist.QuickListEntry
-import net.prototux.nothingeven.core.device.quicklist.QuickListTick
-import net.prototux.nothingeven.device.g2.FakeTransport
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.quicklist.QuickListEntry
+import net.prototux.dotlens.core.device.quicklist.QuickListTick
+import net.prototux.dotlens.device.g2.FakeTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

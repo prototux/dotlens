@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import g2.dev_config_protocol.DevCfgDataPackage
 import g2.dev_config_protocol.eDevCfgCommandId
@@ -9,7 +9,7 @@ import g2.dev_pair_manager.eDevice
 import g2.dev_pair_manager.eGlassesLR
 import g2.dev_settings.BaseConnHeartBeat
 import g2.dev_settings.TimeSync
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.link.BdAddr
 import okio.ByteString.Companion.toByteString
 
 /** Connection-level messages on SID 128 (`DevCfgDataPackage`). Every builder takes the one-byte msgId. */

@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.navigate.Guidance
-import net.prototux.nothingeven.core.device.navigate.NavigationPort
-import net.prototux.nothingeven.core.features.navigate.map.MapPainter
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.navigate.Guidance
+import net.prototux.dotlens.core.device.navigate.NavigationPort
+import net.prototux.dotlens.core.features.navigate.map.MapPainter
 import kotlin.time.Clock
 
 /** What the phone UI shows of Navigate. */

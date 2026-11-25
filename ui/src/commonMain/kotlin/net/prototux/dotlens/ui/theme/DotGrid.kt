@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache

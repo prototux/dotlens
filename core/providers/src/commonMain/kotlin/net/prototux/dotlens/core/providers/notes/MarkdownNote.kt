@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
 /**
  * One note file as Markor, Obsidian or any editor writes it: optional YAML front matter, then a `# Title` line,

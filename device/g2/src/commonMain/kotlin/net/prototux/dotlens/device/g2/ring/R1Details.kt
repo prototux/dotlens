@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
-import net.prototux.nothingeven.core.link.CharId
+import net.prototux.dotlens.core.link.CharId
 
 /** Why the ring is or is not answering, for the in-app diagnosis (PLAN §7 risk 4). */
 sealed interface RingDiagnosis {
@@ -30,7 +30,7 @@ sealed interface RingDiagnosis {
     data class NoCommandChannel(val missing: Set<CharId>) : RingDiagnosis
 }
 
-/** What the R1 reports beyond [net.prototux.nothingeven.core.device.RingStatus] (Device Information `2a24`-`2a28`). */
+/** What the R1 reports beyond [net.prototux.dotlens.core.device.RingStatus] (Device Information `2a24`-`2a28`). */
 data class R1Details(
     val model: String? = null,
     val serial: String? = null,

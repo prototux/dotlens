@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.ui.graph.BatteryDevice
-import net.prototux.nothingeven.ui.graph.live.MemoryHealthHistory
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.ui.graph.BatteryDevice
+import net.prototux.dotlens.ui.graph.live.MemoryHealthHistory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock

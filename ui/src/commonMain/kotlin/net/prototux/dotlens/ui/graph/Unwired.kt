@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
-import net.prototux.nothingeven.ui.model.CalDavAccount
-import net.prototux.nothingeven.ui.model.DecisionBackendId
-import net.prototux.nothingeven.ui.model.NavSource
-import net.prototux.nothingeven.ui.model.NotesBackendId
-import net.prototux.nothingeven.ui.model.QuickListBackendId
-import net.prototux.nothingeven.ui.model.TaskProviderApp
+import net.prototux.dotlens.ui.model.CalDavAccount
+import net.prototux.dotlens.ui.model.DecisionBackendId
+import net.prototux.dotlens.ui.model.NavSource
+import net.prototux.dotlens.ui.model.NotesBackendId
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.model.TaskProviderApp
 
 /** The [NativeApps] and firmware defaults: empty data, every action [Outcome.Unsupported]. */
 internal object Unwired {

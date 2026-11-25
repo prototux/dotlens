@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.data.debug
+package net.prototux.dotlens.core.data.debug
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.writeAtomically
+import net.prototux.dotlens.core.data.writeAtomically
 import java.io.OutputStream
 import java.nio.file.Path
 import java.util.zip.ZipEntry

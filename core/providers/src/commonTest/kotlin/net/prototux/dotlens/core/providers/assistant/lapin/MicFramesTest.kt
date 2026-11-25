@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.Pcm16k
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

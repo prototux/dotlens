@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.shell
+package net.prototux.dotlens.ui.shell
 
 import androidx.compose.runtime.Composable
-import net.prototux.nothingeven.ui.common.LinkRow
+import net.prototux.dotlens.ui.common.LinkRow
 
 /** A [LinkRow] to [route]; selected while the two-pane window shows it on the right. */
 @Composable

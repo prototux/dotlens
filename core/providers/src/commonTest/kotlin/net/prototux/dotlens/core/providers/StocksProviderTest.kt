@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.stocks.JsonQuotesConfig
-import net.prototux.nothingeven.core.providers.stocks.JsonQuotesFactory
-import net.prototux.nothingeven.core.providers.stocks.Quote
-import net.prototux.nothingeven.core.providers.stocks.pick
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.stocks.JsonQuotesConfig
+import net.prototux.dotlens.core.providers.stocks.JsonQuotesFactory
+import net.prototux.dotlens.core.providers.stocks.Quote
+import net.prototux.dotlens.core.providers.stocks.pick
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

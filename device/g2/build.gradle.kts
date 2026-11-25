@@ -1,6 +1,6 @@
 plugins {
-    id("ne.kmp")
-    id("ne.wire")
+    id("dotlens.kmp")
+    id("dotlens.wire")
 }
 
 // G2 protocol: generated from proto/g2 (re-extracted from the Even app, see tools/re).

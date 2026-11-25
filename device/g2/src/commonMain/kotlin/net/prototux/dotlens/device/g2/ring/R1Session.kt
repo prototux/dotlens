@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -7,10 +7,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
-import net.prototux.nothingeven.device.g2.protocol.R1Gatt
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
+import net.prototux.dotlens.device.g2.protocol.R1Gatt
 
 /**
  * The ring's command channel on one connection: fragments requests out, reassembles answers and pushes in.

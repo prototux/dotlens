@@ -5,7 +5,7 @@ from **Stooq** first and **yfinance** (Yahoo) when Stooq has no answer, and are 
 few minutes costs almost no upstream calls. When every source fails, the last good answer is served from the disk
 cache (marked `"stale": true`) for up to a day.
 
-Part of NothingEven, GPL-3.0-or-later.
+Part of DotLens, GPL-3.0-or-later.
 
 ## API
 

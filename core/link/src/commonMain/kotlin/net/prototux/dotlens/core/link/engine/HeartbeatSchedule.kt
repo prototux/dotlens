@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.link.engine
+package net.prototux.dotlens.core.link.engine
 
-import net.prototux.nothingeven.core.link.HeartbeatBeat
-import net.prototux.nothingeven.core.link.HeartbeatPlan
-import net.prototux.nothingeven.core.link.LinkId
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.core.link.LinkOutput
+import net.prototux.dotlens.core.link.HeartbeatBeat
+import net.prototux.dotlens.core.link.HeartbeatPlan
+import net.prototux.dotlens.core.link.LinkId
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.core.link.LinkOutput
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Instant
 

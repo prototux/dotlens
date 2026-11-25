@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.features.conversate.engine
+package net.prototux.dotlens.core.features.conversate.engine
 
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.providers.decision.Answer
-import net.prototux.nothingeven.core.providers.decision.CueQuestions
-import net.prototux.nothingeven.core.providers.decision.RuleSignals
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.providers.decision.Answer
+import net.prototux.dotlens.core.providers.decision.CueQuestions
+import net.prototux.dotlens.core.providers.decision.RuleSignals
 
 /**
  * What the decision model made of a window: the cue to ask for ([kind] null = none), whether it may interrupt
@@ -22,7 +22,7 @@ data class Verdict(
 
 /**
  * Answers to the [CueQuestions] -> one [Verdict]. Each question takes the model's answer when it is trusted
- * ([net.prototux.nothingeven.core.providers.decision.AnswerMeta.trusted]: `answer_confidence` and `route`,
+ * ([net.prototux.dotlens.core.providers.decision.AnswerMeta.trusted]: `answer_confidence` and `route`,
  * never `confidence`), else the rules' answer, else nothing. How the ten answers combine is ours (the
  * questions are a hypothesis, `SP/research/jev_laya.md` §4); the eval harness measures it.
  */

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import java.io.IOException
 import java.nio.file.Files
@@ -16,22 +16,22 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.CalendarItem
-import net.prototux.nothingeven.core.device.DashboardPort
-import net.prototux.nothingeven.core.device.DashboardWidget
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.device.g2.G2Driver
-import net.prototux.nothingeven.device.g2.G2DriverConfig
+import net.prototux.dotlens.core.device.CalendarItem
+import net.prototux.dotlens.core.device.DashboardPort
+import net.prototux.dotlens.core.device.DashboardWidget
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.device.g2.G2Driver
+import net.prototux.dotlens.device.g2.G2DriverConfig
 
 /**
  * `ne hwcheck`: the guided link check of PLAN H1 on this computer's Bluetooth. Picks the glasses (saved pairing
@@ -82,7 +82,7 @@ class HwCheck(
             |Before you start:
             |  1. Force-stop the official Even app on your phone, or turn the phone's Bluetooth off:
             |     each lens talks to one device at a time.
-            |  2. Quit the NothingEven desktop app, and stop the NothingEven phone app (or its Bluetooth).
+            |  2. Quit the DotLens desktop app, and stop the DotLens phone app (or its Bluetooth).
             |  3. Glasses charged, out of the case, within 2 m of this computer.
             |It takes about ${Verdict.clock(options.hold + 3.minutes)} (min:s). Answer y (yes), n (no) or s (skip).
             |The report is saved to $reportFile after every step.
@@ -123,7 +123,7 @@ class HwCheck(
 
     private suspend fun offerToSave(pairing: Pairing) {
         val store = saved ?: return
-        if (prompter.confirm("Save these glasses for the NothingEven desktop app too (replaces its saved glasses)?") != Answer.Yes) return
+        if (prompter.confirm("Save these glasses for the DotLens desktop app too (replaces its saved glasses)?") != Answer.Yes) return
         try {
             store.save(pairing)
             prompter.say("Saved.")
@@ -164,7 +164,7 @@ class HwCheck(
     private suspend fun notification(d: G2Driver, step: String, n: Int) {
         val port = d.port(NotificationPort) ?: return record(step, StepOutcome.Failed, "the driver has no notification port")
         val title = "hwcheck $n"
-        val r = port.notify(GlassesNotification(n.toLong(), APP_ID, APP_NAME, title, "NothingEven link check, message $n.", clock.now()))
+        val r = port.notify(GlassesNotification(n.toLong(), APP_ID, APP_NAME, title, "DotLens link check, message $n.", clock.now()))
         if (r != PortResult.Ok) return record(step, StepOutcome.Failed, "not sent: ${describe(r)}")
         answered(step, ask("Do you see a notification \"$title\" from $APP_NAME on the glasses?"))
     }
@@ -280,8 +280,8 @@ class HwCheck(
 
     companion object {
         const val EXIT_SETUP = 2
-        const val APP_ID = "net.prototux.nothingeven.hwcheck"
-        const val APP_NAME = "NothingEven check"
+        const val APP_ID = "net.prototux.dotlens.hwcheck"
+        const val APP_NAME = "DotLens check"
 
         /** A port result in plain words. */
         internal fun describe(r: PortResult): String = when (r) {

@@ -1,21 +1,21 @@
-package net.prototux.nothingeven.core.features.dashboard
+package net.prototux.dotlens.core.features.dashboard
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.CalendarItem
-import net.prototux.nothingeven.core.device.DashboardPort
-import net.prototux.nothingeven.core.device.DashboardWidget
-import net.prototux.nothingeven.core.device.Headline
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.StockQuote
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.calendar.CalendarEvent
-import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
-import net.prototux.nothingeven.core.providers.news.NewsProvider
-import net.prototux.nothingeven.core.providers.stocks.StocksProvider
-import net.prototux.nothingeven.core.providers.weather.WeatherProvider
+import net.prototux.dotlens.core.device.CalendarItem
+import net.prototux.dotlens.core.device.DashboardPort
+import net.prototux.dotlens.core.device.DashboardWidget
+import net.prototux.dotlens.core.device.Headline
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.StockQuote
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.calendar.CalendarEvent
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
+import net.prototux.dotlens.core.providers.news.NewsProvider
+import net.prototux.dotlens.core.providers.stocks.StocksProvider
+import net.prototux.dotlens.core.providers.weather.WeatherProvider
 import kotlin.math.round
 import kotlin.time.Duration.Companion.days
 

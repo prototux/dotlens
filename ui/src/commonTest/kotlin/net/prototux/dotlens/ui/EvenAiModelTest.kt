@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -6,15 +6,15 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.evenai.EvenAiModel
-import net.prototux.nothingeven.ui.graph.AiSessionSummary
-import net.prototux.nothingeven.ui.graph.AiTurnEntry
-import net.prototux.nothingeven.ui.graph.AskEvent
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AssistantBackendId
-import net.prototux.nothingeven.ui.model.EvenAiSettings
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.SuggestionSource
+import net.prototux.dotlens.ui.evenai.EvenAiModel
+import net.prototux.dotlens.ui.graph.AiSessionSummary
+import net.prototux.dotlens.ui.graph.AiTurnEntry
+import net.prototux.dotlens.ui.graph.AskEvent
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AssistantBackendId
+import net.prototux.dotlens.ui.model.EvenAiSettings
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.SuggestionSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

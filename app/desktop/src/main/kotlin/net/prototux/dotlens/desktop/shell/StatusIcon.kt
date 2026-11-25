@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size

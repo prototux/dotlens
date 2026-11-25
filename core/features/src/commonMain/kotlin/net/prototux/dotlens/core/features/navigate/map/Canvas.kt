@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.navigate.map
+package net.prototux.dotlens.core.features.navigate.map
 
 import kotlin.math.ceil
 import kotlin.math.floor

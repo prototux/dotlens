@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.terminal
+package net.prototux.dotlens.core.providers.terminal
 
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
@@ -18,10 +18,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.prototux.nothingeven.core.providers.MockHttp
-import net.prototux.nothingeven.core.providers.failed
-import net.prototux.nothingeven.core.providers.ok
-import net.prototux.nothingeven.core.providers.respondJson
+import net.prototux.dotlens.core.providers.MockHttp
+import net.prototux.dotlens.core.providers.failed
+import net.prototux.dotlens.core.providers.ok
+import net.prototux.dotlens.core.providers.respondJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

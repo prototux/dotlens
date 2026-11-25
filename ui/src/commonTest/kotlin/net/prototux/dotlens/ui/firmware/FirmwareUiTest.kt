@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.firmware
+package net.prototux.dotlens.ui.firmware
 
-import net.prototux.nothingeven.core.device.Lens
+import net.prototux.dotlens.core.device.Lens
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

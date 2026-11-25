@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.android.tasks
+package net.prototux.dotlens.platform.android.tasks
 
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import net.prototux.nothingeven.core.providers.tasks.TaskBackend
+import net.prototux.dotlens.core.providers.tasks.TaskBackend
 
 /**
  * The phone's tasks apps for `[quicklist] backend = "android_tasks"`: OpenTasks (`org.dmfs.tasks`) or Tasks.org

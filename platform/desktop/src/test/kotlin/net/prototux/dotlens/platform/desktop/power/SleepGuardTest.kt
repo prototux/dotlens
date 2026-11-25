@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.power
+package net.prototux.dotlens.platform.desktop.power
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

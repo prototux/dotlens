@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.net
+package net.prototux.dotlens.platform.android.net
 
 import android.content.Context
 import android.net.ConnectivityManager

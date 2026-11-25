@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.platform.android.secret
+package net.prototux.dotlens.platform.android.secret
 
 import kotlinx.coroutines.runBlocking
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 import java.io.File
 import java.nio.file.Files
 import java.security.ProviderException

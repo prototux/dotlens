@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.android.notify
+package net.prototux.dotlens.platform.android.notify
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesNotification
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,7 +29,7 @@ class PhoneNotificationFeedTest {
     )
 
     private fun feed(allowed: Set<String>? = null) =
-        PhoneNotificationFeed("net.prototux.nothingeven") { allowed == null || it in allowed }
+        PhoneNotificationFeed("net.prototux.dotlens") { allowed == null || it in allowed }
 
     @Test
     fun aPostedNotificationBecomesAnEvent() = runTest {
@@ -52,7 +52,7 @@ class PhoneNotificationFeedTest {
     @Test
     fun noiseIsDropped() {
         val feed = feed()
-        assertFalse(feed.offer(signal.copy(packageName = "net.prototux.nothingeven")), "our own service notification")
+        assertFalse(feed.offer(signal.copy(packageName = "net.prototux.dotlens")), "our own service notification")
         assertFalse(feed.offer(signal.copy(ongoing = true)), "media, navigation")
         assertFalse(feed.offer(signal.copy(groupSummary = true)), "the children arrive on their own")
         assertFalse(feed.offer(signal.copy(title = " ", text = null)), "nothing to show")

@@ -1,29 +1,29 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.navigate.Destination
-import net.prototux.nothingeven.core.device.navigate.Gray4Image
-import net.prototux.nothingeven.core.device.navigate.Guidance
-import net.prototux.nothingeven.core.device.navigate.MapSize
-import net.prototux.nothingeven.core.device.navigate.NavigationPort
-import net.prototux.nothingeven.core.device.navigate.NavigationRequest
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.nav.Fix
-import net.prototux.nothingeven.core.providers.nav.GeocoderProvider
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.Polyline
-import net.prototux.nothingeven.core.providers.nav.PositionSource
-import net.prototux.nothingeven.core.providers.nav.RasterTile
-import net.prototux.nothingeven.core.providers.nav.Route
-import net.prototux.nothingeven.core.providers.nav.RouteStep
-import net.prototux.nothingeven.core.providers.nav.RouterProvider
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
-import net.prototux.nothingeven.core.providers.nav.MapTileProvider
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.navigate.Destination
+import net.prototux.dotlens.core.device.navigate.Gray4Image
+import net.prototux.dotlens.core.device.navigate.Guidance
+import net.prototux.dotlens.core.device.navigate.MapSize
+import net.prototux.dotlens.core.device.navigate.NavigationPort
+import net.prototux.dotlens.core.device.navigate.NavigationRequest
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.nav.Fix
+import net.prototux.dotlens.core.providers.nav.GeocoderProvider
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.Polyline
+import net.prototux.dotlens.core.providers.nav.PositionSource
+import net.prototux.dotlens.core.providers.nav.RasterTile
+import net.prototux.dotlens.core.providers.nav.Route
+import net.prototux.dotlens.core.providers.nav.RouteStep
+import net.prototux.dotlens.core.providers.nav.RouterProvider
+import net.prototux.dotlens.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.providers.nav.MapTileProvider
 
 /** An L-shaped walk: 111 m north from [A] to [B], then 112 m east to [C]. */
 object TestRoute {

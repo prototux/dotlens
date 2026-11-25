@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.audio
+package net.prototux.dotlens.device.g2.audio
 
 import kotlin.time.Duration
 import kotlin.time.TimeSource
@@ -14,22 +14,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.Lc3Decoder
-import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
-import net.prototux.nothingeven.core.device.audio.Lc3Params
-import net.prototux.nothingeven.core.device.audio.MicPort
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.Lc3Decoder
+import net.prototux.dotlens.core.device.audio.Lc3DecoderFactory
+import net.prototux.dotlens.core.device.audio.Lc3Params
+import net.prototux.dotlens.core.device.audio.MicPort
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
 
 /**
  * The G2 microphone: LC3 notifications on `…6402` from both lenses (`G2Gatt.AUDIO_NOTIFY`, not AA-framed), fed in

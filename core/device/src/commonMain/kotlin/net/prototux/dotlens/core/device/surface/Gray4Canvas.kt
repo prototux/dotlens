@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.device.surface
+package net.prototux.dotlens.core.device.surface
 
 /**
  * A small drawing area of 16 grey levels (0 off, 15 brightest) for an image container. [packed] gives the bytes
- * [net.prototux.nothingeven.core.device.ContainerSurface.image] takes. Drawing outside the canvas is clipped.
+ * [net.prototux.dotlens.core.device.ContainerSurface.image] takes. Drawing outside the canvas is clipped.
  */
 class Gray4Canvas(val width: Int, val height: Int) {
     init {

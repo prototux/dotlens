@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.data.db.teleprompt
+package net.prototux.dotlens.core.data.db.teleprompt
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.data.db.JvmDatabase
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test

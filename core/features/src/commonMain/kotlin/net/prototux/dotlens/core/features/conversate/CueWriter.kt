@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -6,14 +6,14 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.features.conversate.engine.CueRequest
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.llm.ChatMessage
-import net.prototux.nothingeven.core.providers.llm.ChatRequest
-import net.prototux.nothingeven.core.providers.llm.LlmProvider
-import net.prototux.nothingeven.core.providers.llm.Role
-import net.prototux.nothingeven.core.providers.llm.complete
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.features.conversate.engine.CueRequest
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.llm.ChatMessage
+import net.prototux.dotlens.core.providers.llm.ChatRequest
+import net.prototux.dotlens.core.providers.llm.LlmProvider
+import net.prototux.dotlens.core.providers.llm.Role
+import net.prototux.dotlens.core.providers.llm.complete
 
 /** A cue's text as the model wrote it, with the knowledge-base passages it says it used. */
 data class CueText(val title: String, val text: String, val citations: List<KbSnippet>)

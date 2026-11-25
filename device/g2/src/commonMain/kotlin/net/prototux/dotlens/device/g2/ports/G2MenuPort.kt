@@ -1,23 +1,23 @@
-package net.prototux.nothingeven.device.g2.ports
+package net.prototux.dotlens.device.g2.ports
 
 import kotlin.time.Duration
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.MenuPort
-import net.prototux.nothingeven.core.device.NativeApp
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.plugins.HubMenu
-import net.prototux.nothingeven.device.g2.protocol.G2MenuApp
-import net.prototux.nothingeven.device.g2.protocol.MenuMessages
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.MenuPort
+import net.prototux.dotlens.core.device.NativeApp
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.plugins.HubMenuEntry
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.plugins.HubMenu
+import net.prototux.dotlens.device.g2.protocol.G2MenuApp
+import net.prototux.dotlens.device.g2.protocol.MenuMessages
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * The glasses' launcher (SID 3), served under [MenuPort.Key].

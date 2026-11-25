@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.quicklist
+package net.prototux.dotlens.core.features.quicklist
 
-import net.prototux.nothingeven.core.providers.tasks.TaskRecord
+import net.prototux.dotlens.core.providers.tasks.TaskRecord
 
 /**
  * The glasses' row ids (`QuicklistItem.uid`, uint32, nonzero) for back-end tasks: a hash of the back-end id, so a

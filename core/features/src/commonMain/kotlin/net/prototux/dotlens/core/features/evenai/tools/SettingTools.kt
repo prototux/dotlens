@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.evenai.tools
+package net.prototux.dotlens.core.features.evenai.tools
 
-import net.prototux.nothingeven.core.device.CardValue
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.device.SkillCard
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.device.CardValue
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.SettingsPort
+import net.prototux.dotlens.core.device.SkillCard
+import net.prototux.dotlens.core.link.LinkState
 
 /**
  * Battery, display and Do-Not-Disturb tools, ported from evenapp v1 `python/eveng2/lapin/tools.py`. `g2_hud_position`
@@ -102,6 +102,6 @@ internal object SettingTools {
         return port.notify(n).toTool("shown: $title")
     }
 
-    private const val APP_ID = "net.prototux.nothingeven.evenai"
+    private const val APP_ID = "net.prototux.dotlens.evenai"
     private const val APP_NAME = "Even AI"
 }

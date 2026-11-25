@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.apps.terminal.TerminalModel
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.TerminalSession
-import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.apps.terminal.TerminalModel
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.TerminalSession
+import net.prototux.dotlens.ui.model.SecretRef
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -9,8 +9,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
 
 /** Daily record layouts of `RING.md`; the first three vectors are evenapp v1 `tests/test_ring_frame.py`. */
 class RingHealthTest {

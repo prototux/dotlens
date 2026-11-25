@@ -1,26 +1,26 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.db.AppDatabase
-import net.prototux.nothingeven.core.data.db.JvmDatabase
-import net.prototux.nothingeven.core.features.notes.UnsyncedNotes
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.notes.Note
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
-import net.prototux.nothingeven.core.providers.notes.NotesBackend
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.apps.notes.NotesModel
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.ConflictChoice
-import net.prototux.nothingeven.ui.graph.NativeApps
-import net.prototux.nothingeven.ui.graph.NoteDraft
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.NotesBackend as NotesBackendApi
-import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.dotlens.core.data.db.AppDatabase
+import net.prototux.dotlens.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.features.notes.UnsyncedNotes
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.notes.Note
+import net.prototux.dotlens.core.providers.notes.NoteWrite
+import net.prototux.dotlens.core.providers.notes.NotesBackend
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.apps.notes.NotesModel
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.ConflictChoice
+import net.prototux.dotlens.ui.graph.NativeApps
+import net.prototux.dotlens.ui.graph.NoteDraft
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.NotesBackend as NotesBackendApi
+import net.prototux.dotlens.ui.model.NotesBackendId
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 /** `EvenAi` -> `even_ai`, `TapThenLongPress` -> `tap_then_long_press`: enum names as config values. */
 internal fun Enum<*>.configName(): String =

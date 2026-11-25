@@ -1,27 +1,27 @@
-package net.prototux.nothingeven.ui.home
+package net.prototux.dotlens.ui.home
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.Guidance
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SessionApp
-import net.prototux.nothingeven.ui.graph.toOutcome
-import net.prototux.nothingeven.ui.model.Feature
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.Guidance
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SessionApp
+import net.prototux.dotlens.ui.graph.toOutcome
+import net.prototux.dotlens.ui.model.Feature
 
 data class LensUi(val lens: Lens, val link: LinkState?, val connection: Connection, val battery: Int?, val firmware: String?)
 

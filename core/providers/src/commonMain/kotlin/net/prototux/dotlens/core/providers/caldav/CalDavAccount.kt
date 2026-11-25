@@ -1,28 +1,28 @@
-package net.prototux.nothingeven.core.providers.caldav
+package net.prototux.dotlens.core.providers.caldav
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.BuildResult
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavClient
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavConfig
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.BuildResult
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.tasks.caldav.DavClient
+import net.prototux.dotlens.core.providers.tasks.caldav.DavConfig
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * One CalDAV sign-in shared by Calendar, Notes (VJOURNAL) and QuickList (VTODO) (decision D44): the server URL, the
  * user name and the password (SecretStore). Each app keeps which collection it uses; [at] gives the login for it.
- * Several accounts are instances of this kind (`caldav`, `caldav-2`, see [net.prototux.nothingeven.core.providers.ProviderInstances]).
+ * Several accounts are instances of this kind (`caldav`, `caldav-2`, see [net.prototux.dotlens.core.providers.ProviderInstances]).
  */
 interface CalDavAccount : Provider, ConnectionTest {
     /** The login at the account's own URL (a calendar home, a principal or one collection). */

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ring
+package net.prototux.dotlens.platform.desktop.ring
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -10,12 +10,12 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.RingDriver
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.link.LinkState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame

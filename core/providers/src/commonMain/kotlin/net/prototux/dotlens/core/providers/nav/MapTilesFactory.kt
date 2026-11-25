@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.settings.SettingError
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.settings.SettingError
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 import kotlin.time.TimeSource
 
 /** [url] empty: OSM's public tiles only. */

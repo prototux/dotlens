@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.link.CharId
+import net.prototux.dotlens.core.link.CharId
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration

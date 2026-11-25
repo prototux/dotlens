@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.android.notify
+package net.prototux.dotlens.platform.android.notify
 
 import android.app.Notification
 import android.content.pm.PackageManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import net.prototux.nothingeven.platform.android.nav.CoMapsNavigation
+import net.prototux.dotlens.platform.android.nav.CoMapsNavigation
 import kotlin.time.Instant
 
 /**
@@ -62,6 +62,6 @@ class PhoneNotificationListener : NotificationListenerService() {
     }
 
     private companion object {
-        const val TAG = "NothingEven.notify"
+        const val TAG = "DotLens.notify"
     }
 }

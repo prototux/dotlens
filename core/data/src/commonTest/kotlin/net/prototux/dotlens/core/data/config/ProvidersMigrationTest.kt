@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,7 +30,7 @@ class ProvidersMigrationTest {
         navigation = NavigationConfig(
             favorites = listOf("Home=10 Main St"),
             legacyGeocoderUrl = "https://nominatim.lan", legacyRouter = "valhalla", legacyRouterUrl = "http://valhalla.lan:8002",
-            legacyUserAgent = "NothingEven/0.1 (me@example.org)", legacyTileUrl = "https://tiles.lan/{z}/{x}/{y}.png",
+            legacyUserAgent = "DotLens/0.1 (me@example.org)", legacyTileUrl = "https://tiles.lan/{z}/{x}/{y}.png",
             legacyTileAttribution = "© me", legacyOsmFallback = false, legacyOsmTilesPerMinute = 10,
         ),
     )
@@ -84,9 +84,9 @@ class ProvidersMigrationTest {
         listOf(
             "geocoder.nominatim.base_url=\"https://nominatim.lan\"",
             "router.valhalla.base_url=\"http://valhalla.lan:8002\"",
-            "geocoder.nominatim.user_agent=\"NothingEven/0.1 (me@example.org)\"",
-            "router.valhalla.user_agent=\"NothingEven/0.1 (me@example.org)\"",
-            "map_tiles.raster.user_agent=\"NothingEven/0.1 (me@example.org)\"",
+            "geocoder.nominatim.user_agent=\"DotLens/0.1 (me@example.org)\"",
+            "router.valhalla.user_agent=\"DotLens/0.1 (me@example.org)\"",
+            "map_tiles.raster.user_agent=\"DotLens/0.1 (me@example.org)\"",
             "map_tiles.raster.url=\"https://tiles.lan/{z}/{x}/{y}.png\"",
             "map_tiles.raster.attribution=\"© me\"",
             "map_tiles.raster.osm_fallback=false",

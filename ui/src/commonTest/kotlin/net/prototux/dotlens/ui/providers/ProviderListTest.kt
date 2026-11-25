@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.AppSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

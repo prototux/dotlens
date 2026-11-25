@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -10,14 +10,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.EndpointConfig
-import net.prototux.nothingeven.core.data.config.EvenAiConfig
-import net.prototux.nothingeven.core.data.db.JvmDatabase
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.builtinProviders
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.EndpointConfig
+import net.prototux.dotlens.core.data.config.EvenAiConfig
+import net.prototux.dotlens.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.builtinProviders
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test

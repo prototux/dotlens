@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import g2.g2_setting.APPRequestSettingType
 import g2.g2_setting.APP_Send_Dominant_Hand
@@ -12,9 +12,9 @@ import g2.g2_setting.DeviceReceive_Y_Coordinate
 import g2.g2_setting.G2SettingPackage
 import g2.g2_setting.Wear_Detection_Setting
 import g2.g2_setting.g2_settingCommandId
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 

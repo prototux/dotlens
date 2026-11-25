@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,25 +8,25 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.features.notes.SendOutcome
-import net.prototux.nothingeven.core.features.notes.UnsyncedNotes
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.notes.Note
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
-import net.prototux.nothingeven.ui.graph.ConflictChoice
-import net.prototux.nothingeven.ui.graph.FolderPick
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.NoteConflict
-import net.prototux.nothingeven.ui.graph.NoteDraft
-import net.prototux.nothingeven.ui.graph.NoteSummary
-import net.prototux.nothingeven.ui.graph.NotesBackend
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.UnsyncedChoice
-import net.prototux.nothingeven.ui.graph.UnsyncedNote
-import net.prototux.nothingeven.ui.model.CalDavAccount
-import net.prototux.nothingeven.ui.model.NotesBackendId
-import net.prototux.nothingeven.core.features.notes.UnsyncedChoice as QueueChoice
-import net.prototux.nothingeven.core.providers.notes.NotesBackend as UserNotes
+import net.prototux.dotlens.core.features.notes.SendOutcome
+import net.prototux.dotlens.core.features.notes.UnsyncedNotes
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.notes.Note
+import net.prototux.dotlens.core.providers.notes.NoteWrite
+import net.prototux.dotlens.ui.graph.ConflictChoice
+import net.prototux.dotlens.ui.graph.FolderPick
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.NoteConflict
+import net.prototux.dotlens.ui.graph.NoteDraft
+import net.prototux.dotlens.ui.graph.NoteSummary
+import net.prototux.dotlens.ui.graph.NotesBackend
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.UnsyncedChoice
+import net.prototux.dotlens.ui.graph.UnsyncedNote
+import net.prototux.dotlens.ui.model.CalDavAccount
+import net.prototux.dotlens.ui.model.NotesBackendId
+import net.prototux.dotlens.core.features.notes.UnsyncedChoice as QueueChoice
+import net.prototux.dotlens.core.providers.notes.NotesBackend as UserNotes
 
 /**
  * The Notes screen on the user's notes back-end (`[notes]`, through [backend]) and the "Not synced" list

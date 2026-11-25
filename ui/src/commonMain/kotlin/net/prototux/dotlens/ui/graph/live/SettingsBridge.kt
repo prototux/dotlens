@@ -1,32 +1,32 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.features.FeatureConfigSource
-import net.prototux.nothingeven.core.features.conversate.ConversateFeature
-import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
-import net.prototux.nothingeven.core.features.evenai.EvenAiConfigs
-import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
-import net.prototux.nothingeven.core.features.input.InputFeature
-import net.prototux.nothingeven.core.features.navigate.NavigateFeature
-import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
-import net.prototux.nothingeven.core.features.notes.NotesFeature
-import net.prototux.nothingeven.core.features.quicklist.QuickListFeature
-import net.prototux.nothingeven.core.features.settings.SettingsFeature
-import net.prototux.nothingeven.core.features.teleprompt.TeleprompterFeature
-import net.prototux.nothingeven.core.features.transcribe.TranscribeFeature
-import net.prototux.nothingeven.core.features.translate.TranslateConfigs
-import net.prototux.nothingeven.core.features.translate.TranslateFeature
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.NetSettings
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.Cleartext
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.WidgetKind
-import net.prototux.nothingeven.core.features.Feature as RunnableFeature
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.features.FeatureConfigSource
+import net.prototux.dotlens.core.features.conversate.ConversateFeature
+import net.prototux.dotlens.core.features.dashboard.DashboardFeature
+import net.prototux.dotlens.core.features.evenai.EvenAiConfigs
+import net.prototux.dotlens.core.features.evenai.EvenAiFeature
+import net.prototux.dotlens.core.features.input.InputFeature
+import net.prototux.dotlens.core.features.navigate.NavigateFeature
+import net.prototux.dotlens.core.features.notifications.NotificationsFeature
+import net.prototux.dotlens.core.features.notes.NotesFeature
+import net.prototux.dotlens.core.features.quicklist.QuickListFeature
+import net.prototux.dotlens.core.features.settings.SettingsFeature
+import net.prototux.dotlens.core.features.teleprompt.TeleprompterFeature
+import net.prototux.dotlens.core.features.transcribe.TranscribeFeature
+import net.prototux.dotlens.core.features.translate.TranslateConfigs
+import net.prototux.dotlens.core.features.translate.TranslateFeature
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.NetSettings
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.model.Cleartext
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.WidgetKind
+import net.prototux.dotlens.core.features.Feature as RunnableFeature
 
 /**
  * The features read config.toml (decision D25) through [config]. Keys the config does not set are left out, so

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import java.awt.Rectangle
 import java.nio.file.Files
@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class WindowGeometryTest {
-    private val dir: Path = createTempDirectory("ne-window")
+    private val dir: Path = createTempDirectory("dotlens-window")
     private val laptop = Rectangle(0, 0, 1920, 1080)
 
     @AfterTest

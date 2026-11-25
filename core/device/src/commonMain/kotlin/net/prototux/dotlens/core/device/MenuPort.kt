@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
-import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
+import net.prototux.dotlens.core.device.plugins.HubMenuEntry
 
 /** The firmware's built-in launcher entries (`PROTOCOL_NATIVE.md` §3.2), device-neutral. */
 enum class NativeApp {

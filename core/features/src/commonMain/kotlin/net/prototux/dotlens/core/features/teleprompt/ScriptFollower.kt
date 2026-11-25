@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.teleprompt
+package net.prototux.dotlens.core.features.teleprompt
 
 /**
  * Where a speaker is in a script, from what they just said: the last [HEARD] words heard are matched against a

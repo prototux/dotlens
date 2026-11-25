@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-EVEN_CLOUD = REPO / 'core/net/src/commonMain/kotlin/net/prototux/nothingeven/core/net/EvenCloud.kt'
+EVEN_CLOUD = REPO / 'core/net/src/commonMain/kotlin/net/prototux/dotlens/core/net/EvenCloud.kt'
 LIST_CAP = 300  # longest list printed in full; the rest is counted
 
 

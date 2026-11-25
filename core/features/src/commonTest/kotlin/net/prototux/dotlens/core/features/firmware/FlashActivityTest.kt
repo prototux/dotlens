@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch

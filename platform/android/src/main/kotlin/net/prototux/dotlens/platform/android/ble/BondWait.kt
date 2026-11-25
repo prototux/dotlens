@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
 import android.bluetooth.BluetoothDevice.BOND_BONDED
 import android.bluetooth.BluetoothDevice.BOND_BONDING
 import android.bluetooth.BluetoothDevice.BOND_NONE
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.link.BondResult
+import net.prototux.dotlens.core.link.BondResult
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

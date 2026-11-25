@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.providers.tts
+package net.prototux.dotlens.core.providers.tts
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.device.audio.PcmChunk
 
 /** Null fields use the provider's settings. */
 data class TtsOptions(val voice: String? = null, val speed: Double? = null)

@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.device.g2.surface
+package net.prototux.dotlens.device.g2.surface
 
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.navigate.Gray4Image
-import net.prototux.nothingeven.device.g2.navigate.Bmp4
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.navigate.Gray4Image
+import net.prototux.dotlens.device.g2.navigate.Bmp4
 
 /** Image containers on the wire: a 4-bit BMP (the only format the G2 paints, §6.5) in chunks of at most 4096 B. */
 internal object HubImages {
     /** §6.5 and §9: every official `f1=3` chunk is at most 4096 B. */
     const val MAX_CHUNK = 4096
 
-    /** Bytes [net.prototux.nothingeven.core.device.ContainerSurface.image] expects for [c]. */
+    /** Bytes [net.prototux.dotlens.core.device.ContainerSurface.image] expects for [c]. */
     fun packedSize(c: Container.Image): Int = (c.rect.width + 1) / 2 * c.rect.height
 
     /** The BMP for [gray4] (rows top-down, two pixels per byte, high nibble first); null when its size is wrong. */

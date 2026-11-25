@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.cleartextWarning
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.cleartextWarning
 
 /**
  * A text setting edited locally and stored by Save. [hint] is shown under the field unless the typed value is an

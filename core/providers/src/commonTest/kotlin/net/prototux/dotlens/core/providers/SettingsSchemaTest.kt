@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingError
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingError
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

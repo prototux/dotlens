@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
@@ -7,14 +7,14 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
 
 /**
  * The ring's health buckets (D7 `health_sample`), kept on the device only (PLAN §4b). A bucket synced again
  * replaces the stored one. Sleep records are not stored yet: their layout is unknown (:device:g2 `SleepRecord`).
  */
-class HealthRepository internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class HealthRepository internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     /** Saves [records] in one transaction. */
     suspend fun save(records: List<HealthRecord>) {
         if (records.isEmpty()) return

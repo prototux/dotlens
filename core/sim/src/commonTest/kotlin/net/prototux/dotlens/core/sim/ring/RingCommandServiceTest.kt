@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.ring
+package net.prototux.dotlens.core.sim.ring
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,21 +8,21 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.GattEvent
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
-import net.prototux.nothingeven.core.sim.RingGatt
-import net.prototux.nothingeven.core.sim.RingSim
-import net.prototux.nothingeven.core.sim.RingSimConfig
-import net.prototux.nothingeven.core.sim.SimGattLink
-import net.prototux.nothingeven.core.sim.SimWorld
-import net.prototux.nothingeven.device.g2.ring.RingAssembler
-import net.prototux.nothingeven.device.g2.ring.RingAssembly
-import net.prototux.nothingeven.device.g2.ring.RingFragments
-import net.prototux.nothingeven.device.g2.ring.RingFrame
-import net.prototux.nothingeven.device.g2.ring.RingHealth
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.GattEvent
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
+import net.prototux.dotlens.core.sim.RingGatt
+import net.prototux.dotlens.core.sim.RingSim
+import net.prototux.dotlens.core.sim.RingSimConfig
+import net.prototux.dotlens.core.sim.SimGattLink
+import net.prototux.dotlens.core.sim.SimWorld
+import net.prototux.dotlens.device.g2.ring.RingAssembler
+import net.prototux.dotlens.device.g2.ring.RingAssembly
+import net.prototux.dotlens.device.g2.ring.RingFragments
+import net.prototux.dotlens.device.g2.ring.RingFrame
+import net.prototux.dotlens.device.g2.ring.RingHealth
 
 /** The sim's R1 command channel, driven by hand with the :device:g2 ring codec. */
 @OptIn(ExperimentalCoroutinesApi::class)

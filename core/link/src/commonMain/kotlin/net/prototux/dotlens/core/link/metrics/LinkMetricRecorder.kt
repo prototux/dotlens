@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.link.metrics
+package net.prototux.dotlens.core.link.metrics
 
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
-import net.prototux.nothingeven.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkMetric
 import kotlin.time.Clock
 
 /**

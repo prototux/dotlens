@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.notes
+package net.prototux.dotlens.ui.apps.notes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,22 +15,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.apps.FeatureOffNote
-import net.prototux.nothingeven.ui.common.EmptyState
-import net.prototux.nothingeven.ui.common.ErrorState
-import net.prototux.nothingeven.ui.common.Glyph
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.RadioOptions
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.ConflictChoice
-import net.prototux.nothingeven.ui.graph.NoteConflict
-import net.prototux.nothingeven.ui.graph.UnsyncedChoice
-import net.prototux.nothingeven.ui.graph.UnsyncedNote
-import net.prototux.nothingeven.ui.model.NotesBackendId
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
-import net.prototux.nothingeven.ui.theme.ThemedButton
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.EmptyState
+import net.prototux.dotlens.ui.common.ErrorState
+import net.prototux.dotlens.ui.common.Glyph
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.RadioOptions
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.ConflictChoice
+import net.prototux.dotlens.ui.graph.NoteConflict
+import net.prototux.dotlens.ui.graph.UnsyncedChoice
+import net.prototux.dotlens.ui.graph.UnsyncedNote
+import net.prototux.dotlens.ui.model.NotesBackendId
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun NotesSection(model: NotesModel) {

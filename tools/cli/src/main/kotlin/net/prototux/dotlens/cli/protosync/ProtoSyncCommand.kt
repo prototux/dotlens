@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.protosync
+package net.prototux.dotlens.cli.protosync
 
 import java.io.IOException
 import java.nio.file.Files
@@ -41,9 +41,9 @@ class ProtoSyncCommand(
 ) {
     fun run(): Int {
         val repo = when {
-            args.repo == null -> AppPackage.findRepo(cwd) ?: return fail("run this inside the NothingEven checkout, or pass --repo <dir>")
+            args.repo == null -> AppPackage.findRepo(cwd) ?: return fail("run this inside the DotLens checkout, or pass --repo <dir>")
             AppPackage.isRepo(cwd.resolve(args.repo)) -> cwd.resolve(args.repo).normalize()
-            else -> return fail("${args.repo} is not a NothingEven checkout (no ${AppPackage.DELTA_REPORT} or proto/g2)")
+            else -> return fail("${args.repo} is not a DotLens checkout (no ${AppPackage.DELTA_REPORT} or proto/g2)")
         }
         val input = cwd.resolve(args.input).normalize()
         if (!Files.exists(input)) return fail("$input does not exist")

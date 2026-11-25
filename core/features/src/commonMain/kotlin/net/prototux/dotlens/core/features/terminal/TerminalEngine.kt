@@ -1,25 +1,25 @@
-package net.prototux.nothingeven.core.features.terminal
+package net.prototux.dotlens.core.features.terminal
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.terminal.TerminalAgent
-import net.prototux.nothingeven.core.device.terminal.TerminalError
-import net.prototux.nothingeven.core.device.terminal.TerminalPort
-import net.prototux.nothingeven.core.device.terminal.TerminalRequest
-import net.prototux.nothingeven.core.device.terminal.TerminalSessionItem
-import net.prototux.nothingeven.core.device.terminal.TerminalSessionState
-import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
-import net.prototux.nothingeven.core.device.terminal.TerminalVoice
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.terminal.AgentSession
-import net.prototux.nothingeven.core.providers.terminal.AgentState
-import net.prototux.nothingeven.core.providers.terminal.StreamItem
-import net.prototux.nothingeven.core.providers.terminal.TerminalEvent
-import net.prototux.nothingeven.core.providers.terminal.TerminalServer
+import net.prototux.dotlens.core.device.terminal.TerminalAgent
+import net.prototux.dotlens.core.device.terminal.TerminalError
+import net.prototux.dotlens.core.device.terminal.TerminalPort
+import net.prototux.dotlens.core.device.terminal.TerminalRequest
+import net.prototux.dotlens.core.device.terminal.TerminalSessionItem
+import net.prototux.dotlens.core.device.terminal.TerminalSessionState
+import net.prototux.dotlens.core.device.terminal.TerminalUpdate
+import net.prototux.dotlens.core.device.terminal.TerminalVoice
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.terminal.AgentSession
+import net.prototux.dotlens.core.providers.terminal.AgentState
+import net.prototux.dotlens.core.providers.terminal.StreamItem
+import net.prototux.dotlens.core.providers.terminal.TerminalEvent
+import net.prototux.dotlens.core.providers.terminal.TerminalServer
 
 /**
  * One run of the Terminal feature. Everything happens on one loop over [inputs] (the wearer's requests, the

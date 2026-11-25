@@ -1,26 +1,26 @@
-package net.prototux.nothingeven.ui.dashboard
+package net.prototux.dotlens.ui.dashboard
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.toOutcome
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.DashboardInput
-import net.prototux.nothingeven.ui.model.DashboardSettings
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.Parsed
-import net.prototux.nothingeven.ui.model.ProviderChoice
-import net.prototux.nothingeven.ui.model.WeatherLocation
-import net.prototux.nothingeven.ui.model.WidgetKind
-import net.prototux.nothingeven.ui.model.WidgetSettings
+import net.prototux.dotlens.core.features.dashboard.DashboardFeature
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.toOutcome
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.DashboardInput
+import net.prototux.dotlens.ui.model.DashboardSettings
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.Parsed
+import net.prototux.dotlens.ui.model.ProviderChoice
+import net.prototux.dotlens.ui.model.WeatherLocation
+import net.prototux.dotlens.ui.model.WidgetKind
+import net.prototux.dotlens.ui.model.WidgetSettings
 
 data class WidgetUi(val settings: WidgetSettings, val choices: List<ProviderChoice>) {
     val kind: WidgetKind get() = settings.kind

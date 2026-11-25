@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
 import kotlin.time.Duration
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.DevCfgMessages
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * [RingRegistrationPort] for the G2: RING_CONNECT_INFO (SID `0x80` DEV_CONFIG, command 6, the ring MAC

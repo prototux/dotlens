@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.llm
+package net.prototux.dotlens.core.providers.llm
 
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -7,10 +7,10 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import net.prototux.nothingeven.core.providers.http.arr
-import net.prototux.nothingeven.core.providers.http.int
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.providers.http.arr
+import net.prototux.dotlens.core.providers.http.int
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.str
 
 /** The `/v1/chat/completions` body. */
 internal fun chatBody(cfg: OpenAiChatConfig, r: ChatRequest, stream: Boolean): JsonObject = buildJsonObject {

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
-import net.prototux.nothingeven.core.features.navigate.NavUpdate
+import net.prototux.dotlens.core.features.navigate.NavUpdate
 
 /** The fields of a posted notification the CoMaps parser reads (filled from a `StatusBarNotification`). */
 data class CoMapsNotification(

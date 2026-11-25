@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
-import net.prototux.nothingeven.core.device.navigate.TurnSign
-import net.prototux.nothingeven.core.features.navigate.NavUpdate
+import net.prototux.dotlens.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.features.navigate.NavUpdate
 
 /**
  * OsmAnd's `TurnType` values (OsmAnd-java/src/main/java/net/osmand/router/TurnType.java, GPL-3.0) as our turn

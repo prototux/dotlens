@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 import kotlinx.coroutines.flow.MutableSharedFlow
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.notes.NoteDetail
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NotePageText
-import net.prototux.nothingeven.core.device.notes.NotePort
-import net.prototux.nothingeven.core.device.notes.NoteRequest
-import net.prototux.nothingeven.core.device.notes.NoteSummary
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.notes.Note
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
-import net.prototux.nothingeven.core.providers.notes.NotesBackend
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.notes.NoteDetail
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NotePageText
+import net.prototux.dotlens.core.device.notes.NotePort
+import net.prototux.dotlens.core.device.notes.NoteRequest
+import net.prototux.dotlens.core.device.notes.NoteSummary
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.notes.Note
+import net.prototux.dotlens.core.providers.notes.NoteWrite
+import net.prototux.dotlens.core.providers.notes.NotesBackend
 import kotlin.time.Instant
 
 class FakeNotePort : NotePort {

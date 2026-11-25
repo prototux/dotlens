@@ -1,20 +1,20 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.pingInterval
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.assistant.AssistantBackend
-import net.prototux.nothingeven.core.providers.http.redact
-import net.prototux.nothingeven.core.providers.settings.SettingError
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.assistant.AssistantBackend
+import net.prototux.dotlens.core.providers.http.redact
+import net.prototux.dotlens.core.providers.settings.SettingError
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /**
  * v1 `[lapin]` keys. Dropped from v1: `mic` (the caller picks the microphone and passes it to the turn),
@@ -38,7 +38,7 @@ data class LapinConfig(
 
     companion object {
         /** What the server shows as our version on its Devices page. */
-        const val CLIENT_VERSION = "nothingeven"
+        const val CLIENT_VERSION = "dotlens"
     }
 }
 

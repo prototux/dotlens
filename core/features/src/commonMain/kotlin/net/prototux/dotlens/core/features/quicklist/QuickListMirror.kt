@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.features.quicklist
+package net.prototux.dotlens.core.features.quicklist
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.quicklist.QuickListEntry
-import net.prototux.nothingeven.core.device.quicklist.QuickListPort
-import net.prototux.nothingeven.core.device.quicklist.QuickListTick
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.tasks.TaskBackend
-import net.prototux.nothingeven.core.providers.tasks.TaskRecord
-import net.prototux.nothingeven.core.providers.tasks.TaskWrite
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.quicklist.QuickListEntry
+import net.prototux.dotlens.core.device.quicklist.QuickListPort
+import net.prototux.dotlens.core.device.quicklist.QuickListTick
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.tasks.TaskBackend
+import net.prototux.dotlens.core.providers.tasks.TaskRecord
+import net.prototux.dotlens.core.providers.tasks.TaskWrite
 
 /**
  * Keeps the glasses' QuickList equal to [backend] while connected: [reload] reads the back-end and pushes when

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -9,23 +9,23 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.features.navigate.NavigateFeature
-import net.prototux.nothingeven.core.features.navigate.NavigateStatus
-import net.prototux.nothingeven.core.features.navigate.TripTarget
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.nav.GeocoderProvider
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.graph.Guidance
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.NavigateBackend
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Place
-import net.prototux.nothingeven.ui.graph.SourceStatus
-import net.prototux.nothingeven.ui.model.NavSource
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.features.navigate.NavigateFeature
+import net.prototux.dotlens.core.features.navigate.NavigateStatus
+import net.prototux.dotlens.core.features.navigate.TripTarget
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.nav.GeocoderProvider
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.graph.Guidance
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.NavigateBackend
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Place
+import net.prototux.dotlens.ui.graph.SourceStatus
+import net.prototux.dotlens.ui.model.NavSource
 import kotlin.concurrent.Volatile
-import net.prototux.nothingeven.core.providers.nav.Place as GeoPlace
+import net.prototux.dotlens.core.providers.nav.Place as GeoPlace
 
 /**
  * The Navigate screen: place search on the geocoder ([geocoder]), the favourites and recent places of

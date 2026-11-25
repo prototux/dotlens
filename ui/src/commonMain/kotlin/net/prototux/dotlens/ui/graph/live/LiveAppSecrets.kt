@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.ui.graph.AppSecret
-import net.prototux.nothingeven.ui.graph.AppSecrets
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.ui.graph.AppSecret
+import net.prototux.dotlens.ui.graph.AppSecrets
+import net.prototux.dotlens.ui.graph.Outcome
 
 /** The apps' CalDAV passwords in [store] under [AppSecret.key]; which exist is learnt by [refresh]. */
 class LiveAppSecrets(private val store: SecretStore) : AppSecrets {

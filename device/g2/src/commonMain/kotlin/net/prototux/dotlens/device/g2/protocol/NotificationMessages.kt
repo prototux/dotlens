@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import g2.notification.NotificationControl
 import g2.notification.NotificationDataPackage
 import g2.notification.NotificationWhitelistCtrl
 import g2.notification.eNotificationCommandId
-import net.prototux.nothingeven.core.device.NotificationDisplay
+import net.prototux.dotlens.core.device.NotificationDisplay
 
 /**
  * SID 4 control messages (`proto/g2/notification.proto`). The firmware drops Android notifications while

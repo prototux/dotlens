@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.plugins
+package net.prototux.dotlens.ui.plugins
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.features.plugins.PluginHost
-import net.prototux.nothingeven.core.features.plugins.PluginIcon
-import net.prototux.nothingeven.core.features.plugins.PluginRegistry
-import net.prototux.nothingeven.core.features.plugins.PluginState
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.features.plugins.PluginHost
+import net.prototux.dotlens.core.features.plugins.PluginIcon
+import net.prototux.dotlens.core.features.plugins.PluginRegistry
+import net.prototux.dotlens.core.features.plugins.PluginState
+import net.prototux.dotlens.ui.graph.Outcome
 
 /** One plugin as the Plugins screen lists it; [state] is null while no glasses session runs. */
 data class PluginRow(val id: String, val name: String, val icon: PluginIcon, val state: PluginState?)

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.teleprompt
+package net.prototux.dotlens.ui.apps.teleprompt
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,20 +14,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.apps.FeatureOffNote
-import net.prototux.nothingeven.ui.common.ChoiceRow
-import net.prototux.nothingeven.ui.common.EmptyState
-import net.prototux.nothingeven.ui.common.Glyph
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.RadioOptions
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.Script
-import net.prototux.nothingeven.ui.model.TelepromptMode
-import net.prototux.nothingeven.ui.model.TelepromptSettings
-import net.prototux.nothingeven.ui.model.readingMinutes
-import net.prototux.nothingeven.ui.model.wordCount
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.ChoiceRow
+import net.prototux.dotlens.ui.common.EmptyState
+import net.prototux.dotlens.ui.common.Glyph
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.RadioOptions
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.Script
+import net.prototux.dotlens.ui.model.TelepromptMode
+import net.prototux.dotlens.ui.model.TelepromptSettings
+import net.prototux.dotlens.ui.model.readingMinutes
+import net.prototux.dotlens.ui.model.wordCount
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun TelepromptSection(model: TelepromptModel) {

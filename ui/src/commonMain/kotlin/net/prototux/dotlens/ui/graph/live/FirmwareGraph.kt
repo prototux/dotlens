@@ -1,28 +1,28 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.firmware.FirmwarePackages
-import net.prototux.nothingeven.core.data.firmware.StoredPackage
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.firmware.FirmwareInspector
-import net.prototux.nothingeven.core.features.firmware.FlashActivity
-import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.firmware.AppRequestContext
-import net.prototux.nothingeven.core.providers.firmware.EvenFirmwareAccount
-import net.prototux.nothingeven.core.providers.firmware.FirmwareDeviceState
-import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
-import net.prototux.nothingeven.core.providers.firmware.FirmwareHashes
-import net.prototux.nothingeven.core.providers.firmware.Hmac
-import net.prototux.nothingeven.ui.graph.AppSessions
-import net.prototux.nothingeven.ui.graph.FirmwareBackend
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.firmware.FirmwarePackages
+import net.prototux.dotlens.core.data.firmware.StoredPackage
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.firmware.FirmwareInspector
+import net.prototux.dotlens.core.features.firmware.FlashActivity
+import net.prototux.dotlens.core.features.firmware.LinkQualityMonitor
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.firmware.AppRequestContext
+import net.prototux.dotlens.core.providers.firmware.EvenFirmwareAccount
+import net.prototux.dotlens.core.providers.firmware.FirmwareDeviceState
+import net.prototux.dotlens.core.providers.firmware.FirmwareDownloadGate
+import net.prototux.dotlens.core.providers.firmware.FirmwareHashes
+import net.prototux.dotlens.core.providers.firmware.Hmac
+import net.prototux.dotlens.ui.graph.AppSessions
+import net.prototux.dotlens.ui.graph.FirmwareBackend
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
 
 /**
  * The firmware wiring both apps share (PLAN §5 P7): one package store, the link-quality monitor the live

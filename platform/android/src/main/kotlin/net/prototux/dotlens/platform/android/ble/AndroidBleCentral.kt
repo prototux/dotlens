@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
@@ -15,12 +15,12 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.BondResult
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.ScanFilter
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.BondResult
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.ScanFilter
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 import android.bluetooth.le.ScanFilter as RadioScanFilter
@@ -133,8 +133,8 @@ class AndroidBleCentral(
     }
 
     private companion object {
-        const val TAG = "NothingEven.ble"
-        const val STACK_WAKE_TAG = "NothingEven:reconnect"
+        const val TAG = "DotLens.ble"
+        const val STACK_WAKE_TAG = "DotLens:reconnect"
         val SETTINGS: ScanSettings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
     }
 }

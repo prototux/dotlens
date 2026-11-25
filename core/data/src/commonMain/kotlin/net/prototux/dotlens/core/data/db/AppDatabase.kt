@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.conversate.ConversateRepository
-import net.prototux.nothingeven.core.data.db.conversate.KnowledgeBase
-import net.prototux.nothingeven.core.data.db.teleprompt.ScriptRepository
-import net.prototux.nothingeven.core.data.notes.NoteOutbox
-import net.prototux.nothingeven.core.data.notes.NotePinRepository
-import net.prototux.nothingeven.core.data.notes.NoteRepository
-import net.prototux.nothingeven.core.data.quicklist.QuickListRepository
+import net.prototux.dotlens.core.data.db.conversate.ConversateRepository
+import net.prototux.dotlens.core.data.db.conversate.KnowledgeBase
+import net.prototux.dotlens.core.data.db.teleprompt.ScriptRepository
+import net.prototux.dotlens.core.data.notes.NoteOutbox
+import net.prototux.dotlens.core.data.notes.NotePinRepository
+import net.prototux.dotlens.core.data.notes.NoteRepository
+import net.prototux.dotlens.core.data.quicklist.QuickListRepository
 
 /**
  * The app's SQLite database (decision D7) and its repositories. Opened by the platform
@@ -26,7 +26,7 @@ class AppDatabase(internal val driver: SqlDriver, private val io: CoroutineConte
         }
     }
 
-    private val db = NeDatabase(driver)
+    private val db = DotLensDatabase(driver)
 
     val history = AssistantHistory(db, io)
     val suggestions = SuggestionRepository(db, io)
@@ -52,7 +52,7 @@ class AppDatabase(internal val driver: SqlDriver, private val io: CoroutineConte
     override fun close() = driver.close()
 
     companion object {
-        val SCHEMA_VERSION: Long get() = NeDatabase.Schema.version
+        val SCHEMA_VERSION: Long get() = DotLensDatabase.Schema.version
 
         internal fun userVersion(driver: SqlDriver): Long =
             driver.executeQuery(null, "PRAGMA user_version", { c -> QueryResult.Value(if (c.next().value) c.getLong(0) ?: 0L else 0L) }, 0).value

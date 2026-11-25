@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.apps.notes.NotesModel
-import net.prototux.nothingeven.ui.graph.ConflictChoice
-import net.prototux.nothingeven.ui.graph.NoteConflict
-import net.prototux.nothingeven.ui.graph.NoteDraft
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.UnsyncedChoice
-import net.prototux.nothingeven.ui.graph.UnsyncedNote
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.apps.notes.NotesModel
+import net.prototux.dotlens.ui.graph.ConflictChoice
+import net.prototux.dotlens.ui.graph.NoteConflict
+import net.prototux.dotlens.ui.graph.NoteDraft
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.UnsyncedChoice
+import net.prototux.dotlens.ui.graph.UnsyncedNote
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

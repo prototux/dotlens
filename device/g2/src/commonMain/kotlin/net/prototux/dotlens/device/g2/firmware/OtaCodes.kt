@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.firmware
+package net.prototux.dotlens.device.g2.firmware
 
 import g2.ota_transmit.eOTATransmitRsp
-import net.prototux.nothingeven.core.device.firmware.OtaFailure
+import net.prototux.dotlens.core.device.firmware.OtaFailure
 
 /**
  * `eOTATransmitRsp` to [OtaFailure]. The meanings come from the enum names only (`REPORT_BLE_PROTOCOL.md` §13 lists

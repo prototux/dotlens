@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.features.evenai.history
+package net.prototux.dotlens.core.features.evenai.history
 
-import net.prototux.nothingeven.core.device.AiPrompt
-import net.prototux.nothingeven.core.device.HistoryDirection
-import net.prototux.nothingeven.core.device.HistoryItem
-import net.prototux.nothingeven.core.device.HistoryPage
-import net.prototux.nothingeven.core.device.HistoryQuery
-import net.prototux.nothingeven.core.device.TurnId
-import net.prototux.nothingeven.core.device.TurnRef
-import net.prototux.nothingeven.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.device.AiPrompt
+import net.prototux.dotlens.core.device.HistoryDirection
+import net.prototux.dotlens.core.device.HistoryItem
+import net.prototux.dotlens.core.device.HistoryPage
+import net.prototux.dotlens.core.device.HistoryQuery
+import net.prototux.dotlens.core.device.TurnId
+import net.prototux.dotlens.core.device.TurnRef
+import net.prototux.dotlens.core.features.evenai.LocalTime
 import kotlin.coroutines.cancellation.CancellationException
 
 /**

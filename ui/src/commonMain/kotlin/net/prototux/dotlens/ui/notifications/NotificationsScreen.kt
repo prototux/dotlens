@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.notifications
+package net.prototux.dotlens.ui.notifications
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -14,14 +14,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.theme.ThemedButton
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun NotificationsScreen(model: NotificationsModel) {

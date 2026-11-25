@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.data.db.conversate
+package net.prototux.dotlens.core.data.db.conversate
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.NeDatabase
-import net.prototux.nothingeven.core.data.db.instant
+import net.prototux.dotlens.core.data.db.DotLensDatabase
+import net.prototux.dotlens.core.data.db.instant
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
@@ -39,7 +39,7 @@ data class CueRecord(
 )
 
 /** The Conversate sessions and their cue cards. Nothing here leaves the device. */
-class ConversateRepository internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class ConversateRepository internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     /** Returns the new session's id. */
     suspend fun start(at: Instant, title: String, noteDocId: Long?, decisionModel: String): Long = withContext(io) {
         db.conversateSessionQueries.transactionWithResult {

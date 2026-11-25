@@ -1,22 +1,22 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.EndpointConfig
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.DashboardSettings
-import net.prototux.nothingeven.ui.model.Endpoint
-import net.prototux.nothingeven.ui.model.EndpointKind
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.FeatureSettings
-import net.prototux.nothingeven.ui.model.NetworkSettings
-import net.prototux.nothingeven.ui.model.NotificationSettings
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.model.WeatherLocation
-import net.prototux.nothingeven.ui.model.WidgetKind
-import net.prototux.nothingeven.ui.model.WidgetSettings
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.EndpointConfig
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.DashboardSettings
+import net.prototux.dotlens.ui.model.Endpoint
+import net.prototux.dotlens.ui.model.EndpointKind
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.FeatureSettings
+import net.prototux.dotlens.ui.model.NetworkSettings
+import net.prototux.dotlens.ui.model.NotificationSettings
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.WeatherLocation
+import net.prototux.dotlens.ui.model.WidgetKind
+import net.prototux.dotlens.ui.model.WidgetSettings
 
 // The screens' AppSettings <-> config.toml (decision D25: the config is the one persisted source). withSettings
 // writes only what AppSettings holds, so every other key (display, input, Even AI prompts, ...) is kept.

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
@@ -14,7 +14,7 @@ data class Suggestion(val id: Long, val text: String, val pinned: Boolean, val u
  * The Even AI home page's suggestions (D7 `suggestion`), learned from what the user asks: pinned first, then the
  * most asked, then the most recent.
  */
-class SuggestionRepository internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class SuggestionRepository internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     fun top(limit: Long): Flow<List<Suggestion>> = db.suggestionQueries.top(limit, ::suggestion).asFlow().mapToList(io)
 
     suspend fun byId(id: Long): Suggestion? = withContext(io) { db.suggestionQueries.byId(id, ::suggestion).executeAsOneOrNull() }

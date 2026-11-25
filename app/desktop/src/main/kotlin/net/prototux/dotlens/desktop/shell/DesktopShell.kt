@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import java.awt.Frame
 import kotlinx.coroutines.CoroutineScope
@@ -12,14 +12,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.desktop.DesktopAlerts
-import net.prototux.nothingeven.desktop.DesktopGraph
-import net.prototux.nothingeven.desktop.NotificationRoute
-import net.prototux.nothingeven.desktop.stateDir
-import net.prototux.nothingeven.platform.desktop.ui.notify.FreedesktopNotifier
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.toOutcome
-import net.prototux.nothingeven.ui.graph.live.LiveDevices
+import net.prototux.dotlens.desktop.DesktopAlerts
+import net.prototux.dotlens.desktop.DesktopGraph
+import net.prototux.dotlens.desktop.NotificationRoute
+import net.prototux.dotlens.desktop.stateDir
+import net.prototux.dotlens.platform.desktop.ui.notify.FreedesktopNotifier
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.toOutcome
+import net.prototux.dotlens.ui.graph.live.LiveDevices
 
 /** The main window, once it exists; file choosers are modal to it. */
 internal class ParentWindow {

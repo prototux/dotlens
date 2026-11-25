@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.core.sim.firmware
+package net.prototux.dotlens.core.sim.firmware
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.FirmwareImage
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
-import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
-import net.prototux.nothingeven.core.sim.RingSim
-import net.prototux.nothingeven.core.sim.RingSimConfig
-import net.prototux.nothingeven.core.sim.SimWorld
+import net.prototux.dotlens.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.RingDfuFailure
+import net.prototux.dotlens.core.device.firmware.RingDfuProgress
+import net.prototux.dotlens.core.sim.RingSim
+import net.prototux.dotlens.core.sim.RingSimConfig
+import net.prototux.dotlens.core.sim.SimWorld
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.evenai
+package net.prototux.dotlens.ui.evenai
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,22 +17,22 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.common.guarded
-import net.prototux.nothingeven.ui.graph.AiSessionSummary
-import net.prototux.nothingeven.ui.graph.AiTurnEntry
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.AskEvent
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Readiness
-import net.prototux.nothingeven.ui.model.AssistantBackendId
-import net.prototux.nothingeven.ui.model.EvenAiSettings
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.SuggestionSource
-import net.prototux.nothingeven.ui.model.searchEngineProblem
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.common.guarded
+import net.prototux.dotlens.ui.graph.AiSessionSummary
+import net.prototux.dotlens.ui.graph.AiTurnEntry
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.AskEvent
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Readiness
+import net.prototux.dotlens.ui.model.AssistantBackendId
+import net.prototux.dotlens.ui.model.EvenAiSettings
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.SuggestionSource
+import net.prototux.dotlens.ui.model.searchEngineProblem
+import net.prototux.dotlens.ui.providers.ProvidersModel
 import kotlin.time.Duration.Companion.milliseconds
 
 data class BackendOption(val id: AssistantBackendId, val available: Boolean, val readiness: Readiness?)

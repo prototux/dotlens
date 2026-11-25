@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -8,11 +8,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.resources.Res
-import net.prototux.nothingeven.ui.resources.doto
-import net.prototux.nothingeven.ui.resources.hanken_grotesk
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.resources.Res
+import net.prototux.dotlens.ui.resources.doto
+import net.prototux.dotlens.ui.resources.hanken_grotesk
 import org.jetbrains.compose.resources.Font
 
 /** Provides [LocalThemeSpec] and the matching [MaterialTheme]. Recomposes the UI only; no app state changes. */

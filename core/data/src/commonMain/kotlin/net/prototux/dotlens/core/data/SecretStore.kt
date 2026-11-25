@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data
+package net.prototux.dotlens.core.data
 
 /**
  * API keys and tokens, kept out of `config.toml`. Implementations live in :platform (Android Keystore,
@@ -43,7 +43,7 @@ object SecretKeys {
 
     /**
      * D55: the private calendar and feed links (ICS, RSS), one JSON object of config path to links
-     * ([net.prototux.nothingeven.core.data.config.PrivateLinks]); config.toml holds none.
+     * ([net.prototux.dotlens.core.data.config.PrivateLinks]); config.toml holds none.
      */
     const val PRIVATE_LINKS = "config.private_links"
 

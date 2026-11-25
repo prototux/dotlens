@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import g2.evenhub.EvenHub_Cmd_List
 import g2.evenhub.OsEventTypeList
@@ -16,24 +16,24 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.device.g2.events.InboundRouter
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.frame.Reassembler
-import net.prototux.nothingeven.device.g2.frame.Reassembly
-import net.prototux.nothingeven.device.g2.frame.hexToBytes
-import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
-import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
-import net.prototux.nothingeven.device.g2.ports.G2TextPort
-import net.prototux.nothingeven.device.g2.protocol.G2Decoder
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.device.g2.events.InboundRouter
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.frame.Reassembler
+import net.prototux.dotlens.device.g2.frame.Reassembly
+import net.prototux.dotlens.device.g2.frame.hexToBytes
+import net.prototux.dotlens.device.g2.ports.G2DashboardPort
+import net.prototux.dotlens.device.g2.ports.G2SettingsPort
+import net.prototux.dotlens.device.g2.ports.G2TextPort
+import net.prototux.dotlens.device.g2.protocol.G2Decoder
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
 
 class InboundRouterTest {
     private var now = Instant.fromEpochSeconds(1_700_000_000)

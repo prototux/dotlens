@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.calendar
+package net.prototux.dotlens.core.providers.calendar
 
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.IllegalTimeZoneException

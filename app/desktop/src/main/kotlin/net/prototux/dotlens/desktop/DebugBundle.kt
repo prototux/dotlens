@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -11,18 +11,18 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
-import net.prototux.nothingeven.core.data.debug.Redaction
-import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.platform.desktop.ui.files.FileFilter
-import net.prototux.nothingeven.platform.desktop.ui.files.FilePicker
-import net.prototux.nothingeven.platform.desktop.ui.files.FilePickerException
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.LogLine
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.debug.Redaction
+import net.prototux.dotlens.core.device.Capabilities
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.platform.desktop.ui.files.FileFilter
+import net.prototux.dotlens.platform.desktop.ui.files.FilePicker
+import net.prototux.dotlens.platform.desktop.ui.files.FilePickerException
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.LogLine
+import net.prototux.dotlens.ui.graph.Outcome
 
 /** What the debug bundle reads, as it is at export time. */
 internal data class DebugSnapshot(
@@ -54,10 +54,10 @@ internal class DebugBundle(
     /** Writes the link-metrics JSONL into the stream (`LinkMetricsFile.exportTo`), not closing it. */
     private val linkMetrics: suspend (OutputStream) -> Unit,
     private val today: () -> LocalDate = LocalDate::now,
-) : net.prototux.nothingeven.ui.graph.DebugBundle {
+) : net.prototux.dotlens.ui.graph.DebugBundle {
     override suspend fun export(): Outcome {
         val target = try {
-            picker.saveFile("Export debug bundle", "nothingeven-debug-${today()}.zip", ZIP)
+            picker.saveFile("Export debug bundle", "dotlens-debug-${today()}.zip", ZIP)
         } catch (e: FilePickerException) {
             return Outcome.Failed("Debug bundle: no file chooser (${e.message})")
         } ?: return DesktopConfigTransfer.CANCELLED
@@ -113,7 +113,7 @@ internal class DebugBundle(
         const val FRAME_TRACE = "frame-trace.jsonl"
 
         fun readme(): String = """
-            |NothingEven debug bundle (desktop)
+            |DotLens debug bundle (desktop)
             |
             |$VERSIONS        app, Java and OS versions; glasses model and firmware; ring firmware
             |$LOG             the app log kept in memory since start-up (oldest first)

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.quicklist
+package net.prototux.dotlens.device.g2.quicklist
 
 import g2.quicklist.QuicklistDataPackage
 import g2.quicklist.QuicklistItem
@@ -9,15 +9,15 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.quicklist.QuickListEntry
-import net.prototux.nothingeven.core.device.quicklist.QuickListPort
-import net.prototux.nothingeven.core.device.quicklist.QuickListTick
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.quicklist.QuickListEntry
+import net.prototux.dotlens.core.device.quicklist.QuickListPort
+import net.prototux.dotlens.core.device.quicklist.QuickListTick
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 import kotlin.time.Duration
 
 /**

@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.link.engine
+package net.prototux.dotlens.core.link.engine
 
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.core.link.HeartbeatBeat
-import net.prototux.nothingeven.core.link.HeartbeatPlan
-import net.prototux.nothingeven.core.link.LinkInput
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.LinkOutput
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.HeartbeatBeat
+import net.prototux.dotlens.core.link.HeartbeatPlan
+import net.prototux.dotlens.core.link.LinkInput
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkOutput
+import net.prototux.dotlens.core.link.LinkState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

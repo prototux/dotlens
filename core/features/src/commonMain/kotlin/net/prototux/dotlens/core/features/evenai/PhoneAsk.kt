@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantBackend
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantEvent
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantFailure
-import net.prototux.nothingeven.core.features.evenai.backend.PipelineBackend
-import net.prototux.nothingeven.core.features.evenai.backend.PipelineConfig
-import net.prototux.nothingeven.core.features.evenai.backend.PipelineServices
-import net.prototux.nothingeven.core.features.evenai.history.AiTurnRecord
-import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
-import net.prototux.nothingeven.core.providers.Providers
+import net.prototux.dotlens.core.features.evenai.backend.AssistantBackend
+import net.prototux.dotlens.core.features.evenai.backend.AssistantEvent
+import net.prototux.dotlens.core.features.evenai.backend.AssistantFailure
+import net.prototux.dotlens.core.features.evenai.backend.PipelineBackend
+import net.prototux.dotlens.core.features.evenai.backend.PipelineConfig
+import net.prototux.dotlens.core.features.evenai.backend.PipelineServices
+import net.prototux.dotlens.core.features.evenai.history.AiTurnRecord
+import net.prototux.dotlens.core.features.evenai.tools.DeviceTools
+import net.prototux.dotlens.core.providers.Providers
 import kotlin.time.Clock
 
 /**

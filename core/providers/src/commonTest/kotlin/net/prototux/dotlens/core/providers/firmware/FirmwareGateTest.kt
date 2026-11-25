@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.NetPolicy
-import net.prototux.nothingeven.core.net.NetSettings
-import net.prototux.nothingeven.core.net.Verdict
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.NetPolicy
+import net.prototux.dotlens.core.net.NetSettings
+import net.prototux.dotlens.core.net.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

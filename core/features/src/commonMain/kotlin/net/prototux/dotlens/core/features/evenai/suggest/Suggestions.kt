@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.features.evenai.suggest
+package net.prototux.dotlens.core.features.evenai.suggest
 
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.Suggestion
-import net.prototux.nothingeven.core.features.evenai.LocalTime
-import net.prototux.nothingeven.core.features.evenai.history.HistoryStore
-import net.prototux.nothingeven.core.features.evenai.tools.NoteList
-import net.prototux.nothingeven.core.features.evenai.tools.TaskList
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.Suggestion
+import net.prototux.dotlens.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.features.evenai.history.HistoryStore
+import net.prototux.dotlens.core.features.evenai.tools.NoteList
+import net.prototux.dotlens.core.features.evenai.tools.TaskList
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant

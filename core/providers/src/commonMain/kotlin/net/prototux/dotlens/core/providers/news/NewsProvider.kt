@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.news
+package net.prototux.dotlens.core.providers.news
 
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.time.Instant
 
 data class NewsItem(

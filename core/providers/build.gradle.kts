@@ -1,6 +1,6 @@
 plugins {
-    id("ne.kmp")
-    id("ne.serialization")
+    id("dotlens.kmp")
+    id("dotlens.serialization")
 }
 
 // Firmware signing/hashing uses the JDK crypto, identical on both targets; one directory compiled into each

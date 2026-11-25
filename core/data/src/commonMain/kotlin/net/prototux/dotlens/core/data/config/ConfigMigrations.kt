@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 /**
  * Upgrades a config read from an older `schema_version` to [AppConfig.SCHEMA_VERSION], one step per version.

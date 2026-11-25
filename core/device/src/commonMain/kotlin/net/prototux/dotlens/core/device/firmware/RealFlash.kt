@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.firmware
+package net.prototux.dotlens.core.device.firmware
 
 import kotlin.concurrent.Volatile
 

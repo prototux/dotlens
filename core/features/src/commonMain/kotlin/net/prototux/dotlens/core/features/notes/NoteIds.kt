@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
-import net.prototux.nothingeven.core.providers.notes.Note
+import net.prototux.dotlens.core.providers.notes.Note
 
 /**
  * Short ids for the glasses (`NoteItem.noteId` is bytes of unknown maximum length; back-end ids are file names

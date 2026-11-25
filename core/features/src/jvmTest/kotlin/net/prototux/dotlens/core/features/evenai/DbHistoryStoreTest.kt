@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.db.JvmDatabase
-import net.prototux.nothingeven.core.device.AiPrompt
-import net.prototux.nothingeven.core.features.evenai.history.AiTurnRecord
-import net.prototux.nothingeven.core.features.evenai.history.DbHistoryStore
+import net.prototux.dotlens.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.device.AiPrompt
+import net.prototux.dotlens.core.features.evenai.history.AiTurnRecord
+import net.prototux.dotlens.core.features.evenai.history.DbHistoryStore
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test

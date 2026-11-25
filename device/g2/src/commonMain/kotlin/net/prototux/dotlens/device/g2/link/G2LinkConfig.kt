@@ -1,21 +1,21 @@
-package net.prototux.nothingeven.device.g2.link
+package net.prototux.dotlens.device.g2.link
 
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.ConnPriority
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.HeartbeatBeat
-import net.prototux.nothingeven.core.link.HeartbeatKind
-import net.prototux.nothingeven.core.link.HeartbeatPlan
-import net.prototux.nothingeven.core.link.LinkId
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.core.link.LinkPolicy
-import net.prototux.nothingeven.core.link.PhyPref
-import net.prototux.nothingeven.core.link.ProbeKind
-import net.prototux.nothingeven.core.link.ProbePlan
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.protocol.G2Gatt
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.ConnPriority
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.HeartbeatBeat
+import net.prototux.dotlens.core.link.HeartbeatKind
+import net.prototux.dotlens.core.link.HeartbeatPlan
+import net.prototux.dotlens.core.link.LinkId
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.core.link.LinkPolicy
+import net.prototux.dotlens.core.link.PhyPref
+import net.prototux.dotlens.core.link.ProbeKind
+import net.prototux.dotlens.core.link.ProbePlan
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.protocol.G2Gatt
 
 /** The two G2 links. The right lens is primary: all display, input, init and settings (`G2_BLE_PROTOCOL.md` §1.1). */
 object G2Links {

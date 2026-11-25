@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
-import net.prototux.nothingeven.core.device.firmware.OtaFailure
-import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
+import net.prototux.dotlens.core.device.firmware.OtaFailure
+import net.prototux.dotlens.core.device.firmware.RingDfuFailure
 
 /**
  * Update failures in the screen's words. The engines' details name protocol codes (`OTA_RECV_RSP_HEADER_ERR`, Nordic
  * error numbers); those go to the log, the user reads what happened and what to do. A refusal keeps its detail: it
- * is already plain (the [net.prototux.nothingeven.core.device.firmware.RealFlash] reasons).
+ * is already plain (the [net.prototux.dotlens.core.device.firmware.RealFlash] reasons).
  */
 object FailureWords {
     fun glasses(failure: OtaFailure, detail: String): String = when (failure) {

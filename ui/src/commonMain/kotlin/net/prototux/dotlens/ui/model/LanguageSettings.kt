@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /** ISO 639-1 [code] (LibreTranslate's form); the LLM translator gets [name]. */
 data class Language(val code: String, val name: String)

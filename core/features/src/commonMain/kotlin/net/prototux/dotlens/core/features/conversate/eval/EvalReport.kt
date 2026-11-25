@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.conversate.eval
+package net.prototux.dotlens.core.features.conversate.eval
 
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive

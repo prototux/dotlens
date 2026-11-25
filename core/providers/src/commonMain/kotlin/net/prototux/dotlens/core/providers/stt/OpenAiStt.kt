@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.stt
+package net.prototux.dotlens.core.providers.stt
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -10,31 +10,31 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.providers.audio.leBytes
-import net.prototux.nothingeven.core.providers.audio.silence
-import net.prototux.nothingeven.core.providers.audio.Wav
-import net.prototux.nothingeven.core.providers.http.OpenAiEndpoint
-import net.prototux.nothingeven.core.providers.http.guarded
-import net.prototux.nothingeven.core.providers.http.httpError
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.openAi
-import net.prototux.nothingeven.core.providers.http.openAiEndpoint
-import net.prototux.nothingeven.core.providers.http.openAiFields
-import net.prototux.nothingeven.core.providers.http.parseJson
-import net.prototux.nothingeven.core.providers.http.str
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.providers.audio.leBytes
+import net.prototux.dotlens.core.providers.audio.silence
+import net.prototux.dotlens.core.providers.audio.Wav
+import net.prototux.dotlens.core.providers.http.OpenAiEndpoint
+import net.prototux.dotlens.core.providers.http.guarded
+import net.prototux.dotlens.core.providers.http.httpError
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.openAi
+import net.prototux.dotlens.core.providers.http.openAiEndpoint
+import net.prototux.dotlens.core.providers.http.openAiFields
+import net.prototux.dotlens.core.providers.http.parseJson
+import net.prototux.dotlens.core.providers.http.str
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /** v1 `[stt]`: `language` "" = auto; `response_format` json | text | verbose_json (the last also gives the language). */
 data class OpenAiSttConfig(

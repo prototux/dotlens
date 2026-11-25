@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.graph.BatteryDevice
-import net.prototux.nothingeven.ui.graph.BatterySample
-import net.prototux.nothingeven.ui.health.HealthModel
-import net.prototux.nothingeven.ui.home.Connection
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.graph.BatteryDevice
+import net.prototux.dotlens.ui.graph.BatterySample
+import net.prototux.dotlens.ui.health.HealthModel
+import net.prototux.dotlens.ui.home.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

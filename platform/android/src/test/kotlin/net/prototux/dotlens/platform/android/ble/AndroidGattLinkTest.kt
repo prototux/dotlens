@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -8,17 +8,17 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.link.ConnPriority
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.GattEvent
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.Phy
-import net.prototux.nothingeven.core.link.PhyPref
-import net.prototux.nothingeven.core.link.ReadResult
-import net.prototux.nothingeven.core.link.TuneStatus
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.ConnPriority
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.GattEvent
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.Phy
+import net.prototux.dotlens.core.link.PhyPref
+import net.prototux.dotlens.core.link.ReadResult
+import net.prototux.dotlens.core.link.TuneStatus
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

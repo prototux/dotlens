@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
-import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
-import net.prototux.nothingeven.core.features.input.InputFeature
-import net.prototux.nothingeven.core.features.menu.MenuFeature
-import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
-import net.prototux.nothingeven.core.features.settings.SettingsFeature
+import net.prototux.dotlens.core.features.dashboard.DashboardFeature
+import net.prototux.dotlens.core.features.input.InputFeature
+import net.prototux.dotlens.core.features.menu.MenuFeature
+import net.prototux.dotlens.core.features.notifications.NotificationsFeature
+import net.prototux.dotlens.core.features.settings.SettingsFeature
 
 /** The compile-time list of features (PLAN §2: no plug-in loading for native apps). */
 class FeatureRegistry(val features: List<Feature>) {

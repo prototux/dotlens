@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.audio
+package net.prototux.dotlens.device.g2.audio
 
 import g2.evenhub.AudioCtrCmd
 import g2.evenhub.EvenHub_Cmd_List
@@ -6,10 +6,10 @@ import g2.evenhub.EvenHub_ErrorCode_List
 import g2.evenhub.evenhub_main_msg_ctx
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * EvenHub microphone control (evenapp v1 `docs/PROTOCOL_V2.md` §6, used by v1 on hardware): `{1:15, 2:msgId,

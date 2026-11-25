@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 /** D-Bus property values with every `Variant` already unwrapped (String, Boolean, Short, List<String>, ByteArray...). */
 internal typealias Props = Map<String, Any?>

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli
+package net.prototux.dotlens.cli
 
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -8,22 +8,22 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.config.FileConfigStore
-import net.prototux.nothingeven.core.features.evenai.AskProgress
-import net.prototux.nothingeven.core.features.evenai.BackendChoice
-import net.prototux.nothingeven.core.features.evenai.EvenAiDeps
-import net.prototux.nothingeven.core.features.evenai.PhoneAsk
-import net.prototux.nothingeven.core.features.evenai.history.MemoryHistoryStore
-import net.prototux.nothingeven.core.net.NetPolicy
-import net.prototux.nothingeven.core.net.OkHttpFactory
-import net.prototux.nothingeven.core.net.systemReverseLookup
-import net.prototux.nothingeven.core.providers.ProviderSet
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.platform.desktop.secret.desktopSecrets
-import net.prototux.nothingeven.ui.graph.live.AssistantProviders
-import net.prototux.nothingeven.ui.graph.live.ProviderBuilder
-import net.prototux.nothingeven.ui.graph.live.evenAiFeatureSettings
-import net.prototux.nothingeven.ui.graph.live.netSettings
+import net.prototux.dotlens.core.data.config.FileConfigStore
+import net.prototux.dotlens.core.features.evenai.AskProgress
+import net.prototux.dotlens.core.features.evenai.BackendChoice
+import net.prototux.dotlens.core.features.evenai.EvenAiDeps
+import net.prototux.dotlens.core.features.evenai.PhoneAsk
+import net.prototux.dotlens.core.features.evenai.history.MemoryHistoryStore
+import net.prototux.dotlens.core.net.NetPolicy
+import net.prototux.dotlens.core.net.OkHttpFactory
+import net.prototux.dotlens.core.net.systemReverseLookup
+import net.prototux.dotlens.core.providers.ProviderSet
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.platform.desktop.secret.desktopSecrets
+import net.prototux.dotlens.ui.graph.live.AssistantProviders
+import net.prototux.dotlens.ui.graph.live.ProviderBuilder
+import net.prototux.dotlens.ui.graph.live.evenAiFeatureSettings
+import net.prototux.dotlens.ui.graph.live.netSettings
 
 /**
  * `ne ask "<question>" [--config <file>] [-v]`: one typed question through the Even AI backend that config.toml
@@ -72,21 +72,21 @@ class Ask(private val question: String, private val configFile: Path, private va
         code
     }
 
-    private fun passphrase(): CharArray? = System.console()?.readPassword("Passphrase for the NothingEven secrets file: ")
+    private fun passphrase(): CharArray? = System.console()?.readPassword("Passphrase for the DotLens secrets file: ")
 
     private fun log(line: String) {
         if (verbose) System.err.println(line)
     }
 
     companion object {
-        /** `$XDG_CONFIG_HOME/nothingeven/config.toml`, else `~/.config/nothingeven/config.toml`. */
+        /** `$XDG_CONFIG_HOME/dotlens/config.toml`, else `~/.config/dotlens/config.toml`. */
         fun defaultConfig(env: (String) -> String? = System::getenv): Path =
             (env("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }?.let { Paths.get(it) } ?: Paths.get(System.getProperty("user.home"), ".config"))
-                .resolve("nothingeven").resolve("config.toml")
+                .resolve("dotlens").resolve("config.toml")
 
         /** The desktop app's data directory, where the passphrase-protected secrets file lives (D9). */
         fun dataDir(env: (String) -> String? = System::getenv): Path =
             (env("XDG_DATA_HOME")?.takeIf { it.isNotBlank() }?.let { Paths.get(it) } ?: Paths.get(System.getProperty("user.home"), ".local", "share"))
-                .resolve("nothingeven")
+                .resolve("dotlens")
     }
 }

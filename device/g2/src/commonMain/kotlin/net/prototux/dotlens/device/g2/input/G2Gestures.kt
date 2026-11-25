@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.device.g2.input
+package net.prototux.dotlens.device.g2.input
 
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutPattern
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutPattern
 
 /** How the 2.4.1 firmware lets the phone set one cell of the shortcut matrix. */
 enum class CellSetting {

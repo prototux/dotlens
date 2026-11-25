@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.calendar
+package net.prototux.dotlens.core.providers.calendar
 
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import net.prototux.nothingeven.core.providers.news.MiniXml
+import net.prototux.dotlens.core.providers.news.MiniXml
 import kotlin.time.Instant
 
 /** CalDAV request bodies (RFC 4791) and the multistatus answers (RFC 4918 §13), read with [MiniXml]. */

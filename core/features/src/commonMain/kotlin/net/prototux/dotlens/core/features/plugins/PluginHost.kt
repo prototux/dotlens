@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.plugins
+package net.prototux.dotlens.core.features.plugins
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -19,16 +19,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.ContainerSurface
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.OpenResult
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SurfaceSpec
-import net.prototux.nothingeven.core.device.surface.FrameScheduler
-import net.prototux.nothingeven.core.device.surface.FrameStats
-import net.prototux.nothingeven.core.providers.Providers
+import net.prototux.dotlens.core.device.ContainerSurface
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.OpenResult
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SurfaceSpec
+import net.prototux.dotlens.core.device.surface.FrameScheduler
+import net.prototux.dotlens.core.device.surface.FrameStats
+import net.prototux.dotlens.core.providers.Providers
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

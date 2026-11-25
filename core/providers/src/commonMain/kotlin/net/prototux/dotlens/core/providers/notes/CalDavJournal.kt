@@ -1,19 +1,19 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import kotlinx.datetime.TimeZone
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.map
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavClient
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavConfig
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavEdit
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavObjects
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavResource
-import net.prototux.nothingeven.core.providers.tasks.caldav.ICalText
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.map
+import net.prototux.dotlens.core.providers.tasks.caldav.DavClient
+import net.prototux.dotlens.core.providers.tasks.caldav.DavConfig
+import net.prototux.dotlens.core.providers.tasks.caldav.DavEdit
+import net.prototux.dotlens.core.providers.tasks.caldav.DavObjects
+import net.prototux.dotlens.core.providers.tasks.caldav.DavResource
+import net.prototux.dotlens.core.providers.tasks.caldav.ICalText
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -77,7 +77,7 @@ class CalDavJournal internal constructor(
 
     companion object {
         const val VJOURNAL = "VJOURNAL"
-        const val PINNED = "X-NOTHINGEVEN-PINNED"
+        const val PINNED = "X-DOTLENS-PINNED"
 
         /** Clients are opened for the notes feature, so the net policy attributes them to it. */
         val FEATURE = FeatureId("notes")

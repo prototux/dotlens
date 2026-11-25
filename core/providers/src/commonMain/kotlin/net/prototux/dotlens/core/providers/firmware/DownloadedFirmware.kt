@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
-import net.prototux.nothingeven.core.data.firmware.StoredPackage
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.data.firmware.StoredPackage
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
 
 /**
  * A package the client downloaded and stored in the app's one package store (`:core:data` `FirmwarePackages`,

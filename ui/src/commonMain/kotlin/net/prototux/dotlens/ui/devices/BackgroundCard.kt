@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.ui.devices
+package net.prototux.dotlens.ui.devices
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.CompanionPhase
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.ThemedButton
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.CompanionPhase
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** D50: "Allow background connection", on the Devices screen and as a first-run step ([notices]: shows its own NoticeBar). */
 @Composable

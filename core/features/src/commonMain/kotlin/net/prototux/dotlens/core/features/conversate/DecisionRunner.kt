@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.features.conversate.engine.GatedWindow
-import net.prototux.nothingeven.core.features.conversate.engine.Verdict
-import net.prototux.nothingeven.core.features.conversate.engine.Verdicts
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.decision.Answer
-import net.prototux.nothingeven.core.providers.decision.CueQuestions
-import net.prototux.nothingeven.core.providers.decision.CueWindow
-import net.prototux.nothingeven.core.providers.decision.DecisionModel
-import net.prototux.nothingeven.core.providers.decision.RuleSignals
-import net.prototux.nothingeven.core.providers.decision.RulesDecisionModel
+import net.prototux.dotlens.core.features.conversate.engine.GatedWindow
+import net.prototux.dotlens.core.features.conversate.engine.Verdict
+import net.prototux.dotlens.core.features.conversate.engine.Verdicts
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.decision.Answer
+import net.prototux.dotlens.core.providers.decision.CueQuestions
+import net.prototux.dotlens.core.providers.decision.CueWindow
+import net.prototux.dotlens.core.providers.decision.DecisionModel
+import net.prototux.dotlens.core.providers.decision.RuleSignals
+import net.prototux.dotlens.core.providers.decision.RulesDecisionModel
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

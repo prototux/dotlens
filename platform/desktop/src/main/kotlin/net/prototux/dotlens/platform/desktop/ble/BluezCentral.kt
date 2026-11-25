@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runInterruptible
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.ScanFilter
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.ScanFilter
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.CoroutineContext
 

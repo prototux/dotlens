@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -9,13 +9,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.assistant.AssistantEvent
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.providers.audio.pcmChunkOfLe
-import net.prototux.nothingeven.core.providers.http.int
-import net.prototux.nothingeven.core.providers.http.prim
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.assistant.AssistantEvent
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.providers.audio.pcmChunkOfLe
+import net.prototux.dotlens.core.providers.http.int
+import net.prototux.dotlens.core.providers.http.prim
+import net.prototux.dotlens.core.providers.http.str
 import kotlin.coroutines.cancellation.CancellationException
 
 /** What the link's reader hands the running turn. */

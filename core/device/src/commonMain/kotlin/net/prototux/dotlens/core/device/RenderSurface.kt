@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 import kotlinx.coroutines.flow.Flow
 
@@ -44,7 +44,7 @@ sealed interface Container {
 
 /**
  * [appToken] identifies the app to the glasses (G2: the launch frame's `widgetId`); a page opened from a glasses
- * menu entry passes that entry's token ([net.prototux.nothingeven.core.device.plugins.HubMenuEntry]). Null lets the
+ * menu entry passes that entry's token ([net.prototux.dotlens.core.device.plugins.HubMenuEntry]). Null lets the
  * driver use its own.
  */
 data class SurfaceSpec(val appName: String, val containers: List<Container>, val appToken: Int? = null)

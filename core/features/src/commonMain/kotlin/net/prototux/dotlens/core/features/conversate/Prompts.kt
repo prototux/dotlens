@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
-import net.prototux.nothingeven.core.device.conversate.CueKind
+import net.prototux.dotlens.core.device.conversate.CueKind
 
 /**
  * The model prompts. The cue prompts are ported from evenapp v1 `python/eveng2/native/conversate.py`

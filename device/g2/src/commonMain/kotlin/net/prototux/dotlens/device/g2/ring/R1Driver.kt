@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
@@ -20,22 +20,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.RingDriver
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.GattEvent
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.device.g2.frame.toHex
-import net.prototux.nothingeven.device.g2.protocol.R1Gatt
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.GattEvent
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.device.g2.frame.toHex
+import net.prototux.dotlens.device.g2.protocol.R1Gatt
 
 class R1DriverConfig(
     /** Battery and Device Information reads; see [GattRead]. */

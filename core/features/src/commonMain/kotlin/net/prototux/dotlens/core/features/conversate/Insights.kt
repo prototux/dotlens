@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -13,13 +13,13 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.conversate.SpeakerTurn
-import net.prototux.nothingeven.core.providers.llm.ChatMessage
-import net.prototux.nothingeven.core.providers.llm.ChatRequest
-import net.prototux.nothingeven.core.providers.llm.LlmProvider
-import net.prototux.nothingeven.core.providers.llm.Role
-import net.prototux.nothingeven.core.providers.llm.complete
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.conversate.SpeakerTurn
+import net.prototux.dotlens.core.providers.llm.ChatMessage
+import net.prototux.dotlens.core.providers.llm.ChatRequest
+import net.prototux.dotlens.core.providers.llm.LlmProvider
+import net.prototux.dotlens.core.providers.llm.Role
+import net.prototux.dotlens.core.providers.llm.complete
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

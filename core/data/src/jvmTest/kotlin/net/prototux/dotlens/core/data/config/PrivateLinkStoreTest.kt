@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import java.nio.file.Path
 import kotlin.io.path.createTempDirectory
@@ -14,14 +14,14 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretKeys
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretKeys
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 
 /** D55: private calendar and feed links live in the SecretStore; config.toml holds none, and nothing is lost on the way. */
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class PrivateLinkStoreTest {
-    private val dir: Path = createTempDirectory("ne-links")
+    private val dir: Path = createTempDirectory("dotlens-links")
     private val file: Path = dir.resolve("config.toml")
 
     private val ics = "https://cloud.example/remote.php/dav/public-calendars/s3cr3tT0ken?export"

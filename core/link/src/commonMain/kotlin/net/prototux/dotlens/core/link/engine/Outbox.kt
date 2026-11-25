@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.link.engine
+package net.prototux.dotlens.core.link.engine
 
-import net.prototux.nothingeven.core.link.FrameOutcome
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.core.link.FrameToken
-import net.prototux.nothingeven.core.link.LinkId
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.LinkOutput
-import net.prototux.nothingeven.core.link.LinkPolicy
-import net.prototux.nothingeven.core.link.OutFrame
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.FrameOutcome
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.FrameToken
+import net.prototux.dotlens.core.link.LinkId
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkOutput
+import net.prototux.dotlens.core.link.LinkPolicy
+import net.prototux.dotlens.core.link.OutFrame
+import net.prototux.dotlens.core.link.WriteStatus
 import kotlin.time.Duration
 import kotlin.time.Instant
 

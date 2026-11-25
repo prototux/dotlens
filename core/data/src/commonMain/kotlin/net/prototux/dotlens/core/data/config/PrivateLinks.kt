@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
-import net.prototux.nothingeven.core.data.debug.Redaction
+import net.prototux.dotlens.core.data.debug.Redaction
 
 /**
  * D55 (I105): the private calendar and feed links of a config, by config path. They carry their token (and often
  * the account's e-mail) in the URL, so they act like passwords: they live in the SecretStore
- * ([net.prototux.nothingeven.core.data.SecretKeys.PRIVATE_LINKS], one JSON object) and config.toml holds none.
+ * ([net.prototux.dotlens.core.data.SecretKeys.PRIVATE_LINKS], one JSON object) and config.toml holds none.
  * Every link under a link-named key ([Redaction.isLinkName]: `calendar.ics_urls`, `news.feeds`, a provider's
  * `ics_urls` or `feeds` in `[providers] values`) counts, public feeds included: telling a capability link from a
  * public one by its shape would miss some, and a public feed costs nothing in the store. The app's default feed

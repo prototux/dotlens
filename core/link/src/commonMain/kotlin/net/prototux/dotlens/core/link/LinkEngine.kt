@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.link
+package net.prototux.dotlens.core.link
 
-import net.prototux.nothingeven.core.link.engine.LinkMachine
+import net.prototux.dotlens.core.link.engine.LinkMachine
 import kotlin.time.Instant
 
 /**

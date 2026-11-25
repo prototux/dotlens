@@ -1,4 +1,4 @@
-plugins { id("ne.kmp") }
+plugins { id("dotlens.kmp") }
 
 kotlin {
     sourceSets {

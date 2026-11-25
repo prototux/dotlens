@@ -1,24 +1,24 @@
-package net.prototux.nothingeven.ui.apps.quicklist
+package net.prototux.dotlens.ui.apps.quicklist
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.ui.apps.editApps
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.TaskAppStatus
-import net.prototux.nothingeven.ui.graph.TaskItem
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.QuickListBackendId
-import net.prototux.nothingeven.ui.model.QuickListSettings
-import net.prototux.nothingeven.ui.model.TaskProviderApp
-import net.prototux.nothingeven.ui.providers.ProviderKinds
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.ui.apps.editApps
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.TaskAppStatus
+import net.prototux.dotlens.ui.graph.TaskItem
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.model.QuickListSettings
+import net.prototux.dotlens.ui.model.TaskProviderApp
+import net.prototux.dotlens.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.providers.ProvidersModel
 
 data class QuickListUi(
     val settings: QuickListSettings = QuickListSettings(),

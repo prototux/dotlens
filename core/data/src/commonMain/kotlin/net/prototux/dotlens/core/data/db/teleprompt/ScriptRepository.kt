@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.data.db.teleprompt
+package net.prototux.dotlens.core.data.db.teleprompt
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.NeDatabase
-import net.prototux.nothingeven.core.data.db.instant
+import net.prototux.dotlens.core.data.db.DotLensDatabase
+import net.prototux.dotlens.core.data.db.instant
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
@@ -21,7 +21,7 @@ data class Script(
 )
 
 /** The teleprompter's scripts (table `script`), most recently used or edited first. */
-class ScriptRepository internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class ScriptRepository internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     fun recent(limit: Long): Flow<List<Script>> = db.scriptQueries.recent(limit, ::script).asFlow().mapToList(io)
 
     suspend fun recentOnce(limit: Long): List<Script> = withContext(io) { db.scriptQueries.recent(limit, ::script).executeAsList() }

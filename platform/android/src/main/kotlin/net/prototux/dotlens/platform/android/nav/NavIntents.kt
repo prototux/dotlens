@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.TravelProfile
 
 /** Start-navigation links of the hand-off apps, as plain strings (testable without Android). */
 object NavLinks {

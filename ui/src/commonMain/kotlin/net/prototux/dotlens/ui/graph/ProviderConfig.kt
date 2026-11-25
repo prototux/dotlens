@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
 
 /**
  * The provider forms' side of the graph. Non-secret values are app settings ([SettingsStore]); secrets go

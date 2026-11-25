@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.link
+package net.prototux.dotlens.core.link
 
 /** The one state per link (g2cc fix 16: no side flags that can get stuck). */
 enum class LinkState {

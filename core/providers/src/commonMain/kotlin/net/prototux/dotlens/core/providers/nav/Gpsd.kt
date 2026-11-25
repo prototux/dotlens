@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import net.prototux.nothingeven.core.providers.http.num
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.providers.http.num
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.str
 
 /**
  * A line-oriented TCP connection: sends [hello], then emits every line the server writes. gpsd needs one, and

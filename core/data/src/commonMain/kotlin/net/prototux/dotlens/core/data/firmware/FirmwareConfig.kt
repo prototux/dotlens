@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.firmware
+package net.prototux.dotlens.core.data.firmware
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

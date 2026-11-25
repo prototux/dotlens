@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import java.nio.file.Path
 import java.nio.file.Paths

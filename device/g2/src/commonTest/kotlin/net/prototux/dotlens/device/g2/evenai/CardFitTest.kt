@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.device.g2.evenai
+package net.prototux.dotlens.device.g2.evenai
 
-import net.prototux.nothingeven.core.device.CardList
-import net.prototux.nothingeven.core.device.SkillCard
-import net.prototux.nothingeven.core.device.TodoEntry
+import net.prototux.dotlens.core.device.CardList
+import net.prototux.dotlens.core.device.SkillCard
+import net.prototux.dotlens.core.device.TodoEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

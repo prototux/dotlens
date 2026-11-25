@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.features.settings.GlassesSettingsConfig
-import net.prototux.nothingeven.core.features.settings.SettingsFeature
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.SettingsPort
+import net.prototux.dotlens.core.features.settings.GlassesSettingsConfig
+import net.prototux.dotlens.core.features.settings.SettingsFeature
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

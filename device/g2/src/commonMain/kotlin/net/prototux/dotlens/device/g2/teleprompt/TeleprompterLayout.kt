@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.teleprompt
+package net.prototux.dotlens.device.g2.teleprompt
 
-import net.prototux.nothingeven.device.g2.evenai.ReplyChunks
+import net.prototux.dotlens.device.g2.evenai.ReplyChunks
 
 /** One display line of a script and the character offset in the script where it starts. */
 internal data class ScriptLine(val text: String, val start: Int)

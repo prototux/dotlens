@@ -1,27 +1,27 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.core.link.HeartbeatKind
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.link.ProbeKind
-import net.prototux.nothingeven.core.link.ReviveStep
-import net.prototux.nothingeven.device.g2.events.InboundRouter
-import net.prototux.nothingeven.device.g2.link.G2Heartbeats
-import net.prototux.nothingeven.device.g2.link.G2Probes
-import net.prototux.nothingeven.device.g2.link.StepRunner
-import net.prototux.nothingeven.device.g2.ports.G2TextPort
-import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
-import net.prototux.nothingeven.device.g2.protocol.HubMessages
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Host
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.HeartbeatKind
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.link.ProbeKind
+import net.prototux.dotlens.core.link.ReviveStep
+import net.prototux.dotlens.device.g2.events.InboundRouter
+import net.prototux.dotlens.device.g2.link.G2Heartbeats
+import net.prototux.dotlens.device.g2.link.G2Probes
+import net.prototux.dotlens.device.g2.link.StepRunner
+import net.prototux.dotlens.device.g2.ports.G2TextPort
+import net.prototux.dotlens.device.g2.protocol.DevCfgMessages
+import net.prototux.dotlens.device.g2.protocol.HubMessages
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Host
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.ReplyKey
 
 /** What the link host asks of the G2 driver: frames for heartbeats and probes, revive, state, inbound frames. */
 internal class G2HostDelegate(

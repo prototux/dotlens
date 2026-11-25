@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.link.LinkState
 import kotlin.time.Duration
 import kotlin.time.Instant
 

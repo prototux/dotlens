@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.plugins
+package net.prototux.dotlens.core.features.plugins
 
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -8,20 +8,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.takeWhile
-import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.ContainerSurface
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.OpenResult
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SurfaceSize
-import net.prototux.nothingeven.core.device.SurfaceSpec
+import net.prototux.dotlens.core.device.Capabilities
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.ContainerSurface
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.OpenResult
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SurfaceSize
+import net.prototux.dotlens.core.device.SurfaceSpec
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 

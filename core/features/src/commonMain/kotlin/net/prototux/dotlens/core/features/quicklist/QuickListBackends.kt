@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.quicklist
+package net.prototux.dotlens.core.features.quicklist
 
-import net.prototux.nothingeven.core.data.config.QuickListConfig
-import net.prototux.nothingeven.core.data.quicklist.QuickListRepository
-import net.prototux.nothingeven.core.features.CachedClient
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.caldav.CalDavAccount
-import net.prototux.nothingeven.core.providers.tasks.CalDavTasks
-import net.prototux.nothingeven.core.providers.tasks.LocalTasks
-import net.prototux.nothingeven.core.providers.tasks.TaskBackend
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavConfig
+import net.prototux.dotlens.core.data.config.QuickListConfig
+import net.prototux.dotlens.core.data.quicklist.QuickListRepository
+import net.prototux.dotlens.core.features.CachedClient
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.caldav.CalDavAccount
+import net.prototux.dotlens.core.providers.tasks.CalDavTasks
+import net.prototux.dotlens.core.providers.tasks.LocalTasks
+import net.prototux.dotlens.core.providers.tasks.TaskBackend
+import net.prototux.dotlens.core.providers.tasks.caldav.DavConfig
 
 /**
  * Builds the back-end `[quicklist]` names, for [QuickListDeps.backend]. [androidTasks] is the platform's tasks

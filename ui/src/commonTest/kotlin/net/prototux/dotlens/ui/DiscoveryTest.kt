@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.ui.devices.Discovery
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.ui.devices.Discovery
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

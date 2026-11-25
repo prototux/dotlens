@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 /**
  * Minimal protobuf reading and writing for envelopes and replies that have no message in `proto/g2`

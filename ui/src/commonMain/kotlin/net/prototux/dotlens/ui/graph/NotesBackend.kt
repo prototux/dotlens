@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.ui.model.CalDavAccount
-import net.prototux.nothingeven.ui.model.NotesBackendId
+import net.prototux.dotlens.ui.model.CalDavAccount
+import net.prototux.dotlens.ui.model.NotesBackendId
 import kotlin.time.Instant
 
 data class NoteSummary(val id: String, val title: String, val pinned: Boolean, val updatedAt: Instant?)

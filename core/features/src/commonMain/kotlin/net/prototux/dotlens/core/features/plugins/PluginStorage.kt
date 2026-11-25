@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.plugins
+package net.prototux.dotlens.core.features.plugins
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

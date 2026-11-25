@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

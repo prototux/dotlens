@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
-import net.prototux.nothingeven.core.data.config.NavigationConfig
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.data.config.NavigationConfig
+import net.prototux.dotlens.core.providers.settings.SettingValue
 
 /**
  * `[navigation]` as the Navigate feature's settings (`NavigateConfig.schema`, same keys). The servers and tiles are

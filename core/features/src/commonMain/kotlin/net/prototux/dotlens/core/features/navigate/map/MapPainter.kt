@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.navigate.map
+package net.prototux.dotlens.core.features.navigate.map
 
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.navigate.MapSize
-import net.prototux.nothingeven.core.device.navigate.NavigationPort
-import net.prototux.nothingeven.core.features.navigate.MapView
-import net.prototux.nothingeven.core.providers.nav.Geo
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.MapTileProvider
-import net.prototux.nothingeven.core.providers.nav.Polyline
-import net.prototux.nothingeven.core.providers.nav.WebMercator
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.navigate.MapSize
+import net.prototux.dotlens.core.device.navigate.NavigationPort
+import net.prototux.dotlens.core.features.navigate.MapView
+import net.prototux.dotlens.core.providers.nav.Geo
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.MapTileProvider
+import net.prototux.dotlens.core.providers.nav.Polyline
+import net.prototux.dotlens.core.providers.nav.WebMercator
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
-import net.prototux.nothingeven.core.providers.BuildResult
-import net.prototux.nothingeven.core.providers.MockHttp
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.BuildResult
+import net.prototux.dotlens.core.providers.MockHttp
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.surface
+package net.prototux.dotlens.core.device.surface
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.ContainerSurface
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.ContainerSurface
+import net.prototux.dotlens.core.device.PortResult
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds

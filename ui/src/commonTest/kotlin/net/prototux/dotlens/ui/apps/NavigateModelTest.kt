@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.apps.navigate.NavigateModel
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Place
-import net.prototux.nothingeven.ui.graph.SourceStatus
-import net.prototux.nothingeven.ui.model.NavSource
-import net.prototux.nothingeven.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.apps.navigate.NavigateModel
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Place
+import net.prototux.dotlens.ui.graph.SourceStatus
+import net.prototux.dotlens.ui.model.NavSource
+import net.prototux.dotlens.ui.providers.ProviderKinds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

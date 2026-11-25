@@ -5,7 +5,7 @@ from .app import create_app
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="NothingEven stocks proxy")
+    parser = argparse.ArgumentParser(description="DotLens stocks proxy")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()

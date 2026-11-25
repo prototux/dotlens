@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.audio
+package net.prototux.dotlens.core.sim.audio
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,29 +15,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.audio.Lc3Decoder
-import net.prototux.nothingeven.core.device.audio.Lc3Params
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.GattEvent
-import net.prototux.nothingeven.core.sim.G2Gatt
-import net.prototux.nothingeven.core.sim.GlassesSim
-import net.prototux.nothingeven.core.sim.GlassesSimConfig
-import net.prototux.nothingeven.core.sim.PbReader
-import net.prototux.nothingeven.core.sim.Req
-import net.prototux.nothingeven.core.sim.SimGattLink
-import net.prototux.nothingeven.core.sim.SimRecord
-import net.prototux.nothingeven.core.sim.SimWorld
-import net.prototux.nothingeven.core.sim.TestPhone
-import net.prototux.nothingeven.core.sim.varint
-import net.prototux.nothingeven.device.g2.audio.G2Mic
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.protocol.G2Decoder
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
+import net.prototux.dotlens.core.device.audio.Lc3Decoder
+import net.prototux.dotlens.core.device.audio.Lc3Params
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.GattEvent
+import net.prototux.dotlens.core.sim.G2Gatt
+import net.prototux.dotlens.core.sim.GlassesSim
+import net.prototux.dotlens.core.sim.GlassesSimConfig
+import net.prototux.dotlens.core.sim.PbReader
+import net.prototux.dotlens.core.sim.Req
+import net.prototux.dotlens.core.sim.SimGattLink
+import net.prototux.dotlens.core.sim.SimRecord
+import net.prototux.dotlens.core.sim.SimWorld
+import net.prototux.dotlens.core.sim.TestPhone
+import net.prototux.dotlens.core.sim.varint
+import net.prototux.dotlens.device.g2.audio.G2Mic
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.protocol.G2Decoder
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
 
 /**
  * The driver's [G2Mic] against the sim's microphone model: switch frames, the sim's reply, and the stream from

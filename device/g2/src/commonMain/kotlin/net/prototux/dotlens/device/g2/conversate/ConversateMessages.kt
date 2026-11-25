@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.conversate
+package net.prototux.dotlens.device.g2.conversate
 
 import g2.conversate.ConversateCommandId
 import g2.conversate.ConversateControl
@@ -18,9 +18,9 @@ import g2.conversate.ConversateSettings
 import g2.conversate.ConversateTagData
 import g2.conversate.ConversateTagType
 import g2.conversate.ConversateTranscribeData
-import net.prototux.nothingeven.core.device.conversate.ConversateSetup
-import net.prototux.nothingeven.core.device.conversate.PrepNoteItem
-import net.prototux.nothingeven.device.g2.evenai.ReplyChunks
+import net.prototux.dotlens.core.device.conversate.ConversateSetup
+import net.prototux.dotlens.core.device.conversate.PrepNoteItem
+import net.prototux.dotlens.device.g2.evenai.ReplyChunks
 import okio.ByteString.Companion.encodeUtf8
 
 /**

@@ -1,22 +1,22 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.sim.audio.SimMic
-import net.prototux.nothingeven.core.sim.evenai.EvenAiService
-import net.prototux.nothingeven.core.sim.firmware.OtaService
-import net.prototux.nothingeven.core.sim.navigate.NavigationService
-import net.prototux.nothingeven.core.sim.conversate.ConversateService
-import net.prototux.nothingeven.core.sim.notes.NoteService
-import net.prototux.nothingeven.core.sim.quicklist.QuickListService
-import net.prototux.nothingeven.core.sim.teleprompt.TeleprompterService
-import net.prototux.nothingeven.core.sim.transcribe.TranscribeService
-import net.prototux.nothingeven.core.sim.translate.TranslateService
-import net.prototux.nothingeven.core.sim.terminal.TerminalService
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.sim.audio.SimMic
+import net.prototux.dotlens.core.sim.evenai.EvenAiService
+import net.prototux.dotlens.core.sim.firmware.OtaService
+import net.prototux.dotlens.core.sim.navigate.NavigationService
+import net.prototux.dotlens.core.sim.conversate.ConversateService
+import net.prototux.dotlens.core.sim.notes.NoteService
+import net.prototux.dotlens.core.sim.quicklist.QuickListService
+import net.prototux.dotlens.core.sim.teleprompt.TeleprompterService
+import net.prototux.dotlens.core.sim.transcribe.TranscribeService
+import net.prototux.dotlens.core.sim.translate.TranslateService
+import net.prototux.dotlens.core.sim.terminal.TerminalService
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
 import kotlin.time.Duration
 
 /** A request frame after AA reassembly, with its top-level protobuf fields. */

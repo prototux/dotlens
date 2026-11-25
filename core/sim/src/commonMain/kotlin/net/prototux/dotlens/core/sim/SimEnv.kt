@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.sim.teleprompt
+package net.prototux.dotlens.core.sim.teleprompt
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.SimEnv
 
 /**
- * The wearer in the Teleprompt app of a [net.prototux.nothingeven.core.sim.GlassesSim]: open it from the menu,
+ * The wearer in the Teleprompt app of a [net.prototux.dotlens.core.sim.GlassesSim]: open it from the menu,
  * pick a script, scroll, switch mode, close it. Each call returns false when nobody is connected to the right lens.
  */
 class TeleprompterSim internal constructor(private val env: SimEnv, private val service: TeleprompterService) {

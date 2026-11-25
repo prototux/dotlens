@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.navigate.TurnSign
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.TravelProfile
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals

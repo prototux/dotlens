@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.sim.hw1
+package net.prototux.dotlens.core.sim.hw1
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.DashboardPort
-import net.prototux.nothingeven.core.device.DashboardWidget
-import net.prototux.nothingeven.core.device.Headline
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.sim.hw1.Hw1Rig.Companion.connected
+import net.prototux.dotlens.core.device.DashboardPort
+import net.prototux.dotlens.core.device.DashboardWidget
+import net.prototux.dotlens.core.device.Headline
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.sim.hw1.Hw1Rig.Companion.connected
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

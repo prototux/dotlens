@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.net
+package net.prototux.dotlens.core.net
 
 /**
  * Even Realities' servers, refused unless the user turns the Even cloud on (PLAN §2.4, decision D8).

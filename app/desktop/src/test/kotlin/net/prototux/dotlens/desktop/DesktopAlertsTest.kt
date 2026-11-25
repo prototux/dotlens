@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -7,10 +7,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.platform.desktop.ui.notify.DesktopNotification
-import net.prototux.nothingeven.ui.graph.AiSessionSummary
-import net.prototux.nothingeven.ui.graph.AiTurnEntry
-import net.prototux.nothingeven.ui.graph.NoteConflict
+import net.prototux.dotlens.platform.desktop.ui.notify.DesktopNotification
+import net.prototux.dotlens.ui.graph.AiSessionSummary
+import net.prototux.dotlens.ui.graph.AiTurnEntry
+import net.prototux.dotlens.ui.graph.NoteConflict
 
 class DesktopAlertsTest {
     private val t = Instant.parse("2026-11-22T10:00:00Z")

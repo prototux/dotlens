@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.power
+package net.prototux.dotlens.platform.desktop.power
 
 import java.lang.System.Logger.Level
 
@@ -48,14 +48,14 @@ class SleepInhibitor internal constructor(private val take: (why: String) -> Aut
     }
 
     companion object {
-        private val log: System.Logger = System.getLogger("nothingeven.power")
+        private val log: System.Logger = System.getLogger("dotlens.power")
 
         /**
          * A logind inhibitor. Defaults to `sleep` with mode `delay` (decision I22): suspend and idle are never
          * blocked; logind waits for the lock to go (at most InhibitDelayMaxSec) before suspending, which leaves
          * time to disconnect the glasses cleanly. See org.freedesktop.login1(5), Inhibit().
          */
-        fun logind(who: String = "NothingEven", what: String = DEFAULT_WHAT, mode: String = DEFAULT_MODE): SleepInhibitor =
+        fun logind(who: String = "DotLens", what: String = DEFAULT_WHAT, mode: String = DEFAULT_MODE): SleepInhibitor =
             SleepInhibitor { why -> LogindInhibit.take(what, who, why, mode) }
 
         const val DEFAULT_WHAT = "sleep"

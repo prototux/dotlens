@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.device.g2.terminal
+package net.prototux.dotlens.device.g2.terminal
 
 import g2.terminal.TerminalDataPackage
 import g2.terminal.TerminalDisplayStateNotify
 import g2.terminal.TerminalOverlayKind
 import g2.terminal.TerminalVoiceCmd
-import net.prototux.nothingeven.core.device.terminal.TerminalDisplay
-import net.prototux.nothingeven.core.device.terminal.TerminalOverlay
-import net.prototux.nothingeven.core.device.terminal.TerminalRequest
-import net.prototux.nothingeven.core.device.terminal.TerminalVoice
+import net.prototux.dotlens.core.device.terminal.TerminalDisplay
+import net.prototux.dotlens.core.device.terminal.TerminalOverlay
+import net.prototux.dotlens.core.device.terminal.TerminalRequest
+import net.prototux.dotlens.core.device.terminal.TerminalVoice
 
 /**
  * Glasses -> phone Terminal notifies (`30-01`, commands 161-174 of `terminal.proto` 2.4.1). The payload, not the

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
 import android.bluetooth.BluetoothDevice.BOND_BONDED
 import android.bluetooth.BluetoothDevice.BOND_BONDING
@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.link.BondResult
+import net.prototux.dotlens.core.link.BondResult
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -118,7 +118,7 @@ class BondWaitTest {
     fun theBondReceiverIsExportedSoTheBluetoothProcessCanReachIt() {
         // ACTION_BOND_STATE_CHANGED comes from the Bluetooth module (uid 1002), which a not-exported receiver
         // does not accept (only root and system uids pass). It is a protected broadcast, so apps cannot fake it.
-        val src = File("src/main/kotlin/net/prototux/nothingeven/platform/android/ble/AndroidBond.kt").readText()
+        val src = File("src/main/kotlin/net/prototux/dotlens/platform/android/ble/AndroidBond.kt").readText()
         assertTrue("Context.RECEIVER_EXPORTED" in src)
         assertFalse("RECEIVER_NOT_EXPORTED" in src)
     }

@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutPattern
-import net.prototux.nothingeven.device.g2.input.ShortcutPlan
-import net.prototux.nothingeven.ui.glasses.ShortcutMatrix
-import net.prototux.nothingeven.ui.glasses.ShortcutSlot
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutPattern
+import net.prototux.dotlens.device.g2.input.ShortcutPlan
+import net.prototux.dotlens.ui.glasses.ShortcutMatrix
+import net.prototux.dotlens.ui.glasses.ShortcutSlot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

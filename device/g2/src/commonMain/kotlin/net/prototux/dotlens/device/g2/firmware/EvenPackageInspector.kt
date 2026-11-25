@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2.firmware
+package net.prototux.dotlens.device.g2.firmware
 
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
-import net.prototux.nothingeven.core.device.firmware.FirmwareInspector
-import net.prototux.nothingeven.core.device.firmware.PackageFormat
-import net.prototux.nothingeven.core.device.firmware.PackageInfo
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.device.firmware.FirmwareInspector
+import net.prototux.dotlens.core.device.firmware.PackageFormat
+import net.prototux.dotlens.core.device.firmware.PackageInfo
 
 /**
  * Inspects G2 and R1 packages. A zip with `manifest.json` is a Nordic DFU package for the ring; our [SimOtaImage]

@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import androidx.compose.ui.window.application
-import net.prototux.nothingeven.desktop.shell.DesktopApp
-import net.prototux.nothingeven.desktop.shell.DesktopShell
+import net.prototux.dotlens.desktop.shell.DesktopApp
+import net.prototux.dotlens.desktop.shell.DesktopShell
 import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {

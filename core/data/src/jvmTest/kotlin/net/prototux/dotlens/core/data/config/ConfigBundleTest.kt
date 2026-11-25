@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -17,12 +17,12 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.db.JvmDatabase
-import net.prototux.nothingeven.core.data.firmware.FirmwareConfig
+import net.prototux.dotlens.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.data.firmware.FirmwareConfig
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ConfigBundleTest {
-    private val dir: Path = createTempDirectory("ne-bundle")
+    private val dir: Path = createTempDirectory("dotlens-bundle")
     private val bundle = dir.resolve("export.zip")
     private val t0 = Instant.parse("2026-11-22T10:00:00Z")
 

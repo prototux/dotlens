@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -11,27 +11,27 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.EndpointConfig
-import net.prototux.nothingeven.core.data.config.EvenAiConfig
-import net.prototux.nothingeven.core.data.config.NetworkConfig
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.EndpointConfig
+import net.prototux.dotlens.core.data.config.EvenAiConfig
+import net.prototux.dotlens.core.data.config.NetworkConfig
 import kotlin.test.assertNull
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.features.evenai.EvenAiDeps
-import net.prototux.nothingeven.core.features.evenai.history.MemoryHistoryStore
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.graph.AskEvent
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AssistantBackendId
-import net.prototux.nothingeven.ui.model.Endpoint
-import net.prototux.nothingeven.ui.model.EndpointKind
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
-import net.prototux.nothingeven.ui.model.SuggestionSource
-import net.prototux.nothingeven.ui.model.WeatherLocation
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.features.evenai.EvenAiDeps
+import net.prototux.dotlens.core.features.evenai.history.MemoryHistoryStore
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.graph.AskEvent
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AssistantBackendId
+import net.prototux.dotlens.ui.model.Endpoint
+import net.prototux.dotlens.ui.model.EndpointKind
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
+import net.prototux.dotlens.ui.model.SuggestionSource
+import net.prototux.dotlens.ui.model.WeatherLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -187,9 +187,9 @@ class AssistantGraphTest {
             HttpClient(MockEngine(handler)) { configure() }
     }
 
-    private class FakeAiHistory : net.prototux.nothingeven.ui.graph.AiHistory {
-        override fun sessions(query: String, limit: Int) = kotlinx.coroutines.flow.flowOf(emptyList<net.prototux.nothingeven.ui.graph.AiSessionSummary>())
-        override suspend fun turns(session: Long) = emptyList<net.prototux.nothingeven.ui.graph.AiTurnEntry>()
+    private class FakeAiHistory : net.prototux.dotlens.ui.graph.AiHistory {
+        override fun sessions(query: String, limit: Int) = kotlinx.coroutines.flow.flowOf(emptyList<net.prototux.dotlens.ui.graph.AiSessionSummary>())
+        override suspend fun turns(session: Long) = emptyList<net.prototux.dotlens.ui.graph.AiTurnEntry>()
         override suspend fun delete(session: Long): Outcome = Outcome.Ok()
     }
 }

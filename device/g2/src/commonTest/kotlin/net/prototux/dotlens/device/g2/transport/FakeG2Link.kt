@@ -1,28 +1,28 @@
-package net.prototux.nothingeven.device.g2.transport
+package net.prototux.dotlens.device.g2.transport
 
 import kotlin.time.Duration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.ConnPriority
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.DisconnectReason
-import net.prototux.nothingeven.core.link.GattEvent
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.PhyPref
-import net.prototux.nothingeven.core.link.TuneStatus
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.frame.Reassembler
-import net.prototux.nothingeven.device.g2.frame.Reassembly
-import net.prototux.nothingeven.device.g2.protocol.G2Gatt
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.ConnPriority
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.DisconnectReason
+import net.prototux.dotlens.core.link.GattEvent
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.PhyPref
+import net.prototux.dotlens.core.link.TuneStatus
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.frame.Reassembler
+import net.prototux.dotlens.device.g2.frame.Reassembly
+import net.prototux.dotlens.device.g2.protocol.G2Gatt
+import net.prototux.dotlens.device.g2.protocol.PbWriter
 
 /**
  * One scripted lens behind a [GattLink] for [G2Host] tests: reassembles our writes into [requests] and

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.time.Duration.Companion.milliseconds
 
 /** A searchable list of past items and the one opened. [error] says why the list is unavailable. */

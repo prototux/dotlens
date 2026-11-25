@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 /** One entry of the JSON files in `testdata/vectors/`, flattened by `gen_kotlin.py`; kind-specific fields are in [extra]. */
 internal class GoldenVector(

@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.device.g2.input
+package net.prototux.dotlens.device.g2.input
 
 import g2.evenhub.EventSourceType
 import g2.evenhub.OsEventTypeList
 import g2.evenhub.SendDeviceEvent
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GestureKind
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GestureKind
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
 import okio.ByteString
 
 /**

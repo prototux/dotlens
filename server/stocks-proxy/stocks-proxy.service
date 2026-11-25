@@ -1,7 +1,7 @@
 # Example systemd unit. Copy to /etc/systemd/system/, adjust the paths and the user, then:
 #   systemctl daemon-reload && systemctl enable --now stocks-proxy
 [Unit]
-Description=NothingEven stocks proxy
+Description=DotLens stocks proxy
 After=network-online.target
 Wants=network-online.target
 

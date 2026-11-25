@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.notes
+package net.prototux.dotlens.ui.apps.notes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,12 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.graph.NoteDraft
-import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.graph.NoteDraft
+import net.prototux.dotlens.ui.theme.ThemedButton
 
 /** Writes or edits one note (Markdown as typed); the draft stays here until Save or Cancel. */
 @Composable

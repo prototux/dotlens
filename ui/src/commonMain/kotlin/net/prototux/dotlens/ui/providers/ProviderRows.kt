@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
 /** One collapsible row of the Providers screen: a kind with its status; [form] is null for a kind not built yet. */
 data class ProviderRowUi(

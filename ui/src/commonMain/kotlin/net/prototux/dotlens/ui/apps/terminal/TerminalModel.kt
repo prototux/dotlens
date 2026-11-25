@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.terminal
+package net.prototux.dotlens.ui.apps.terminal
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -6,19 +6,19 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.terminal.EvenTerminalPairing
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.TerminalSession
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
-import net.prototux.nothingeven.ui.providers.ProviderKinds
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.terminal.EvenTerminalPairing
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.TerminalSession
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
+import net.prototux.dotlens.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.providers.ProvidersModel
 
 /** The last session listing. */
 data class SessionsUi(val sessions: List<TerminalSession> = emptyList(), val result: Outcome? = null)

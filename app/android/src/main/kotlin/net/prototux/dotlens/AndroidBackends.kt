@@ -1,19 +1,19 @@
-package net.prototux.nothingeven
+package net.prototux.dotlens
 
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.sim.GlassesSim
-import net.prototux.nothingeven.core.sim.RingSim
-import net.prototux.nothingeven.core.sim.SimWorld
-import net.prototux.nothingeven.platform.android.ble.AndroidBleCentral
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.live.Backend
-import net.prototux.nothingeven.ui.graph.live.ObservablePairingStore
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.sim.GlassesSim
+import net.prototux.dotlens.core.sim.RingSim
+import net.prototux.dotlens.core.sim.SimWorld
+import net.prototux.dotlens.platform.android.ble.AndroidBleCentral
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.live.Backend
+import net.prototux.dotlens.ui.graph.live.ObservablePairingStore
 import kotlin.time.Clock
 
 /** The phone's Bluetooth through the platform:android GATT layer; the pairing is saved in the app's files. */

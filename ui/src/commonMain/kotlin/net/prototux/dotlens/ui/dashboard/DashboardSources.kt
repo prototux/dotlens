@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.dashboard
+package net.prototux.dotlens.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,10 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.model.WeatherLocation
+import net.prototux.dotlens.core.features.dashboard.DashboardFeature
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.model.WeatherLocation
 
 /** Edited locally; Save hands the text to the model, which checks it. */
 @Composable

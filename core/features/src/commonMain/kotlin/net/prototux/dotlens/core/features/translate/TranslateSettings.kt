@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.core.features.translate
+package net.prototux.dotlens.core.features.translate
 
-import net.prototux.nothingeven.core.device.LanguagePair
-import net.prototux.nothingeven.core.device.TranslateLanguage
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.configName
-import net.prototux.nothingeven.core.features.configNames
-import net.prototux.nothingeven.core.features.fromConfigName
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
-import net.prototux.nothingeven.core.providers.translate.TranslateLanguages
+import net.prototux.dotlens.core.device.LanguagePair
+import net.prototux.dotlens.core.device.TranslateLanguage
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.configName
+import net.prototux.dotlens.core.features.configNames
+import net.prototux.dotlens.core.features.fromConfigName
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.translate.TranslateLanguages
 
 /** Who translates (decision D32): the user's LLM or a LibreTranslate server; config names `llm`, `libretranslate`. */
 enum class TranslateBackend { Llm, Libretranslate }

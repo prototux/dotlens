@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.frame
+package net.prototux.dotlens.device.g2.frame
 
 /**
  * The four checksums the G2 and R1 use. Ported from evenapp v1 `protocol/Frame.kt`, `protocol/V2.kt`

@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.device.g2.transport
+package net.prototux.dotlens.device.g2.transport
 
 import kotlin.time.Duration
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.ReplyCheck
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.ReplyCheck
 
 /** What a request waits for before it counts as done. */
 sealed interface ReplyKey {

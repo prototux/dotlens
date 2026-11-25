@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.protosync
+package net.prototux.dotlens.cli.protosync
 
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -10,7 +10,7 @@ import java.nio.file.Paths
  * @property version app version; read from an xapk's manifest.json when null
  * @property work blutter work directory (extract_new.sh's default when null); must not be on tmpfs
  * @property previous snapshot to compare UI strings and hosts with; "none" skips; delta_report.py picks when null
- * @property repo NothingEven checkout holding tools/re; found from the working directory when null
+ * @property repo DotLens checkout holding tools/re; found from the working directory when null
  * @property check only check requirements and the libapp.so hash (extract_new.sh --check)
  */
 data class ProtoSyncArgs(

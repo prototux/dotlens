@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.ScopedGrant
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.ScopedGrant
 
 /** The feature id every firmware request is made under; nothing else uses it (decision D35). */
 val FIRMWARE_FEATURE: FeatureId = FeatureId("firmware")

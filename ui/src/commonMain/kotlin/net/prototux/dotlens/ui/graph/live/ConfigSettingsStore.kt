@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.ConfigStore
-import net.prototux.nothingeven.core.data.config.ConfigUpdate
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SettingsStore
-import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.ConfigStore
+import net.prototux.dotlens.core.data.config.ConfigUpdate
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SettingsStore
+import net.prototux.dotlens.ui.model.AppSettings
 
 /** The platform half of export/import: where the bundle goes and which file to read (:core:data `ConfigBundle`). */
 interface ConfigTransfer {

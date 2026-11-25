@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.audio
+package net.prototux.dotlens.platform.desktop.audio
 
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.TargetDataLine
@@ -8,9 +8,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.Pcm16k
 
 /**
  * The desktop microphone through javax.sound, opened at 16 kHz mono (PipeWire's and PulseAudio's ALSA plugins

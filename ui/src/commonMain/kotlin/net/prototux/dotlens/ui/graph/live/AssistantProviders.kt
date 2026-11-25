@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -12,26 +12,26 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.features.evenai.AssistantServices
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantBackend
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantEvent
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantFailure
-import net.prototux.nothingeven.core.features.evenai.backend.LinkedAssistant
-import net.prototux.nothingeven.core.features.evenai.backend.forTurns
-import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.assistant.AssistantStatus
-import net.prototux.nothingeven.core.providers.llm.LlmProvider
-import net.prototux.nothingeven.core.providers.search.SearchProvider
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.tts.TtsProvider
-import net.prototux.nothingeven.core.providers.assistant.AssistantBackend as LinkBackend
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.ProviderRef
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.features.evenai.AssistantServices
+import net.prototux.dotlens.core.features.evenai.backend.AssistantBackend
+import net.prototux.dotlens.core.features.evenai.backend.AssistantEvent
+import net.prototux.dotlens.core.features.evenai.backend.AssistantFailure
+import net.prototux.dotlens.core.features.evenai.backend.LinkedAssistant
+import net.prototux.dotlens.core.features.evenai.backend.forTurns
+import net.prototux.dotlens.core.features.evenai.tools.DeviceTools
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.assistant.AssistantStatus
+import net.prototux.dotlens.core.providers.llm.LlmProvider
+import net.prototux.dotlens.core.providers.search.SearchProvider
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.tts.TtsProvider
+import net.prototux.dotlens.core.providers.assistant.AssistantBackend as LinkBackend
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ProviderRef
 
 /**
  * Even AI's providers as config.toml and the SecretStore pick them (D25): built for every turn, so an edit on

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +16,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** A list or screen with nothing in it yet: what is missing and, when there is one, the way to fill it. */
 @Composable

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.link
+package net.prototux.dotlens.platform.android.link
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.RingDriver
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.RingDriver
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.features.settings
+package net.prototux.dotlens.core.features.settings
 
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /** What to send, and why some configured values could not be sent yet. */
 internal data class SettingsPlan(val changes: List<SettingChange>, val notes: List<String>)

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.teleprompt
+package net.prototux.dotlens.device.g2.teleprompt
 
 import g2.teleprompt.TelepromptCommandId
 import g2.teleprompt.TelepromptCtrlCmd
@@ -20,15 +20,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TeleprompterMode
-import net.prototux.nothingeven.core.device.TeleprompterRequest
-import net.prototux.nothingeven.core.device.TeleprompterScript
-import net.prototux.nothingeven.core.device.TeleprompterStart
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TeleprompterMode
+import net.prototux.dotlens.core.device.TeleprompterRequest
+import net.prototux.dotlens.core.device.TeleprompterScript
+import net.prototux.dotlens.core.device.TeleprompterStart
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.protocol.PbWriter
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.test.Test
 import kotlin.test.assertEquals

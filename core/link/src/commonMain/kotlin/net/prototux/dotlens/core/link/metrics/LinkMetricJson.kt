@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.link.metrics
+package net.prototux.dotlens.core.link.metrics
 
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.WriteStatus
 import kotlin.time.Instant
 
 /**

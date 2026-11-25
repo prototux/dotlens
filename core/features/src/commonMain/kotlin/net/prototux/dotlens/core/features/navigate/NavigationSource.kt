@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.navigate.TurnSign
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.Polyline
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.Polyline
+import net.prototux.dotlens.core.providers.nav.TravelProfile
 import kotlin.time.Duration
 
 /** What a guidance source reports, whoever routes (our router, OsmAnd, CoMaps). */

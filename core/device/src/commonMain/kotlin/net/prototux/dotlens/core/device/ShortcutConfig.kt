@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 /**
  * Gesture patterns as named in the 2.4.1 app strings (single_tap, double_tap, triple_tap, long_press,

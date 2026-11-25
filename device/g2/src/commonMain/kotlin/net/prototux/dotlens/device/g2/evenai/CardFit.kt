@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.device.g2.evenai
+package net.prototux.dotlens.device.g2.evenai
 
 import g2.even_ai.EvenAISkillInfo
-import net.prototux.nothingeven.core.device.CardList
-import net.prototux.nothingeven.core.device.SkillCard
+import net.prototux.dotlens.core.device.CardList
+import net.prototux.dotlens.core.device.SkillCard
 
 /**
  * Bounds a SKILL payload like ASK/REPLY (P4 review: cards were unbounded). Every text is cut to [FIELD_BYTES],

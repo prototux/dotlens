@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GestureKind
-import net.prototux.nothingeven.core.device.InputSource
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GestureKind
+import net.prototux.dotlens.core.device.InputSource
 
 /**
  * Builds the `e0-01` input frame body (`G2_BLE_PROTOCOL.md` §6.6; `EvenHub.proto` `SendDeviceEvent`):

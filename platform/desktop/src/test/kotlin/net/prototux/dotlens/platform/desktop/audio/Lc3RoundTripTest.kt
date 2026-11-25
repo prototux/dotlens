@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.audio
+package net.prototux.dotlens.platform.desktop.audio
 
 import kotlin.math.PI
 import kotlin.math.sin
@@ -7,9 +7,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import net.prototux.nothingeven.core.device.audio.Lc3Params
-import net.prototux.nothingeven.core.device.audio.NativeLc3Decoder
-import net.prototux.nothingeven.core.device.audio.NativeLc3Encoder
+import net.prototux.dotlens.core.device.audio.Lc3Params
+import net.prototux.dotlens.core.device.audio.NativeLc3Decoder
+import net.prototux.dotlens.core.device.audio.NativeLc3Encoder
 
 /** liblc3 through the host build of the JNI shim (the `buildLc3Host` task), at the G2 mic's parameters. */
 class Lc3RoundTripTest {

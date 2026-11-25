@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2.plugins
+package net.prototux.dotlens.device.g2.plugins
 
 import g2.evenhub.EvenHub_Cmd_List
 import g2.evenhub.evenhub_main_msg_ctx
 import kotlin.time.Duration
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesEvent
 
 /**
  * The wearer picked a phone-owned menu entry: `e0 {1:17, 20:{1:itemAppId}}` (`OS_NOTIFY_MENU_STARTUP_PACKET`,

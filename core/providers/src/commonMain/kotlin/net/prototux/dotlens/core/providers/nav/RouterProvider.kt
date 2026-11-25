@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 
 /** How the user travels; each router names it its own way (OSRM profile, Valhalla costing). */
 enum class TravelProfile { Foot, Bike, Car }

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -119,7 +119,7 @@ data class HwCheckReport(
     }
 
     companion object {
-        const val FORMAT = "nothingeven-hwcheck/1"
+        const val FORMAT = "dotlens-hwcheck/1"
 
         /** A drop-and-reconnect loop could log thousands; the last ones say the most. */
         const val MAX_TRANSITIONS = 500

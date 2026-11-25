@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
-import net.prototux.nothingeven.core.data.config.conversate.ConversateConfig
+import net.prototux.dotlens.core.data.config.conversate.ConversateConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

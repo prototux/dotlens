@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.home
+package net.prototux.dotlens.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,12 +20,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.WallClock
-import net.prototux.nothingeven.ui.common.wallClock
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.theme.Figure
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.WallClock
+import net.prototux.dotlens.ui.common.wallClock
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.theme.Figure
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 

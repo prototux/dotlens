@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.home.Connection
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.home.Connection
 
 class LinkLineTest {
     private val pairing = Pairing(
@@ -24,22 +24,22 @@ class LinkLineTest {
     @Test
     fun theTitleNamesTheGlassesTheRingAndTheSimulator() {
         val line = LinkLine.of(pairing, bothReady, RingStatus(LinkState.Connecting), BackendMode.Simulator, null)
-        assertEquals("NothingEven (simulator) — Connected · Ring connecting", line.title)
+        assertEquals("DotLens (simulator) — Connected · Ring connecting", line.title)
         assertEquals(LinkGlyph.Connected, line.glyph)
     }
 
     @Test
     fun withoutAPairingItSaysSo() {
         val line = LinkLine.of(null, GlassesStatus(), null, BackendMode.Bluetooth, null)
-        assertEquals("NothingEven — Not paired", line.title)
+        assertEquals("DotLens — Not paired", line.title)
         assertEquals(LinkGlyph.Off, line.glyph)
     }
 
     @Test
     fun aBackendErrorOrAFailedLinkNeedsAttention() {
         val down = LinkLine(Connection.Disconnected, backendError = "Bluetooth unavailable: no adapter")
-        assertEquals("NothingEven — Bluetooth unavailable", down.title)
-        assertEquals("NothingEven — Bluetooth unavailable · Bluetooth unavailable: no adapter", down.tooltip)
+        assertEquals("DotLens — Bluetooth unavailable", down.title)
+        assertEquals("DotLens — Bluetooth unavailable · Bluetooth unavailable: no adapter", down.tooltip)
         assertEquals(LinkGlyph.Attention, down.glyph)
         assertEquals(LinkGlyph.Attention, LinkLine(Connection.Connected, ring = Connection.Error).glyph)
         assertEquals(LinkGlyph.Connecting, LinkLine(Connection.Connecting).glyph)

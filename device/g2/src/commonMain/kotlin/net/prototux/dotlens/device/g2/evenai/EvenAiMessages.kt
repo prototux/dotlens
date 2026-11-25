@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.evenai
+package net.prototux.dotlens.device.g2.evenai
 
 import g2.even_ai.EvenAIAnalyseInfo
 import g2.even_ai.EvenAIAskInfo
@@ -15,8 +15,8 @@ import g2.even_ai.EvenAISuggestion
 import g2.even_ai.eEvenAICommandId
 import g2.even_ai.eEvenAIPrompt
 import g2.even_ai.eEvenAIStatus
-import net.prototux.nothingeven.core.device.AiPrompt
-import net.prototux.nothingeven.core.device.Suggestion
+import net.prototux.dotlens.core.device.AiPrompt
+import net.prototux.dotlens.core.device.Suggestion
 import okio.ByteString.Companion.encodeUtf8
 
 /**

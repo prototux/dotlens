@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import g2.evenhub.CreateStartUpPageContainer
 import g2.evenhub.EvenHub_Cmd_List

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.AiPrompt
-import net.prototux.nothingeven.core.features.evenai.history.MemoryHistoryStore
-import net.prototux.nothingeven.core.providers.ProviderSet
+import net.prototux.dotlens.core.device.AiPrompt
+import net.prototux.dotlens.core.features.evenai.history.MemoryHistoryStore
+import net.prototux.dotlens.core.providers.ProviderSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

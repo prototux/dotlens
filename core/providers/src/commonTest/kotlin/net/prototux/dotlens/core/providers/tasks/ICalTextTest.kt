@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.providers.tasks
+package net.prototux.dotlens.core.providers.tasks
 
 import kotlinx.datetime.TimeZone
-import net.prototux.nothingeven.core.providers.tasks.caldav.ICalText
+import net.prototux.dotlens.core.providers.tasks.caldav.ICalText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

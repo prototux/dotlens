@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
-import net.prototux.nothingeven.core.providers.settings.SettingError
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.providers.settings.SettingError
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

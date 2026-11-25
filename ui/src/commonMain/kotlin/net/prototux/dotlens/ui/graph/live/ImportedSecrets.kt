@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.providers.ProviderInstances
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.providers.ProviderInstances
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
 
 /**
  * D53 (I104): a config import that changes a provider's server host deletes that provider's stored secrets, so a

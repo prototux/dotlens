@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.platform.desktop.ring
+package net.prototux.dotlens.platform.desktop.ring
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import net.prototux.nothingeven.core.device.RingDriver
+import net.prototux.dotlens.core.device.RingDriver
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds

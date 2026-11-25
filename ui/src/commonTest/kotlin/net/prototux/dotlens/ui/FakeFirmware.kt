@@ -1,22 +1,22 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.graph.DownloadEvent
-import net.prototux.nothingeven.ui.graph.EvenRelease
-import net.prototux.nothingeven.ui.graph.EvenServersApproval
-import net.prototux.nothingeven.ui.graph.FirmwareBackend
-import net.prototux.nothingeven.ui.graph.FirmwarePackage
-import net.prototux.nothingeven.ui.graph.FirmwareTarget
-import net.prototux.nothingeven.ui.graph.FlashEvent
-import net.prototux.nothingeven.ui.graph.FlashStep
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.PackageSource
-import net.prototux.nothingeven.ui.graph.RealFlashConsent
-import net.prototux.nothingeven.ui.graph.SafetyCheck
+import net.prototux.dotlens.ui.graph.DownloadEvent
+import net.prototux.dotlens.ui.graph.EvenRelease
+import net.prototux.dotlens.ui.graph.EvenServersApproval
+import net.prototux.dotlens.ui.graph.FirmwareBackend
+import net.prototux.dotlens.ui.graph.FirmwarePackage
+import net.prototux.dotlens.ui.graph.FirmwareTarget
+import net.prototux.dotlens.ui.graph.FlashEvent
+import net.prototux.dotlens.ui.graph.FlashStep
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.PackageSource
+import net.prototux.dotlens.ui.graph.RealFlashConsent
+import net.prototux.dotlens.ui.graph.SafetyCheck
 
 fun firmwarePackage(
     id: String,

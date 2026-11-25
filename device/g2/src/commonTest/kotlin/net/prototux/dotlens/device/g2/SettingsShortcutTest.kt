@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import g2.g2_setting.DeviceReceiveInfoFromAPP
 import g2.g2_setting.G2SettingPackage
@@ -11,16 +11,16 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutConfig
-import net.prototux.nothingeven.core.device.ShortcutPattern
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
-import net.prototux.nothingeven.device.g2.protocol.SettingMessages
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutConfig
+import net.prototux.dotlens.core.device.ShortcutPattern
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.device.g2.ports.G2SettingsPort
+import net.prototux.dotlens.device.g2.protocol.SettingMessages
 
 class SettingsShortcutTest {
     private val ring = BdAddr.of("C2:00:00:C3:F0:B8")

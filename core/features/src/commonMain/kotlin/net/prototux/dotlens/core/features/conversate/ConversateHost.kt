@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -9,16 +9,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.FallbackAudioIn
-import net.prototux.nothingeven.core.device.audio.MicPort
-import net.prototux.nothingeven.core.device.conversate.ConversatePort
-import net.prototux.nothingeven.core.device.conversate.ConversateRequest
-import net.prototux.nothingeven.core.device.conversate.ConversateSetup
-import net.prototux.nothingeven.core.device.conversate.PrepNote
-import net.prototux.nothingeven.core.device.conversate.PrepNoteItem
-import net.prototux.nothingeven.core.features.FeatureContext
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.FallbackAudioIn
+import net.prototux.dotlens.core.device.audio.MicPort
+import net.prototux.dotlens.core.device.conversate.ConversatePort
+import net.prototux.dotlens.core.device.conversate.ConversateRequest
+import net.prototux.dotlens.core.device.conversate.ConversateSetup
+import net.prototux.dotlens.core.device.conversate.PrepNote
+import net.prototux.dotlens.core.device.conversate.PrepNoteItem
+import net.prototux.dotlens.core.features.FeatureContext
 
 /**
  * The glasses' Conversate screen as a state machine, one input at a time: the prep-note list, starting a

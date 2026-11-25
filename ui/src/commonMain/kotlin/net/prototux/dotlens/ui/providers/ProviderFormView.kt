@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -8,11 +8,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.ChoiceButton
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.model.CleartextState
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.common.ChoiceButton
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.model.CleartextState
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** The settings of one provider kind: implementation, fields, problems, Save / Discard / Test connection. */
 @Composable

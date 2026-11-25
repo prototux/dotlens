@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.evenai.tools
+package net.prototux.dotlens.core.features.evenai.tools
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull

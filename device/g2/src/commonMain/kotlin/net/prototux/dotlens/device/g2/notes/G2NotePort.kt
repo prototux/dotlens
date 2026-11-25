@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.notes
+package net.prototux.dotlens.device.g2.notes
 
 import g2.common.eErrorCode
 import g2.note.NoteCommandId
@@ -8,20 +8,20 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.notes.NoteDetail
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NotePageText
-import net.prototux.nothingeven.core.device.notes.NotePort
-import net.prototux.nothingeven.core.device.notes.NoteRequest
-import net.prototux.nothingeven.core.device.notes.NoteSummary
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.notes.NoteDetail
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NotePageText
+import net.prototux.dotlens.core.device.notes.NotePort
+import net.prototux.dotlens.core.device.notes.NoteRequest
+import net.prototux.dotlens.core.device.notes.NoteSummary
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 

@@ -5,7 +5,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "nothingeven"
+rootProject.name = "dotlens"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(

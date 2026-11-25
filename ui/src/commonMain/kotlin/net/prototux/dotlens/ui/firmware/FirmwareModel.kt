@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.firmware
+package net.prototux.dotlens.ui.firmware
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -16,24 +16,24 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.DownloadEvent
-import net.prototux.nothingeven.ui.graph.EvenRelease
-import net.prototux.nothingeven.ui.graph.EvenServersApproval
-import net.prototux.nothingeven.ui.graph.FirmwarePackage
-import net.prototux.nothingeven.ui.graph.FirmwareTarget
-import net.prototux.nothingeven.ui.graph.FlashEvent
-import net.prototux.nothingeven.ui.graph.FlashStep
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.RealFlashConsent
-import net.prototux.nothingeven.ui.graph.SafetyCheck
-import net.prototux.nothingeven.ui.providers.ProviderKinds
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.DownloadEvent
+import net.prototux.dotlens.ui.graph.EvenRelease
+import net.prototux.dotlens.ui.graph.EvenServersApproval
+import net.prototux.dotlens.ui.graph.FirmwarePackage
+import net.prototux.dotlens.ui.graph.FirmwareTarget
+import net.prototux.dotlens.ui.graph.FlashEvent
+import net.prototux.dotlens.ui.graph.FlashStep
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.RealFlashConsent
+import net.prototux.dotlens.ui.graph.SafetyCheck
+import net.prototux.dotlens.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.providers.ProvidersModel
 import kotlin.random.Random
 
 /**

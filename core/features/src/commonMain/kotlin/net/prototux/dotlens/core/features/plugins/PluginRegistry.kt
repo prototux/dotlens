@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.features.plugins
+package net.prototux.dotlens.core.features.plugins
 
-import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
-import net.prototux.nothingeven.core.features.plugins.demo.PongPlugin
+import net.prototux.dotlens.core.device.plugins.HubMenuEntry
+import net.prototux.dotlens.core.features.plugins.demo.PongPlugin
 
 /**
  * The compile-time list of plugins (PLAN §2: no runtime loading). Each gets a glasses-menu token in list order,
@@ -23,7 +23,7 @@ class PluginRegistry(plugins: List<GlassesPlugin>) {
 
     fun byToken(token: Int): Entry? = entries.firstOrNull { it.token == token }
 
-    /** Entries for the glasses menu, next to the built-in apps ([net.prototux.nothingeven.core.device.MenuPort]). */
+    /** Entries for the glasses menu, next to the built-in apps ([net.prototux.dotlens.core.device.MenuPort]). */
     fun menuEntries(): List<HubMenuEntry> = entries.map { HubMenuEntry(it.token, it.plugin.name) }
 
     companion object {

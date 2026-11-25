@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.ScanFilter
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.ScanFilter
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals

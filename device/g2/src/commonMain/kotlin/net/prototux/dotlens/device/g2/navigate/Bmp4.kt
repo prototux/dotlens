@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.navigate
+package net.prototux.dotlens.device.g2.navigate
 
-import net.prototux.nothingeven.core.device.navigate.Gray4Image
+import net.prototux.dotlens.core.device.navigate.Gray4Image
 
 /**
  * The only image format the G2 paints: an uncompressed 4-bit Windows BMP (BITMAPFILEHEADER + BITMAPINFOHEADER,

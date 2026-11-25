@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SettingsStore
-import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SettingsStore
+import net.prototux.dotlens.ui.model.AppSettings
 
 /** Settings for this run only (tests, previews). The apps persist them with [ConfigSettingsStore] (decision D25). */
 class MemorySettingsStore(initial: AppSettings = AppSettings()) : SettingsStore {

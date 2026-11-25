@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -7,15 +7,15 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
-import net.prototux.nothingeven.core.providers.calendar.CalDavCalendar
-import net.prototux.nothingeven.core.providers.calendar.CalDavConfig
-import net.prototux.nothingeven.core.providers.calendar.CalDavXml
-import net.prototux.nothingeven.core.providers.search.SearchHit
-import net.prototux.nothingeven.core.providers.search.SearxngConfig
-import net.prototux.nothingeven.core.providers.search.SearxngFactory
-import net.prototux.nothingeven.core.providers.search.SearxngSearch
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.calendar.CalDavCalendar
+import net.prototux.dotlens.core.providers.calendar.CalDavConfig
+import net.prototux.dotlens.core.providers.calendar.CalDavXml
+import net.prototux.dotlens.core.providers.search.SearchHit
+import net.prototux.dotlens.core.providers.search.SearxngConfig
+import net.prototux.dotlens.core.providers.search.SearxngFactory
+import net.prototux.dotlens.core.providers.search.SearxngSearch
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

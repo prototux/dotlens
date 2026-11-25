@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ui.files
+package net.prototux.dotlens.platform.desktop.ui.files
 
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
@@ -59,7 +59,7 @@ internal class DbusPortalBus private constructor(private val conn: DBusConnectio
     }
 
     override fun start(method: PortalMethod, title: String, options: PortalOptions): PendingRequest = call(method.name) {
-        val token = "nothingeven${tokens.incrementAndGet()}"
+        val token = "dotlens${tokens.incrementAndGet()}"
         val path = requestPath(conn.uniqueName, token)
         val request = conn.getRemoteObject(BUS_NAME, path, PortalRequestApi::class.java)
         val answer = CompletableDeferred<PortalResponse>()

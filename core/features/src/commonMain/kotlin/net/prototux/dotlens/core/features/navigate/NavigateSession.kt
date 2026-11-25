@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -10,20 +10,20 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.navigate.NavigationPort
-import net.prototux.nothingeven.core.device.navigate.NavigationRequest
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.features.evenai.LocalTime
-import net.prototux.nothingeven.core.features.navigate.map.MapPainter
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.nav.GeocoderProvider
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.MapTileProvider
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.PositionSource
-import net.prototux.nothingeven.core.providers.nav.Route
-import net.prototux.nothingeven.core.providers.nav.RouterProvider
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.navigate.NavigationPort
+import net.prototux.dotlens.core.device.navigate.NavigationRequest
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.features.navigate.map.MapPainter
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.nav.GeocoderProvider
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.MapTileProvider
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.PositionSource
+import net.prototux.dotlens.core.providers.nav.Route
+import net.prototux.dotlens.core.providers.nav.RouterProvider
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

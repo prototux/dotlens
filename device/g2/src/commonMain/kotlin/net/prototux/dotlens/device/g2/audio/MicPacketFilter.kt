@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.device.g2.audio
+package net.prototux.dotlens.device.g2.audio
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import net.prototux.nothingeven.core.device.audio.Lc3Params
+import net.prototux.dotlens.core.device.audio.Lc3Params
 
 /**
  * Drops repeated G2 mic packets: both lenses often send the same `…6402` notification, and a packet identical to

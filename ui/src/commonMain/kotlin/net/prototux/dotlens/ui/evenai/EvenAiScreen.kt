@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.evenai
+package net.prototux.dotlens.ui.evenai
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,14 +15,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.ChoiceButton
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.model.EvenAiSettings
-import net.prototux.nothingeven.ui.model.SuggestionSource
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.ui.common.ChoiceButton
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.model.EvenAiSettings
+import net.prototux.dotlens.ui.model.SuggestionSource
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
 
 @Composable
 fun EvenAiScreen(model: EvenAiModel) {

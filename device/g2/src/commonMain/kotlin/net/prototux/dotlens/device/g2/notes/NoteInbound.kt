@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.notes
+package net.prototux.dotlens.device.g2.notes
 
 import g2.note.NoteBatchDir
 import g2.note.NoteCommandId
@@ -7,10 +7,10 @@ import g2.note.NoteDataPackage
 import g2.note.NoteDraftControlAction
 import g2.note.NoteDraftVoiceAction
 import g2.note.NoteEntry
-import net.prototux.nothingeven.core.device.notes.DraftAction
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NoteRequest
-import net.prototux.nothingeven.core.device.notes.VoiceAction
+import net.prototux.dotlens.core.device.notes.DraftAction
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NoteRequest
+import net.prototux.dotlens.core.device.notes.VoiceAction
 
 /** Glasses -> phone notes messages (commands 161-168) as [NoteRequest]s; null for what needs no answer. */
 internal object NoteInbound {

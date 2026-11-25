@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /** `[notes]` as the feature sees it; [backend] is only compared, so a switch reloads the list. */
 internal data class NotesSettings(val backend: String, val language: String?) {

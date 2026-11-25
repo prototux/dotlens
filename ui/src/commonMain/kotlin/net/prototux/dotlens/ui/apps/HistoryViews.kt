@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -10,10 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.BrowserUi
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.CaptionLine
+import net.prototux.dotlens.ui.common.BrowserUi
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.CaptionLine
 import kotlin.time.Instant
 
 /** A searchable list of past items; a tap opens one. */

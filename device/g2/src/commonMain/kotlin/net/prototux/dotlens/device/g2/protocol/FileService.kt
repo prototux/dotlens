@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
-import net.prototux.nothingeven.device.g2.frame.Crc
+import net.prototux.dotlens.device.g2.frame.Crc
 
 /**
  * Even File Service on SIDs 196 (`c4`, commands) and 197 (`c5`, content), right lens, characteristic

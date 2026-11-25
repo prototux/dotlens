@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.input
+package net.prototux.dotlens.device.g2.input
 
 import g2.even_ai.EvenAIControl
 import g2.even_ai.EvenAIDataPackage
@@ -20,11 +20,11 @@ import g2.onboarding.OnboardingDataPackage
 import g2.onboarding.OnboardingEvent
 import g2.onboarding.eOnboardingCommandId
 import g2.onboarding.eOnboardingEvent
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GestureKind
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GestureKind
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.device.g2.protocol.PbWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

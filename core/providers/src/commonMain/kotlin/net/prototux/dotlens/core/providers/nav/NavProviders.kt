@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.BuildResult
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderSet
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.BuildResult
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderSet
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.time.TimeSource
 
 /**

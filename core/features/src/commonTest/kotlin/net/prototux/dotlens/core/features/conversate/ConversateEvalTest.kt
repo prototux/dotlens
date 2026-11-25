@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
-import net.prototux.nothingeven.core.features.conversate.engine.EngineConfig
-import net.prototux.nothingeven.core.features.conversate.eval.ConversateEval
-import net.prototux.nothingeven.core.features.conversate.eval.EvalTranscript
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.decision.Answer
-import net.prototux.nothingeven.core.providers.decision.CueQuestions
-import net.prototux.nothingeven.core.providers.decision.DecisionModel
-import net.prototux.nothingeven.core.providers.decision.Question
+import net.prototux.dotlens.core.features.conversate.engine.EngineConfig
+import net.prototux.dotlens.core.features.conversate.eval.ConversateEval
+import net.prototux.dotlens.core.features.conversate.eval.EvalTranscript
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.decision.Answer
+import net.prototux.dotlens.core.providers.decision.CueQuestions
+import net.prototux.dotlens.core.providers.decision.DecisionModel
+import net.prototux.dotlens.core.providers.decision.Question
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

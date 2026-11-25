@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -16,15 +16,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.Providers
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.Providers
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingValues
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.Duration

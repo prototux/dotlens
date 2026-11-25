@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import net.prototux.nothingeven.core.providers.nav.Fix
-import net.prototux.nothingeven.core.providers.nav.PositionSource
-import net.prototux.nothingeven.platform.android.link.ForegroundType
+import net.prototux.dotlens.core.providers.nav.Fix
+import net.prototux.dotlens.core.providers.nav.PositionSource
+import net.prototux.dotlens.platform.android.link.ForegroundType
 
 /**
  * [inner] (the phone's GPS) with the link service's `location` foreground type held while the fixes are

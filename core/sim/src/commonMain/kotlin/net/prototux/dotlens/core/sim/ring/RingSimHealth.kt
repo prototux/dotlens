@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.sim.ring
+package net.prototux.dotlens.core.sim.ring
 
 /**
- * Daily health payloads for [net.prototux.nothingeven.core.sim.RingSim.setHealth], laid out by hand from
+ * Daily health payloads for [net.prototux.dotlens.core.sim.RingSim.setHealth], laid out by hand from
  * `RING.md` "Commands" (not with the driver's decoder, so the sim checks it). HRV hourly records are taken as
  * `[hour u8]` + three u16s; all multi-byte values little-endian.
  */

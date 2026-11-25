@@ -1,23 +1,23 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.Endpoint
-import net.prototux.nothingeven.ui.plugins.NoPlugins
-import net.prototux.nothingeven.ui.plugins.PluginsBackend
+import net.prototux.dotlens.core.device.Capabilities
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.Endpoint
+import net.prototux.dotlens.ui.plugins.NoPlugins
+import net.prototux.dotlens.ui.plugins.PluginsBackend
 import kotlin.time.Instant
 
 /**

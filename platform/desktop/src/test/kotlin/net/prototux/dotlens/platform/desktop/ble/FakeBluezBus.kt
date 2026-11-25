@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 import java.util.concurrent.CopyOnWriteArrayList
 

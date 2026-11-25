@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.features.plugins
+package net.prototux.dotlens.core.features.plugins
 
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.ContainerSurface
-import net.prototux.nothingeven.core.device.PortKey
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.ContainerSurface
+import net.prototux.dotlens.core.device.PortKey
 
 /**
  * Our own glasses app, drawn by the phone on an EvenHub page (D36, own-system half; D42: no Hub-app bridge).

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.link
+package net.prototux.dotlens.platform.android.link
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

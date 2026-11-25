@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.weather.OpenMeteoConfig
-import net.prototux.nothingeven.core.providers.weather.OpenMeteoFactory
-import net.prototux.nothingeven.core.providers.weather.OpenWeatherConfig
-import net.prototux.nothingeven.core.providers.weather.OpenWeatherFactory
-import net.prototux.nothingeven.core.providers.weather.WeatherCondition
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.weather.OpenMeteoConfig
+import net.prototux.dotlens.core.providers.weather.OpenMeteoFactory
+import net.prototux.dotlens.core.providers.weather.OpenWeatherConfig
+import net.prototux.dotlens.core.providers.weather.OpenWeatherFactory
+import net.prototux.dotlens.core.providers.weather.WeatherCondition
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

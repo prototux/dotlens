@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,24 +11,24 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
-import net.prototux.nothingeven.device.g2.frame.toHex
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.frame.hexToBytes
-import net.prototux.nothingeven.device.g2.protocol.CivilTime
-import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
-import net.prototux.nothingeven.device.g2.protocol.G2Decoder
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.NotificationJson
-import net.prototux.nothingeven.device.g2.protocol.ReplyCheck
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.utf8Prefix
-import net.prototux.nothingeven.device.g2.ring.RingAssembler
-import net.prototux.nothingeven.device.g2.ring.RingAssembly
-import net.prototux.nothingeven.device.g2.ring.RingFragments
-import net.prototux.nothingeven.device.g2.ring.RingFrame
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.device.g2.protocol.DevCfgMessages
+import net.prototux.dotlens.device.g2.frame.toHex
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.frame.hexToBytes
+import net.prototux.dotlens.device.g2.protocol.CivilTime
+import net.prototux.dotlens.device.g2.protocol.DeviceInfoReply
+import net.prototux.dotlens.device.g2.protocol.G2Decoder
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.NotificationJson
+import net.prototux.dotlens.device.g2.protocol.ReplyCheck
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.utf8Prefix
+import net.prototux.dotlens.device.g2.ring.RingAssembler
+import net.prototux.dotlens.device.g2.ring.RingAssembly
+import net.prototux.dotlens.device.g2.ring.RingFragments
+import net.prototux.dotlens.device.g2.ring.RingFrame
 
 class ProtocolTest {
     private fun rx(sid: Int, payload: String, flags: Int = 0) =

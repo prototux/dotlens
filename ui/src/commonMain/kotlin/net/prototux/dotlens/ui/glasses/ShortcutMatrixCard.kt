@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.glasses
+package net.prototux.dotlens.ui.glasses
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,15 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutPattern
-import net.prototux.nothingeven.ui.common.ChoiceButton
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SelectChip
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutPattern
+import net.prototux.dotlens.ui.common.ChoiceButton
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SelectChip
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.theme.ThemedButton
 
 /**
  * Every pattern on every source (left/right temple, ring), with Apply/Revert for the whole matrix. Fixed

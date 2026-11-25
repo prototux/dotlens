@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.device.HealthRecord
+import net.prototux.dotlens.core.device.HealthRecord
 import kotlin.time.Instant
 
 enum class BatteryDevice(val label: String) {

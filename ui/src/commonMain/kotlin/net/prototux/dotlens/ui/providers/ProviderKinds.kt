@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
 /**
  * `ProviderKind.name`s the app screens pick from (D41, D44). [CALDAV_ACCOUNT] is the shared account of D44, used by

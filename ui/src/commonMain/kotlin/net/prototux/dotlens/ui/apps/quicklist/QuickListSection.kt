@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.quicklist
+package net.prototux.dotlens.ui.apps.quicklist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -18,19 +18,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.apps.FeatureOffNote
-import net.prototux.nothingeven.ui.common.EmptyState
-import net.prototux.nothingeven.ui.common.ErrorState
-import net.prototux.nothingeven.ui.common.Glyph
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.RadioOptions
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.TaskItem
-import net.prototux.nothingeven.ui.model.QuickListBackendId
-import net.prototux.nothingeven.ui.model.TaskProviderApp
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.EmptyState
+import net.prototux.dotlens.ui.common.ErrorState
+import net.prototux.dotlens.ui.common.Glyph
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.RadioOptions
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.TaskItem
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.model.TaskProviderApp
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun QuickListSection(model: QuickListModel) {

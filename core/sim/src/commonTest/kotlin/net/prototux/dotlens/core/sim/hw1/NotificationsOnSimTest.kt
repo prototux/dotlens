@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.sim.hw1
+package net.prototux.dotlens.core.sim.hw1
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.NotificationDisplay
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.sim.DropReason
-import net.prototux.nothingeven.core.sim.SimRecord
-import net.prototux.nothingeven.core.sim.hw1.Hw1Rig.Companion.connected
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.NotificationDisplay
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.sim.DropReason
+import net.prototux.dotlens.core.sim.SimRecord
+import net.prototux.dotlens.core.sim.hw1.Hw1Rig.Companion.connected
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

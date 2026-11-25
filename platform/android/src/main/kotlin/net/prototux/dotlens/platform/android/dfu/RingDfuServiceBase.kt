@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.dfu
+package net.prototux.dotlens.platform.android.dfu
 
 import no.nordicsemi.android.dfu.DfuBaseService
 

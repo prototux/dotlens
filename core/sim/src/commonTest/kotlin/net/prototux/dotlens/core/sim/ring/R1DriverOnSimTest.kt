@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.ring
+package net.prototux.dotlens.core.sim.ring
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -17,29 +17,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.link.ScanFilter
-import net.prototux.nothingeven.core.sim.RingSim
-import net.prototux.nothingeven.core.sim.RingSimConfig
-import net.prototux.nothingeven.core.sim.SimRecord
-import net.prototux.nothingeven.core.sim.SimWorld
-import net.prototux.nothingeven.device.g2.ring.R1Driver
-import net.prototux.nothingeven.device.g2.ring.R1DriverConfig
-import net.prototux.nothingeven.device.g2.ring.RingDiagnosis
-import net.prototux.nothingeven.device.g2.ring.RingHealth
-import net.prototux.nothingeven.device.g2.ring.RingHealthStore
-import net.prototux.nothingeven.device.g2.ring.SleepRecord
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.link.ScanFilter
+import net.prototux.dotlens.core.sim.RingSim
+import net.prototux.dotlens.core.sim.RingSimConfig
+import net.prototux.dotlens.core.sim.SimRecord
+import net.prototux.dotlens.core.sim.SimWorld
+import net.prototux.dotlens.device.g2.ring.R1Driver
+import net.prototux.dotlens.device.g2.ring.R1DriverConfig
+import net.prototux.dotlens.device.g2.ring.RingDiagnosis
+import net.prototux.dotlens.device.g2.ring.RingHealth
+import net.prototux.dotlens.device.g2.ring.RingHealthStore
+import net.prototux.dotlens.device.g2.ring.SleepRecord
 
 /** The real R1 driver against [RingSim], in virtual time. */
 @OptIn(ExperimentalCoroutinesApi::class)

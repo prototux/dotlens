@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.console
+package net.prototux.dotlens.ui.console
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -7,18 +7,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.FontFamily
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.common.EmptyState
-import net.prototux.nothingeven.ui.common.InfoRow
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.wallClock
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.common.EmptyState
+import net.prototux.dotlens.ui.common.InfoRow
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.wallClock
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.ThemedButton
 import kotlin.time.Instant
 
 @Composable

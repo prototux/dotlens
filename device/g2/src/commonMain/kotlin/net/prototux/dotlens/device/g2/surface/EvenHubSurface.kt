@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.surface
+package net.prototux.dotlens.device.g2.surface
 
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
@@ -9,20 +9,20 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.ContainerSurface
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SurfaceSize
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.HubMessages
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.ContainerSurface
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SurfaceSize
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.HubMessages
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * One EvenHub page on the G2's right lens (`G2_BLE_PROTOCOL.md` §5-§7), opened by [EvenHubPages.open].

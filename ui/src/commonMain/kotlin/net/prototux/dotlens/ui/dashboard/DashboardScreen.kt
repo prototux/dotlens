@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.dashboard
+package net.prototux.dotlens.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,17 +17,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.ChoiceButton
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.model.DashboardSettings
-import net.prototux.nothingeven.ui.shell.LocalNavigator
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.theme.ThemedButton
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.common.ChoiceButton
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.model.DashboardSettings
+import net.prototux.dotlens.ui.shell.LocalNavigator
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun DashboardScreen(model: DashboardModel) {

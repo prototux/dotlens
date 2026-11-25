@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.platform.android.tasks
+package net.prototux.dotlens.platform.android.tasks
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.tasks.TaskWrite
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.tasks.TaskWrite
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals

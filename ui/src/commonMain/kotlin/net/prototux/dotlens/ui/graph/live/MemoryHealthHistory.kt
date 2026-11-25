@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.ui.graph.BatteryDevice
-import net.prototux.nothingeven.ui.graph.BatterySample
-import net.prototux.nothingeven.ui.graph.HealthHistory
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.ui.graph.BatteryDevice
+import net.prototux.dotlens.ui.graph.BatterySample
+import net.prototux.dotlens.ui.graph.HealthHistory
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes

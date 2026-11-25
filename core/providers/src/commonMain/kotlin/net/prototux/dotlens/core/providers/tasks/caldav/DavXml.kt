@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.providers.tasks.caldav
+package net.prototux.dotlens.core.providers.tasks.caldav
 
-import net.prototux.nothingeven.core.providers.news.MiniXml
+import net.prototux.dotlens.core.providers.news.MiniXml
 
 /** WebDAV/CalDAV bodies for one collection of VTODO or VJOURNAL resources (RFC 4791 §7.8, RFC 4918 §9.1). */
 internal object DavXml {

@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.providers.terminal
+package net.prototux.dotlens.core.providers.terminal
 
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.MockHttp
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.failed
-import net.prototux.nothingeven.core.providers.ok
-import net.prototux.nothingeven.core.providers.respondJson
+import net.prototux.dotlens.core.providers.MockHttp
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.failed
+import net.prototux.dotlens.core.providers.ok
+import net.prototux.dotlens.core.providers.respondJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

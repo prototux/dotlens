@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.home
+package net.prototux.dotlens.ui.home
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkState
 
 /** One word for the user per link, and one for the pair of lenses. */
 enum class Connection(val label: String) {

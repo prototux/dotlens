@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.WidgetKind
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.WidgetKind
 
 /**
  * Display names for provider kinds and factories. `ProviderKind` and `ProviderFactory` carry ids only, so

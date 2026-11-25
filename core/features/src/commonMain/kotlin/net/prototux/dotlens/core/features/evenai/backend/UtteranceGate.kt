@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.features.evenai.backend
+package net.prototux.dotlens.core.features.evenai.backend
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.transformWhile
-import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.Pcm16k
 import kotlin.math.sqrt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds

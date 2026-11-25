@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValue
 
 /** One provider implementation: its kind's `ProviderKind.name` and its factory id (`[providers.<kind>.<id>]`). */
 data class ProviderRef(val kind: String, val id: String)

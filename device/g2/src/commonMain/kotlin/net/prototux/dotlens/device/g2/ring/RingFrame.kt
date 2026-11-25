@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
-import net.prototux.nothingeven.device.g2.frame.Crc
-import net.prototux.nothingeven.device.g2.frame.u8
+import net.prototux.dotlens.device.g2.frame.Crc
+import net.prototux.dotlens.device.g2.frame.u8
 
 /**
  * The R1 ring's inner frame on its own GATT link (not AA-framed):

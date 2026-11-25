@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.calendar.CalendarEvent
-import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
-import net.prototux.nothingeven.core.providers.news.NewsItem
-import net.prototux.nothingeven.core.providers.news.NewsProvider
-import net.prototux.nothingeven.core.providers.stocks.Quote
-import net.prototux.nothingeven.core.providers.stocks.StocksProvider
-import net.prototux.nothingeven.core.providers.weather.WeatherCondition
-import net.prototux.nothingeven.core.providers.weather.WeatherProvider
-import net.prototux.nothingeven.core.providers.weather.WeatherReport
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.calendar.CalendarEvent
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
+import net.prototux.dotlens.core.providers.news.NewsItem
+import net.prototux.dotlens.core.providers.news.NewsProvider
+import net.prototux.dotlens.core.providers.stocks.Quote
+import net.prototux.dotlens.core.providers.stocks.StocksProvider
+import net.prototux.dotlens.core.providers.weather.WeatherCondition
+import net.prototux.dotlens.core.providers.weather.WeatherProvider
+import net.prototux.dotlens.core.providers.weather.WeatherReport
 import kotlin.time.Instant
 
 class FakeWeather(var temperature: Double = 12.34) : WeatherProvider {

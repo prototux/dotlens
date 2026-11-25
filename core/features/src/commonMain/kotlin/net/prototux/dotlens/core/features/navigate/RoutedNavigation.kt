@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.nav.Fix
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.PositionSource
-import net.prototux.nothingeven.core.providers.nav.Route
-import net.prototux.nothingeven.core.providers.nav.RouterProvider
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.nav.Fix
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.PositionSource
+import net.prototux.dotlens.core.providers.nav.Route
+import net.prototux.dotlens.core.providers.nav.RouterProvider
+import net.prototux.dotlens.core.providers.nav.TravelProfile
 import kotlin.math.max
 import kotlin.time.Duration.Companion.seconds
 

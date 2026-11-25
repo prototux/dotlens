@@ -1,19 +1,19 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.tasks.TaskBackend
-import net.prototux.nothingeven.core.providers.tasks.TaskRecord
-import net.prototux.nothingeven.core.providers.tasks.TaskWrite
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.QuickListBackend
-import net.prototux.nothingeven.ui.graph.TaskAppStatus
-import net.prototux.nothingeven.ui.graph.TaskItem
-import net.prototux.nothingeven.ui.model.CalDavAccount
-import net.prototux.nothingeven.ui.model.QuickListBackendId
-import net.prototux.nothingeven.ui.model.TaskProviderApp
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.tasks.TaskBackend
+import net.prototux.dotlens.core.providers.tasks.TaskRecord
+import net.prototux.dotlens.core.providers.tasks.TaskWrite
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.QuickListBackend
+import net.prototux.dotlens.ui.graph.TaskAppStatus
+import net.prototux.dotlens.ui.graph.TaskItem
+import net.prototux.dotlens.ui.model.CalDavAccount
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.model.TaskProviderApp
 
 /**
  * The QuickList screen on the back-end `[quicklist]` names ([backend], the same one the glasses' list follows).

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
-import net.prototux.nothingeven.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.device.navigate.TurnSign
 
 /**
  * OSRM maneuver type and modifier (Valhalla's are mapped onto them) to the glasses' turn icon. Ported from

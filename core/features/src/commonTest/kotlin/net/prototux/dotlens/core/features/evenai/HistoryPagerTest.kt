@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.HistoryDirection
-import net.prototux.nothingeven.core.device.HistoryItem
-import net.prototux.nothingeven.core.device.HistoryQuery
-import net.prototux.nothingeven.core.features.T0
-import net.prototux.nothingeven.core.features.evenai.history.AiTurnRecord
-import net.prototux.nothingeven.core.features.evenai.history.HistoryPager
-import net.prototux.nothingeven.core.features.evenai.history.HistoryPager.Companion.TOPIC_ANCHOR_BASE
-import net.prototux.nothingeven.core.features.evenai.history.MemoryHistoryStore
+import net.prototux.dotlens.core.device.HistoryDirection
+import net.prototux.dotlens.core.device.HistoryItem
+import net.prototux.dotlens.core.device.HistoryQuery
+import net.prototux.dotlens.core.features.T0
+import net.prototux.dotlens.core.features.evenai.history.AiTurnRecord
+import net.prototux.dotlens.core.features.evenai.history.HistoryPager
+import net.prototux.dotlens.core.features.evenai.history.HistoryPager.Companion.TOPIC_ANCHOR_BASE
+import net.prototux.dotlens.core.features.evenai.history.MemoryHistoryStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

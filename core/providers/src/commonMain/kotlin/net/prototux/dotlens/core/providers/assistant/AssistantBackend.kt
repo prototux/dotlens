@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.providers.assistant
+package net.prototux.dotlens.core.providers.assistant
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonObject
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.device.audio.PcmChunk
-import net.prototux.nothingeven.core.providers.llm.ToolSpec
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.providers.llm.ToolSpec
 
 /** [confirm]: the backend asks the wearer first; [silent]: the effect shows on the glasses, no spoken answer needed. */
 data class DeviceTool(val spec: ToolSpec, val confirm: Boolean = false, val silent: Boolean = false)

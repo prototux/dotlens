@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.device.quicklist
+package net.prototux.dotlens.core.device.quicklist
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
 import kotlin.time.Instant
 
 /** One QuickList row as the glasses show it. [uid] is the nonzero id the glasses echo in ticks. */

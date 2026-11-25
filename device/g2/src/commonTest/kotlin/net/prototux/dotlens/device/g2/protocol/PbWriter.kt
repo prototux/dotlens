@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 /**
  * A minimal protobuf writer for tests: builds replies and raw varints independently of the Wire classes.

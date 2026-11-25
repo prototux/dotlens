@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db.teleprompt
+package net.prototux.dotlens.core.data.db.teleprompt
 
 sealed interface ScriptImportResult {
     data class Ok(val title: String, val body: String) : ScriptImportResult

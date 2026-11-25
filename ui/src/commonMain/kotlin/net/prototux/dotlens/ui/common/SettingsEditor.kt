@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SettingsStore
-import net.prototux.nothingeven.ui.model.AppSettings
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SettingsStore
+import net.prototux.dotlens.ui.model.AppSettings
 
 /**
  * Applies settings edits without de-duplicating them (every toggle counts, unlike [ActionTracker.run]);

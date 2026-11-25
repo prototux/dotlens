@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.companion
+package net.prototux.dotlens.platform.android.companion
 
 /** How a companion dialog ended, from its activity result code or the callback's failure code. */
 enum class DialogEnd { Associated, Declined, NotFound, Failed }

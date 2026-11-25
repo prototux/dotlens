@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.ui.plugins
+package net.prototux.dotlens.ui.plugins
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.surface.FrameStats
-import net.prototux.nothingeven.core.features.plugins.PluginIcon
-import net.prototux.nothingeven.core.features.plugins.PluginState
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.surface.FrameStats
+import net.prototux.dotlens.core.features.plugins.PluginIcon
+import net.prototux.dotlens.core.features.plugins.PluginState
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

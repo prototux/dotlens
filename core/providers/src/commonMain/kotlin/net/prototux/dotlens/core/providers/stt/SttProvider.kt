@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.providers.stt
+package net.prototux.dotlens.core.providers.stt
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.device.audio.Pcm16k
 
 /**
  * One utterance, cut by the caller (providers run no VAD). [final] false marks an utterance that is still

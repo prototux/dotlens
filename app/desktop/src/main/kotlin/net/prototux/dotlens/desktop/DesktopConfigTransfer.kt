@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import java.io.IOException
 import java.time.LocalDate
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.BundleImport
-import net.prototux.nothingeven.core.data.config.ConfigBundle
-import net.prototux.nothingeven.core.data.config.ConfigStore
-import net.prototux.nothingeven.core.data.db.AppDatabase
-import net.prototux.nothingeven.platform.desktop.ui.files.FileFilter
-import net.prototux.nothingeven.platform.desktop.ui.files.FilePicker
-import net.prototux.nothingeven.platform.desktop.ui.files.FilePickerException
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.live.ConfigTransfer
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.BundleImport
+import net.prototux.dotlens.core.data.config.ConfigBundle
+import net.prototux.dotlens.core.data.config.ConfigStore
+import net.prototux.dotlens.core.data.db.AppDatabase
+import net.prototux.dotlens.platform.desktop.ui.files.FileFilter
+import net.prototux.dotlens.platform.desktop.ui.files.FilePicker
+import net.prototux.dotlens.platform.desktop.ui.files.FilePickerException
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.live.ConfigTransfer
 
 /**
  * Export and import of the D5 bundle (config.toml + database dump, never stored secrets) through the desktop's
@@ -28,7 +28,7 @@ internal class DesktopConfigTransfer(
 ) : ConfigTransfer {
     override suspend fun export(): Outcome {
         val target = try {
-            picker.saveFile("Export NothingEven config", "nothingeven-config-${today()}.zip", BUNDLE)
+            picker.saveFile("Export DotLens config", "dotlens-config-${today()}.zip", BUNDLE)
         } catch (e: FilePickerException) {
             return noChooser("Export", e)
         } ?: return CANCELLED
@@ -42,7 +42,7 @@ internal class DesktopConfigTransfer(
 
     override suspend fun import(): Outcome {
         val source = try {
-            picker.openFiles("Import NothingEven config", BUNDLE).firstOrNull()
+            picker.openFiles("Import DotLens config", BUNDLE).firstOrNull()
         } catch (e: FilePickerException) {
             return noChooser("Import", e)
         } ?: return CANCELLED
@@ -58,7 +58,7 @@ internal class DesktopConfigTransfer(
     private fun noChooser(what: String, e: FilePickerException) = Outcome.Failed("$what: no file chooser (${e.message})")
 
     companion object {
-        val BUNDLE = FileFilter("NothingEven config bundle", listOf("zip"))
+        val BUNDLE = FileFilter("DotLens config bundle", listOf("zip"))
 
         /** The user closed the chooser: not a failure, and nothing to tell (the File menu shows no notice for it). */
         val CANCELLED = Outcome.Ok("Cancelled; nothing was changed")

@@ -1,27 +1,27 @@
-package net.prototux.nothingeven.core.providers.translate
+package net.prototux.dotlens.core.providers.translate
 
 import io.ktor.client.plugins.HttpTimeout
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.http.openAiEndpoint
-import net.prototux.nothingeven.core.providers.http.openAiFields
-import net.prototux.nothingeven.core.providers.llm.ChatMessage
-import net.prototux.nothingeven.core.providers.llm.ChatRequest
-import net.prototux.nothingeven.core.providers.llm.LlmProvider
-import net.prototux.nothingeven.core.providers.llm.OpenAiChat
-import net.prototux.nothingeven.core.providers.llm.OpenAiChatConfig
-import net.prototux.nothingeven.core.providers.llm.Role
-import net.prototux.nothingeven.core.providers.llm.complete
-import net.prototux.nothingeven.core.providers.settings.SettingError
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.http.openAiEndpoint
+import net.prototux.dotlens.core.providers.http.openAiFields
+import net.prototux.dotlens.core.providers.llm.ChatMessage
+import net.prototux.dotlens.core.providers.llm.ChatRequest
+import net.prototux.dotlens.core.providers.llm.LlmProvider
+import net.prototux.dotlens.core.providers.llm.OpenAiChat
+import net.prototux.dotlens.core.providers.llm.OpenAiChatConfig
+import net.prototux.dotlens.core.providers.llm.Role
+import net.prototux.dotlens.core.providers.llm.complete
+import net.prototux.dotlens.core.providers.settings.SettingError
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /** v1 `[translate]` in `chat` mode: [prompt] has `{source}` and `{target}` placeholders. */
 data class LlmTranslateConfig(val chat: OpenAiChatConfig, val source: String, val target: String, val prompt: String)

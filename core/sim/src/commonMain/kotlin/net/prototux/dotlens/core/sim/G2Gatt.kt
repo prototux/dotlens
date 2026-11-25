@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.device.g2.protocol.G2Gatt as DriverGatt
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.device.g2.protocol.G2Gatt as DriverGatt
 import kotlin.uuid.Uuid
 
 /**

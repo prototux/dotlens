@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.firmware
+package net.prototux.dotlens.device.g2.firmware
 
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
 
 /**
  * What a Nordic Secure DFU zip says about itself: the parts its `manifest.json` lists and, from each part's init

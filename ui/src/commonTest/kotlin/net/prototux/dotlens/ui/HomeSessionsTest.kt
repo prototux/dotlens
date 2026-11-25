@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SessionApp
-import net.prototux.nothingeven.ui.home.HomeModel
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.WidgetKind
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SessionApp
+import net.prototux.dotlens.ui.home.HomeModel
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.WidgetKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

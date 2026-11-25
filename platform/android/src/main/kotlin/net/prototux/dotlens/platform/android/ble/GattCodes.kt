@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
-import net.prototux.nothingeven.core.link.Phy
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.Phy
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
 
 /**
  * Android Bluetooth status values as plain ints, so the mapping below is testable on the JVM. Public values
@@ -111,7 +111,7 @@ internal fun gattStatusName(status: Int): String = when (status) {
     else -> "GATT status $status"
 }
 
-/** For [net.prototux.nothingeven.core.link.DisconnectReason.detail] and logs. */
+/** For [net.prototux.dotlens.core.link.DisconnectReason.detail] and logs. */
 internal fun disconnectName(status: Int): String = when (status) {
     GattCodes.GATT_SUCCESS -> "normal"
     GattCodes.HCI_CONNECTION_TIMEOUT -> "supervision timeout"

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.transcribe
+package net.prototux.dotlens.device.g2.transcribe
 
 import g2.transcribe.TranscribeCmd
 import g2.transcribe.TranscribeDataPackage
@@ -10,16 +10,16 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TranscribePort
-import net.prototux.nothingeven.core.device.TranscribeRequest
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TranscribePort
+import net.prototux.dotlens.core.device.TranscribeRequest
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.ReplyKey
+import net.prototux.dotlens.device.g2.transport.toPortResult
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

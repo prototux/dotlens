@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -9,18 +9,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.conversate.ConversatePort
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.Providers
-import net.prototux.nothingeven.core.providers.conversate.DiarisationProvider
-import net.prototux.nothingeven.core.providers.decision.DecisionModel
-import net.prototux.nothingeven.core.providers.llm.LlmProvider
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
-import net.prototux.nothingeven.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.conversate.ConversatePort
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.Providers
+import net.prototux.dotlens.core.providers.conversate.DiarisationProvider
+import net.prototux.dotlens.core.providers.decision.DecisionModel
+import net.prototux.dotlens.core.providers.llm.LlmProvider
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.stt.SttProvider
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Instant

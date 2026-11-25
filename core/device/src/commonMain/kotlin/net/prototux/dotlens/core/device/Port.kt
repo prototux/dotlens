@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 /** A capability a feature can use on any glasses that implement it. */
 interface Port

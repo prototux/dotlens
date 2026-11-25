@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.navigate
+package net.prototux.dotlens.core.sim.navigate
 
 /** One BASIC_INFO as the glasses show it (`basic_info_msg`); [sign] is the raw `directionSignIndex`. */
 data class SimGuidance(

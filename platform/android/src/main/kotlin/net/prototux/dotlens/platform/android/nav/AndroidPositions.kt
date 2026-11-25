@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -9,9 +9,9 @@ import android.os.Looper
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import net.prototux.nothingeven.core.providers.nav.Fix
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.PositionSource
+import net.prototux.dotlens.core.providers.nav.Fix
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.PositionSource
 
 /**
  * The phone's GPS through the platform `LocationManager` (no Google Play services, as the stack requires): a fix

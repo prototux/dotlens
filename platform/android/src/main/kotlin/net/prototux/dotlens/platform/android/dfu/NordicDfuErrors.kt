@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.platform.android.dfu
+package net.prototux.dotlens.platform.android.dfu
 
-import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
+import net.prototux.dotlens.core.device.firmware.RingDfuFailure
 import no.nordicsemi.android.dfu.DfuBaseService
 
 /** Nordic DFU library errors (`DfuProgressListener.onError` error and errorType) to [RingDfuFailure]. */

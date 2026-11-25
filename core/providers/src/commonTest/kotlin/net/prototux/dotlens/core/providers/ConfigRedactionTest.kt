@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
-import net.prototux.nothingeven.core.providers.calendar.CalDavConfig
-import net.prototux.nothingeven.core.providers.translate.LibreTranslateConfig
+import net.prototux.dotlens.core.providers.calendar.CalDavConfig
+import net.prototux.dotlens.core.providers.translate.LibreTranslateConfig
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.seconds

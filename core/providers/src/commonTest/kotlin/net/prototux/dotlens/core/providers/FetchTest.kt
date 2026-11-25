@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.http.fetchText
-import net.prototux.nothingeven.core.providers.http.redact
+import net.prototux.dotlens.core.providers.http.fetchText
+import net.prototux.dotlens.core.providers.http.redact
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

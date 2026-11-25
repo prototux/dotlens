@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import g2.onboarding.OnboardingConfig
 import g2.onboarding.OnboardingDataPackage

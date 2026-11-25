@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.terminal
+package net.prototux.dotlens.device.g2.terminal
 
 import g2.terminal.TerminalAsrResult
 import g2.terminal.TerminalClose
@@ -21,11 +21,11 @@ import g2.terminal.TerminalSessionList
 import g2.terminal.TerminalSessionListItem
 import g2.terminal.TerminalSessionStateUpdate
 import g2.terminal.TerminalThinkingWordSync
-import net.prototux.nothingeven.core.device.terminal.TerminalContentKind
-import net.prototux.nothingeven.core.device.terminal.TerminalError
-import net.prototux.nothingeven.core.device.terminal.TerminalSessionItem
-import net.prototux.nothingeven.core.device.terminal.TerminalSessionState
-import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
+import net.prototux.dotlens.core.device.terminal.TerminalContentKind
+import net.prototux.dotlens.core.device.terminal.TerminalError
+import net.prototux.dotlens.core.device.terminal.TerminalSessionItem
+import net.prototux.dotlens.core.device.terminal.TerminalSessionState
+import net.prototux.dotlens.core.device.terminal.TerminalUpdate
 import okio.ByteString.Companion.encodeUtf8
 import g2.terminal.TerminalAgent as WireAgent
 import g2.terminal.TerminalContentKind as WireKind

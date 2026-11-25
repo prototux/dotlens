@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.debug
+package net.prototux.dotlens.core.data.debug
 
 /**
  * Masks secrets in text that leaves the device (the debug bundle, D43), in two independent ways:

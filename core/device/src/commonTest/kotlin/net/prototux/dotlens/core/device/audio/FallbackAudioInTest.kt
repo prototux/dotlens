@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.audio
+package net.prototux.dotlens.core.device.audio
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

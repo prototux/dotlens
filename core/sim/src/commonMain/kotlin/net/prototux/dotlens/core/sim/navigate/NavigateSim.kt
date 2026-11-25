@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.sim.navigate
+package net.prototux.dotlens.core.sim.navigate
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.SimEnv
 
 /**
- * The wearer on the native Navigate of a [net.prototux.nothingeven.core.sim.GlassesSim]: open it from the menu,
+ * The wearer on the native Navigate of a [net.prototux.dotlens.core.sim.GlassesSim]: open it from the menu,
  * pick a destination, turn their head, leave. Each call returns false when it was not delivered (nobody connected
  * to the right lens, or no such list entry). [view] is what the screen shows and which rules the phone broke.
  */

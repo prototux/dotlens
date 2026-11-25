@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.events
+package net.prototux.dotlens.device.g2.events
 
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.frame.toHex
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.frame.toHex
 
 /**
  * A `0d-01` sync_info announcement as it is on the wire: Wire decodes an absent foregroundAppID as 0, which

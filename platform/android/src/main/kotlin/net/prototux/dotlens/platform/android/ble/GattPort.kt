@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.ConnPriority
-import net.prototux.nothingeven.core.link.Phy
-import net.prototux.nothingeven.core.link.PhyPref
-import net.prototux.nothingeven.core.link.WriteMode
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.ConnPriority
+import net.prototux.dotlens.core.link.Phy
+import net.prototux.dotlens.core.link.PhyPref
+import net.prototux.dotlens.core.link.WriteMode
 
 /**
  * The slice of `android.bluetooth.BluetoothGatt` the link uses, in plain Kotlin types, so [AndroidGattLink]
@@ -66,6 +66,6 @@ internal sealed interface Dial {
 
 /** Opens a GATT client to one address (`BluetoothDevice.connectGatt`). */
 internal interface GattDialer {
-    /** [mayBeRandomStatic]: see [net.prototux.nothingeven.core.link.ConnectOpts.mayBeRandomStatic]. */
+    /** [mayBeRandomStatic]: see [net.prototux.dotlens.core.link.ConnectOpts.mayBeRandomStatic]. */
     fun dial(autoConnect: Boolean, callbacks: GattCallbacks, mayBeRandomStatic: Boolean): Dial
 }

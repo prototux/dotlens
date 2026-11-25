@@ -1,25 +1,25 @@
-package net.prototux.nothingeven.ui.apps.transcribe
+package net.prototux.dotlens.ui.apps.transcribe
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.ui.apps.editApps
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.BrowserUi
-import net.prototux.nothingeven.ui.common.HistoryBrowser
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Transcript
-import net.prototux.nothingeven.ui.graph.TranscriptSummary
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.Languages
-import net.prototux.nothingeven.ui.model.TranscribeSettings
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.ui.apps.editApps
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.BrowserUi
+import net.prototux.dotlens.ui.common.HistoryBrowser
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Transcript
+import net.prototux.dotlens.ui.graph.TranscriptSummary
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.Languages
+import net.prototux.dotlens.ui.model.TranscribeSettings
+import net.prototux.dotlens.ui.providers.ProvidersModel
 
 data class TranscribeUi(
     val settings: TranscribeSettings = TranscribeSettings(),

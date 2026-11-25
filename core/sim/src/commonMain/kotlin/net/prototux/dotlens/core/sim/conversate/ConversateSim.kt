@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.sim.conversate
+package net.prototux.dotlens.core.sim.conversate
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.SimEnv
 
 /**
- * The wearer on the Conversate screen of a [net.prototux.nothingeven.core.sim.GlassesSim]: open it from the menu,
+ * The wearer on the Conversate screen of a [net.prototux.dotlens.core.sim.GlassesSim]: open it from the menu,
  * pick or skip a prep note, read or close cards, switch captions, cues or the language, end or close the session.
  * Each call returns false when nothing was sent (nobody connected to the right lens, no card to act on).
  * [view] is what the screen shows, the dwell reports pushed, and which rules the phone broke.

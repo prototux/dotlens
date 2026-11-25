@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,10 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.Themed
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.Themed
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** A scrolling screen with its title (a heading for screen readers) and the theme's margins and section spacing. */
 @Composable

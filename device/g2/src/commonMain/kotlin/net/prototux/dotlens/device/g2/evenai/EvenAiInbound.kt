@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.evenai
+package net.prototux.dotlens.device.g2.evenai
 
 import g2.even_ai.EvenAIDataPackage
 import g2.even_ai.EvenAIEvent
@@ -7,7 +7,7 @@ import g2.even_ai.eEvenAIEvent
 import g2.even_ai.eEvenAIHistoryPacketType
 import g2.even_ai.eEvenAIStatus
 import g2.even_ai.eEvenAIVADStatus
-import net.prototux.nothingeven.core.device.EvenAiRequest
+import net.prototux.dotlens.core.device.EvenAiRequest
 
 /**
  * Glasses -> phone Even AI notifies (`07-01`, `PROTOCOL_NATIVE.md` §1.1: CTRL, VAD_INFO and EVENT on 2.3.2;

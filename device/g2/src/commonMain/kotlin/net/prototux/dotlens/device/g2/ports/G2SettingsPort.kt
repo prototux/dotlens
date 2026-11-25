@@ -1,23 +1,23 @@
-package net.prototux.nothingeven.device.g2.ports
+package net.prototux.dotlens.device.g2.ports
 
 import kotlin.time.Duration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.device.g2.input.ShortcutPlan
-import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.SettingMessages
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.SettingsPort
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.device.g2.input.ShortcutPlan
+import net.prototux.dotlens.device.g2.protocol.DeviceInfoReply
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.SettingMessages
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * [SettingsPort] over g2_setting (SID 9). [settings] follows the glasses' device-info replies and their silent-mode

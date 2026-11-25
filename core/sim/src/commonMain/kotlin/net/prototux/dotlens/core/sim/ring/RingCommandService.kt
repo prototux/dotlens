@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.sim.ring
+package net.prototux.dotlens.core.sim.ring
 
 import kotlin.time.Duration.Companion.milliseconds
-import net.prototux.nothingeven.core.sim.RingGatt
-import net.prototux.nothingeven.core.sim.SimConnection
-import net.prototux.nothingeven.core.sim.SimPeripheral
-import net.prototux.nothingeven.core.sim.SimRecord
-import net.prototux.nothingeven.core.sim.SimTimings
-import net.prototux.nothingeven.device.g2.ring.RingAssembler
-import net.prototux.nothingeven.device.g2.ring.RingAssembly
-import net.prototux.nothingeven.device.g2.ring.RingFragments
-import net.prototux.nothingeven.device.g2.ring.RingHealth
+import net.prototux.dotlens.core.sim.RingGatt
+import net.prototux.dotlens.core.sim.SimConnection
+import net.prototux.dotlens.core.sim.SimPeripheral
+import net.prototux.dotlens.core.sim.SimRecord
+import net.prototux.dotlens.core.sim.SimTimings
+import net.prototux.dotlens.device.g2.ring.RingAssembler
+import net.prototux.dotlens.device.g2.ring.RingAssembly
+import net.prototux.dotlens.device.g2.ring.RingFragments
+import net.prototux.dotlens.device.g2.ring.RingHealth
 
 /**
  * The R1 command protocol on `bae80012`/`bae80013`, checked like the ring checks it ([RingWire]): a fragment

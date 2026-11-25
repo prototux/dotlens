@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.firmware
+package net.prototux.dotlens.core.device.firmware
 
 /** Which device a package updates. */
 enum class FirmwareDevice { Glasses, Ring }

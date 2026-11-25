@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkMetric
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes

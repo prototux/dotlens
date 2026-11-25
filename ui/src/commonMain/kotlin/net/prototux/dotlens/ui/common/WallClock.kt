@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant

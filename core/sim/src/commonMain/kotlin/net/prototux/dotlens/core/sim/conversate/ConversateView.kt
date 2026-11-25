@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.conversate
+package net.prototux.dotlens.core.sim.conversate
 
 /** What the glasses' Conversate screen shows (`PROTOCOL_NATIVE.md` §5, v1 docs/CONVERSATE.md §2). */
 enum class ConversateScreen {

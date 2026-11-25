@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.EndpointUrl
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.model.WidgetKind
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.EndpointUrl
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.WidgetKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

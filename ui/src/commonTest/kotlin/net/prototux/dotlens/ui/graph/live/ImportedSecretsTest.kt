@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretKeys
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.EndpointConfig
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.ui.model.ProviderRef
+import net.prototux.dotlens.core.data.SecretKeys
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.EndpointConfig
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.ui.model.ProviderRef
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

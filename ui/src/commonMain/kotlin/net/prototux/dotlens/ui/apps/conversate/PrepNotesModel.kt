@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.conversate
+package net.prototux.dotlens.ui.apps.conversate
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -7,13 +7,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.KnowledgeFile
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.PrepNote
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.KnowledgeFile
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.PrepNote
 
 data class PrepNotesUi(
     val notes: List<PrepNote> = emptyList(),

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
@@ -112,6 +112,6 @@ internal class Discovery(private val bus: BluezBus, private val io: CoroutineCon
     }
 
     private companion object {
-        val log: System.Logger = System.getLogger("nothingeven.bluez")
+        val log: System.Logger = System.getLogger("dotlens.bluez")
     }
 }

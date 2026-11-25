@@ -1,21 +1,21 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.Cleartext
-import net.prototux.nothingeven.ui.model.CleartextState
-import net.prototux.nothingeven.ui.model.DashboardOwned
-import net.prototux.nothingeven.ui.model.Parsed
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
-import net.prototux.nothingeven.ui.model.cleartextState
-import net.prototux.nothingeven.ui.model.cleartextWarning
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.Cleartext
+import net.prototux.dotlens.ui.model.CleartextState
+import net.prototux.dotlens.ui.model.DashboardOwned
+import net.prototux.dotlens.ui.model.Parsed
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
+import net.prototux.dotlens.ui.model.cleartextState
+import net.prototux.dotlens.ui.model.cleartextWarning
 import kotlin.time.Instant
 
 data class FactoryOption(val id: String, val label: String, val evenCloud: Boolean)

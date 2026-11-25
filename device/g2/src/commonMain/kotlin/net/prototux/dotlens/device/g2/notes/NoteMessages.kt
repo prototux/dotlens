@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.notes
+package net.prototux.dotlens.device.g2.notes
 
 import g2.note.NoteBatchDir
 import g2.note.NoteBatchStatus
@@ -14,10 +14,10 @@ import g2.note.NoteListItem
 import g2.note.NoteNetworkStatus
 import g2.note.NoteUpdateType
 import g2.common.eErrorCode
-import net.prototux.nothingeven.core.device.notes.NoteDetail
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NotePageText
-import net.prototux.nothingeven.core.device.notes.NoteSummary
+import net.prototux.dotlens.core.device.notes.NoteDetail
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NotePageText
+import net.prototux.dotlens.core.device.notes.NoteSummary
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import okio.ByteString.Companion.toByteString

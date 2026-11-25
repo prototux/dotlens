@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.device.audio
+package net.prototux.dotlens.core.device.audio
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
 
 /** A microphone: the glasses' (decoded LC3) or the phone's/desktop's. */
 interface AudioIn {

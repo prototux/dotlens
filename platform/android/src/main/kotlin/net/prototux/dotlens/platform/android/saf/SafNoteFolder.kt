@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.saf
+package net.prototux.dotlens.platform.android.saf
 
 import android.content.ContentResolver
 import android.content.Context
@@ -9,8 +9,8 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.providers.notes.FolderFile
-import net.prototux.nothingeven.core.providers.notes.NoteFolder
+import net.prototux.dotlens.core.providers.notes.FolderFile
+import net.prototux.dotlens.core.providers.notes.NoteFolder
 import java.io.FileNotFoundException
 import kotlin.coroutines.CoroutineContext
 

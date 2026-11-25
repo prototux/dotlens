@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.terminal
+package net.prototux.dotlens.core.providers.terminal
 
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.ReceiveChannel

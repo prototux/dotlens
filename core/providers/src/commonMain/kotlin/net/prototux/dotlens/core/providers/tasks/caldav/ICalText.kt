@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.tasks.caldav
+package net.prototux.dotlens.core.providers.tasks.caldav
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -99,7 +99,7 @@ internal class ICalText private constructor(private val lines: MutableList<Strin
             component,
         )
 
-        const val PRODID = "-//NothingEven//NothingEven//EN"
+        const val PRODID = "-//DotLens//DotLens//EN"
 
         /** `20261122T090000Z`, the UTC DATE-TIME form. */
         fun utc(t: Instant): String {

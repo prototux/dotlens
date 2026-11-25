@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.plugins
+package net.prototux.dotlens.ui.plugins
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.features.plugins.PluginIcon
-import net.prototux.nothingeven.core.features.plugins.PluginState
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
+import net.prototux.dotlens.core.features.plugins.PluginIcon
+import net.prototux.dotlens.core.features.plugins.PluginState
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
 import kotlin.math.roundToInt
 
 /** A plugin as shown: plain status words, the measured frame rate while it runs, and which button applies. */

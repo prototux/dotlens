@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.data.quicklist
+package net.prototux.dotlens.core.data.quicklist
 
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.NeDatabase
-import net.prototux.nothingeven.core.data.notes.RowWrite
+import net.prototux.dotlens.core.data.db.DotLensDatabase
+import net.prototux.dotlens.core.data.notes.RowWrite
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
 data class StoredTask(val id: Long, val title: String, val done: Boolean, val modified: Instant, val revision: Long)
 
 /** D7 `quicklist`, in the order the tasks were added. Updates and deletes name the revision they read. */
-class QuickListRepository internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class QuickListRepository internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     private val q get() = db.quickListQueries
 
     suspend fun all(): List<StoredTask> = withContext(io) { q.all(::row).executeAsList() }

@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.device.navigate
+package net.prototux.dotlens.core.device.navigate
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
 
 /**
  * The glasses' own turn-by-turn screen (G2 Navigate, SID 8). The phone does the routing and sends preformatted

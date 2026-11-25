@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.settings
+package net.prototux.dotlens.ui.settings
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -6,19 +6,19 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.Cleartext
-import net.prototux.nothingeven.ui.model.CleartextHost
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.model.allowingCleartext
-import net.prototux.nothingeven.ui.model.cleartextHosts
-import net.prototux.nothingeven.ui.model.withoutCleartext
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.Cleartext
+import net.prototux.dotlens.ui.model.CleartextHost
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.allowingCleartext
+import net.prototux.dotlens.ui.model.cleartextHosts
+import net.prototux.dotlens.ui.model.withoutCleartext
 
 data class SettingsUi(
     val settings: AppSettings = AppSettings(),

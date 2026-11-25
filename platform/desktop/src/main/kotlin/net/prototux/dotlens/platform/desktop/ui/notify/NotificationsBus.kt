@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ui.notify
+package net.prototux.dotlens.platform.desktop.ui.notify
 
 import java.io.IOException
 

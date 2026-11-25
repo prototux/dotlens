@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.onboarding
+package net.prototux.dotlens.ui.onboarding
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -18,21 +18,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.Glyph
-import net.prototux.nothingeven.ui.common.GlyphIcon
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SelectChip
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.devices.DevicesModel
-import net.prototux.nothingeven.ui.devices.ScanCard
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.providers.ProviderReadiness
-import net.prototux.nothingeven.ui.providers.summaries
-import net.prototux.nothingeven.ui.settings.EVEN_CLOUD_OFF_EXPLANATION
-import net.prototux.nothingeven.ui.theme.AppTheme
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.common.Glyph
+import net.prototux.dotlens.ui.common.GlyphIcon
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SelectChip
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.devices.DevicesModel
+import net.prototux.dotlens.ui.devices.ScanCard
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.providers.ProviderReadiness
+import net.prototux.dotlens.ui.providers.summaries
+import net.prototux.dotlens.ui.settings.EVEN_CLOUD_OFF_EXPLANATION
+import net.prototux.dotlens.ui.theme.AppTheme
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 private fun ThemeId.blurb(): String = when (this) {
     ThemeId.Nothing -> "Monochrome, one red accent, dot-matrix figures"

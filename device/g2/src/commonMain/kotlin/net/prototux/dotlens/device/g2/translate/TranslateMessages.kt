@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.translate
+package net.prototux.dotlens.device.g2.translate
 
 import g2.translate.TranslateCmd
 import g2.translate.TranslateControl
@@ -8,13 +8,13 @@ import g2.translate.TranslateLangItem
 import g2.translate.TranslateLangSwitchResponse
 import g2.translate.TranslateResult
 import g2.translate.eTranslateCommandId
-import net.prototux.nothingeven.core.device.LanguagePair
-import net.prototux.nothingeven.core.device.TranslateLanguage
-import net.prototux.nothingeven.core.device.TranslateRequest
-import net.prototux.nothingeven.device.g2.evenai.ReplyChunks
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.core.device.LanguagePair
+import net.prototux.dotlens.core.device.TranslateLanguage
+import net.prototux.dotlens.core.device.TranslateRequest
+import net.prototux.dotlens.device.g2.evenai.ReplyChunks
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.transport.G2Reply
 import okio.ByteString.Companion.encodeUtf8
 
 /**
@@ -26,7 +26,7 @@ internal object TranslateMessages {
     const val SID = 5
 
     /**
-     * `useAudio` (f3) asks the glasses to stream their own microphone, which [net.prototux.nothingeven.core.device.audio.MicPort.native]
+     * `useAudio` (f3) asks the glasses to stream their own microphone, which [net.prototux.dotlens.core.device.audio.MicPort.native]
      * listens to. v1's Kotlin app sent 1; its Python app left it unset and armed the EvenHub mic instead, which
      * needs a Hub page. Unverified on hardware.
      */

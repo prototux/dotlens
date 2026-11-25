@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -8,9 +8,9 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
-import net.prototux.nothingeven.core.providers.MockHttp
-import net.prototux.nothingeven.core.providers.ok
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavConfig
+import net.prototux.dotlens.core.providers.MockHttp
+import net.prototux.dotlens.core.providers.ok
+import net.prototux.dotlens.core.providers.tasks.caldav.DavConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

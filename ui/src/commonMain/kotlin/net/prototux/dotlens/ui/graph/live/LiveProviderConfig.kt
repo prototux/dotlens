@@ -1,23 +1,23 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.NetPolicy
-import net.prototux.nothingeven.core.net.Verdict
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.ProviderConfig
-import net.prototux.nothingeven.ui.model.Cleartext
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.NetPolicy
+import net.prototux.dotlens.core.net.Verdict
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.ProviderConfig
+import net.prototux.dotlens.ui.model.Cleartext
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
 
 /**
  * The Providers screen's secrets and test button. Secrets go straight to [secrets] under [secretKey]; which ones

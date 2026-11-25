@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.evenai.tools
+package net.prototux.dotlens.core.features.evenai.tools
 
-import net.prototux.nothingeven.core.device.CardApp
-import net.prototux.nothingeven.core.device.CardList
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SkillCard
-import net.prototux.nothingeven.core.device.TodoEntry
+import net.prototux.dotlens.core.device.CardApp
+import net.prototux.dotlens.core.device.CardList
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SkillCard
+import net.prototux.dotlens.core.device.TodoEntry
 
 /** QuickList, navigation, teleprompter, Conversate, translation, dashboard and app launch tools (v1 `tools.py`). */
 internal object AppTools {

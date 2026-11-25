@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.glasses
+package net.prototux.dotlens.ui.glasses
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -7,15 +7,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.toOutcome
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.toOutcome
 
 data class GlassesSettingsUi(
     /** False until the glasses report their settings; the values below are then defaults. */

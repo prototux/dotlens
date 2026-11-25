@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.terminal
+package net.prototux.dotlens.device.g2.terminal
 
 import g2.terminal.TerminalCommandId
 import g2.terminal.TerminalDataPackage
@@ -9,18 +9,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.terminal.TerminalPort
-import net.prototux.nothingeven.core.device.terminal.TerminalRequest
-import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.terminal.TerminalPort
+import net.prototux.dotlens.core.device.terminal.TerminalRequest
+import net.prototux.dotlens.core.device.terminal.TerminalUpdate
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.ReplyKey
+import net.prototux.dotlens.device.g2.transport.toPortResult
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

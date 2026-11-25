@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import androidx.compose.ui.graphics.vector.addPathNodes
-import net.prototux.nothingeven.ui.common.Glyph
-import net.prototux.nothingeven.ui.common.LineIcons
-import net.prototux.nothingeven.ui.providers.ProviderReadiness
-import net.prototux.nothingeven.ui.providers.ProvidersUi
-import net.prototux.nothingeven.ui.providers.summaries
+import net.prototux.dotlens.ui.common.Glyph
+import net.prototux.dotlens.ui.common.LineIcons
+import net.prototux.dotlens.ui.providers.ProviderReadiness
+import net.prototux.dotlens.ui.providers.ProvidersUi
+import net.prototux.dotlens.ui.providers.summaries
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

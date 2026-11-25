@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.http
+package net.prototux.dotlens.core.providers.http
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

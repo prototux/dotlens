@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -11,17 +11,17 @@ import io.ktor.http.fullPath
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.firmware.FirmwarePackages
-import net.prototux.nothingeven.core.data.firmware.StoredPackage
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.net.NetBlockedException
-import net.prototux.nothingeven.core.net.NetPolicy
-import net.prototux.nothingeven.core.net.NetSettings
-import net.prototux.nothingeven.core.net.Verdict
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.data.firmware.FirmwarePackages
+import net.prototux.dotlens.core.data.firmware.StoredPackage
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.net.NetBlockedException
+import net.prototux.dotlens.core.net.NetPolicy
+import net.prototux.dotlens.core.net.NetSettings
+import net.prototux.dotlens.core.net.Verdict
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -248,7 +248,7 @@ class EvenFirmwareClientTest {
     private object FixedContext : FirmwareRequestContext {
         override val nonce = "00112233445566778899aabbccddeeff"
         override val requestId = "req-1"
-        override val userAgent = "NothingEven/test"
+        override val userAgent = "DotLens/test"
         override val region: String? = "GLOBAL"
         override fun commonHeader(state: FirmwareDeviceState) =
             "ts=2026-11-22T00%3A00%3A00Z&verL=${state.glassesLeftVersion}&verR=${state.glassesRightVersion}"

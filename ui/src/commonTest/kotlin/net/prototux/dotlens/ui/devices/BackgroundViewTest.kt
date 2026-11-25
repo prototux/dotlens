@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.ui.devices
+package net.prototux.dotlens.ui.devices
 
-import net.prototux.nothingeven.ui.graph.BackgroundState
-import net.prototux.nothingeven.ui.graph.CompanionPhase
-import net.prototux.nothingeven.ui.graph.CompanionStatus
-import net.prototux.nothingeven.ui.onboarding.FirstRunModel
-import net.prototux.nothingeven.ui.onboarding.FirstRunStep
+import net.prototux.dotlens.ui.graph.BackgroundState
+import net.prototux.dotlens.ui.graph.CompanionPhase
+import net.prototux.dotlens.ui.graph.CompanionStatus
+import net.prototux.dotlens.ui.onboarding.FirstRunModel
+import net.prototux.dotlens.ui.onboarding.FirstRunStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

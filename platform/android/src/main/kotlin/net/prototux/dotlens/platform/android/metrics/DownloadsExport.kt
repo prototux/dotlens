@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.metrics
+package net.prototux.dotlens.platform.android.metrics
 
 import android.content.ContentValues
 import android.content.Context

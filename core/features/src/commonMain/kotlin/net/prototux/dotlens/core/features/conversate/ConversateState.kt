@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
-import net.prototux.nothingeven.core.features.conversate.engine.EngineStats
+import net.prototux.dotlens.core.features.conversate.engine.EngineStats
 import kotlin.time.Duration
 
 /** One final caption; [at] is time since the session started. */

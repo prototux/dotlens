@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import kotlin.time.Duration
 import kotlin.time.TimeSource
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
-import net.prototux.nothingeven.core.link.LinkMetric
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
+import net.prototux.dotlens.core.link.LinkMetric
 
 /** A link metric and when it arrived, counted from the start of the check. */
 data class TimedMetric(val at: Duration, val metric: LinkMetric)

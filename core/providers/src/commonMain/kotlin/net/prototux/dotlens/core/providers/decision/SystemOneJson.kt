@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.decision
+package net.prototux.dotlens.core.providers.decision
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -6,10 +6,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.providers.http.arr
-import net.prototux.nothingeven.core.providers.http.num
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.providers.http.arr
+import net.prototux.dotlens.core.providers.http.num
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.str
 import kotlin.math.roundToInt
 
 /**

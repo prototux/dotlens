@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /** The three modes of 2.4.1 Teleprompt (v1 `teleprompter.mode`: manual, auto, ai). */
 enum class TelepromptMode(override val config: String, val label: String, val help: String) : ConfigValue {

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.terminal
+package net.prototux.dotlens.ui.apps.terminal
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -13,13 +13,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import net.prototux.nothingeven.ui.apps.FeatureOffNote
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.OutcomeLine
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.OutcomeLine
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun TerminalSection(model: TerminalModel) {

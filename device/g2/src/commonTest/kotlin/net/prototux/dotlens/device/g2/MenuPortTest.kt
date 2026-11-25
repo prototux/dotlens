@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import g2.menu.Menu_Cmd_List
 import g2.menu.meun_main_msg_ctx
@@ -10,16 +10,16 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.NativeApp
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.ports.G2MenuPort
-import net.prototux.nothingeven.device.g2.protocol.G2MenuApp
-import net.prototux.nothingeven.device.g2.protocol.MenuMessages
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.core.device.NativeApp
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.ports.G2MenuPort
+import net.prototux.dotlens.device.g2.protocol.G2MenuApp
+import net.prototux.dotlens.device.g2.protocol.MenuMessages
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
 
 class MenuPortTest {
     private fun menu(s: FakeTransport.Sent) = meun_main_msg_ctx.ADAPTER.decode(s.payload)

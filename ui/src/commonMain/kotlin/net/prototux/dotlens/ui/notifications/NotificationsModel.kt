@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.notifications
+package net.prototux.dotlens.ui.notifications
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -8,15 +8,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.common.guarded
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.toOutcome
-import net.prototux.nothingeven.ui.model.NotificationSettings
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.common.guarded
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.toOutcome
+import net.prototux.dotlens.ui.model.NotificationSettings
 
 data class NotificationsUi(
     val enabled: Boolean = true,

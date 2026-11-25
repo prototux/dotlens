@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.features.menu.MenuFeature
-import net.prototux.nothingeven.core.device.MenuPort
-import net.prototux.nothingeven.core.device.NativeApp
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.features.menu.MenuFeature
+import net.prototux.dotlens.core.device.MenuPort
+import net.prototux.dotlens.core.device.NativeApp
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

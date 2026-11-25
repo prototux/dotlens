@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -10,18 +10,18 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.util.encodeBase64
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.ProvidersConfig
-import net.prototux.nothingeven.core.data.config.ProvidersMigration
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.ProvidersConfig
+import net.prototux.dotlens.core.data.config.ProvidersMigration
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

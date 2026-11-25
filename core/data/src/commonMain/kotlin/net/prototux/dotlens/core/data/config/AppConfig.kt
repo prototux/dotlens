@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.prototux.nothingeven.core.data.config.conversate.ConversateConfig
-import net.prototux.nothingeven.core.data.firmware.FirmwareConfig
+import net.prototux.dotlens.core.data.config.conversate.ConversateConfig
+import net.prototux.dotlens.core.data.firmware.FirmwareConfig
 
 /**
  * The user's `config.toml` (decision D5): the v1 keys (evenapp v1 `python/eveng2/config.py`, same names and

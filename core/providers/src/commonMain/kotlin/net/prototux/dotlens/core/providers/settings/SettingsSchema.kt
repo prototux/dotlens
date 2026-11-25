@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.settings
+package net.prototux.dotlens.core.providers.settings
 
 /** The shape of a setting; it decides validation and the editor the UI shows. */
 enum class SettingType {

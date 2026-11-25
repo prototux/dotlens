@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.calendar
+package net.prototux.dotlens.platform.android.calendar
 
 import android.content.ContentUris
 import android.content.Context
@@ -8,9 +8,9 @@ import android.provider.CalendarContract.Events
 import android.provider.CalendarContract.Instances
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.providers.calendar.CalendarEvent
-import net.prototux.nothingeven.core.providers.calendar.PhoneCalendarSource
-import net.prototux.nothingeven.platform.android.permissions.Permission
+import net.prototux.dotlens.core.providers.calendar.CalendarEvent
+import net.prototux.dotlens.core.providers.calendar.PhoneCalendarSource
+import net.prototux.dotlens.platform.android.permissions.Permission
 import java.time.ZoneId
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant

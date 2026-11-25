@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.metrics
+package net.prototux.dotlens.platform.desktop.metrics
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex

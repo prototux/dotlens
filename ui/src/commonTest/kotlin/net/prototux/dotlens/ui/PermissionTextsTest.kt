@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
-import net.prototux.nothingeven.ui.graph.PermissionTexts
+import net.prototux.dotlens.ui.graph.PermissionTexts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.decision
+package net.prototux.dotlens.core.providers.decision
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

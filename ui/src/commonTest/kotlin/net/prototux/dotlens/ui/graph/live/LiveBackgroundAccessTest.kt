@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -6,13 +6,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.ui.graph.CompanionDevice
-import net.prototux.nothingeven.ui.graph.CompanionPhase
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.ui.graph.CompanionDevice
+import net.prototux.dotlens.ui.graph.CompanionPhase
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

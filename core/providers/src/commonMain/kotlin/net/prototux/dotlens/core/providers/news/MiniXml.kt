@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.news
+package net.prototux.dotlens.core.providers.news
 
 /**
  * A small, lenient XML tokenizer: enough for RSS 2.0 and Atom feeds in common code, where no XML parser is

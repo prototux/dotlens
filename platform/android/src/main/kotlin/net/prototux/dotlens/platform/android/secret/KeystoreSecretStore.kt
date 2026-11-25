@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.platform.android.secret
+package net.prototux.dotlens.platform.android.secret
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Log
-import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStore
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
@@ -22,12 +22,12 @@ fun androidSecretStore(context: Context): SecretStore {
     return EncryptedFileSecretStore(
         dir = File(context.noBackupFilesDir, "secrets"),
         key = keys::get,
-        log = { Log.w("NothingEven.secrets", it) },
+        log = { Log.w("DotLens.secrets", it) },
     )
 }
 
 /** Versioned so a future key policy can live next to this one. */
-private const val KEY_ALIAS = "nothingeven.secretstore.v1"
+private const val KEY_ALIAS = "dotlens.secretstore.v1"
 
 /** Loads the Keystore key, creating it on first use; cached after the first success. */
 private class KeystoreKey(private val alias: String) {

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
-import net.prototux.nothingeven.core.device.notes.NoteDetail
-import net.prototux.nothingeven.core.device.notes.NotePageText
-import net.prototux.nothingeven.core.device.notes.NoteSummary
-import net.prototux.nothingeven.core.features.evenai.LocalTime
-import net.prototux.nothingeven.core.providers.notes.Note
+import net.prototux.dotlens.core.device.notes.NoteDetail
+import net.prototux.dotlens.core.device.notes.NotePageText
+import net.prototux.dotlens.core.device.notes.NoteSummary
+import net.prototux.dotlens.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.providers.notes.Note
 import kotlin.time.Instant
 
 /**

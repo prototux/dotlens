@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
 /**
  * A dotted numeric firmware version. The G2 reports one string per lens, and on every capture so far the two

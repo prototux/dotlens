@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.stocks.Intraday
-import net.prototux.nothingeven.core.providers.stocks.Quote
-import net.prototux.nothingeven.core.providers.stocks.StocksProxy
-import net.prototux.nothingeven.core.providers.stocks.StocksProxyConfig
-import net.prototux.nothingeven.core.providers.stocks.StocksProxyFactory
+import net.prototux.dotlens.core.providers.stocks.Intraday
+import net.prototux.dotlens.core.providers.stocks.Quote
+import net.prototux.dotlens.core.providers.stocks.StocksProxy
+import net.prototux.dotlens.core.providers.stocks.StocksProxyConfig
+import net.prototux.dotlens.core.providers.stocks.StocksProxyFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

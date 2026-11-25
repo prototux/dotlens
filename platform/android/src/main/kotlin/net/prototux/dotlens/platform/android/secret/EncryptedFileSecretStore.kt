@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.android.secret
+package net.prototux.dotlens.platform.android.secret
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException

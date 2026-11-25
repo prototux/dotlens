@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.device.g2.frame.u8
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.device.g2.frame.u8
 
 /**
  * A sleep record (metric 6). `RING.md` says it comes as a summary/stage form or an interval-only form and

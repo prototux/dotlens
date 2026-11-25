@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.decision
+package net.prototux.dotlens.core.providers.decision
 
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -10,14 +10,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.prototux.nothingeven.core.providers.BuildResult
-import net.prototux.nothingeven.core.providers.MockHttp
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.failed
-import net.prototux.nothingeven.core.providers.ok
-import net.prototux.nothingeven.core.providers.respondJson
-import net.prototux.nothingeven.core.providers.respondText
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.BuildResult
+import net.prototux.dotlens.core.providers.MockHttp
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.failed
+import net.prototux.dotlens.core.providers.ok
+import net.prototux.dotlens.core.providers.respondJson
+import net.prototux.dotlens.core.providers.respondText
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.firmware
+package net.prototux.dotlens.ui.firmware
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,15 +14,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.ui.common.InfoRow
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.FirmwareTarget
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.ui.common.InfoRow
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.FirmwareTarget
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
 
 /** Firmware: installed versions, packages, Even's update check (D35), safety checks and the simulator run. */
 @Composable

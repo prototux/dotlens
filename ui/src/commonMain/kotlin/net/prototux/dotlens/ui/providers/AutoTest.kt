@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
-import net.prototux.nothingeven.core.net.EvenCloud
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.ProviderRef
+import net.prototux.dotlens.core.net.EvenCloud
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.model.ProviderRef
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -24,7 +24,7 @@ internal object AutoTest {
 
     /**
      * Why [form] must not be tested automatically, or null. [values] are the saved values the test would use;
-     * [policy] is [net.prototux.nothingeven.ui.graph.ProviderConfig.policyRefusal].
+     * [policy] is [net.prototux.dotlens.ui.graph.ProviderConfig.policyRefusal].
      */
     fun refusal(form: ProviderFormUi, values: Map<String, SettingValue>, policy: (ProviderRef, Map<String, SettingValue>) -> String?): String? {
         val ref = form.ref ?: return null

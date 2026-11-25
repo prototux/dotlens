@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 import java.security.MessageDigest
 import javax.crypto.Mac

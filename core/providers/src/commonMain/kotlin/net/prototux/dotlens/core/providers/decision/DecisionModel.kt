@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.providers.decision
+package net.prototux.dotlens.core.providers.decision
 
 import kotlinx.serialization.json.JsonObject
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 
 /**
  * A typed question about a state, in the System One shape (TypeSafe Jev and Laya `/v1/systemone`,

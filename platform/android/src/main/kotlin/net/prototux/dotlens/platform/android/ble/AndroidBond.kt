@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -9,8 +9,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import kotlinx.coroutines.channels.Channel
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BondResult
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BondResult
 import kotlin.time.Duration
 
 /**

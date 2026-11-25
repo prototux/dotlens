@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.conversate
+package net.prototux.dotlens.device.g2.conversate
 
 import g2.conversate.ConversateTagType
-import net.prototux.nothingeven.core.device.conversate.CueKind
+import net.prototux.dotlens.core.device.conversate.CueKind
 
 /**
  * [CueKind] -> `ConversateTagType`. 2.4.1 renumbered the enum (`conversate.proto`: QUESTION 2 -> 13, and 3/4,

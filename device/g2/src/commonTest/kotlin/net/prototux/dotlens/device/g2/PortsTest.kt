@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import g2.dashboard.DashboardDataPackage
 import g2.dashboard.WeatherType
@@ -19,30 +19,30 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.CalendarItem
-import net.prototux.nothingeven.core.device.DashboardWidget
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.NotificationDisplay
-import net.prototux.nothingeven.core.device.NotificationPort
+import net.prototux.dotlens.core.device.CalendarItem
+import net.prototux.dotlens.core.device.DashboardWidget
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.NotificationDisplay
+import net.prototux.dotlens.core.device.NotificationPort
 import g2.notification.NotificationDataPackage
 import g2.notification.eNotificationCommandId
-import net.prototux.nothingeven.device.g2.protocol.NotificationMessages
-import net.prototux.nothingeven.device.g2.frame.toHex
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
-import net.prototux.nothingeven.device.g2.ports.G2NotificationPort
-import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
-import net.prototux.nothingeven.device.g2.ports.G2TextPort
-import net.prototux.nothingeven.device.g2.protocol.FileService
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.SettingMessages
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.dotlens.device.g2.protocol.NotificationMessages
+import net.prototux.dotlens.device.g2.frame.toHex
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.ports.G2DashboardPort
+import net.prototux.dotlens.device.g2.ports.G2NotificationPort
+import net.prototux.dotlens.device.g2.ports.G2SettingsPort
+import net.prototux.dotlens.device.g2.ports.G2TextPort
+import net.prototux.dotlens.device.g2.protocol.FileService
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.SettingMessages
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.ReplyKey
 
 class PortsTest {
     private val now = Instant.fromEpochSeconds(1_700_000_000) // Tue 2023-11-14 22:13:20 UTC

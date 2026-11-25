@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.link
+package net.prototux.dotlens.device.g2.link
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.ReviveStep
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.ReviveStep
 
 sealed interface StepOutcome {
     data object Passed : StepOutcome

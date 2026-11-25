@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
-import net.prototux.nothingeven.ui.model.WeatherLocation
-import net.prototux.nothingeven.ui.providers.ProviderKinds
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
+import net.prototux.dotlens.ui.model.WeatherLocation
+import net.prototux.dotlens.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.providers.ProvidersModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

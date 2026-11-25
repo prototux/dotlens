@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import kotlinx.coroutines.CancellationException
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 
 /**
  * The secret copies a config migration left in `[providers] secret_moves` (`from=to`, [ProvidersMigration]).

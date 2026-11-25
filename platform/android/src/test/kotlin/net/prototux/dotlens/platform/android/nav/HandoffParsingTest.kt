@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
-import net.prototux.nothingeven.core.device.navigate.TurnSign
-import net.prototux.nothingeven.core.features.navigate.NavUpdate
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.features.navigate.NavUpdate
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.TravelProfile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

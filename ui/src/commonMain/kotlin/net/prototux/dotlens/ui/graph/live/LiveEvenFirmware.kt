@@ -1,25 +1,25 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
-import net.prototux.nothingeven.core.data.firmware.FirmwarePackages
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.firmware.DeviceOtaInfo
-import net.prototux.nothingeven.core.providers.firmware.DownloadedFirmware
-import net.prototux.nothingeven.core.providers.firmware.EvenFirmwareAccount
-import net.prototux.nothingeven.core.providers.firmware.EvenFirmwareClient
-import net.prototux.nothingeven.core.providers.firmware.FirmwareCheck
-import net.prototux.nothingeven.core.providers.firmware.FirmwareDeviceState
-import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadConfirmation
-import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
-import net.prototux.nothingeven.core.providers.firmware.FirmwareHashes
-import net.prototux.nothingeven.core.providers.firmware.FirmwareRequestContext
-import net.prototux.nothingeven.core.providers.firmware.Hmac
-import net.prototux.nothingeven.ui.graph.EvenRelease
-import net.prototux.nothingeven.ui.graph.EvenServersApproval
-import net.prototux.nothingeven.ui.graph.FirmwareTarget
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.data.firmware.FirmwarePackages
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.firmware.DeviceOtaInfo
+import net.prototux.dotlens.core.providers.firmware.DownloadedFirmware
+import net.prototux.dotlens.core.providers.firmware.EvenFirmwareAccount
+import net.prototux.dotlens.core.providers.firmware.EvenFirmwareClient
+import net.prototux.dotlens.core.providers.firmware.FirmwareCheck
+import net.prototux.dotlens.core.providers.firmware.FirmwareDeviceState
+import net.prototux.dotlens.core.providers.firmware.FirmwareDownloadConfirmation
+import net.prototux.dotlens.core.providers.firmware.FirmwareDownloadGate
+import net.prototux.dotlens.core.providers.firmware.FirmwareHashes
+import net.prototux.dotlens.core.providers.firmware.FirmwareRequestContext
+import net.prototux.dotlens.core.providers.firmware.Hmac
+import net.prototux.dotlens.ui.graph.EvenRelease
+import net.prototux.dotlens.ui.graph.EvenServersApproval
+import net.prototux.dotlens.ui.graph.FirmwareTarget
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
 
 /**
  * Even's firmware check and download for the firmware screen (D35) over [EvenFirmwareClient]. The screen calls it

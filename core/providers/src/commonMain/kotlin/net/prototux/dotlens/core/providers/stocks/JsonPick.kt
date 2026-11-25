@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.stocks
+package net.prototux.dotlens.core.providers.stocks
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

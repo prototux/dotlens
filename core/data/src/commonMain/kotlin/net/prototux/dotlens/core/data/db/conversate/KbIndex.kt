@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db.conversate
+package net.prototux.dotlens.core.data.db.conversate
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver

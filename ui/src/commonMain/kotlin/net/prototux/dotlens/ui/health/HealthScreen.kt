@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.health
+package net.prototux.dotlens.ui.health
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,14 +9,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.Sparkline
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.localTime
-import net.prototux.nothingeven.ui.common.percent
-import net.prototux.nothingeven.ui.home.Connection
-import net.prototux.nothingeven.ui.theme.Figure
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.Sparkline
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.localTime
+import net.prototux.dotlens.ui.common.percent
+import net.prototux.dotlens.ui.home.Connection
+import net.prototux.dotlens.ui.theme.Figure
 import kotlin.time.Clock
 
 @Composable

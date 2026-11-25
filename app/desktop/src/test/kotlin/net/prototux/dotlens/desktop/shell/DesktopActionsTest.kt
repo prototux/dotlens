@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,11 +8,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.desktop.DesktopConfigTransfer
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SettingsStore
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.desktop.DesktopConfigTransfer
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SettingsStore
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.ThemeId
 
 class DesktopActionsTest {
     private class FakeSettings : SettingsStore {

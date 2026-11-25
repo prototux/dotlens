@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.link.GattEvent
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.link.GattEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

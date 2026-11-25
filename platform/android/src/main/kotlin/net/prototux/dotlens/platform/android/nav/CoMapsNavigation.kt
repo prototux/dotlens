@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -9,11 +9,11 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import net.prototux.nothingeven.core.features.navigate.HandoffApp
-import net.prototux.nothingeven.core.features.navigate.NavUpdate
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.features.navigate.HandoffApp
+import net.prototux.dotlens.core.features.navigate.NavUpdate
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.TravelProfile
 
 /**
  * CoMaps as the navigation app (D28): guidance parsed from its navigation notification ([CoMapsParser]), fed by

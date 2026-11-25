@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.firmware
+package net.prototux.dotlens.device.g2.firmware
 
 /**
  * OUR placeholder G2 image for the simulator, so the OTA flow runs end to end before the real `BleG2OtaHeader`

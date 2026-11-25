@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 /** A data or service backend of one [ProviderKind]. */
 interface Provider

@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.protocol.G2Decoder
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.protocol.G2Decoder
+import net.prototux.dotlens.device.g2.protocol.PbWriter
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.ReplyKey
 
 /** Records what was sent; [respond] scripts the glasses. The default acks everything. */
 internal class FakeTransport(var respond: (Sent) -> G2Reply = { ack(it) }) : G2Transport {

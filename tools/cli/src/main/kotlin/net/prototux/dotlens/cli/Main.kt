@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.cli
+package net.prototux.dotlens.cli
 
-import net.prototux.nothingeven.cli.hwcheck.hwcheck
-import net.prototux.nothingeven.cli.protosync.ProtoSyncArgs
-import net.prototux.nothingeven.cli.protosync.ProtoSyncCommand
+import net.prototux.dotlens.cli.hwcheck.hwcheck
+import net.prototux.dotlens.cli.protosync.ProtoSyncArgs
+import net.prototux.dotlens.cli.protosync.ProtoSyncCommand
 import kotlin.system.exitProcess
 
 private const val USAGE =

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.transcribe
+package net.prototux.dotlens.core.sim.transcribe
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -6,12 +6,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TranscribePort
-import net.prototux.nothingeven.core.device.TranscribeRequest
-import net.prototux.nothingeven.core.sim.evenai.EvenAiRig.Companion.STEP
-import net.prototux.nothingeven.core.sim.evenai.EvenAiRig.Companion.connected
-import net.prototux.nothingeven.core.sim.translate.AppState
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TranscribePort
+import net.prototux.dotlens.core.device.TranscribeRequest
+import net.prototux.dotlens.core.sim.evenai.EvenAiRig.Companion.STEP
+import net.prototux.dotlens.core.sim.evenai.EvenAiRig.Companion.connected
+import net.prototux.dotlens.core.sim.translate.AppState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

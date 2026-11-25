@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.terminal
+package net.prototux.dotlens.core.features.terminal
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.terminal.TerminalUpdate
 
 /**
  * Updates waiting for the glasses, which take one frame per ack. A newer upsert of a queued content item takes the

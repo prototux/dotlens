@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.translate
+package net.prototux.dotlens.core.providers.translate
 
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 
 interface TranslateProvider : Provider {
     /**

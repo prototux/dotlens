@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers.tasks
+package net.prototux.dotlens.core.providers.tasks
 
-import net.prototux.nothingeven.core.data.notes.RowWrite
-import net.prototux.nothingeven.core.data.quicklist.QuickListRepository
-import net.prototux.nothingeven.core.data.quicklist.StoredTask
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.data.notes.RowWrite
+import net.prototux.dotlens.core.data.quicklist.QuickListRepository
+import net.prototux.dotlens.core.data.quicklist.StoredTask
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 

@@ -1,22 +1,22 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.data.config.NotesConfig
-import net.prototux.nothingeven.core.data.notes.NotePinRepository
-import net.prototux.nothingeven.core.data.notes.NoteRepository
-import net.prototux.nothingeven.core.features.CachedClient
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.caldav.CalDavAccount
-import net.prototux.nothingeven.core.providers.notes.CalDavJournal
-import net.prototux.nothingeven.core.providers.notes.DbNotePins
-import net.prototux.nothingeven.core.providers.notes.LocalNotes
-import net.prototux.nothingeven.core.providers.notes.MarkdownFolderNotes
-import net.prototux.nothingeven.core.providers.notes.MemoryNotePins
-import net.prototux.nothingeven.core.providers.notes.NoteFolder
-import net.prototux.nothingeven.core.providers.notes.NotesBackend
-import net.prototux.nothingeven.core.providers.tasks.caldav.DavConfig
+import net.prototux.dotlens.core.data.config.NotesConfig
+import net.prototux.dotlens.core.data.notes.NotePinRepository
+import net.prototux.dotlens.core.data.notes.NoteRepository
+import net.prototux.dotlens.core.features.CachedClient
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.caldav.CalDavAccount
+import net.prototux.dotlens.core.providers.notes.CalDavJournal
+import net.prototux.dotlens.core.providers.notes.DbNotePins
+import net.prototux.dotlens.core.providers.notes.LocalNotes
+import net.prototux.dotlens.core.providers.notes.MarkdownFolderNotes
+import net.prototux.dotlens.core.providers.notes.MemoryNotePins
+import net.prototux.dotlens.core.providers.notes.NoteFolder
+import net.prototux.dotlens.core.providers.notes.NotesBackend
+import net.prototux.dotlens.core.providers.tasks.caldav.DavConfig
 
 /**
  * Builds the back-end `[notes]` names, for [NotesDeps.backend]. [folder] opens `[notes] folder` on this platform

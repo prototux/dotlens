@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.features.navigate.NavigateStatus
-import net.prototux.nothingeven.ui.graph.AppSessions
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SessionApp
+import net.prototux.dotlens.core.features.navigate.NavigateStatus
+import net.prototux.dotlens.ui.graph.AppSessions
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SessionApp
 
 /**
  * [AppSessions] on the current glasses session's P5 features (the same `sessions` flow as [LiveTeleprompt]).

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.evenai.tools
+package net.prototux.dotlens.core.features.evenai.tools
 
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.PortResult
 
 data class TaskItem(val id: Long, val text: String, val done: Boolean)
 

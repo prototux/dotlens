@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 /**
  * Every problem in this config as `section.key: message`; empty when valid. Display ranges are v1's

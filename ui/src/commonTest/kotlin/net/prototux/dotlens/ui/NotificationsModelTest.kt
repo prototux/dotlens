@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.live.toSettings
-import net.prototux.nothingeven.ui.graph.live.withSettings
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.NotificationSettings
-import net.prototux.nothingeven.ui.notifications.NotificationsModel
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.live.toSettings
+import net.prototux.dotlens.ui.graph.live.withSettings
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.NotificationSettings
+import net.prototux.dotlens.ui.notifications.NotificationsModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,13 +60,13 @@ class NotificationsModelTest {
 
     @Test
     fun forwardAllIsItsOwnConfigKey() {
-        val config = net.prototux.nothingeven.core.data.config.AppConfig()
+        val config = net.prototux.dotlens.core.data.config.AppConfig()
         assertFalse(config.notifications.forwardAll)
         val on = config.withSettings(AppSettings(notifications = NotificationSettings(forwardAll = true)))
         assertTrue(on.notifications.forwardAll)
         assertEquals(emptyList(), on.notifications.allowedApps)
         assertTrue(on.toSettings().notifications.forwardAll)
-        assertTrue(net.prototux.nothingeven.core.data.config.ConfigToml.encode(on).contains("forward_all = true"))
+        assertTrue(net.prototux.dotlens.core.data.config.ConfigToml.encode(on).contains("forward_all = true"))
     }
 
     @Test

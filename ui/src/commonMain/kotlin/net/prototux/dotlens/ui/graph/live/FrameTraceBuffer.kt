@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.device.FrameTrace
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.TracedFrame
+import net.prototux.dotlens.core.device.FrameTrace
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.TracedFrame
 
 /**
  * The opt-in frame trace (hardware test 1 lost its evidence to a 500-line log): the last [perLens] frames in

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ui.notify
+package net.prototux.dotlens.platform.desktop.ui.notify
 
 import java.util.concurrent.ConcurrentHashMap
 
@@ -42,7 +42,7 @@ class FreedesktopNotifier internal constructor(
     }
 
     companion object {
-        const val APP_NAME = "NothingEven"
+        const val APP_NAME = "DotLens"
         private const val DEFAULT_ACTION = "default"
 
         /** Long answers are cut: the notification points at the app, it does not replace it. */

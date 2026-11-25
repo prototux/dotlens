@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.device.g2.input
+package net.prototux.dotlens.device.g2.input
 
 import g2.even_ai.EvenAIDataPackage
 import g2.even_ai.eEvenAIEvent
 import g2.even_ai.eEvenAILongPressDuration
 import g2.even_ai.eEvenAIStatus
 import g2.even_ai.eEvenAITriggerSource
-import net.prototux.nothingeven.core.device.AiTrigger
+import net.prototux.dotlens.core.device.AiTrigger
 
 /**
  * Even AI triggers on SID 7 (`even_ai.proto` 2.4.1). The firmware opens its own Even AI page and sends

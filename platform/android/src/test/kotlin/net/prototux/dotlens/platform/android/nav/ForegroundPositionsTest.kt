@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.nav.Fix
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.PositionSource
-import net.prototux.nothingeven.platform.android.link.ForegroundType
+import net.prototux.dotlens.core.providers.nav.Fix
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.PositionSource
+import net.prototux.dotlens.platform.android.link.ForegroundType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

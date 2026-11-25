@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.audio
+package net.prototux.dotlens.platform.android.audio
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -16,9 +16,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.AudioOut
-import net.prototux.nothingeven.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioOut
+import net.prototux.dotlens.core.device.audio.PcmChunk
 
 /**
  * The phone speaker (or the connected headset) through a streaming AudioTrack with assistant attributes. The

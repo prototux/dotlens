@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 /**
  * The HMAC primitive the Even request signature needs. The algorithm around it (below) is pure, so it is

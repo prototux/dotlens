@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.device.g2.plugins
+package net.prototux.dotlens.device.g2.plugins
 
 import g2.menu.MenuInfoSend
 import g2.menu.Menu_Cmd_List
 import g2.menu.Menu_Item_Ctx
 import g2.menu.meun_main_msg_ctx
-import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
-import net.prototux.nothingeven.device.g2.protocol.G2MenuApp
-import net.prototux.nothingeven.device.g2.protocol.MenuMessages
+import net.prototux.dotlens.core.device.plugins.HubMenuEntry
+import net.prototux.dotlens.device.g2.protocol.G2MenuApp
+import net.prototux.dotlens.device.g2.protocol.MenuMessages
 
 /**
  * The launcher with phone-owned entries next to the built-ins (`PROTOCOL_NATIVE.md` §3.1, §3.3). A third-party

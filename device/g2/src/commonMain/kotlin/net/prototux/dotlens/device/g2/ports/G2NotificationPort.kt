@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.ports
+package net.prototux.dotlens.device.g2.ports
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -9,26 +9,26 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.NotificationDisplay
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.CivilTime
-import net.prototux.nothingeven.device.g2.protocol.FileService
-import net.prototux.nothingeven.device.g2.protocol.NotificationJson
-import net.prototux.nothingeven.device.g2.protocol.NotificationMessages
-import net.prototux.nothingeven.device.g2.protocol.ReplyCheck
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.NotificationDisplay
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.CivilTime
+import net.prototux.dotlens.device.g2.protocol.FileService
+import net.prototux.dotlens.device.g2.protocol.NotificationJson
+import net.prototux.dotlens.device.g2.protocol.NotificationMessages
+import net.prototux.dotlens.device.g2.protocol.ReplyCheck
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.ReplyKey
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * [NotificationPort]: both the notification and the app whitelist are JSON files pushed over the Even File
@@ -193,7 +193,7 @@ class G2NotificationPort(
         val LATE_ACK_WINDOW = 5.seconds
 
         private const val GROUP = "file-transfer"
-        private const val OWN_APP_NAME = "NothingEven"
+        private const val OWN_APP_NAME = "DotLens"
 
         /** Between two SID 4 controls (MentraOS `G2.kt`, "verified device requirement between control commands"). */
         val CONTROL_GAP = 400.milliseconds

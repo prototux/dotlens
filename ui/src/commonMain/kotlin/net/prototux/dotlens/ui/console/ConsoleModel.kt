@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.console
+package net.prototux.dotlens.ui.console
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,22 +8,22 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.LogLine
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SimulatorControls
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.LogLine
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SimulatorControls
 import kotlin.time.Clock
 import kotlin.time.Instant
 

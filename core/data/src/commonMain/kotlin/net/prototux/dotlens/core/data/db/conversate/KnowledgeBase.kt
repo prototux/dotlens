@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.data.db.conversate
+package net.prototux.dotlens.core.data.db.conversate
 
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.NeDatabase
-import net.prototux.nothingeven.core.data.db.instant
+import net.prototux.dotlens.core.data.db.DotLensDatabase
+import net.prototux.dotlens.core.data.db.instant
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
@@ -49,7 +49,7 @@ data class KbHit(
  * [KbIndex]. Ranking and snippets are local ([KbText]). Nothing here leaves the device.
  */
 class KnowledgeBase internal constructor(
-    private val db: NeDatabase,
+    private val db: DotLensDatabase,
     driver: SqlDriver,
     private val io: CoroutineContext,
 ) {

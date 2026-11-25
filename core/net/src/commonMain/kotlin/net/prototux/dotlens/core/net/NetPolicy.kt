@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.net
+package net.prototux.dotlens.core.net
 
 enum class Verdict { Allow, BlockedEvenCloud, BlockedOffline, BlockedCleartext }
 

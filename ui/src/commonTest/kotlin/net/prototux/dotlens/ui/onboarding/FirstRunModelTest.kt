@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.ui.onboarding
+package net.prototux.dotlens.ui.onboarding
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.graph.PermissionItem
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.pairing
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.graph.PermissionItem
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.pairing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

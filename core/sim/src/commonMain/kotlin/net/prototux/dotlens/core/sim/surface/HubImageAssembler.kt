@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.sim.surface
+package net.prototux.dotlens.core.sim.surface
 
-import net.prototux.nothingeven.core.sim.HubContainer
+import net.prototux.dotlens.core.sim.HubContainer
 
 /**
  * Puts an EvenHub image back together from its `f1=3` chunks (`G2_BLE_PROTOCOL.md` §6.5): chunks of one push share

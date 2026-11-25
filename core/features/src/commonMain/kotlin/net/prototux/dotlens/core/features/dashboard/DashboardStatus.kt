@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.features.dashboard
+package net.prototux.dotlens.core.features.dashboard
 
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.providers.ProviderError
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.providers.ProviderError
 import kotlin.time.Instant
 
 sealed interface WidgetStatus {

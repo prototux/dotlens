@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.platform.android.link
+package net.prototux.dotlens.platform.android.link
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 import org.bluez.Adapter1
 import org.bluez.Device1
@@ -108,7 +108,7 @@ internal class DbusBluezBus private constructor(private val conn: DBusConnection
         proxies.computeIfAbsent(path to type) { conn.getRemoteObject(Bluez.SERVICE, path, type) } as T
 
     companion object {
-        private val log: System.Logger = System.getLogger("nothingeven.bluez")
+        private val log: System.Logger = System.getLogger("dotlens.bluez")
 
         /** Opens a private system-bus connection. Needs a dbus-java transport on the runtime classpath. */
         fun system(): DbusBluezBus = dbusCall {

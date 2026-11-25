@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -8,9 +8,9 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import net.prototux.nothingeven.core.providers.assistant.DeviceTool
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.providers.audio.leBytes
+import net.prototux.dotlens.core.providers.assistant.DeviceTool
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.providers.audio.leBytes
 import kotlin.time.Duration.Companion.seconds
 
 /**

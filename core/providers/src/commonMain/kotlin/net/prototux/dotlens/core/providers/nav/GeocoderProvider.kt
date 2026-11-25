@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 
 /** A destination: what the user sees ([name]) and where it is. */
 data class Place(val name: String, val position: LatLon)

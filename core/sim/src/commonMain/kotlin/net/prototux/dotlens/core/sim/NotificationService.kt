@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.link.BdAddr
 
 /**
  * SID 4 notification control (`PROTOCOL_NATIVE.md` §10, `proto/g2/notification.proto`) and the `c4`/`c5`

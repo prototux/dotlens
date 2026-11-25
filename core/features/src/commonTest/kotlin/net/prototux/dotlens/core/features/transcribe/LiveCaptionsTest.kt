@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.transcribe
+package net.prototux.dotlens.core.features.transcribe
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -6,13 +6,13 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.features.evenai.FakeMic
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.stt.SttOptions
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.stt.Transcript
-import net.prototux.nothingeven.core.providers.stt.Utterance
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.features.evenai.FakeMic
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.stt.SttOptions
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.stt.Transcript
+import net.prototux.dotlens.core.providers.stt.Utterance
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

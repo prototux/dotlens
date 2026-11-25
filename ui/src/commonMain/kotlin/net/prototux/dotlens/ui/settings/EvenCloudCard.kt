@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.settings
+package net.prototux.dotlens.ui.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,10 +12,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.model.Feature
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.model.Feature
 
 /** The master switch (D8), the explanation the user sees before turning it on, and per-feature toggles. */
 @Composable

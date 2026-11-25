@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.home
+package net.prototux.dotlens.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,13 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.GlyphIcon
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.SessionApp
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.common.GlyphIcon
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.SessionApp
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** The app screen of each session app. */
 internal val SessionApp.route: Route get() = when (this) {

@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
-import net.prototux.nothingeven.core.data.db.AssistantHistory
-import net.prototux.nothingeven.core.features.evenai.history.DbHistoryStore
-import net.prototux.nothingeven.ui.graph.AiHistory
-import net.prototux.nothingeven.ui.graph.AiSessionSummary
-import net.prototux.nothingeven.ui.graph.AiTurnEntry
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AssistantBackendId
+import net.prototux.dotlens.core.data.db.AssistantHistory
+import net.prototux.dotlens.core.features.evenai.history.DbHistoryStore
+import net.prototux.dotlens.ui.graph.AiHistory
+import net.prototux.dotlens.ui.graph.AiSessionSummary
+import net.prototux.dotlens.ui.graph.AiTurnEntry
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AssistantBackendId
 
 /** The Even AI screen's history on the database: the same rows the glasses' history pages read. */
 @OptIn(ExperimentalCoroutinesApi::class)

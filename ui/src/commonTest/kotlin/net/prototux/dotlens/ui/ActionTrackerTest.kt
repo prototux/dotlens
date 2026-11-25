@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.Notice
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.Notice
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

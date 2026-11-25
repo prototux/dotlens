@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -11,15 +11,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.config.EndpointConfig
-import net.prototux.nothingeven.core.data.config.EvenCloudConfig
-import net.prototux.nothingeven.core.data.config.FileConfigStore
-import net.prototux.nothingeven.core.data.config.UiConfig
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.data.config.EndpointConfig
+import net.prototux.dotlens.core.data.config.EvenCloudConfig
+import net.prototux.dotlens.core.data.config.FileConfigStore
+import net.prototux.dotlens.core.data.config.UiConfig
+import net.prototux.dotlens.ui.graph.Outcome
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class DesktopConfigTransferTest {
-    private val dir: Path = createTempDirectory("ne-transfer")
+    private val dir: Path = createTempDirectory("dotlens-transfer")
     private val bundle = dir.resolve("export.zip")
     private val day = LocalDate.of(2026, 11, 22)
 
@@ -33,7 +33,7 @@ class DesktopConfigTransferTest {
         val picker = FakePicker(bundle)
         val exported = DesktopConfigTransfer(picker, phone, null) { day }.export()
         assertIs<Outcome.Ok>(exported)
-        assertEquals(listOf("nothingeven-config-2026-11-22.zip"), picker.suggested)
+        assertEquals(listOf("dotlens-config-2026-11-22.zip"), picker.suggested)
         assertTrue(Files.isRegularFile(bundle))
 
         val desktop = FileConfigStore.open(dir.resolve("desktop.toml"))

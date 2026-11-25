@@ -1,31 +1,31 @@
-package net.prototux.nothingeven.core.sim.terminal
+package net.prototux.dotlens.core.sim.terminal
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.SimEnv
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_DISPLAY
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_EXIT
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_INTERRUPT
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_NEW_SESSION
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_NEW_SESSION_CANCEL
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_QUERY_REPLY
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_START
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_SWITCH
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.CMD_VOICE
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_DISPLAY
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_EXIT
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_INTERRUPT
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_NEW_SESSION
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_NEW_SESSION_CANCEL
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_QUERY_REPLY
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_START
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_SWITCH
-import net.prototux.nothingeven.core.sim.terminal.TerminalService.Companion.F_VOICE
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_DISPLAY
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_EXIT
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_INTERRUPT
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_NEW_SESSION
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_NEW_SESSION_CANCEL
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_QUERY_REPLY
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_START
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_SWITCH
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.CMD_VOICE
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_DISPLAY
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_EXIT
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_INTERRUPT
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_NEW_SESSION
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_NEW_SESSION_CANCEL
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_QUERY_REPLY
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_START
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_SWITCH
+import net.prototux.dotlens.core.sim.terminal.TerminalService.Companion.F_VOICE
 
 /**
- * The wearer in the Terminal app of a [net.prototux.nothingeven.core.sim.GlassesSim]: open and leave it, pick a
+ * The wearer in the Terminal app of a [net.prototux.dotlens.core.sim.GlassesSim]: open and leave it, pick a
  * session, start one, speak, answer the overlay, interrupt. Each call returns false when nobody is connected to
  * the right lens (or, for [answer], when no query is up). [view] is what the app shows.
  */

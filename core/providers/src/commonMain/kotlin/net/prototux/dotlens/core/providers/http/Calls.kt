@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.http
+package net.prototux.dotlens.core.providers.http
 
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.statement.HttpResponse
@@ -6,9 +6,9 @@ import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import net.prototux.nothingeven.core.net.NetBlockedException
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.net.NetBlockedException
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.coroutines.cancellation.CancellationException
 
 /**

@@ -1,19 +1,19 @@
-package net.prototux.nothingeven.core.data.debug
+package net.prototux.dotlens.core.data.debug
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretKeys
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.CalendarConfig
-import net.prototux.nothingeven.core.data.config.EndpointConfig
-import net.prototux.nothingeven.core.data.config.LapinConfig
-import net.prototux.nothingeven.core.data.config.NewsConfig
-import net.prototux.nothingeven.core.data.config.NotesConfig
-import net.prototux.nothingeven.core.data.config.ProvidersConfig
-import net.prototux.nothingeven.core.data.config.QuickListConfig
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.UnknownFrame
+import net.prototux.dotlens.core.data.SecretKeys
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.CalendarConfig
+import net.prototux.dotlens.core.data.config.EndpointConfig
+import net.prototux.dotlens.core.data.config.LapinConfig
+import net.prototux.dotlens.core.data.config.NewsConfig
+import net.prototux.dotlens.core.data.config.NotesConfig
+import net.prototux.dotlens.core.data.config.ProvidersConfig
+import net.prototux.dotlens.core.data.config.QuickListConfig
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.UnknownFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -143,6 +143,6 @@ class DebugBundleTest {
         val f = UnknownFrame(at, GlassesModel.G2, channel = 0x5402, command = 7, firmware = "2.4.1", raw = byteArrayOf(0xAA.toByte(), 0x01))
         val entry = DebugBundle.entries(DebugReport(at, mapOf(), unknownFrames = listOf(f)), emptyList()).single { it.name == DebugBundle.UNKNOWN_FRAMES }
         assertEquals("""{"at":"2026-11-22T10:15:30Z","model":"G2","channel":21506,"command":7,"firmware":"2.4.1","raw":"aa01"}""" + "\n", entry.text)
-        assertEquals("nothingeven-debug-20261122T101530Z.zip", DebugBundle.fileName(at))
+        assertEquals("dotlens-debug-20261122T101530Z.zip", DebugBundle.fileName(at))
     }
 }

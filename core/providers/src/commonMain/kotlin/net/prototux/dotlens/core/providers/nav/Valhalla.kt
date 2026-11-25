@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
@@ -13,26 +13,26 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.http.arr
-import net.prototux.nothingeven.core.providers.http.guarded
-import net.prototux.nothingeven.core.providers.http.httpError
-import net.prototux.nothingeven.core.providers.http.int
-import net.prototux.nothingeven.core.providers.http.num
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.parseJson
-import net.prototux.nothingeven.core.providers.http.redact
-import net.prototux.nothingeven.core.providers.http.str
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.http.arr
+import net.prototux.dotlens.core.providers.http.guarded
+import net.prototux.dotlens.core.providers.http.httpError
+import net.prototux.dotlens.core.providers.http.int
+import net.prototux.dotlens.core.providers.http.num
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.parseJson
+import net.prototux.dotlens.core.providers.http.redact
+import net.prototux.dotlens.core.providers.http.str
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 data class ValhallaConfig(val baseUrl: String, val userAgent: String)
 

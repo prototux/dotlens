@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 
 /** A decoded map tile as 8-bit luminance (0 black .. 255 white), row-major, top-down. */
 class RasterTile(val width: Int, val height: Int, val luma: ByteArray) {

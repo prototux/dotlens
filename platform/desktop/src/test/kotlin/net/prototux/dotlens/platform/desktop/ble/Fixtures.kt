@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
 import kotlin.uuid.Uuid
 
 /** A right lens as bluetoothd lays it out. UUIDs from evenapp v1 docs/ble-uuids.md. */

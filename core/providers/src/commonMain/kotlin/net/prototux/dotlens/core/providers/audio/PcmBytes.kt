@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.providers.audio
+package net.prototux.dotlens.core.providers.audio
 
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.PcmChunk
 
 // The audio types are :core:device's (shared with the microphones and players); HTTP and WebSocket bodies carry
 // them as signed 16-bit little-endian bytes, converted here.

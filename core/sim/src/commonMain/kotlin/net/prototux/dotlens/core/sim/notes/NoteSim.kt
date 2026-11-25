@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.sim.notes
+package net.prototux.dotlens.core.sim.notes
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.SimEnv
 
 /**
- * The wearer in the notes app of a [net.prototux.nothingeven.core.sim.GlassesSim]: open it, page the list, open a
+ * The wearer in the notes app of a [net.prototux.dotlens.core.sim.GlassesSim]: open it, page the list, open a
  * note and its pages, dictate a QuickNote. Requests return their requestId, or null when nobody is connected to
  * the right lens; [view] shows what the phone answered.
  */

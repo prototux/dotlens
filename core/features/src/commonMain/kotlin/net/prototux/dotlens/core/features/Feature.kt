@@ -1,20 +1,20 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.Providers
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.Providers
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 import kotlin.time.Clock
 import kotlin.time.TimeSource
 

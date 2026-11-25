@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.core.sim.translate
+package net.prototux.dotlens.core.sim.translate
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.sim.G2Firmware
-import net.prototux.nothingeven.core.sim.G2Svc
-import net.prototux.nothingeven.core.sim.PbField
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.Reply
-import net.prototux.nothingeven.core.sim.Request
-import net.prototux.nothingeven.core.sim.SimEnv
-import net.prototux.nothingeven.core.sim.int
-import net.prototux.nothingeven.core.sim.message
-import net.prototux.nothingeven.core.sim.messages
-import net.prototux.nothingeven.core.sim.string
+import net.prototux.dotlens.core.sim.G2Firmware
+import net.prototux.dotlens.core.sim.G2Svc
+import net.prototux.dotlens.core.sim.PbField
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.Reply
+import net.prototux.dotlens.core.sim.Request
+import net.prototux.dotlens.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.int
+import net.prototux.dotlens.core.sim.message
+import net.prototux.dotlens.core.sim.messages
+import net.prototux.dotlens.core.sim.string
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 

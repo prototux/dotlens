@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.firmware
+package net.prototux.dotlens.device.g2.firmware
 
 import g2.ota_transmit.eOTATransmitCID
 import g2.ota_transmit.eOTATransmitRsp

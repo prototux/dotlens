@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -9,8 +9,8 @@ import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.rememberTrayState
-import net.prototux.nothingeven.desktop.NotificationRoute
-import net.prototux.nothingeven.ui.home.Connection
+import net.prototux.dotlens.desktop.NotificationRoute
+import net.prototux.dotlens.ui.home.Connection
 
 /**
  * The tray icon (AWT SystemTray, where the desktop has a tray; the caller checks `isTraySupported`): link

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
@@ -19,16 +19,16 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.core.device.UnknownFrame
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class AppDatabaseTest {
     private val db = JvmDatabase.open(null, EmptyCoroutineContext)
     private val t0 = Instant.parse("2026-11-22T10:00:00Z")
-    private val dir: Path = createTempDirectory("ne-db")
+    private val dir: Path = createTempDirectory("dotlens-db")
 
     @AfterTest
     fun cleanUp() {
@@ -126,8 +126,8 @@ class AppDatabaseTest {
 
     @Test
     fun unknownFramesAreCappedOldestFirst() = runTest {
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { NeDatabase.Schema.create(it) }
-        val log = DbUnknownLog(NeDatabase(driver), EmptyCoroutineContext, capBytes = 10)
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { DotLensDatabase.Schema.create(it) }
+        val log = DbUnknownLog(DotLensDatabase(driver), EmptyCoroutineContext, capBytes = 10)
         repeat(4) { i -> log.record(UnknownFrame(t0 + i.minutes, GlassesModel.G2, 0x20, i, "2.4.1", ByteArray(4) { i.toByte() })) }
         val kept = log.all()
         assertEquals(listOf(2, 3), kept.map { it.command }, "10 bytes hold two 4-byte frames")
@@ -161,7 +161,7 @@ class AppDatabaseTest {
     @Test
     fun aDoctoredDumpIsRefusedWhole() = runTest {
         db.suggestions.learn("kept", t0)
-        val header = "-- NothingEven database dump\n-- schema_version ${AppDatabase.SCHEMA_VERSION}\n"
+        val header = "-- DotLens database dump\n-- schema_version ${AppDatabase.SCHEMA_VERSION}\n"
         val attacks = listOf(
             "INSERT INTO suggestion(text,created_at_ms) VALUES('a',1);\nDROP TABLE ai_turn;\n",
             "ATTACH DATABASE '/tmp/x' AS x;\n",
@@ -170,7 +170,7 @@ class AppDatabaseTest {
             "INSERT INTO suggestion(text,created_at_ms) VALUES('unterminated,1);\n",
         )
         for (attack in attacks) assertFailsWith<DumpException>(attack) { db.restore(header + attack) }
-        assertFailsWith<DumpException> { db.restore("-- NothingEven database dump\n-- schema_version 99\n") }
+        assertFailsWith<DumpException> { db.restore("-- DotLens database dump\n-- schema_version 99\n") }
         assertFailsWith<DumpException> { db.restore("hello") }
         assertEquals(listOf("kept"), db.suggestions.top(10).first().map { it.text })
     }

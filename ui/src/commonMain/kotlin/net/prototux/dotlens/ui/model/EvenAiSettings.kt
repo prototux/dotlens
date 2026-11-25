@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /** Who answers the glasses' Even AI screen. Which ones a build can run is the graph's call (`Assistant.backends`). */
 enum class AssistantBackendId(val label: String, val help: String) {

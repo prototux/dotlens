@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.link.BdAddr
 import kotlin.time.Instant
 
 /** A frame nobody decodes yet, kept so it can become a test vector (stored capped by :core:data). */

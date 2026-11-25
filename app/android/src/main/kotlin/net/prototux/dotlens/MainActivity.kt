@@ -1,4 +1,4 @@
-package net.prototux.nothingeven
+package net.prototux.dotlens
 
 import android.content.Intent
 import android.content.IntentSender
@@ -16,14 +16,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.platform.android.companion.AndroidCompanion
-import net.prototux.nothingeven.platform.android.permissions.Permission
-import net.prototux.nothingeven.platform.android.permissions.canStartLinkService
-import net.prototux.nothingeven.platform.android.permissions.granted
-import net.prototux.nothingeven.platform.android.permissions.missingRuntimePermissions
-import net.prototux.nothingeven.service.LinkService
-import net.prototux.nothingeven.ui.NothingEvenApp
-import net.prototux.nothingeven.ui.shell.Navigator
+import net.prototux.dotlens.platform.android.companion.AndroidCompanion
+import net.prototux.dotlens.platform.android.permissions.Permission
+import net.prototux.dotlens.platform.android.permissions.canStartLinkService
+import net.prototux.dotlens.platform.android.permissions.granted
+import net.prototux.dotlens.platform.android.permissions.missingRuntimePermissions
+import net.prototux.dotlens.service.LinkService
+import net.prototux.dotlens.ui.DotLensApp
+import net.prototux.dotlens.ui.shell.Navigator
 
 /**
  * The shared UI on the phone. While visible it starts the link service whenever glasses are paired: only a
@@ -32,7 +32,7 @@ import net.prototux.nothingeven.ui.shell.Navigator
  * is done, that flow asks for the permissions (with its reasons) instead of a prompt at start.
  */
 class MainActivity : ComponentActivity() {
-    private val graph get() = (application as NothingEvenApplication).graph
+    private val graph get() = (application as DotLensApplication).graph
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { startLinkIfPaired() }
     private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok) graph.diagnostics.append("phone calendar: READ_CALENDAR denied; the calendar widget stays empty")
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
         // Edge to edge is enforced from targetSdk 35 anyway; asking for it makes the bars transparent on Android 12-14
         // too, so every version looks the same. The shell pads itself (AppShell, safeDrawing).
         enableEdgeToEdge()
-        setContent { NothingEvenApp(graph, navigator) }
+        setContent { DotLensApp(graph, navigator) }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (!navigator.back()) {

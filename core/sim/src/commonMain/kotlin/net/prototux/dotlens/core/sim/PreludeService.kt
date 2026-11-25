@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.BdAddr
 
 /**
  * The connection-time prelude of `G2_BLE_PROTOCOL.md` §4: auth, capability, time sync (`80`),

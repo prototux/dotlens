@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.transport
+package net.prototux.dotlens.device.g2.transport
 
-import net.prototux.nothingeven.core.device.Lens
+import net.prototux.dotlens.core.device.Lens
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

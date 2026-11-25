@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
@@ -46,7 +46,7 @@ enum class PageDirection { Older, Newer }
  * pages (2.4.1 `EvenAIHistoryPageRequest`: anchor record, direction, at most n records). Nothing here
  * leaves the device.
  */
-class AssistantHistory internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class AssistantHistory internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     /** Returns the new session's id (the glasses' topicId). */
     suspend fun startSession(backend: String, at: Instant, title: String = ""): Long = withContext(io) {
         db.aiSessionQueries.transactionWithResult {

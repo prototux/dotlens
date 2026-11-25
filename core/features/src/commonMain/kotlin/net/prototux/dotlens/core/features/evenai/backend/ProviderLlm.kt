@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.core.features.evenai.backend
+package net.prototux.dotlens.core.features.evenai.backend
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.transform
-import net.prototux.nothingeven.core.features.evenai.tools.ToolArgs
-import net.prototux.nothingeven.core.features.evenai.tools.ToolSpec
-import net.prototux.nothingeven.core.features.evenai.tools.parametersSchema
-import net.prototux.nothingeven.core.providers.llm.ChatDelta as ProviderDelta
-import net.prototux.nothingeven.core.providers.llm.ChatMessage as ProviderMessage
-import net.prototux.nothingeven.core.providers.llm.ChatRequest as ProviderRequest
-import net.prototux.nothingeven.core.providers.llm.LlmProvider as ProviderLlm
-import net.prototux.nothingeven.core.providers.llm.Role
-import net.prototux.nothingeven.core.providers.llm.ToolCall as ProviderCall
-import net.prototux.nothingeven.core.providers.llm.ToolSpec as ProviderSpec
+import net.prototux.dotlens.core.features.evenai.tools.ToolArgs
+import net.prototux.dotlens.core.features.evenai.tools.ToolSpec
+import net.prototux.dotlens.core.features.evenai.tools.parametersSchema
+import net.prototux.dotlens.core.providers.llm.ChatDelta as ProviderDelta
+import net.prototux.dotlens.core.providers.llm.ChatMessage as ProviderMessage
+import net.prototux.dotlens.core.providers.llm.ChatRequest as ProviderRequest
+import net.prototux.dotlens.core.providers.llm.LlmProvider as ProviderLlm
+import net.prototux.dotlens.core.providers.llm.Role
+import net.prototux.dotlens.core.providers.llm.ToolCall as ProviderCall
+import net.prototux.dotlens.core.providers.llm.ToolSpec as ProviderSpec
 
 /** A configured :core:providers chat model as the pipeline's [LlmProvider]. */
 fun ProviderLlm.forTurns(): LlmProvider = ProviderLlmAdapter(this)

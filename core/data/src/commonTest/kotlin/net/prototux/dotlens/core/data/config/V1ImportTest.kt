@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,13 +9,13 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretKeys
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.data.SecretKeys
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.link.BdAddr
 
 class V1ImportTest {
     /** Shaped like v1 `eveng2 config init` output (python/eveng2/config.py `dump`), trimmed, plus legacy aliases. */
@@ -166,7 +166,7 @@ class V1ImportTest {
     }
 
     @Test
-    fun applyingKeepsTheProvidersScreenAndNothingEvenOnlyEvenAiKeys() = runTest {
+    fun applyingKeepsTheProvidersScreenAndOwnEvenAiKeys() = runTest {
         val ours = EvenAiConfig(
             backend = "pipeline", saveHistory = false, autoExitS = 60, suggestionSources = listOf("notes"),
             searchEngineUrl = "https://search.lan/?q={q}", speakReplies = true, systemPrompt = "Be brief.",

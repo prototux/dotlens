@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -13,14 +13,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.data.notes.NoteOutboxStore
-import net.prototux.nothingeven.core.data.notes.OutboxEntry
-import net.prototux.nothingeven.core.data.notes.TheirCopy
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.notes.Note
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
-import net.prototux.nothingeven.core.providers.notes.NotesBackend
+import net.prototux.dotlens.core.data.notes.NoteOutboxStore
+import net.prototux.dotlens.core.data.notes.OutboxEntry
+import net.prototux.dotlens.core.data.notes.TheirCopy
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.notes.Note
+import net.prototux.dotlens.core.providers.notes.NoteWrite
+import net.prototux.dotlens.core.providers.notes.NotesBackend
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Duration

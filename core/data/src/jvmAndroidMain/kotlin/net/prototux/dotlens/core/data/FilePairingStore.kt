@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data
+package net.prototux.dotlens.core.data
 
 import java.io.IOException
 import java.nio.file.Files
@@ -12,11 +12,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.link.BdAddr
 
 /**
  * [PairingStore] in a small JSON file (`pairing.json`), written atomically. A file that cannot be read

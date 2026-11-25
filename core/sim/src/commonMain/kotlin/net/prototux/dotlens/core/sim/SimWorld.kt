@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.ScanFilter
-import net.prototux.nothingeven.core.device.firmware.SimulatedRadio
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.ScanFilter
+import net.prototux.dotlens.core.device.firmware.SimulatedRadio
 import kotlin.time.TimeSource
 
 /**

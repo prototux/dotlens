@@ -1,28 +1,28 @@
-package net.prototux.nothingeven.ui.shell
+package net.prototux.dotlens.ui.shell
 
 import androidx.compose.runtime.Composable
-import net.prototux.nothingeven.ui.apps.AppsHubScreen
-import net.prototux.nothingeven.ui.apps.conversate.ConversateSection
-import net.prototux.nothingeven.ui.apps.navigate.NavigateSection
-import net.prototux.nothingeven.ui.apps.notes.NotesSection
-import net.prototux.nothingeven.ui.apps.quicklist.QuickListSection
-import net.prototux.nothingeven.ui.apps.teleprompt.TelepromptSection
-import net.prototux.nothingeven.ui.apps.terminal.TerminalSection
-import net.prototux.nothingeven.ui.apps.transcribe.TranscribeSection
-import net.prototux.nothingeven.ui.apps.translate.TranslateSection
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.console.ConsoleScreen
-import net.prototux.nothingeven.ui.dashboard.DashboardScreen
-import net.prototux.nothingeven.ui.devices.DevicesScreen
-import net.prototux.nothingeven.ui.evenai.EvenAiScreen
-import net.prototux.nothingeven.ui.firmware.FirmwareScreen
-import net.prototux.nothingeven.ui.glasses.GlassesSettingsScreen
-import net.prototux.nothingeven.ui.health.HealthScreen
-import net.prototux.nothingeven.ui.home.HomeScreen
-import net.prototux.nothingeven.ui.notifications.NotificationsScreen
-import net.prototux.nothingeven.ui.plugins.PluginsScreen
-import net.prototux.nothingeven.ui.providers.ProvidersScreen
-import net.prototux.nothingeven.ui.settings.SettingsScreen
+import net.prototux.dotlens.ui.apps.AppsHubScreen
+import net.prototux.dotlens.ui.apps.conversate.ConversateSection
+import net.prototux.dotlens.ui.apps.navigate.NavigateSection
+import net.prototux.dotlens.ui.apps.notes.NotesSection
+import net.prototux.dotlens.ui.apps.quicklist.QuickListSection
+import net.prototux.dotlens.ui.apps.teleprompt.TelepromptSection
+import net.prototux.dotlens.ui.apps.terminal.TerminalSection
+import net.prototux.dotlens.ui.apps.transcribe.TranscribeSection
+import net.prototux.dotlens.ui.apps.translate.TranslateSection
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.console.ConsoleScreen
+import net.prototux.dotlens.ui.dashboard.DashboardScreen
+import net.prototux.dotlens.ui.devices.DevicesScreen
+import net.prototux.dotlens.ui.evenai.EvenAiScreen
+import net.prototux.dotlens.ui.firmware.FirmwareScreen
+import net.prototux.dotlens.ui.glasses.GlassesSettingsScreen
+import net.prototux.dotlens.ui.health.HealthScreen
+import net.prototux.dotlens.ui.home.HomeScreen
+import net.prototux.dotlens.ui.notifications.NotificationsScreen
+import net.prototux.dotlens.ui.plugins.PluginsScreen
+import net.prototux.dotlens.ui.providers.ProvidersScreen
+import net.prototux.dotlens.ui.settings.SettingsScreen
 
 /** The screen of [route]. Screens with their own title use it; the P5 app sections get [Route.title]. */
 @Composable

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 /**
  * SID 1, the native dashboard (`PROTOCOL_NATIVE.md` §2; field numbers from `proto/g2/dashboard.proto`).

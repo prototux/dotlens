@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.terminal
+package net.prototux.dotlens.core.features.terminal
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -8,11 +8,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.stt.Utterance
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.stt.Utterance
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

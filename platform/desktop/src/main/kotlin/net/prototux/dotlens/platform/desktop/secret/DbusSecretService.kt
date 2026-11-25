@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.secret
+package net.prototux.dotlens.platform.desktop.secret
 
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

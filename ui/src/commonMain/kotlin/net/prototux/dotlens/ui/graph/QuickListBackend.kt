@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.ui.model.CalDavAccount
-import net.prototux.nothingeven.ui.model.QuickListBackendId
-import net.prototux.nothingeven.ui.model.TaskProviderApp
+import net.prototux.dotlens.ui.model.CalDavAccount
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.model.TaskProviderApp
 import kotlin.time.Instant
 
 data class TaskItem(val id: String, val title: String, val done: Boolean, val due: Instant? = null)

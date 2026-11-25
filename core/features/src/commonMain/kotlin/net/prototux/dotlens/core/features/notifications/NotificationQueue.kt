@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.notifications
+package net.prototux.dotlens.core.features.notifications
 
-import net.prototux.nothingeven.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesNotification
 
 /**
  * Notifications waiting for the rate limit. An update of a waiting notification (same app and id, e.g. a

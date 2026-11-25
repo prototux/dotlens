@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import java.nio.file.Files
@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 
 /** The desktop database: SQLite through JDBC. */
 object JvmDatabase {
-    const val FILE_NAME = "nothingeven.db"
+    const val FILE_NAME = "dotlens.db"
 
     /**
      * Opens [file], creating the schema or migrating it to [AppDatabase.SCHEMA_VERSION] (SQLite `user_version`);
@@ -25,7 +25,7 @@ object JvmDatabase {
             "jdbc:sqlite:${file.toAbsolutePath()}"
         }
         val properties = Properties().apply { put("foreign_keys", "true") }
-        return AppDatabase(JdbcSqliteDriver(url, properties, NeDatabase.Schema), io)
+        return AppDatabase(JdbcSqliteDriver(url, properties, DotLensDatabase.Schema), io)
     }
 
     /**

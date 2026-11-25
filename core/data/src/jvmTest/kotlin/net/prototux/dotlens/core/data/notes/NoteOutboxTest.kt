@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.data.notes
+package net.prototux.dotlens.core.data.notes
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.data.db.JvmDatabase
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.power
+package net.prototux.dotlens.platform.desktop.power
 
 import org.freedesktop.dbus.annotations.DBusInterfaceName
 import org.freedesktop.dbus.connections.impl.DBusConnectionBuilder
@@ -69,5 +69,5 @@ internal object LogindInhibit {
         null
     }
 
-    private val log: System.Logger = System.getLogger("nothingeven.power")
+    private val log: System.Logger = System.getLogger("dotlens.power")
 }

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.firmware
+package net.prototux.dotlens.ui.firmware
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,17 +16,17 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.LoadingRow
-import net.prototux.nothingeven.ui.common.RadioOptions
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.CheckState
-import net.prototux.nothingeven.ui.graph.FirmwarePackage
-import net.prototux.nothingeven.ui.graph.FirmwareTarget
-import net.prototux.nothingeven.ui.graph.PackageSource
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.ThemedButton
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.common.LoadingRow
+import net.prototux.dotlens.ui.common.RadioOptions
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.CheckState
+import net.prototux.dotlens.ui.graph.FirmwarePackage
+import net.prototux.dotlens.ui.graph.FirmwareTarget
+import net.prototux.dotlens.ui.graph.PackageSource
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** One target's cards: where the package comes from, its checks, and the run. */
 @Composable

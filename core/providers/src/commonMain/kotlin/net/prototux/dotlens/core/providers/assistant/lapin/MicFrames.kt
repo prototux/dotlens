@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.Pcm16k
 
 /**
  * Re-cuts the microphone into frames of exactly [samples] (the phone mic delivers 50 ms chunks, lapin's

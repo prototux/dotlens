@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import android.app.Activity
 import android.content.Context

@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.device.firmware
+package net.prototux.dotlens.core.device.firmware
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.FirmwareImage
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
+import net.prototux.dotlens.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
 
 /**
  * Glasses firmware update over the device's own OTA service (G2: SIDs 192/193, `ota_transmit.proto`). Replaces

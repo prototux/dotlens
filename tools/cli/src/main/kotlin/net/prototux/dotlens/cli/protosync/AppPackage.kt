@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.protosync
+package net.prototux.dotlens.cli.protosync
 
 import java.io.IOException
 import java.nio.file.Files
@@ -26,7 +26,7 @@ object AppPackage {
         throw IOException("$file is not an xapk or apk (${e.message})", e)
     }
 
-    /** The NothingEven checkout at or above [start]: the first directory holding tools/re/delta_report.py. */
+    /** The DotLens checkout at or above [start]: the first directory holding tools/re/delta_report.py. */
     fun findRepo(start: Path): Path? =
         generateSequence(start.toAbsolutePath().normalize()) { it.parent }.firstOrNull(::isRepo)
 

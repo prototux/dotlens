@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import kotlinx.coroutines.CoroutineScope
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.sim.GlassesSim
-import net.prototux.nothingeven.core.sim.RingSim
-import net.prototux.nothingeven.core.sim.SimWorld
-import net.prototux.nothingeven.platform.desktop.ble.BluezCentral
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.live.Backend
-import net.prototux.nothingeven.ui.graph.live.ObservablePairingStore
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.sim.GlassesSim
+import net.prototux.dotlens.core.sim.RingSim
+import net.prototux.dotlens.core.sim.SimWorld
+import net.prototux.dotlens.platform.desktop.ble.BluezCentral
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.live.Backend
+import net.prototux.dotlens.ui.graph.live.ObservablePairingStore
 import kotlin.time.Clock
 
 /** BlueZ on the system bus. Opened on first use and retried on the next use after a failure. */

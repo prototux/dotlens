@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.ui.glasses
+package net.prototux.dotlens.ui.glasses
 
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutConfig
-import net.prototux.nothingeven.core.device.ShortcutPattern
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutConfig
+import net.prototux.dotlens.core.device.ShortcutPattern
 
 data class ShortcutSlot(val source: InputSource, val pattern: ShortcutPattern) {
     val kind: SlotKind get() = SlotKind.of(pattern)

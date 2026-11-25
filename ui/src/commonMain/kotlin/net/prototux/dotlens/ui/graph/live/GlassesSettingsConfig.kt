@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.InputConfig
-import net.prototux.nothingeven.core.device.SettingChange
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.InputConfig
+import net.prototux.dotlens.core.device.SettingChange
 
 /**
  * [this] config with a glasses setting the user applied: `[display]` for the settings feature, `[input]` (the

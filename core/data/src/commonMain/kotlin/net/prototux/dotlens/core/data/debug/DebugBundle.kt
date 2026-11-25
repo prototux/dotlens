@@ -1,20 +1,20 @@
-package net.prototux.nothingeven.core.data.debug
+package net.prototux.dotlens.core.data.debug
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.data.SecretKeys
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.ConfigToml
-import net.prototux.nothingeven.core.data.config.NotesConfig
-import net.prototux.nothingeven.core.data.config.QuickListConfig
-import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.UnknownFrame
+import net.prototux.dotlens.core.data.SecretKeys
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.ConfigToml
+import net.prototux.dotlens.core.data.config.NotesConfig
+import net.prototux.dotlens.core.data.config.QuickListConfig
+import net.prototux.dotlens.core.device.Capabilities
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.UnknownFrame
 import kotlin.time.Instant
 
 /**
@@ -80,7 +80,7 @@ object DebugBundle {
     }
 
     /**
-     * The stored values of [keys]. Throws [net.prototux.nothingeven.core.data.SecretStoreUnavailableException] when the store cannot be read (keyring
+     * The stored values of [keys]. Throws [net.prototux.dotlens.core.data.SecretStoreUnavailableException] when the store cannot be read (keyring
      * locked, Keystore broken): without the values nothing could be masked by value, so no bundle is made.
      */
     suspend fun secretValues(store: SecretStore, keys: Collection<String>): List<String> = keys.mapNotNull { store.read(it) }
@@ -113,9 +113,9 @@ object DebugBundle {
         }
     }
 
-    /** Suggested file name: `nothingeven-debug-<UTC stamp>.zip`. */
+    /** Suggested file name: `dotlens-debug-<UTC stamp>.zip`. */
     fun fileName(at: Instant): String =
-        "nothingeven-debug-" + at.toString().substringBefore('.').removeSuffix("Z").replace(":", "").replace("-", "") + "Z.zip"
+        "dotlens-debug-" + at.toString().substringBefore('.').removeSuffix("Z").replace(":", "").replace("-", "") + "Z.zip"
 
     private fun text(name: String, content: String, redact: Redaction) = DebugEntry(name, redact.text(content).encodeToByteArray())
 
@@ -143,7 +143,7 @@ object DebugBundle {
     }.toString()
 
     private fun readme(r: DebugReport) = """
-        NothingEven debug bundle, made ${r.createdAt} at the user's request.
+        DotLens debug bundle, made ${r.createdAt} at the user's request.
 
         $REPORT            app, phone/desktop and glasses versions; counts
         $CONFIG            config.toml, secrets removed (API keys and tokens are never in it; passwords,

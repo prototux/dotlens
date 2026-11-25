@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.data.notes.NotePinRepository
+import net.prototux.dotlens.core.data.notes.NotePinRepository
 
 /** Pins the app keeps for one back-end's notes when the note's own format has no place for one (by [Note.id]). */
 interface NotePins {

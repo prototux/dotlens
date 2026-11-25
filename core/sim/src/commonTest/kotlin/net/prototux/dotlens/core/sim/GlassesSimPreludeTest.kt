@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.BdAddr
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

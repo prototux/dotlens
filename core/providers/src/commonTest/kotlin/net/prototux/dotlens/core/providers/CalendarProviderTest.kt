@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
-import net.prototux.nothingeven.core.providers.calendar.CalendarEvent
-import net.prototux.nothingeven.core.providers.calendar.IcsCalendar
-import net.prototux.nothingeven.core.providers.calendar.IcsConfig
-import net.prototux.nothingeven.core.providers.calendar.PhoneCalendar
-import net.prototux.nothingeven.core.providers.calendar.PhoneCalendarSource
+import net.prototux.dotlens.core.providers.calendar.CalendarEvent
+import net.prototux.dotlens.core.providers.calendar.IcsCalendar
+import net.prototux.dotlens.core.providers.calendar.IcsConfig
+import net.prototux.dotlens.core.providers.calendar.PhoneCalendar
+import net.prototux.dotlens.core.providers.calendar.PhoneCalendarSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

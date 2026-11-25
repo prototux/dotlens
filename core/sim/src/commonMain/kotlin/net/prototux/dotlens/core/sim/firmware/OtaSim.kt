@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.sim.firmware
+package net.prototux.dotlens.core.sim.firmware
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.SimEnv
 
 /**
  * Failure injection and state of the simulated OTA service (`GlassesSim.ota`). Codes are `eOTATransmitRsp` values

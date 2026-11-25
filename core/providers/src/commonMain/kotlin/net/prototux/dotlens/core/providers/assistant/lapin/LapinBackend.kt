@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -24,22 +24,22 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.assistant.AssistantBackend
-import net.prototux.nothingeven.core.providers.assistant.AssistantEvent
-import net.prototux.nothingeven.core.providers.assistant.AssistantStatus
-import net.prototux.nothingeven.core.providers.assistant.DeviceTools
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.providers.http.int
-import net.prototux.nothingeven.core.providers.http.networkError
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.parseJson
-import net.prototux.nothingeven.core.providers.http.prim
-import net.prototux.nothingeven.core.providers.http.redact
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.assistant.AssistantBackend
+import net.prototux.dotlens.core.providers.assistant.AssistantEvent
+import net.prototux.dotlens.core.providers.assistant.AssistantStatus
+import net.prototux.dotlens.core.providers.assistant.DeviceTools
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.providers.http.int
+import net.prototux.dotlens.core.providers.http.networkError
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.parseJson
+import net.prototux.dotlens.core.providers.http.prim
+import net.prototux.dotlens.core.providers.http.redact
+import net.prototux.dotlens.core.providers.http.str
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
 

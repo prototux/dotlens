@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.providers.firmware.FirmwareHosts
+import net.prototux.dotlens.core.providers.firmware.FirmwareHosts
 
 /** What a firmware package updates. */
 enum class FirmwareTarget(val label: String) { Glasses("Glasses"), Ring("R1 ring") }

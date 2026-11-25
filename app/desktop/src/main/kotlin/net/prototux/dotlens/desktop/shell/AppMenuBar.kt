@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.MenuBar
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.ThemeId
 
 /** File (config and debug bundle), View (theme) and Help. The theme items write the same setting as Settings. */
 @Composable

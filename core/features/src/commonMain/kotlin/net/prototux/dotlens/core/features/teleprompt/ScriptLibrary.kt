@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.teleprompt
+package net.prototux.dotlens.core.features.teleprompt
 
-import net.prototux.nothingeven.core.data.db.teleprompt.ScriptRepository
+import net.prototux.dotlens.core.data.db.teleprompt.ScriptRepository
 import kotlin.time.Instant
 
 /** A script as the teleprompter needs it. */

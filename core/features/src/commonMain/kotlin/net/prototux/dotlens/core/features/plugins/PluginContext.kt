@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.features.plugins
+package net.prototux.dotlens.core.features.plugins
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.surface.FrameScheduler
-import net.prototux.nothingeven.core.providers.Providers
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.surface.FrameScheduler
+import net.prototux.dotlens.core.providers.Providers
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant

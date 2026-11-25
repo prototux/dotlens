@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
 /** English instruction lines for OSRM steps, which carry none. Ported from evenapp v1 `backends/routing.py` `_osrm_text`. */
 internal object OsrmText {

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2.surface
+package net.prototux.dotlens.device.g2.surface
 
 import g2.evenhub.evenhub_main_msg_ctx
-import net.prototux.nothingeven.device.g2.frame.toHex
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.ReplyCheck
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.frame.toHex
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.ReplyCheck
+import net.prototux.dotlens.device.g2.transport.G2Reply
 
 /** Log text for an EvenHub ack: the raw payload and the status the driver read from it (evenhub diagnosis H2). */
 internal object HubAcks {

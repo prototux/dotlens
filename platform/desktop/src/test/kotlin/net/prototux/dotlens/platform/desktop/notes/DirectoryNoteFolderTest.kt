@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.platform.desktop.notes
+package net.prototux.dotlens.platform.desktop.notes
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.notes.MarkdownFolderNotes
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.notes.MarkdownFolderNotes
+import net.prototux.dotlens.core.providers.notes.NoteWrite
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class DirectoryNoteFolderTest {
-    private val dir: Path = createTempDirectory("ne-notes")
+    private val dir: Path = createTempDirectory("dotlens-notes")
     private val folder = DirectoryNoteFolder(dir, EmptyCoroutineContext)
     private val notes = MarkdownFolderNotes(folder)
 

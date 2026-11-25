@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.calendar
+package net.prototux.dotlens.platform.android.calendar
 
 import java.time.ZoneId
 import kotlin.test.Test

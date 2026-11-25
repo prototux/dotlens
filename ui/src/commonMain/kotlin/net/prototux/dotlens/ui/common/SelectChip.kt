@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip

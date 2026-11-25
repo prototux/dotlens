@@ -1,22 +1,22 @@
-package net.prototux.nothingeven.core.features.transcribe
+package net.prototux.dotlens.core.features.transcribe
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.FallbackAudioIn
-import net.prototux.nothingeven.core.device.audio.MicPort
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.features.evenai.backend.GateConfig
-import net.prototux.nothingeven.core.features.evenai.backend.UtteranceGate
-import net.prototux.nothingeven.core.features.evenai.backend.joined
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.stt.SttOptions
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.stt.Utterance
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.FallbackAudioIn
+import net.prototux.dotlens.core.device.audio.MicPort
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.features.evenai.backend.GateConfig
+import net.prototux.dotlens.core.features.evenai.backend.UtteranceGate
+import net.prototux.dotlens.core.features.evenai.backend.joined
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.stt.SttOptions
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.stt.Utterance
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ui.files
+package net.prototux.dotlens.platform.desktop.ui.files
 
 import java.nio.file.Path
 import kotlin.coroutines.EmptyCoroutineContext
@@ -40,7 +40,7 @@ class PortalFilePickerTest {
         override fun close() = Unit
     }
 
-    private val zip = FileFilter("NothingEven config", listOf("zip"))
+    private val zip = FileFilter("DotLens config", listOf("zip"))
 
     @Test
     fun aChosenFileComesBackAsAPathAndTheRequestIsReleased() = runTest {
@@ -54,8 +54,8 @@ class PortalFilePickerTest {
     @Test
     fun aCancelIsAnEmptyAnswerNotAFailure() = runTest {
         val portal = FakePortal().apply { next = PortalResponse(1, emptyList()) }
-        assertNull(PortalFilePicker(portal).saveFile("Export", "nothingeven.zip", zip))
-        assertEquals(PortalOptions(currentName = "nothingeven.zip", filters = listOf(zip)), portal.asked.single().third)
+        assertNull(PortalFilePicker(portal).saveFile("Export", "dotlens.zip", zip))
+        assertEquals(PortalOptions(currentName = "dotlens.zip", filters = listOf(zip)), portal.asked.single().third)
     }
 
     @Test
@@ -93,8 +93,8 @@ class PortalFilePickerTest {
     @Test
     fun theRequestPathFollowsThePortalRule() {
         assertEquals(
-            "/org/freedesktop/portal/desktop/request/1_42/nothingeven7",
-            DbusPortalBus.requestPath(":1.42", "nothingeven7"),
+            "/org/freedesktop/portal/desktop/request/1_42/dotlens7",
+            DbusPortalBus.requestPath(":1.42", "dotlens7"),
         )
     }
 

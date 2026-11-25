@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.conversate
+package net.prototux.dotlens.core.sim.conversate
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -8,17 +8,17 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.conversate.ConversatePort
-import net.prototux.nothingeven.core.device.conversate.ConversateRequest
-import net.prototux.nothingeven.core.device.conversate.ConversateSetup
-import net.prototux.nothingeven.core.device.conversate.CueCard
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.device.conversate.PrepNote
-import net.prototux.nothingeven.core.device.conversate.PrepNoteItem
-import net.prototux.nothingeven.core.sim.evenai.EvenAiRig
-import net.prototux.nothingeven.core.sim.evenai.EvenAiRig.Companion.STEP
-import net.prototux.nothingeven.core.sim.evenai.EvenAiRig.Companion.connected
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.conversate.ConversatePort
+import net.prototux.dotlens.core.device.conversate.ConversateRequest
+import net.prototux.dotlens.core.device.conversate.ConversateSetup
+import net.prototux.dotlens.core.device.conversate.CueCard
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.device.conversate.PrepNote
+import net.prototux.dotlens.core.device.conversate.PrepNoteItem
+import net.prototux.dotlens.core.sim.evenai.EvenAiRig
+import net.prototux.dotlens.core.sim.evenai.EvenAiRig.Companion.STEP
+import net.prototux.dotlens.core.sim.evenai.EvenAiRig.Companion.connected
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

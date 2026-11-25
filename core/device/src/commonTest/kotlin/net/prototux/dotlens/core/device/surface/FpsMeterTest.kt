@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.surface
+package net.prototux.dotlens.core.device.surface
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest

@@ -1,19 +1,19 @@
-package net.prototux.nothingeven.core.sim.transcribe
+package net.prototux.dotlens.core.sim.transcribe
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.sim.G2Firmware
-import net.prototux.nothingeven.core.sim.G2Svc
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.Reply
-import net.prototux.nothingeven.core.sim.Request
-import net.prototux.nothingeven.core.sim.SimEnv
-import net.prototux.nothingeven.core.sim.int
-import net.prototux.nothingeven.core.sim.message
-import net.prototux.nothingeven.core.sim.string
-import net.prototux.nothingeven.core.sim.translate.AppState
+import net.prototux.dotlens.core.sim.G2Firmware
+import net.prototux.dotlens.core.sim.G2Svc
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.Reply
+import net.prototux.dotlens.core.sim.Request
+import net.prototux.dotlens.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.int
+import net.prototux.dotlens.core.sim.message
+import net.prototux.dotlens.core.sim.string
+import net.prototux.dotlens.core.sim.translate.AppState
 
 /** The Transcribe app as the firmware would draw it: final [lines] and the growing [partial]. */
 data class TranscribeView(

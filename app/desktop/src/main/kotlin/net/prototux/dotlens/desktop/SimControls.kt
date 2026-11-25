@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SimulatorControls
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SimulatorControls
 
 /** [SimulatorControls] on the desktop's [SimulatorBackend]; refused while the app runs on Bluetooth. */
 internal class SimControls(private val sim: SimulatorBackend, private val mode: () -> BackendMode) : SimulatorControls {

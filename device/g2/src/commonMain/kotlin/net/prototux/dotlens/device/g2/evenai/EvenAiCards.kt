@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.evenai
+package net.prototux.dotlens.device.g2.evenai
 
 import g2.even_ai.EvenAISkillActionItem
 import g2.even_ai.EvenAISkillActionUI
@@ -15,10 +15,10 @@ import g2.even_ai.eEvenAISkill
 import g2.even_ai.eEvenAISkillDistance
 import g2.even_ai.eEvenAISkillFeature
 import g2.even_ai.eEvenAISkillSelectionMode
-import net.prototux.nothingeven.core.device.CardApp
-import net.prototux.nothingeven.core.device.CardList
-import net.prototux.nothingeven.core.device.CardValue
-import net.prototux.nothingeven.core.device.SkillCard
+import net.prototux.dotlens.core.device.CardApp
+import net.prototux.dotlens.core.device.CardList
+import net.prototux.dotlens.core.device.CardValue
+import net.prototux.dotlens.core.device.SkillCard
 import okio.ByteString.Companion.encodeUtf8
 
 /**

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -13,58 +13,58 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.firmware.FirmwarePackages
-import net.prototux.nothingeven.core.data.firmware.StoredPackage
-import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.FirmwareImage
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.OpenResult
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.RingDriver
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.SurfaceSpec
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
-import net.prototux.nothingeven.core.device.firmware.FirmwareInspector
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.OtaPort
-import net.prototux.nothingeven.core.device.firmware.OtaProgress
-import net.prototux.nothingeven.core.device.firmware.OtaRequest
-import net.prototux.nothingeven.core.device.firmware.OtaStep
-import net.prototux.nothingeven.core.device.firmware.PackageFormat
-import net.prototux.nothingeven.core.device.firmware.PackageInfo
-import net.prototux.nothingeven.core.device.firmware.RealFlash
-import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
-import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
-import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
-import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
-import net.prototux.nothingeven.core.features.firmware.FlashActivity
-import net.prototux.nothingeven.core.features.firmware.LinkQuality
-import net.prototux.nothingeven.core.features.firmware.Verdict
-import net.prototux.nothingeven.core.link.LinkId
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.providers.firmware.DeviceOtaInfo
-import net.prototux.nothingeven.core.providers.firmware.DownloadedFirmware
-import net.prototux.nothingeven.core.providers.firmware.SignCheck
-import net.prototux.nothingeven.ui.graph.AppSessions
-import net.prototux.nothingeven.ui.graph.DownloadEvent
-import net.prototux.nothingeven.ui.graph.EVEN_FIRMWARE_HOSTS
-import net.prototux.nothingeven.ui.graph.EvenRelease
-import net.prototux.nothingeven.ui.graph.EvenServersApproval
-import net.prototux.nothingeven.ui.graph.FirmwareTarget
-import net.prototux.nothingeven.ui.graph.FlashEvent
-import net.prototux.nothingeven.ui.graph.FlashStep
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.PackageSource
-import net.prototux.nothingeven.ui.graph.RealFlashConsent
+import net.prototux.dotlens.core.data.firmware.FirmwarePackages
+import net.prototux.dotlens.core.data.firmware.StoredPackage
+import net.prototux.dotlens.core.device.Capabilities
+import net.prototux.dotlens.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.OpenResult
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.SurfaceSpec
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.device.firmware.FirmwareInspector
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.OtaPort
+import net.prototux.dotlens.core.device.firmware.OtaProgress
+import net.prototux.dotlens.core.device.firmware.OtaRequest
+import net.prototux.dotlens.core.device.firmware.OtaStep
+import net.prototux.dotlens.core.device.firmware.PackageFormat
+import net.prototux.dotlens.core.device.firmware.PackageInfo
+import net.prototux.dotlens.core.device.firmware.RealFlash
+import net.prototux.dotlens.core.device.firmware.RealFlashAuthorization
+import net.prototux.dotlens.core.device.firmware.RingDfuEngine
+import net.prototux.dotlens.core.device.firmware.RingDfuFailure
+import net.prototux.dotlens.core.device.firmware.RingDfuProgress
+import net.prototux.dotlens.core.features.firmware.FlashActivity
+import net.prototux.dotlens.core.features.firmware.LinkQuality
+import net.prototux.dotlens.core.features.firmware.Verdict
+import net.prototux.dotlens.core.link.LinkId
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.providers.firmware.DeviceOtaInfo
+import net.prototux.dotlens.core.providers.firmware.DownloadedFirmware
+import net.prototux.dotlens.core.providers.firmware.SignCheck
+import net.prototux.dotlens.ui.graph.AppSessions
+import net.prototux.dotlens.ui.graph.DownloadEvent
+import net.prototux.dotlens.ui.graph.EVEN_FIRMWARE_HOSTS
+import net.prototux.dotlens.ui.graph.EvenRelease
+import net.prototux.dotlens.ui.graph.EvenServersApproval
+import net.prototux.dotlens.ui.graph.FirmwareTarget
+import net.prototux.dotlens.ui.graph.FlashEvent
+import net.prototux.dotlens.ui.graph.FlashStep
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.PackageSource
+import net.prototux.dotlens.ui.graph.RealFlashConsent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -186,8 +186,8 @@ class LiveFirmwareTest {
         val checks = backend.checks(pkg).first()
 
         // A simulator image on real glasses fails the package check; nothing reported stays unknown, never passed.
-        assertEquals(net.prototux.nothingeven.ui.graph.CheckState.Failed, checks.first { it.label == "Package" }.state)
-        assertEquals(net.prototux.nothingeven.ui.graph.CheckState.Unknown, checks.first { it.label == "Glasses in their case" }.state)
+        assertEquals(net.prototux.dotlens.ui.graph.CheckState.Failed, checks.first { it.label == "Package" }.state)
+        assertEquals(net.prototux.dotlens.ui.graph.CheckState.Unknown, checks.first { it.label == "Glasses in their case" }.state)
     }
 
     @Test

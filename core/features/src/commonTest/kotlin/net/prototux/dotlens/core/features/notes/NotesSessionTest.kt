@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.notes.DraftAction
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NoteRequest
-import net.prototux.nothingeven.core.device.notes.VoiceAction
-import net.prototux.nothingeven.core.features.evenai.FakeMic
-import net.prototux.nothingeven.core.features.evenai.FakeStt
-import net.prototux.nothingeven.core.features.evenai.LocalTime
-import net.prototux.nothingeven.core.providers.notes.NotesBackend
-import net.prototux.nothingeven.core.providers.stt.SttOptions
+import net.prototux.dotlens.core.device.notes.DraftAction
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NoteRequest
+import net.prototux.dotlens.core.device.notes.VoiceAction
+import net.prototux.dotlens.core.features.evenai.FakeMic
+import net.prototux.dotlens.core.features.evenai.FakeStt
+import net.prototux.dotlens.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.providers.notes.NotesBackend
+import net.prototux.dotlens.core.providers.stt.SttOptions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

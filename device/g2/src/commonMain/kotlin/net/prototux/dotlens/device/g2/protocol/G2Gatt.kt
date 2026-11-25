@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import kotlin.uuid.Uuid
-import net.prototux.nothingeven.core.link.CharId
+import net.prototux.dotlens.core.link.CharId
 
 /**
  * G2 GATT layout, resolved by UUID (ATT handles drift between firmwares, `G2_BLE_PROTOCOL.md` §1.3).

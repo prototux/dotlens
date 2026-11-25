@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.features.evenai.backend.joined
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.stt.SttOptions
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.stt.Utterance
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.features.evenai.backend.joined
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.stt.SttOptions
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.stt.Utterance
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

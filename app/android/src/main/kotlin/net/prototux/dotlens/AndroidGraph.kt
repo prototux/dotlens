@@ -1,4 +1,4 @@
-package net.prototux.nothingeven
+package net.prototux.dotlens
 
 import android.content.Context
 import android.content.Intent
@@ -17,97 +17,97 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import net.prototux.nothingeven.core.data.FilePairingStore
-import net.prototux.nothingeven.core.data.config.FileConfigStore
-import net.prototux.nothingeven.core.data.config.PrivateLinkStore
-import net.prototux.nothingeven.core.data.db.AndroidDatabase
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.RingDriver
-import net.prototux.nothingeven.core.link.metrics.LinkMetricRecorder
-import net.prototux.nothingeven.core.net.NetPolicy
-import net.prototux.nothingeven.core.net.OkHttpFactory
-import net.prototux.nothingeven.core.net.systemReverseLookup
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.core.providers.nav.BitmapTileDecoder
-import net.prototux.nothingeven.device.g2.G2Driver
-import net.prototux.nothingeven.device.g2.G2DriverConfig
-import net.prototux.nothingeven.device.g2.firmware.EvenPackageInspector
-import net.prototux.nothingeven.core.data.firmware.FileFirmwarePackages
-import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
-import net.prototux.nothingeven.core.providers.firmware.FirmwareDownloadGate
-import net.prototux.nothingeven.core.providers.firmware.JdkFirmwareHashes
-import net.prototux.nothingeven.core.providers.firmware.JdkHmac
-import net.prototux.nothingeven.core.sim.firmware.SimFirmwareRig
-import net.prototux.nothingeven.ui.graph.FirmwareBackend
-import net.prototux.nothingeven.ui.graph.live.FirmwareGraph
-import net.prototux.nothingeven.ui.graph.live.RehearsalRig
-import net.prototux.nothingeven.device.g2.ring.R1Driver
-import net.prototux.nothingeven.device.g2.ring.R1DriverConfig
-import net.prototux.nothingeven.device.g2.ring.RingHealthStore
-import net.prototux.nothingeven.platform.android.audio.AndroidAudioOut
-import net.prototux.nothingeven.platform.android.audio.AndroidMic
-import net.prototux.nothingeven.platform.android.audio.ForegroundMic
-import net.prototux.nothingeven.platform.android.audio.Lc3Jni
-import net.prototux.nothingeven.platform.android.calendar.CalendarContractSource
-import net.prototux.nothingeven.platform.android.companion.AndroidCompanion
-import net.prototux.nothingeven.ui.graph.BackgroundAccess
-import net.prototux.nothingeven.ui.graph.live.LiveBackgroundAccess
-import net.prototux.nothingeven.platform.android.link.LinkedWakePolicy
-import net.prototux.nothingeven.platform.android.link.ForegroundType
-import net.prototux.nothingeven.platform.android.link.WakePolicy
-import net.prototux.nothingeven.platform.android.metrics.DownloadsExport
-import net.prototux.nothingeven.platform.android.metrics.LinkMetricsFile
-import net.prototux.nothingeven.platform.android.nav.AndroidPositions
-import net.prototux.nothingeven.platform.android.nav.ForegroundPositions
-import net.prototux.nothingeven.platform.android.nav.CoMapsNavigation
-import net.prototux.nothingeven.platform.android.nav.OsmAndNavigation
-import net.prototux.nothingeven.platform.android.notify.PhoneNotificationFeed
-import net.prototux.nothingeven.platform.android.saf.SafNoteFolder
-import net.prototux.nothingeven.platform.android.secret.androidSecretStore
-import net.prototux.nothingeven.platform.android.tasks.AndroidTaskProviders
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Assistant
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.NativeApps
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.ProviderConfig
-import net.prototux.nothingeven.ui.graph.live.AssistantGraph
-import net.prototux.nothingeven.ui.graph.live.Backend
-import net.prototux.nothingeven.ui.graph.live.ConfigSettingsStore
-import net.prototux.nothingeven.ui.graph.live.GlassesSession
-import net.prototux.nothingeven.ui.graph.live.LiveAppSecrets
-import net.prototux.nothingeven.ui.graph.live.LiveDevices
-import net.prototux.nothingeven.ui.graph.live.LiveNativeApps
-import net.prototux.nothingeven.ui.graph.live.LiveNotes
-import net.prototux.nothingeven.ui.graph.live.LiveSessions
-import net.prototux.nothingeven.ui.graph.DebugBundle
-import net.prototux.nothingeven.ui.graph.PermissionGate
-import net.prototux.nothingeven.ui.graph.QueuedPermissionGate
-import net.prototux.nothingeven.core.features.firmware.FlashActivity
-import net.prototux.nothingeven.core.features.plugins.PluginRegistry
-import net.prototux.nothingeven.ui.graph.live.livePlugins
-import net.prototux.nothingeven.ui.plugins.PluginsBackend
-import net.prototux.nothingeven.ui.model.NotesBackendId
-import net.prototux.nothingeven.ui.model.QuickListBackendId
-import net.prototux.nothingeven.ui.model.TaskProviderApp
-import net.prototux.nothingeven.ui.graph.TaskAppStatus
-import net.prototux.nothingeven.platform.android.net.onlineFlow
-import net.prototux.nothingeven.ui.graph.live.LiveTeleprompt
-import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
-import net.prototux.nothingeven.ui.graph.live.NativeAppsGraph
-import net.prototux.nothingeven.ui.graph.live.NativePlatform
-import net.prototux.nothingeven.ui.graph.live.NetEndpointTester
-import net.prototux.nothingeven.ui.graph.live.SettingsFeatureConfig
-import net.prototux.nothingeven.ui.graph.live.SettingsProviders
-import net.prototux.nothingeven.ui.graph.live.SharedClients
-import net.prototux.nothingeven.ui.graph.live.featureSession
-import net.prototux.nothingeven.ui.graph.live.netSettings
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.WidgetKind
+import net.prototux.dotlens.core.data.FilePairingStore
+import net.prototux.dotlens.core.data.config.FileConfigStore
+import net.prototux.dotlens.core.data.config.PrivateLinkStore
+import net.prototux.dotlens.core.data.db.AndroidDatabase
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.link.metrics.LinkMetricRecorder
+import net.prototux.dotlens.core.net.NetPolicy
+import net.prototux.dotlens.core.net.OkHttpFactory
+import net.prototux.dotlens.core.net.systemReverseLookup
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.core.providers.nav.BitmapTileDecoder
+import net.prototux.dotlens.device.g2.G2Driver
+import net.prototux.dotlens.device.g2.G2DriverConfig
+import net.prototux.dotlens.device.g2.firmware.EvenPackageInspector
+import net.prototux.dotlens.core.data.firmware.FileFirmwarePackages
+import net.prototux.dotlens.core.features.firmware.LinkQualityMonitor
+import net.prototux.dotlens.core.providers.firmware.FirmwareDownloadGate
+import net.prototux.dotlens.core.providers.firmware.JdkFirmwareHashes
+import net.prototux.dotlens.core.providers.firmware.JdkHmac
+import net.prototux.dotlens.core.sim.firmware.SimFirmwareRig
+import net.prototux.dotlens.ui.graph.FirmwareBackend
+import net.prototux.dotlens.ui.graph.live.FirmwareGraph
+import net.prototux.dotlens.ui.graph.live.RehearsalRig
+import net.prototux.dotlens.device.g2.ring.R1Driver
+import net.prototux.dotlens.device.g2.ring.R1DriverConfig
+import net.prototux.dotlens.device.g2.ring.RingHealthStore
+import net.prototux.dotlens.platform.android.audio.AndroidAudioOut
+import net.prototux.dotlens.platform.android.audio.AndroidMic
+import net.prototux.dotlens.platform.android.audio.ForegroundMic
+import net.prototux.dotlens.platform.android.audio.Lc3Jni
+import net.prototux.dotlens.platform.android.calendar.CalendarContractSource
+import net.prototux.dotlens.platform.android.companion.AndroidCompanion
+import net.prototux.dotlens.ui.graph.BackgroundAccess
+import net.prototux.dotlens.ui.graph.live.LiveBackgroundAccess
+import net.prototux.dotlens.platform.android.link.LinkedWakePolicy
+import net.prototux.dotlens.platform.android.link.ForegroundType
+import net.prototux.dotlens.platform.android.link.WakePolicy
+import net.prototux.dotlens.platform.android.metrics.DownloadsExport
+import net.prototux.dotlens.platform.android.metrics.LinkMetricsFile
+import net.prototux.dotlens.platform.android.nav.AndroidPositions
+import net.prototux.dotlens.platform.android.nav.ForegroundPositions
+import net.prototux.dotlens.platform.android.nav.CoMapsNavigation
+import net.prototux.dotlens.platform.android.nav.OsmAndNavigation
+import net.prototux.dotlens.platform.android.notify.PhoneNotificationFeed
+import net.prototux.dotlens.platform.android.saf.SafNoteFolder
+import net.prototux.dotlens.platform.android.secret.androidSecretStore
+import net.prototux.dotlens.platform.android.tasks.AndroidTaskProviders
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Assistant
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.NativeApps
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.ProviderConfig
+import net.prototux.dotlens.ui.graph.live.AssistantGraph
+import net.prototux.dotlens.ui.graph.live.Backend
+import net.prototux.dotlens.ui.graph.live.ConfigSettingsStore
+import net.prototux.dotlens.ui.graph.live.GlassesSession
+import net.prototux.dotlens.ui.graph.live.LiveAppSecrets
+import net.prototux.dotlens.ui.graph.live.LiveDevices
+import net.prototux.dotlens.ui.graph.live.LiveNativeApps
+import net.prototux.dotlens.ui.graph.live.LiveNotes
+import net.prototux.dotlens.ui.graph.live.LiveSessions
+import net.prototux.dotlens.ui.graph.DebugBundle
+import net.prototux.dotlens.ui.graph.PermissionGate
+import net.prototux.dotlens.ui.graph.QueuedPermissionGate
+import net.prototux.dotlens.core.features.firmware.FlashActivity
+import net.prototux.dotlens.core.features.plugins.PluginRegistry
+import net.prototux.dotlens.ui.graph.live.livePlugins
+import net.prototux.dotlens.ui.plugins.PluginsBackend
+import net.prototux.dotlens.ui.model.NotesBackendId
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.model.TaskProviderApp
+import net.prototux.dotlens.ui.graph.TaskAppStatus
+import net.prototux.dotlens.platform.android.net.onlineFlow
+import net.prototux.dotlens.ui.graph.live.LiveTeleprompt
+import net.prototux.dotlens.ui.graph.live.LogDiagnostics
+import net.prototux.dotlens.ui.graph.live.NativeAppsGraph
+import net.prototux.dotlens.ui.graph.live.NativePlatform
+import net.prototux.dotlens.ui.graph.live.NetEndpointTester
+import net.prototux.dotlens.ui.graph.live.SettingsFeatureConfig
+import net.prototux.dotlens.ui.graph.live.SettingsProviders
+import net.prototux.dotlens.ui.graph.live.SharedClients
+import net.prototux.dotlens.ui.graph.live.featureSession
+import net.prototux.dotlens.ui.graph.live.netSettings
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.WidgetKind
 
 /**
  * The phone's hand-wired graph (PLAN §2): the G2 driver and the P2 features on the phone's Bluetooth or the
- * simulator. The sessions run in [net.prototux.nothingeven.service.LinkService], not here, so the link keeps
+ * simulator. The sessions run in [net.prototux.dotlens.service.LinkService], not here, so the link keeps
  * its wake lock and outlives the Activity. Settings in config.toml (D25), the pairing in files, Even AI history
  * in the database (D7), secrets in the Keystore-backed store (D9).
  */
@@ -199,7 +199,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
     /** What a trip follows: the GPS, held in the background by the `location` foreground type. */
     private val tripPositions = ForegroundPositions(positions, locationForeground, diagnostics::append)
 
-    /** Navigate's CoMaps hand-off, also fed by the notification listener (through [NothingEvenApplication]). */
+    /** Navigate's CoMaps hand-off, also fed by the notification listener (through [DotLensApplication]). */
     val coMaps = CoMapsNavigation(app, positions::lastKnown, diagnostics::append)
 
     private val taskProviders = AndroidTaskProviders(app)
@@ -349,7 +349,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
 
     /** The export action for the Console screen: a copy of the kept link metrics in Downloads. */
     suspend fun exportLinkMetrics(): Outcome {
-        val name = "nothingeven-link-metrics-${EXPORT_STAMP.format(java.time.Instant.now())}.jsonl"
+        val name = "dotlens-link-metrics-${EXPORT_STAMP.format(java.time.Instant.now())}.jsonl"
         return try {
             DownloadsExport.save(app, name, LinkMetricsFile.MIME) { metricsFile.exportTo(it) }
             Outcome.Ok("Saved to Downloads as $name")
@@ -381,7 +381,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
     }
 
     companion object {
-        private const val TAG = "NothingEven"
+        private const val TAG = "DotLens"
 
         /** Whether the dashboard reads the phone's calendars, so READ_CALENDAR must be asked for. */
         fun usesPhoneCalendar(s: AppSettings): Boolean {

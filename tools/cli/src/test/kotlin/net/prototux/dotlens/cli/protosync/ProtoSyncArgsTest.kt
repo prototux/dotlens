@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.protosync
+package net.prototux.dotlens.cli.protosync
 
 import java.nio.file.Paths
 import kotlin.test.Test

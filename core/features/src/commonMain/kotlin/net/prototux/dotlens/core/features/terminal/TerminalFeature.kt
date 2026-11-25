@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.core.features.terminal
+package net.prototux.dotlens.core.features.terminal
 
 import kotlinx.coroutines.coroutineScope
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.MicPort
-import net.prototux.nothingeven.core.device.terminal.TerminalPort
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.terminal.TerminalServer
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.MicPort
+import net.prototux.dotlens.core.device.terminal.TerminalPort
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.terminal.TerminalServer
 
 /** What the Terminal feature uses besides the glasses; the app graph builds it from config.toml and the SecretStore. */
 class TerminalDeps(

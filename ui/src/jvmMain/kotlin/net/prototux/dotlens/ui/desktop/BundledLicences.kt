@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.desktop
+package net.prototux.dotlens.ui.desktop
 
 import kotlinx.coroutines.CancellationException
-import net.prototux.nothingeven.ui.resources.Res
+import net.prototux.dotlens.ui.resources.Res
 
 /** A bundled font and its licence; [text] is null when the file could not be read from the resources. */
 data class BundledLicence(val name: String, val licence: String, val text: String?)

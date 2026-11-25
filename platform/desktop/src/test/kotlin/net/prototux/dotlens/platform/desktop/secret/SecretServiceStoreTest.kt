@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.secret
+package net.prototux.dotlens.platform.desktop.secret
 
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.io.path.createTempDirectory
@@ -9,7 +9,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 
 class SecretServiceStoreTest {
     /** A keyring with one collection; [locked] items need [unlock], which [allowUnlock] grants. */
@@ -113,7 +113,7 @@ class SecretServiceStoreTest {
 
     @Test
     fun withoutASecretServiceTheEncryptedFileIsUsed() {
-        val dir = createTempDirectory("ne-pick")
+        val dir = createTempDirectory("dotlens-pick")
         val messages = mutableListOf<String>()
         val picked = pickSecrets(dir, { null }, messages::add) { throw SecretServiceException("no session bus") }
         assertEquals(SecretBackend.EncryptedFile, picked.backend)

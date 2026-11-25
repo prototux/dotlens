@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.core.sim.evenai
+package net.prototux.dotlens.core.sim.evenai
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.SimEnv
-import net.prototux.nothingeven.core.sim.evenai.EvenAiService.Companion.CMD_EVENT
-import net.prototux.nothingeven.core.sim.evenai.EvenAiService.Companion.CMD_HISTORY
-import net.prototux.nothingeven.core.sim.evenai.EvenAiService.Companion.CMD_VAD
-import net.prototux.nothingeven.core.sim.evenai.EvenAiService.Companion.F_EVENT
-import net.prototux.nothingeven.core.sim.evenai.EvenAiService.Companion.F_HISTORY
-import net.prototux.nothingeven.core.sim.evenai.EvenAiService.Companion.F_VAD
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.evenai.EvenAiService.Companion.CMD_EVENT
+import net.prototux.dotlens.core.sim.evenai.EvenAiService.Companion.CMD_HISTORY
+import net.prototux.dotlens.core.sim.evenai.EvenAiService.Companion.CMD_VAD
+import net.prototux.dotlens.core.sim.evenai.EvenAiService.Companion.F_EVENT
+import net.prototux.dotlens.core.sim.evenai.EvenAiService.Companion.F_HISTORY
+import net.prototux.dotlens.core.sim.evenai.EvenAiService.Companion.F_VAD
 
 /**
- * The wearer on the Even AI popup of a [net.prototux.nothingeven.core.sim.GlassesSim]: wake it, speak, pick
+ * The wearer on the Even AI popup of a [net.prototux.dotlens.core.sim.GlassesSim]: wake it, speak, pick
  * suggestions and card actions, page the history, close it. Each call returns false when nobody is connected
  * to the right lens. [view] is what the popup shows and which rules the phone broke.
  */

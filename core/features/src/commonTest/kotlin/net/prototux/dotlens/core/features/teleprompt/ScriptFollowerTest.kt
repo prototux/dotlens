@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.teleprompt
+package net.prototux.dotlens.core.features.teleprompt
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

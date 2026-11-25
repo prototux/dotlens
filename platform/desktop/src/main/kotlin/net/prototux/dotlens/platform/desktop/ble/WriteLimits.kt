@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
 
 /** ATT default MTU before any exchange (Core spec Vol 3 Part F §3.2.8). */
 internal const val ATT_DEFAULT_MTU = 23

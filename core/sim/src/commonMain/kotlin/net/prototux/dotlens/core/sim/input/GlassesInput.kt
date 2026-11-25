@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.sim.input
+package net.prototux.dotlens.core.sim.input
 
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutPattern
-import net.prototux.nothingeven.core.sim.G2Svc
-import net.prototux.nothingeven.core.sim.GlassesSim
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.SimWorld
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutPattern
+import net.prototux.dotlens.core.sim.G2Svc
+import net.prototux.dotlens.core.sim.GlassesSim
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.SimWorld
 
 /** What one gesture did: the firmware's own action and what reached the phone. */
 data class GestureResult(val action: FirmwareAction, val forwarded: List<ForwardedInput>, val aiTriggered: Boolean)

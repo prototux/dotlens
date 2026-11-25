@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.device.notes
+package net.prototux.dotlens.core.device.notes
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
 
 /** A row of the glasses' note list. [id] is the phone's short wire id, [time] the text the glasses display. */
 data class NoteSummary(val id: String, val title: String, val summary: String, val time: String, val pinned: Boolean)

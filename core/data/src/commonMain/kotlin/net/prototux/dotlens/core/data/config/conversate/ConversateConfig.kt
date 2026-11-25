@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config.conversate
+package net.prototux.dotlens.core.data.config.conversate
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

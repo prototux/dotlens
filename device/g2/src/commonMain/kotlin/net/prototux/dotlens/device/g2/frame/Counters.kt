@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.frame
+package net.prototux.dotlens.device.g2.frame
 
 /**
  * A one-byte counter that wraps 255 -> [min].

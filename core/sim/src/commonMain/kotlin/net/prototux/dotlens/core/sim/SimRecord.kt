@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.link.BdAddr
 import kotlin.time.Duration
 
 /** One entry of the sim timeline ([SimEnv.log]). [peer] is the simulated device's address. */

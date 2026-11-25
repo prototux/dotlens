@@ -1,25 +1,25 @@
-package net.prototux.nothingeven.core.features.menu
+package net.prototux.dotlens.core.features.menu
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.features.configName
-import net.prototux.nothingeven.core.features.configNames
-import net.prototux.nothingeven.core.features.fromConfigName
-import net.prototux.nothingeven.core.device.MenuPort
-import net.prototux.nothingeven.core.device.NativeApp
-import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.features.configName
+import net.prototux.dotlens.core.features.configNames
+import net.prototux.dotlens.core.features.fromConfigName
+import net.prototux.dotlens.core.device.MenuPort
+import net.prototux.dotlens.core.device.NativeApp
+import net.prototux.dotlens.core.device.plugins.HubMenuEntry
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 data class MenuStatus(val pushed: List<NativeApp> = emptyList(), val result: PortResult? = null)
 

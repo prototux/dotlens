@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.terminal
+package net.prototux.dotlens.device.g2.terminal
 
 import g2.terminal.TerminalCommandId
 import g2.terminal.TerminalContentKind
@@ -19,21 +19,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.terminal.TerminalAgent
-import net.prototux.nothingeven.core.device.terminal.TerminalRequest
-import net.prototux.nothingeven.core.device.terminal.TerminalSessionItem
-import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
-import net.prototux.nothingeven.core.device.terminal.TerminalVoice
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.terminal.TerminalAgent
+import net.prototux.dotlens.core.device.terminal.TerminalRequest
+import net.prototux.dotlens.core.device.terminal.TerminalSessionItem
+import net.prototux.dotlens.core.device.terminal.TerminalUpdate
+import net.prototux.dotlens.core.device.terminal.TerminalVoice
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.protocol.PbWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
-import net.prototux.nothingeven.core.device.terminal.TerminalContentKind as Kind
-import net.prototux.nothingeven.core.device.terminal.TerminalSessionState as State
+import net.prototux.dotlens.core.device.terminal.TerminalContentKind as Kind
+import net.prototux.dotlens.core.device.terminal.TerminalSessionState as State
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class G2TerminalPortTest {

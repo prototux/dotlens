@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -9,19 +9,19 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.ConnPriority
-import net.prototux.nothingeven.core.link.ConnectOpts
-import net.prototux.nothingeven.core.link.ConnectResult
-import net.prototux.nothingeven.core.link.DisconnectReason
-import net.prototux.nothingeven.core.link.GattEvent
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.PhyPref
-import net.prototux.nothingeven.core.link.ReadResult
-import net.prototux.nothingeven.core.link.TuneStatus
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.ConnPriority
+import net.prototux.dotlens.core.link.ConnectOpts
+import net.prototux.dotlens.core.link.ConnectResult
+import net.prototux.dotlens.core.link.DisconnectReason
+import net.prototux.dotlens.core.link.GattEvent
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.PhyPref
+import net.prototux.dotlens.core.link.ReadResult
+import net.prototux.dotlens.core.link.TuneStatus
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
 import java.lang.System.Logger.Level
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -289,6 +289,6 @@ internal class BluezLink(
     private companion object {
         /** Room for a burst of notifications (an image ack storm) while a collector is busy. */
         const val EVENT_BUFFER = 1024
-        val log: System.Logger = System.getLogger("nothingeven.bluez")
+        val log: System.Logger = System.getLogger("dotlens.bluez")
     }
 }

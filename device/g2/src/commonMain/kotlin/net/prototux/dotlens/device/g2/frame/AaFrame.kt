@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.frame
+package net.prototux.dotlens.device.g2.frame
 
 /**
  * One application message carried by AA packets (`G2_BLE_PROTOCOL.md` §2):

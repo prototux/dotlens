@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.news
+package net.prototux.dotlens.core.providers.news
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.screens
+package net.prototux.dotlens.desktop.screens
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -26,17 +26,17 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.shell.AppShell
-import net.prototux.nothingeven.ui.shell.Navigator
-import net.prototux.nothingeven.ui.shell.ScreenModels
-import net.prototux.nothingeven.ui.theme.AppTheme
-import net.prototux.nothingeven.ui.shell.Route
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.shell.AppShell
+import net.prototux.dotlens.ui.shell.Navigator
+import net.prototux.dotlens.ui.shell.ScreenModels
+import net.prototux.dotlens.ui.theme.AppTheme
+import net.prototux.dotlens.ui.shell.Route
 import org.jetbrains.skia.EncodedImageFormat
 
 /**
@@ -57,7 +57,7 @@ class ScreenshotsTest {
     fun everyScreenInEveryTheme() {
         val out = System.getenv(ENV)?.let(Path::of) ?: return
         Files.createDirectories(out)
-        val graph = SimGraph.create(createTempDirectory("ne-screens"))
+        val graph = SimGraph.create(createTempDirectory("dotlens-screens"))
         // One thread for the scenes, their recompositions and the screens' models: a scene is not thread safe, and
         // a recomposition resumed on another thread during a render corrupted the layout tree.
         val ui = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -86,7 +86,7 @@ class ScreenshotsTest {
             density = Density(size.density),
             coroutineContext = ui,
         ) {
-            // NothingEvenApp's body, with the models held here so the first-run flow can be driven.
+            // DotLensApp's body, with the models held here so the first-run flow can be driven.
             val settings by graph.settings.settings.collectAsState()
             AppTheme(settings.theme, settings.darkMode, settings.dynamicColor) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { AppShell(models, navigator) }

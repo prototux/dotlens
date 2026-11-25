@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.evenai.history
+package net.prototux.dotlens.core.features.evenai.history
 
 import kotlin.time.Instant
 

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
@@ -11,10 +11,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.link.LinkId
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.Phy
-import net.prototux.nothingeven.core.link.RecoveryCause
+import net.prototux.dotlens.core.link.LinkId
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.Phy
+import net.prototux.dotlens.core.link.RecoveryCause
 
 class HwCheckOptionsTest {
     @Test
@@ -191,7 +191,7 @@ class ReportAndPromptTest {
             reasons = listOf("connect: refused"),
         ).toJson()
 
-        assertTrue("\"format\": \"nothingeven-hwcheck/1\"" in report, report)
+        assertTrue("\"format\": \"dotlens-hwcheck/1\"" in report, report)
         assertTrue("\"result\": \"fail\"" in report, report)
         assertTrue("XX:XX:XX:XX:DE:7F" in report && "XX:XX:XX:XX:DE:80 refused" in report, report)
         assertTrue("A4:DE" !in report && "A4_DE" !in report, report)

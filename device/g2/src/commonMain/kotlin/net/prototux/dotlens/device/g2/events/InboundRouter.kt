@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.events
+package net.prototux.dotlens.device.g2.events
 
 import g2.conversate.ConversateDataPackage
 import g2.dashboard.DashboardDataPackage
@@ -22,26 +22,26 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.device.g2.input.AiTriggers
-import net.prototux.nothingeven.device.g2.input.ForwardedInputs
-import net.prototux.nothingeven.device.g2.input.WearEvents
-import net.prototux.nothingeven.device.g2.plugins.HubMenuEvents
-import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
-import net.prototux.nothingeven.device.g2.ports.G2SettingsPort
-import net.prototux.nothingeven.device.g2.ports.G2TextPort
-import net.prototux.nothingeven.device.g2.protocol.DeviceInfoReply
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.surface.HubPageState
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.device.g2.input.AiTriggers
+import net.prototux.dotlens.device.g2.input.ForwardedInputs
+import net.prototux.dotlens.device.g2.input.WearEvents
+import net.prototux.dotlens.device.g2.plugins.HubMenuEvents
+import net.prototux.dotlens.device.g2.ports.G2DashboardPort
+import net.prototux.dotlens.device.g2.ports.G2SettingsPort
+import net.prototux.dotlens.device.g2.ports.G2TextPort
+import net.prototux.dotlens.device.g2.protocol.DeviceInfoReply
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.surface.HubPageState
+import net.prototux.dotlens.device.g2.transport.G2Reply
 
 /**
  * Turns decoded frames into driver state and [GlassesEvent]s. Frames no decoder claims go to the

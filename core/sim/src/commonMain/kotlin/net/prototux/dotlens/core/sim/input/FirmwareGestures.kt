@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.sim.input
+package net.prototux.dotlens.core.sim.input
 
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutPattern
-import net.prototux.nothingeven.core.sim.GlassesView
-import net.prototux.nothingeven.core.sim.LongPressView
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutPattern
+import net.prototux.dotlens.core.sim.GlassesView
+import net.prototux.dotlens.core.sim.LongPressView
 
 /** Where the wearer is when making a gesture; the 2.4.1 firmware acts differently in each. */
 enum class InputContext { Dashboard, DisplayOff, Feature, HubPage }

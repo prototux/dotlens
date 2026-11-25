@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AppsSettings
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AppsSettings
 
 /** Edits the apps' part of the settings. */
 internal fun SettingsEditor.editApps(name: String, change: (AppsSettings) -> AppsSettings) =

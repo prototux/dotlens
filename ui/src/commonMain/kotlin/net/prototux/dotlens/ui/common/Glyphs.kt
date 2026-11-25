@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -15,8 +15,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
 
 /**
  * The app's icons: 7x7 dot-matrix glyphs, our own drawings (no icon dependency, no Even or Nothing artwork).

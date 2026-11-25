@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.platform.desktop.secret
+package net.prototux.dotlens.platform.desktop.secret
 
 import java.nio.file.Path
-import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStore
 
 enum class SecretBackend {
     /** The desktop keyring over D-Bus. */

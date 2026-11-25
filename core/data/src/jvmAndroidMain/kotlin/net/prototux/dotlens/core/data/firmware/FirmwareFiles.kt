@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.data.firmware
+package net.prototux.dotlens.core.data.firmware
 
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.security.MessageDigest

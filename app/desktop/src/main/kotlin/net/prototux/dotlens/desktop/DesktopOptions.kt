@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
-import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.BackendMode
 
 /** Command line of the desktop app. */
 internal data class DesktopOptions(
@@ -10,7 +10,7 @@ internal data class DesktopOptions(
     val help: Boolean = false,
 ) {
     companion object {
-        const val USAGE = """Usage: nothingeven [--sim] [--verbose]
+        const val USAGE = """Usage: dotlens [--sim] [--verbose]
   --sim      run against the built-in G2 + R1 simulator instead of BlueZ (already paired)
   --verbose  print the driver log to stdout
   --help     show this text"""

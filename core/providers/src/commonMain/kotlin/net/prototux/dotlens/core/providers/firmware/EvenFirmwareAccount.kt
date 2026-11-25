@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /**
  * The "Even account (firmware)" provider (D46): the Even login token and the request-signing key that Even's
@@ -77,7 +77,7 @@ object EvenFirmwareAccountFactory : ProviderFactory<EvenFirmwareAccount, EvenFir
     /** Where the user is told to get the two values; the firmware screen points here. */
     const val HOW_TO: String =
         "Used only to check Even's servers for firmware, after a warning each time. " +
-            "Signing key: run tools/re/extract_signing.sh from the NothingEven sources on your own copy of the Even " +
+            "Signing key: run tools/re/extract_signing.sh from the DotLens sources on your own copy of the Even " +
             "app (the script's first lines list the steps) and paste the 64-character key it prints. " +
             "Login token: the API-Auth token of your own signed-in Even app. This app cannot sign in to Even yet."
 

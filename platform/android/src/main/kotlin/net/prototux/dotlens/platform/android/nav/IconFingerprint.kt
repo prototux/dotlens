@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
-import net.prototux.nothingeven.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.device.navigate.TurnSign
 
 /**
  * A 64-bit average hash of an icon's shape: the "ink" (alpha, or contrast against the corner pixel for an opaque

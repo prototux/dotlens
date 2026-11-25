@@ -1,19 +1,19 @@
-package net.prototux.nothingeven.core.sim.notes
+package net.prototux.dotlens.core.sim.notes
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.sim.G2Firmware
-import net.prototux.nothingeven.core.sim.G2Svc
-import net.prototux.nothingeven.core.sim.PbField
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.Reply
-import net.prototux.nothingeven.core.sim.Request
-import net.prototux.nothingeven.core.sim.bytes
-import net.prototux.nothingeven.core.sim.int
-import net.prototux.nothingeven.core.sim.message
-import net.prototux.nothingeven.core.sim.messages
-import net.prototux.nothingeven.core.sim.string
-import net.prototux.nothingeven.core.sim.varint
+import net.prototux.dotlens.core.sim.G2Firmware
+import net.prototux.dotlens.core.sim.G2Svc
+import net.prototux.dotlens.core.sim.PbField
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.Reply
+import net.prototux.dotlens.core.sim.Request
+import net.prototux.dotlens.core.sim.bytes
+import net.prototux.dotlens.core.sim.int
+import net.prototux.dotlens.core.sim.message
+import net.prototux.dotlens.core.sim.messages
+import net.prototux.dotlens.core.sim.string
+import net.prototux.dotlens.core.sim.varint
 
 /** A list row as drawn. */
 data class SimNoteRow(val id: String, val title: String, val summary: String, val time: String, val pinned: Boolean)

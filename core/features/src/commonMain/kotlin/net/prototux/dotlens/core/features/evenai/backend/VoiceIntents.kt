@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.evenai.backend
+package net.prototux.dotlens.core.features.evenai.backend
 
-import net.prototux.nothingeven.core.device.CardApp
+import net.prototux.dotlens.core.device.CardApp
 
 /** A question the pipeline answers with a device tool instead of the model. */
 sealed interface VoiceIntent {

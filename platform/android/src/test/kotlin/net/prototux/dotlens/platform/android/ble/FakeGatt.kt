@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.ConnPriority
-import net.prototux.nothingeven.core.link.PhyPref
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.device.g2.protocol.G2Gatt
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.ConnPriority
+import net.prototux.dotlens.core.link.PhyPref
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.device.g2.protocol.G2Gatt
 
 internal object G2Chars {
     val ADDR = BdAddr.of("02:00:00:B2:CD:52")

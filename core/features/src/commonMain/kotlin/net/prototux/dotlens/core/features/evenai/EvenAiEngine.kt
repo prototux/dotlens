@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -9,19 +9,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.EvenAiPort
-import net.prototux.nothingeven.core.device.EvenAiRequest
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.features.evenai.history.HistoryPager
-import net.prototux.nothingeven.core.features.evenai.suggest.HomeScreen
-import net.prototux.nothingeven.core.features.evenai.suggest.SuggestionInputs
-import net.prototux.nothingeven.core.features.evenai.suggest.SuggestionMaker
-import net.prototux.nothingeven.core.features.evenai.tools.CardAnswer
-import net.prototux.nothingeven.core.features.evenai.tools.CardAnswers
-import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.EvenAiPort
+import net.prototux.dotlens.core.device.EvenAiRequest
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.features.evenai.history.HistoryPager
+import net.prototux.dotlens.core.features.evenai.suggest.HomeScreen
+import net.prototux.dotlens.core.features.evenai.suggest.SuggestionInputs
+import net.prototux.dotlens.core.features.evenai.suggest.SuggestionMaker
+import net.prototux.dotlens.core.features.evenai.tools.CardAnswer
+import net.prototux.dotlens.core.features.evenai.tools.CardAnswers
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Engine state the turns share: settings, card answers, the pager and what the phone received. */

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.input
+package net.prototux.dotlens.core.features.input
 
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -9,18 +9,18 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.device.ShortcutConfig
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.SettingsPort
+import net.prototux.dotlens.core.device.ShortcutConfig
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /** The last matrix sent and its result; [notes] say why the configured matrix was not sent. */
 data class InputStatus(

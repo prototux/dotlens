@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -11,8 +11,8 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
 
 /**
  * An [HttpFactory] over a Ktor MockEngine; records who asked for a client and every request. Each client applies

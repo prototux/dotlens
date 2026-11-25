@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.data.firmware
+package net.prototux.dotlens.core.data.firmware
 
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
 import kotlin.time.Instant
 
 /** A package the user imported, kept in the app's storage under its SHA-256. */

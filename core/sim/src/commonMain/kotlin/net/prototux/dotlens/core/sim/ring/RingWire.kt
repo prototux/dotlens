@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.ring
+package net.prototux.dotlens.core.sim.ring
 
 /**
  * The R1 framing as the ring checks it, written here independently of :device:g2 so a framing mistake in the

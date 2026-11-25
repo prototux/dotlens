@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.providers.conversate
+package net.prototux.dotlens.core.providers.conversate
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
 import kotlin.time.Duration
 
 /**

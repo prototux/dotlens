@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
@@ -19,7 +19,7 @@ class AppRequestContext(
 ) : FirmwareRequestContext {
     override val nonce: String = Uuid.random().toHexString()
     override val requestId: String = Uuid.random().toString()
-    override val userAgent: String = "NothingEven/$appVersion ($platform)"
+    override val userAgent: String = "DotLens/$appVersion ($platform)"
 
     override fun commonHeader(state: FirmwareDeviceState): String = listOfNotNull(
         "platform" to platform,

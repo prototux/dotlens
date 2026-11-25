@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.TracedFrame
-import net.prototux.nothingeven.ui.graph.live.FrameTraceBuffer
-import net.prototux.nothingeven.ui.graph.live.LogDiagnostics
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.TracedFrame
+import net.prototux.dotlens.ui.graph.live.FrameTraceBuffer
+import net.prototux.dotlens.ui.graph.live.LogDiagnostics
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

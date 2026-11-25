@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.features.evenai.history
+package net.prototux.dotlens.core.features.evenai.history
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.AiPrompt
+import net.prototux.dotlens.core.device.AiPrompt
 import kotlin.time.Instant
 
 /** One Even AI session (D7 `ai_session`): the topic of the glasses' history list. */

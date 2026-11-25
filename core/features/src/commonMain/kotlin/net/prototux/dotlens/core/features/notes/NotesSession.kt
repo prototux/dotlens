@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -6,17 +6,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.notes.DraftAction
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NotePort
-import net.prototux.nothingeven.core.device.notes.NoteRequest
-import net.prototux.nothingeven.core.device.notes.VoiceAction
-import net.prototux.nothingeven.core.features.evenai.until
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.notes.Note
-import net.prototux.nothingeven.core.providers.notes.NotesBackend
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.notes.DraftAction
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NotePort
+import net.prototux.dotlens.core.device.notes.NoteRequest
+import net.prototux.dotlens.core.device.notes.VoiceAction
+import net.prototux.dotlens.core.features.evenai.until
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.notes.Note
+import net.prototux.dotlens.core.providers.notes.NotesBackend
 
 /**
  * Answers the glasses' notes app from [backend] while one connection lasts: the list in batches (pinned first,

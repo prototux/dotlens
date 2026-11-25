@@ -1,14 +1,14 @@
-package net.prototux.nothingeven
+package net.prototux.dotlens
 
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.platform.android.companion.AndroidCompanion
-import net.prototux.nothingeven.platform.android.companion.CompanionFilters
-import net.prototux.nothingeven.platform.android.companion.DialogEnd
-import net.prototux.nothingeven.ui.graph.CompanionDevice
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.live.AssociateResult
-import net.prototux.nothingeven.ui.graph.live.CompanionDevices
-import net.prototux.nothingeven.ui.graph.live.CompanionTarget
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.platform.android.companion.AndroidCompanion
+import net.prototux.dotlens.platform.android.companion.CompanionFilters
+import net.prototux.dotlens.platform.android.companion.DialogEnd
+import net.prototux.dotlens.ui.graph.CompanionDevice
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.live.AssociateResult
+import net.prototux.dotlens.ui.graph.live.CompanionDevices
+import net.prototux.dotlens.ui.graph.live.CompanionTarget
 
 /** D50: the :ui companion port on [AndroidCompanion]; the glasses by their right lens, the ring as bonded (D49). */
 internal class AndroidCompanionDevices(private val companion: AndroidCompanion) : CompanionDevices {
@@ -41,6 +41,6 @@ internal class AndroidCompanionDevices(private val companion: AndroidCompanion) 
         if (companion.requestUnrestrictedBattery()) Outcome.Ok() else Outcome.Failed(NO_PROMPT)
 
     private companion object {
-        const val NO_PROMPT = "Android did not show its battery prompt. Settings > Apps > NothingEven > Battery > Unrestricted does the same."
+        const val NO_PROMPT = "Android did not show its battery prompt. Settings > Apps > DotLens > Battery > Unrestricted does the same."
     }
 }

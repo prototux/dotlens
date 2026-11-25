@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.devices
+package net.prototux.dotlens.ui.devices
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,24 +18,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.ui.common.InfoRow
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SelectChip
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.percent
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.home.BatteryText
-import net.prototux.nothingeven.ui.home.LinkSummary
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.shell.RouteLink
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.ThemedButton
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.ui.common.InfoRow
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SelectChip
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.percent
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.home.BatteryText
+import net.prototux.dotlens.ui.home.LinkSummary
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.shell.RouteLink
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** The Glasses tab: pairing of the glasses and ring, the backend, and the way to their settings and health. */
 @Composable

@@ -1,12 +1,12 @@
 plugins {
-    id("ne.android.app")
+    id("dotlens.android.app")
 }
 
 android {
-    namespace = "net.prototux.nothingeven"
+    namespace = "net.prototux.dotlens"
     compileSdk = 37
     defaultConfig {
-        applicationId = "net.prototux.nothingeven"
+        applicationId = "net.prototux.dotlens"
         minSdk = 31
         targetSdk = 37
         versionCode = 1

@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.dashboard.DashboardModel
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.WidgetKind
+import net.prototux.dotlens.ui.dashboard.DashboardModel
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.WidgetKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

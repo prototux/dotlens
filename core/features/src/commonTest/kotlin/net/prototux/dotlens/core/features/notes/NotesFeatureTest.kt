@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.notes.NoteListDirection
-import net.prototux.nothingeven.core.device.notes.NotePort
-import net.prototux.nothingeven.core.device.notes.NoteRequest
-import net.prototux.nothingeven.core.features.Harness
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
+import net.prototux.dotlens.core.device.notes.NoteListDirection
+import net.prototux.dotlens.core.device.notes.NotePort
+import net.prototux.dotlens.core.device.notes.NoteRequest
+import net.prototux.dotlens.core.features.Harness
+import net.prototux.dotlens.core.providers.notes.NoteWrite
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

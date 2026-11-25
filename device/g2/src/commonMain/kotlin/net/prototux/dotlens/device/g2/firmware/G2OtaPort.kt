@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.firmware
+package net.prototux.dotlens.device.g2.firmware
 
 import g2.ota_transmit.eOTATransmitCID
 import g2.ota_transmit.eOTATransmitRsp
@@ -9,21 +9,21 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.OtaFailure
-import net.prototux.nothingeven.core.device.firmware.OtaPort
-import net.prototux.nothingeven.core.device.firmware.OtaProgress
-import net.prototux.nothingeven.core.device.firmware.OtaRequest
-import net.prototux.nothingeven.core.device.firmware.OtaStep
-import net.prototux.nothingeven.core.device.firmware.RealFlash
-import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.OtaFailure
+import net.prototux.dotlens.core.device.firmware.OtaPort
+import net.prototux.dotlens.core.device.firmware.OtaProgress
+import net.prototux.dotlens.core.device.firmware.OtaRequest
+import net.prototux.dotlens.core.device.firmware.OtaStep
+import net.prototux.dotlens.core.device.firmware.RealFlash
+import net.prototux.dotlens.core.device.firmware.RealFlashAuthorization
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.ReplyKey
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

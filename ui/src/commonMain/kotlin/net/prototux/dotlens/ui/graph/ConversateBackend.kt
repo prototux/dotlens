@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.ui.model.DecisionBackendId
+import net.prototux.dotlens.ui.model.DecisionBackendId
 import kotlin.time.Instant
 
 /** Conversate's data: prep notes, the local knowledge base, past sessions, and the decision-model eval. */

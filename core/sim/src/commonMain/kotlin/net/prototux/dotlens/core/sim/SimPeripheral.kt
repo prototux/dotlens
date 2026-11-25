@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.DisconnectReason
-import net.prototux.nothingeven.core.link.GattEvent
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.DisconnectReason
+import net.prototux.dotlens.core.link.GattEvent
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 

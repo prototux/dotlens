@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.navigate.MapSize
-import net.prototux.nothingeven.core.device.navigate.TurnSign
-import net.prototux.nothingeven.core.features.evenai.LocalTime
-import net.prototux.nothingeven.core.features.navigate.map.Dither
-import net.prototux.nothingeven.core.features.navigate.map.MapPainter
-import net.prototux.nothingeven.core.features.navigate.map.MapRenderer
-import net.prototux.nothingeven.core.providers.nav.LatLon
+import net.prototux.dotlens.core.device.navigate.MapSize
+import net.prototux.dotlens.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.features.navigate.map.Dither
+import net.prototux.dotlens.core.features.navigate.map.MapPainter
+import net.prototux.dotlens.core.features.navigate.map.MapRenderer
+import net.prototux.dotlens.core.providers.nav.LatLon
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

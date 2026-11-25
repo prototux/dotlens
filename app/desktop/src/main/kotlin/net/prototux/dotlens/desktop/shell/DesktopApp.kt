@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -36,8 +36,8 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.ui.NothingEvenApp
-import net.prototux.nothingeven.ui.theme.AppTheme
+import net.prototux.dotlens.ui.DotLensApp
+import net.prototux.dotlens.ui.theme.AppTheme
 
 /**
  * The desktop app: one window with the shared screens (the wide layout from 720 dp), the menu bar, the tray
@@ -90,7 +90,7 @@ internal fun ApplicationScope.DesktopApp(shell: DesktopShell) {
             window.requestFocus()
         }
         AppMenuBar(shell.actions, settings, onDialog = { dialog = it }, onQuit = quit)
-        NothingEvenApp(shell.graph)
+        DotLensApp(shell.graph)
         // The shared UI themes itself; these dialogs sit outside it, so they take the same theme here.
         AppTheme(settings.theme, settings.darkMode, settings.dynamicColor) {
             ActionNoticeDialog(shell.actions)

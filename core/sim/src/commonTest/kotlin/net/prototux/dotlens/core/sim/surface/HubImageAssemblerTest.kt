@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.sim.surface
+package net.prototux.dotlens.core.sim.surface
 
-import net.prototux.nothingeven.core.device.navigate.Gray4Image
-import net.prototux.nothingeven.core.sim.HubContainer
-import net.prototux.nothingeven.device.g2.navigate.Bmp4
+import net.prototux.dotlens.core.device.navigate.Gray4Image
+import net.prototux.dotlens.core.sim.HubContainer
+import net.prototux.dotlens.device.g2.navigate.Bmp4
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

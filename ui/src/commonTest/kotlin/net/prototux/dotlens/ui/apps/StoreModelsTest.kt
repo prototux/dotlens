@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.apps.notes.NotesModel
-import net.prototux.nothingeven.ui.apps.quicklist.QuickListModel
-import net.prototux.nothingeven.ui.graph.ConflictChoice
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.NotesBackendId
-import net.prototux.nothingeven.ui.model.QuickListBackendId
-import net.prototux.nothingeven.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.apps.notes.NotesModel
+import net.prototux.dotlens.ui.apps.quicklist.QuickListModel
+import net.prototux.dotlens.ui.graph.ConflictChoice
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.NotesBackendId
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.providers.ProviderKinds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

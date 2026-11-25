@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.sim.surface
+package net.prototux.dotlens.core.sim.surface
 
-import net.prototux.nothingeven.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.PbWriter
 
 /**
  * The glasses' answer to the wearer picking a phone-owned launcher entry (`PROTOCOL_NATIVE.md` §3.3, VERIFIED in

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,11 +28,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.Glyph
-import net.prototux.nothingeven.ui.common.GlyphIcon
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.localTime
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.common.Glyph
+import net.prototux.dotlens.ui.common.GlyphIcon
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.localTime
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -89,7 +89,7 @@ private fun StatusDot(health: ProviderHealth) {
 }
 
 /**
- * The dot colours come from the theme: [net.prototux.nothingeven.ui.theme.ThemeTokens.statusOk] for a passed test,
+ * The dot colours come from the theme: [net.prototux.dotlens.ui.theme.ThemeTokens.statusOk] for a passed test,
  * the error colour (Nothing: its red accent) for a failed one, the secondary text colour otherwise.
  */
 @Composable

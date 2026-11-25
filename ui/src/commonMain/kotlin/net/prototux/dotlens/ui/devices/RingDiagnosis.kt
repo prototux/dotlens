@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.devices
+package net.prototux.dotlens.ui.devices
 
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.LinkState
 
 /** Why the paired ring is or is not usable, in words the Devices screen shows. */
 enum class RingDiagnosis(val summary: String, val advice: String?) {

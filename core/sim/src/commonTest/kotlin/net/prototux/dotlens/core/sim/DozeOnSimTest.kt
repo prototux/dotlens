@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -7,18 +7,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TextPort
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.link.MonotonicClock
-import net.prototux.nothingeven.device.g2.G2Driver
-import net.prototux.nothingeven.device.g2.G2DriverConfig
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TextPort
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.link.MonotonicClock
+import net.prototux.dotlens.device.g2.G2Driver
+import net.prototux.dotlens.device.g2.G2DriverConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

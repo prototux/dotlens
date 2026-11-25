@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.conversate
+package net.prototux.dotlens.ui.apps.conversate
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -9,25 +9,25 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.apps.editApps
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.common.guarded
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.EvalEvent
-import net.prototux.nothingeven.ui.graph.EvalReport
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Readiness
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.ConversateSettings
-import net.prototux.nothingeven.ui.model.DecisionBackendId
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.apps.editApps
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.common.guarded
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.EvalEvent
+import net.prototux.dotlens.ui.graph.EvalReport
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Readiness
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.ConversateSettings
+import net.prototux.dotlens.ui.model.DecisionBackendId
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
+import net.prototux.dotlens.ui.providers.ProvidersModel
 
 /** One decision backend as the screen lists it. */
 data class DecisionOption(val id: DecisionBackendId, val readiness: Readiness?)

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -6,22 +6,22 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.RingDriver
-import net.prototux.nothingeven.core.features.FeatureConfigSource
-import net.prototux.nothingeven.core.features.FeatureHost
-import net.prototux.nothingeven.core.features.FeatureRegistry
-import net.prototux.nothingeven.core.features.evenai.EvenAiDeps
-import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
-import net.prototux.nothingeven.core.features.dashboard.DashboardFeature
-import net.prototux.nothingeven.core.features.input.InputFeature
-import net.prototux.nothingeven.core.features.menu.MenuFeature
-import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
-import net.prototux.nothingeven.core.features.plugins.PluginHost
-import net.prototux.nothingeven.core.features.plugins.PluginRegistry
-import net.prototux.nothingeven.core.features.settings.SettingsFeature
-import net.prototux.nothingeven.core.providers.Providers
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.features.FeatureConfigSource
+import net.prototux.dotlens.core.features.FeatureHost
+import net.prototux.dotlens.core.features.FeatureRegistry
+import net.prototux.dotlens.core.features.evenai.EvenAiDeps
+import net.prototux.dotlens.core.features.evenai.EvenAiFeature
+import net.prototux.dotlens.core.features.dashboard.DashboardFeature
+import net.prototux.dotlens.core.features.input.InputFeature
+import net.prototux.dotlens.core.features.menu.MenuFeature
+import net.prototux.dotlens.core.features.notifications.NotificationsFeature
+import net.prototux.dotlens.core.features.plugins.PluginHost
+import net.prototux.dotlens.core.features.plugins.PluginRegistry
+import net.prototux.dotlens.core.features.settings.SettingsFeature
+import net.prototux.dotlens.core.providers.Providers
 import kotlin.time.Duration
 import kotlin.time.Instant
 

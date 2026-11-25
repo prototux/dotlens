@@ -63,8 +63,8 @@
          the keyboard, which needs adjustResize to report the keyboard's height. Plain HTTP and user-installed CAs are
          allowed at the platform level and gated per host by NetPolicy (network_security_config.xml, D51, D9). -->
     <application
-        android:name=".NothingEvenApplication"
-        android:label="NothingEven"
+        android:name=".DotLensApplication"
+        android:label="DotLens"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
@@ -87,7 +87,7 @@
         <service
             android:name=".service.GlassesPresenceService"
             android:exported="true"
-            android:label="NothingEven glasses presence"
+            android:label="DotLens glasses presence"
             android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
             <intent-filter>
                 <action android:name="android.companion.CompanionDeviceService" />
@@ -95,9 +95,9 @@
         </service>
 
         <service
-            android:name="net.prototux.nothingeven.platform.android.notify.PhoneNotificationListener"
+            android:name="net.prototux.dotlens.platform.android.notify.PhoneNotificationListener"
             android:exported="true"
-            android:label="NothingEven notifications"
+            android:label="DotLens notifications"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

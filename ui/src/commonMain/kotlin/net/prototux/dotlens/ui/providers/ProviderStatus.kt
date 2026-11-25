@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.time.Instant
 
 /**

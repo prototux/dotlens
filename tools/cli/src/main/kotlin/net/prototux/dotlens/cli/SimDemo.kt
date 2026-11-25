@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli
+package net.prototux.dotlens.cli
 
 import java.time.ZoneId
 import kotlin.time.Clock
@@ -15,25 +15,25 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.CalendarItem
-import net.prototux.nothingeven.core.device.DashboardPort
-import net.prototux.nothingeven.core.device.DashboardWidget
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.link.MonotonicClock
-import net.prototux.nothingeven.core.sim.GlassesSim
-import net.prototux.nothingeven.core.sim.SimRecord
-import net.prototux.nothingeven.core.sim.SimWorld
-import net.prototux.nothingeven.device.g2.G2Driver
-import net.prototux.nothingeven.device.g2.G2DriverConfig
+import net.prototux.dotlens.core.device.CalendarItem
+import net.prototux.dotlens.core.device.DashboardPort
+import net.prototux.dotlens.core.device.DashboardWidget
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.link.MonotonicClock
+import net.prototux.dotlens.core.sim.GlassesSim
+import net.prototux.dotlens.core.sim.SimRecord
+import net.prototux.dotlens.core.sim.SimWorld
+import net.prototux.dotlens.device.g2.G2Driver
+import net.prototux.dotlens.device.g2.G2DriverConfig
 
 /**
  * `ne sim-demo`: the real G2 driver and link engine against the simulated G2, in real time. Runs
@@ -141,7 +141,7 @@ class SimDemo(private val verbose: Boolean) {
 
     private fun notification() = GlassesNotification(
         id = 1,
-        appId = "net.prototux.nothingeven.demo",
+        appId = "net.prototux.dotlens.demo",
         appName = "Sim demo",
         title = "Hello from the sim",
         body = "If you can read this, the notification path works.",

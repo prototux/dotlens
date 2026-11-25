@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli
+package net.prototux.dotlens.cli
 
 import java.io.IOException
 import java.nio.file.Files
@@ -6,27 +6,27 @@ import java.nio.file.Path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.config.FileConfigStore
-import net.prototux.nothingeven.core.features.conversate.ConversateFeature
-import net.prototux.nothingeven.core.features.conversate.eval.ConversateEval
-import net.prototux.nothingeven.core.features.conversate.eval.EvalTranscript
-import net.prototux.nothingeven.core.net.NetPolicy
-import net.prototux.nothingeven.core.net.OkHttpFactory
-import net.prototux.nothingeven.core.net.systemReverseLookup
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.core.providers.decision.DecisionModel
-import net.prototux.nothingeven.platform.desktop.secret.desktopSecrets
-import net.prototux.nothingeven.ui.graph.live.ProviderBuild
-import net.prototux.nothingeven.ui.graph.live.ProviderBuilder
-import net.prototux.nothingeven.ui.graph.live.featureSettings
-import net.prototux.nothingeven.ui.graph.live.fromConfig
-import net.prototux.nothingeven.ui.graph.live.netSettings
-import net.prototux.nothingeven.ui.model.ProviderRef
+import net.prototux.dotlens.core.data.config.FileConfigStore
+import net.prototux.dotlens.core.features.conversate.ConversateFeature
+import net.prototux.dotlens.core.features.conversate.eval.ConversateEval
+import net.prototux.dotlens.core.features.conversate.eval.EvalTranscript
+import net.prototux.dotlens.core.net.NetPolicy
+import net.prototux.dotlens.core.net.OkHttpFactory
+import net.prototux.dotlens.core.net.systemReverseLookup
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.core.providers.decision.DecisionModel
+import net.prototux.dotlens.platform.desktop.secret.desktopSecrets
+import net.prototux.dotlens.ui.graph.live.ProviderBuild
+import net.prototux.dotlens.ui.graph.live.ProviderBuilder
+import net.prototux.dotlens.ui.graph.live.featureSettings
+import net.prototux.dotlens.ui.graph.live.fromConfig
+import net.prototux.dotlens.ui.graph.live.netSettings
+import net.prototux.dotlens.ui.model.ProviderRef
 
 /**
  * `ne conversate-eval <labelled.json> [--model rules|laya|jev] [--config <file>] [--json] [-v]`: replays a labelled
  * transcript ([EvalTranscript]) through Conversate's cue engine with config.toml's `[conversate]` thresholds and
- * prints the cue precision per kind ([net.prototux.nothingeven.core.features.conversate.eval.EvalReport]). The
+ * prints the cue precision per kind ([net.prototux.dotlens.core.features.conversate.eval.EvalReport]). The
  * model defaults to `[conversate] decision_model`; Laya and Jev are the servers the Providers screen configures,
  * with their keys from the desktop's secret store. Exit 0 on a report, 1 when the model failed (the rules stood
  * in, which the report says), 2 for bad arguments or input.
@@ -76,7 +76,7 @@ class ConversateEvalCommand(
         return 2
     }
 
-    private fun passphrase(): CharArray? = System.console()?.readPassword("Passphrase for the NothingEven secrets file: ")
+    private fun passphrase(): CharArray? = System.console()?.readPassword("Passphrase for the DotLens secrets file: ")
 
     private fun log(line: String) {
         if (verbose) System.err.println(line)

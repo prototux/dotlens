@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.sim.translate
+package net.prototux.dotlens.core.sim.translate
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.SimEnv
 
 /**
- * The wearer in the Translate app of a [net.prototux.nothingeven.core.sim.GlassesSim]: open it from the menu, pause,
+ * The wearer in the Translate app of a [net.prototux.dotlens.core.sim.GlassesSim]: open it from the menu, pause,
  * resume, pick a language, close it. Each call returns false when nobody is connected to the right lens. [view] is
  * what the app shows and which rules the phone broke.
  */

@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.ui.graph.AppSecret
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.ui.graph.AppSecret
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.link.metrics
+package net.prototux.dotlens.core.link.metrics
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.LinkId
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.Phy
-import net.prototux.nothingeven.core.link.RecoveryCause
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.LinkId
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.Phy
+import net.prototux.dotlens.core.link.RecoveryCause
+import net.prototux.dotlens.core.link.WriteStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

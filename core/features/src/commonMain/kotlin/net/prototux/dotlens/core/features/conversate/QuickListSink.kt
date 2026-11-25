@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 /** One thing somebody agreed to do, found in a finished conversation. */
 data class ActionItem(val text: String, val owner: String? = null, val due: String? = null)

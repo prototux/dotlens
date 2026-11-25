@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.devices
+package net.prototux.dotlens.ui.devices
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -6,12 +6,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.graph.BackgroundAccess
-import net.prototux.nothingeven.ui.graph.BackgroundState
-import net.prototux.nothingeven.ui.graph.CompanionDevice
-import net.prototux.nothingeven.ui.graph.CompanionPhase
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.graph.BackgroundAccess
+import net.prototux.dotlens.ui.graph.BackgroundState
+import net.prototux.dotlens.ui.graph.CompanionDevice
+import net.prototux.dotlens.ui.graph.CompanionPhase
 
 /** What one device's row offers. */
 enum class RowAction { Allow, Retry }

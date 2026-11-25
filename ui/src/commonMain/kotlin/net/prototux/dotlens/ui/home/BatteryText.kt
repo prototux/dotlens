@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.home
+package net.prototux.dotlens.ui.home
 
-import net.prototux.nothingeven.core.device.Lens
+import net.prototux.dotlens.core.device.Lens
 
 /** Battery and per-lens wording for Home, kept pure so it is tested without Compose. */
 object BatteryText {

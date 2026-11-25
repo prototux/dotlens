@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui.firmware
+package net.prototux.dotlens.ui.firmware
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.features.firmware.FirmwareVersion
-import net.prototux.nothingeven.core.providers.firmware.EvenFirmwareAccountFactory
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.graph.CheckState
-import net.prototux.nothingeven.ui.graph.EvenRelease
-import net.prototux.nothingeven.ui.graph.FirmwarePackage
-import net.prototux.nothingeven.ui.graph.FirmwareTarget
-import net.prototux.nothingeven.ui.graph.FlashStep
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SafetyCheck
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.features.firmware.FirmwareVersion
+import net.prototux.dotlens.core.providers.firmware.EvenFirmwareAccountFactory
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.graph.CheckState
+import net.prototux.dotlens.ui.graph.EvenRelease
+import net.prototux.dotlens.ui.graph.FirmwarePackage
+import net.prototux.dotlens.ui.graph.FirmwareTarget
+import net.prototux.dotlens.ui.graph.FlashStep
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SafetyCheck
 
 /** The last answer of Even's servers for one target, after the user confirmed the D35 warning. */
 sealed interface EvenCheckUi {

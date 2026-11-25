@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.plugins
+package net.prototux.dotlens.core.features.plugins
 
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -9,16 +9,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.ContainerSurface
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.GestureKind
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.Rect
-import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.device.plugins.HubMenuEntry
-import net.prototux.nothingeven.core.providers.ProviderSet
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.ContainerSurface
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.GestureKind
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.Rect
+import net.prototux.dotlens.core.device.SettingsPort
+import net.prototux.dotlens.core.device.plugins.HubMenuEntry
+import net.prototux.dotlens.core.providers.ProviderSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

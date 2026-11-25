@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.ui.common.ChoiceButton
-import net.prototux.nothingeven.ui.common.SwitchRow
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.ui.common.ChoiceButton
+import net.prototux.dotlens.ui.common.SwitchRow
 
 /** The editor for one schema field; every edit goes to [onEdit] as text (see [FieldText]). */
 @Composable

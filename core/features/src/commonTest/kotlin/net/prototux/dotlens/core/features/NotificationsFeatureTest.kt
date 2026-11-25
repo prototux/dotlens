@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.NotificationDisplay
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.features.notifications.NotificationsFeature
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.NotificationDisplay
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.features.notifications.NotificationsFeature
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds

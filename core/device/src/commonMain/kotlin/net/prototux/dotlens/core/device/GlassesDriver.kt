@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow

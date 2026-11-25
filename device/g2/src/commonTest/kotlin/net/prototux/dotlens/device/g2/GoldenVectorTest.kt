@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import g2.dev_pair_manager.eGlassesLR
 import kotlin.test.Test
@@ -7,28 +7,28 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.frame.Crc
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.frame.Reassembler
-import net.prototux.nothingeven.device.g2.frame.Reassembly
-import net.prototux.nothingeven.device.g2.frame.hexToBytes
-import net.prototux.nothingeven.device.g2.frame.toHex
-import net.prototux.nothingeven.device.g2.protocol.DashboardMessages
-import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
-import net.prototux.nothingeven.device.g2.protocol.FileService
-import net.prototux.nothingeven.device.g2.protocol.G2Decoder
-import net.prototux.nothingeven.device.g2.protocol.HubMessages
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.SettingMessages
-import net.prototux.nothingeven.device.g2.protocol.SystemMessages
-import net.prototux.nothingeven.device.g2.ring.RingAssembler
-import net.prototux.nothingeven.device.g2.ring.RingAssembly
-import net.prototux.nothingeven.device.g2.ring.RingFragments
-import net.prototux.nothingeven.device.g2.ring.RingFrame
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.frame.Crc
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.frame.Reassembler
+import net.prototux.dotlens.device.g2.frame.Reassembly
+import net.prototux.dotlens.device.g2.frame.hexToBytes
+import net.prototux.dotlens.device.g2.frame.toHex
+import net.prototux.dotlens.device.g2.protocol.DashboardMessages
+import net.prototux.dotlens.device.g2.protocol.DevCfgMessages
+import net.prototux.dotlens.device.g2.protocol.FileService
+import net.prototux.dotlens.device.g2.protocol.G2Decoder
+import net.prototux.dotlens.device.g2.protocol.HubMessages
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.PbWriter
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.SettingMessages
+import net.prototux.dotlens.device.g2.protocol.SystemMessages
+import net.prototux.dotlens.device.g2.ring.RingAssembler
+import net.prototux.dotlens.device.g2.ring.RingAssembly
+import net.prototux.dotlens.device.g2.ring.RingFragments
+import net.prototux.dotlens.device.g2.ring.RingFrame
 
 /** Every golden vector, byte for byte (PLAN §6). Vectors come from the JSON files in `testdata/vectors/`. */
 class GoldenVectorTest {

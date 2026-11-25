@@ -1,20 +1,20 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.db.AssistantHistory
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.AudioOut
-import net.prototux.nothingeven.core.features.evenai.BackendChoice
-import net.prototux.nothingeven.core.features.evenai.EvenAiDeps
-import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
-import net.prototux.nothingeven.core.features.evenai.history.DbHistoryStore
-import net.prototux.nothingeven.core.features.evenai.history.OptionalHistoryStore
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.ui.providers.ProviderLabels
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.db.AssistantHistory
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.AudioOut
+import net.prototux.dotlens.core.features.evenai.BackendChoice
+import net.prototux.dotlens.core.features.evenai.EvenAiDeps
+import net.prototux.dotlens.core.features.evenai.EvenAiFeature
+import net.prototux.dotlens.core.features.evenai.history.DbHistoryStore
+import net.prototux.dotlens.core.features.evenai.history.OptionalHistoryStore
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.ui.providers.ProviderLabels
 import kotlin.time.Duration
 import kotlin.time.Instant
 

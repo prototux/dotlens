@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import kotlin.math.ceil
-import net.prototux.nothingeven.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkMetric
 
 /** What one lens's link did during the check, from its [LinkMetric]s. Times in milliseconds. */
 data class LensSummary(

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -9,20 +9,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.db.JvmDatabase
-import net.prototux.nothingeven.core.features.conversate.ActionItem
-import net.prototux.nothingeven.core.features.conversate.SessionInsights
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.builtinProviders
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Place
-import net.prototux.nothingeven.ui.graph.PrepNote
-import net.prototux.nothingeven.ui.model.DecisionBackendId
-import net.prototux.nothingeven.ui.model.NavSource
-import net.prototux.nothingeven.ui.model.QuickListBackendId
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.features.conversate.ActionItem
+import net.prototux.dotlens.core.features.conversate.SessionInsights
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Place
+import net.prototux.dotlens.ui.graph.PrepNote
+import net.prototux.dotlens.ui.model.DecisionBackendId
+import net.prototux.dotlens.ui.model.NavSource
+import net.prototux.dotlens.ui.model.QuickListBackendId
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -64,7 +64,7 @@ class NativeScreensTest {
         assertTrue(q.items.value.single().done)
         assertIs<Outcome.Ok>(q.delete(item.id))
         assertEquals(emptyList(), q.items.value)
-        assertIs<Outcome.Failed>(q.testAccount(net.prototux.nothingeven.ui.model.CalDavAccount(), null), "no URL typed")
+        assertIs<Outcome.Failed>(q.testAccount(net.prototux.dotlens.ui.model.CalDavAccount(), null), "no URL typed")
     }
 
     @Test
@@ -115,7 +115,7 @@ class NativeScreensTest {
 
     @Test
     fun terminalSaysWhatIsMissingWithoutItsServer() = runTest {
-        assertIs<net.prototux.nothingeven.ui.graph.Loaded.Failed>(graph().terminalScreen().sessions())
+        assertIs<net.prototux.dotlens.ui.graph.Loaded.Failed>(graph().terminalScreen().sessions())
     }
 
     private object NoSecrets : SecretStore {

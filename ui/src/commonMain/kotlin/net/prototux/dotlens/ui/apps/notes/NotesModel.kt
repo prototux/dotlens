@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.notes
+package net.prototux.dotlens.ui.apps.notes
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -7,25 +7,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.apps.editApps
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.ConflictChoice
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.NoteConflict
-import net.prototux.nothingeven.ui.graph.NoteDraft
-import net.prototux.nothingeven.ui.graph.NoteSummary
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.UnsyncedChoice
-import net.prototux.nothingeven.ui.graph.UnsyncedNote
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.NotesBackendId
-import net.prototux.nothingeven.ui.model.NotesSettings
-import net.prototux.nothingeven.ui.providers.ProviderKinds
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.ui.apps.editApps
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.ConflictChoice
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.NoteConflict
+import net.prototux.dotlens.ui.graph.NoteDraft
+import net.prototux.dotlens.ui.graph.NoteSummary
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.UnsyncedChoice
+import net.prototux.dotlens.ui.graph.UnsyncedNote
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.NotesBackendId
+import net.prototux.dotlens.ui.model.NotesSettings
+import net.prototux.dotlens.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.providers.ProvidersModel
 
 data class NotesUi(
     val settings: NotesSettings = NotesSettings(),

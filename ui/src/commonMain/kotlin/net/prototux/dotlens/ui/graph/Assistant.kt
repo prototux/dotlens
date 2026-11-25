@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.ui.model.AssistantBackendId
+import net.prototux.dotlens.ui.model.AssistantBackendId
 import kotlin.time.Instant
 
 /** Even AI as the screens see it: the backend that answers, its history, and a typed test question. */

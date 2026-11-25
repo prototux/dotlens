@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data
+package net.prototux.dotlens.core.data
 
 import java.io.OutputStream
 import java.nio.channels.Channels

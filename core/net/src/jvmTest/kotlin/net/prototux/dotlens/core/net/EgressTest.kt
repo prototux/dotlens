@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.net
+package net.prototux.dotlens.core.net
 
 import com.sun.net.httpserver.HttpServer
 import io.ktor.client.HttpClient

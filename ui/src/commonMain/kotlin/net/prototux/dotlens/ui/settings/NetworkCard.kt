@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.settings
+package net.prototux.dotlens.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,11 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.model.Cleartext
-import net.prototux.nothingeven.ui.model.CleartextHost
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.model.Cleartext
+import net.prototux.dotlens.ui.model.CleartextHost
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /**
  * D52: every host the app may reach over plain HTTP, with why (listed here, or an `http://` URL the user entered),

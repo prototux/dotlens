@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.transcribe
+package net.prototux.dotlens.device.g2.transcribe
 
 import g2.transcribe.TranscribeCmd
 import g2.transcribe.TranscribeControl
@@ -6,11 +6,11 @@ import g2.transcribe.TranscribeDataPackage
 import g2.transcribe.TranscribeHeartBeat
 import g2.transcribe.TranscribeResult
 import g2.transcribe.eTranscribeCommandId
-import net.prototux.nothingeven.core.device.TranscribeRequest
-import net.prototux.nothingeven.device.g2.evenai.ReplyChunks
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.core.device.TranscribeRequest
+import net.prototux.dotlens.device.g2.evenai.ReplyChunks
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.transport.G2Reply
 import okio.ByteString.Companion.encodeUtf8
 
 /**

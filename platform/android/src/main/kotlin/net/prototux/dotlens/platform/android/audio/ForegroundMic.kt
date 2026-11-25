@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.platform.android.audio
+package net.prototux.dotlens.platform.android.audio
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.platform.android.link.ForegroundType
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.platform.android.link.ForegroundType
 
 /**
  * [inner] (the phone mic) only while the link service holds the `microphone` foreground type: in the background

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.link
+package net.prototux.dotlens.core.link
 
 /**
  * How to find an Even R1 ring by scanning. It sits beside [ScanFilter] because every module that scans for a

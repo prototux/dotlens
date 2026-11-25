@@ -1,21 +1,21 @@
-package net.prototux.nothingeven.device.g2.ports
+package net.prototux.dotlens.device.g2.ports
 
 import kotlin.time.Duration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TextPort
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.HubMessages
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TextPort
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.HubMessages
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * Minimal [TextPort]: one full-screen EvenHub text container. The first [show] launches the page (the link

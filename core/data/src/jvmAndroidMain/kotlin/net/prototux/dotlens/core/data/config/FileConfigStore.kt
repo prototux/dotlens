@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import java.io.IOException
 import java.nio.file.Files
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.writeAtomically
+import net.prototux.dotlens.core.data.writeAtomically
 
 /**
  * [ConfigStore] on a `config.toml`. A file that cannot be used ([loadProblem]) is never overwritten: the

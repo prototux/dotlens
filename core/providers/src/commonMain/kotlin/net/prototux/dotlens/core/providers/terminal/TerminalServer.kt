@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers.terminal
+package net.prototux.dotlens.core.providers.terminal
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 
 /** What a session is doing, as even-terminal reports it (`/sessions` `status`, `/status` `state`). */
 enum class AgentState { Idle, Busy, Awaiting, Unknown }

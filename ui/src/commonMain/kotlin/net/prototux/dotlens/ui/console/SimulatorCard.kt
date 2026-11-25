@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.console
+package net.prototux.dotlens.ui.console
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -8,11 +8,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** The simulated wearer: gestures, wear and battery, so the input list and Home can be watched change. */
 @Composable

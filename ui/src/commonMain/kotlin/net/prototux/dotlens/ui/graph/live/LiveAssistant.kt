@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -11,22 +11,22 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.features.evenai.AskProgress
-import net.prototux.nothingeven.core.features.evenai.EvenAiConfigs
-import net.prototux.nothingeven.core.features.evenai.EvenAiDeps
-import net.prototux.nothingeven.core.features.evenai.EvenAiFeature
-import net.prototux.nothingeven.core.features.evenai.EvenAiSettings
-import net.prototux.nothingeven.core.features.evenai.PhoneAsk
-import net.prototux.nothingeven.core.providers.ProviderSet
-import net.prototux.nothingeven.core.providers.assistant.AssistantStatus
-import net.prototux.nothingeven.core.providers.settings.SchemaResult
-import net.prototux.nothingeven.ui.graph.AiHistory
-import net.prototux.nothingeven.ui.graph.AskEvent
-import net.prototux.nothingeven.ui.graph.Assistant
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Readiness
-import net.prototux.nothingeven.ui.model.AssistantBackendId
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.features.evenai.AskProgress
+import net.prototux.dotlens.core.features.evenai.EvenAiConfigs
+import net.prototux.dotlens.core.features.evenai.EvenAiDeps
+import net.prototux.dotlens.core.features.evenai.EvenAiFeature
+import net.prototux.dotlens.core.features.evenai.EvenAiSettings
+import net.prototux.dotlens.core.features.evenai.PhoneAsk
+import net.prototux.dotlens.core.providers.ProviderSet
+import net.prototux.dotlens.core.providers.assistant.AssistantStatus
+import net.prototux.dotlens.core.providers.settings.SchemaResult
+import net.prototux.dotlens.ui.graph.AiHistory
+import net.prototux.dotlens.ui.graph.AskEvent
+import net.prototux.dotlens.ui.graph.Assistant
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Readiness
+import net.prototux.dotlens.ui.model.AssistantBackendId
 
 /**
  * Even AI for the screens. A typed question goes through the glasses' Even AI feature when it runs (shown on

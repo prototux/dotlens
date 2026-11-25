@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.terminal
+package net.prototux.dotlens.core.providers.terminal
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
@@ -30,17 +30,17 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.http.ERROR_BODY_CHARS
-import net.prototux.nothingeven.core.providers.http.arr
-import net.prototux.nothingeven.core.providers.http.guarded
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.parseJson
-import net.prototux.nothingeven.core.providers.http.prim
-import net.prototux.nothingeven.core.providers.http.redact
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.http.ERROR_BODY_CHARS
+import net.prototux.dotlens.core.providers.http.arr
+import net.prototux.dotlens.core.providers.http.guarded
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.parseJson
+import net.prototux.dotlens.core.providers.http.prim
+import net.prototux.dotlens.core.providers.http.redact
+import net.prototux.dotlens.core.providers.http.str
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

@@ -1,6 +1,6 @@
 plugins {
-    id("ne.kmp")
-    id("ne.compose")
+    id("dotlens.kmp")
+    id("dotlens.compose")
 }
 
 kotlin {
@@ -24,5 +24,5 @@ kotlin {
 
 compose.resources {
     publicResClass = false
-    packageOfResClass = "net.prototux.nothingeven.ui.resources"
+    packageOfResClass = "net.prototux.dotlens.ui.resources"
 }

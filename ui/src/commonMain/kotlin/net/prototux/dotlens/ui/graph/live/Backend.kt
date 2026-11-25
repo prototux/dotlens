@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.ui.graph.BackendMode
 
 /** One radio the app can run on, with its own pairing (simulator addresses never mix with real ones). */
 interface Backend : AutoCloseable {

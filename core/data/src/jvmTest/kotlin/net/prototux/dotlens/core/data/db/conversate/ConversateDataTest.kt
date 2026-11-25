@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.data.db.conversate
+package net.prototux.dotlens.core.data.db.conversate
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.db.AppDatabase
-import net.prototux.nothingeven.core.data.db.JvmDatabase
-import net.prototux.nothingeven.core.data.db.NeDatabase
+import net.prototux.dotlens.core.data.db.AppDatabase
+import net.prototux.dotlens.core.data.db.JvmDatabase
+import net.prototux.dotlens.core.data.db.DotLensDatabase
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -80,7 +80,7 @@ class ConversateDataTest {
 
     @Test
     fun theIndexIsFts5OnTheDesktopAndRebuiltWhenMissing() = runTest {
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, java.util.Properties().apply { put("foreign_keys", "true") }, NeDatabase.Schema)
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, java.util.Properties().apply { put("foreign_keys", "true") }, DotLensDatabase.Schema)
         val app = AppDatabase(driver, EmptyCoroutineContext)
         app.knowledge.add(KbKind.File, "Pricing notes", pricing, t0)
         val sql = driver.executeQuery(null, "SELECT sql FROM sqlite_master WHERE name = 'kb_chunk_fts'", { c ->

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.transcribe
+package net.prototux.dotlens.device.g2.transcribe
 
 import g2.transcribe.TranscribeCmd
 import g2.transcribe.TranscribeDataPackage
@@ -13,13 +13,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TranscribeRequest
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TranscribeRequest
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.protocol.PbWriter
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.shell
+package net.prototux.dotlens.ui.shell
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,9 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.Glyph
-import net.prototux.nothingeven.ui.common.GlyphIcon
-import net.prototux.nothingeven.ui.theme.Themed
+import net.prototux.dotlens.ui.common.Glyph
+import net.prototux.dotlens.ui.common.GlyphIcon
+import net.prototux.dotlens.ui.theme.Themed
 
 /** The way back above a screen that is not a tab's root; [to] names where it leads. 48 dp tall at least. */
 @Composable

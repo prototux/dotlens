@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.device.g2.transport
+package net.prototux.dotlens.device.g2.transport
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.device.Lens
+import net.prototux.dotlens.core.device.Lens
 
 /**
  * What a reply that matches no waiting request is, given the requests sent recently. The first hardware run

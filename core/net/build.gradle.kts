@@ -1,4 +1,4 @@
-plugins { id("ne.kmp") }
+plugins { id("dotlens.kmp") }
 
 // The OkHttp code lives in one directory compiled into both the JVM and the Android target. A source set
 // shared by the two would be compiled as common metadata, which sees neither the JDK nor OkHttp.

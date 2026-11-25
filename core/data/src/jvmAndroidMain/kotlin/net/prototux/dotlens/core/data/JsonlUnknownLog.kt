@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data
+package net.prototux.dotlens.core.data
 
 import java.io.IOException
 import java.nio.file.Files
@@ -13,8 +13,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
 
 /**
  * [UnknownLog] as rolling JSON Lines segments in [dir] (decision D23: local only, capped, exported on

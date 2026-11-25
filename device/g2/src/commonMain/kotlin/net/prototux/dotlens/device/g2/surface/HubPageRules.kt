@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.surface
+package net.prototux.dotlens.device.g2.surface
 
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.device.g2.protocol.HubMessages
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.device.g2.protocol.HubMessages
 
 /**
  * What a G2 EvenHub page may hold (`G2_BLE_PROTOCOL.md` §6.1, §7; the SDK caps). A page that breaks a rule is

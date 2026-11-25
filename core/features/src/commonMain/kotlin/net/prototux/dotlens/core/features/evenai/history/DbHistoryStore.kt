@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.features.evenai.history
+package net.prototux.dotlens.core.features.evenai.history
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.data.db.AiTurn
-import net.prototux.nothingeven.core.data.db.AssistantHistory
-import net.prototux.nothingeven.core.data.db.TurnKind
-import net.prototux.nothingeven.core.device.AiPrompt
+import net.prototux.dotlens.core.data.db.AiTurn
+import net.prototux.dotlens.core.data.db.AssistantHistory
+import net.prototux.dotlens.core.data.db.TurnKind
+import net.prototux.dotlens.core.device.AiPrompt
 import kotlin.time.Instant
 
 /**

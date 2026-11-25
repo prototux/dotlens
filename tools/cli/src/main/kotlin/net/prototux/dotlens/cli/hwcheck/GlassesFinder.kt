@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.ScanFilter
-import net.prototux.nothingeven.ui.devices.Discovery
-import net.prototux.nothingeven.ui.devices.GlassesCandidate
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.ScanFilter
+import net.prototux.dotlens.ui.devices.Discovery
+import net.prototux.dotlens.ui.devices.GlassesCandidate
 
 /** The glasses to check, or why there are none. */
 sealed interface Found {

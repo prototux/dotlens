@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.news
+package net.prototux.dotlens.core.providers.news
 
 /**
  * RSS 2.0 and Atom 1.0 items. Ported from evenapp v1 `backends/Info.kt` NewsClient.parse and python

@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.ThemeId
 
 /** Builds a [ThemeSpec] without any composition, so themes are plain values and testable. */
 object ThemeSpecs {

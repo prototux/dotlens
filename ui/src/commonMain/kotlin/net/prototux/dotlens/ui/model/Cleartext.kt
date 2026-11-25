@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
-import net.prototux.nothingeven.core.data.config.isCleartextHost
+import net.prototux.dotlens.core.data.config.isCleartextHost
 
 /**
  * `[network]` as the screens edit it: the hosts reached over plain HTTP besides those of the `http://` and `ws://`
@@ -49,7 +49,7 @@ object Cleartext {
     /** As NetPolicy compares hosts (core:net `Hosts.normalise`, internal there): lower case, no brackets, no final dot. */
     fun normalise(host: String): String = host.trim().lowercase().removePrefix("[").removeSuffix("]").trimEnd('.')
 
-    /** In a policy refusal of a plain-HTTP host ([net.prototux.nothingeven.ui.graph.ProviderConfig.policyRefusal]). */
+    /** In a policy refusal of a plain-HTTP host ([net.prototux.dotlens.ui.graph.ProviderConfig.policyRefusal]). */
     const val NOT_ALLOWED = "is reached over plain HTTP and is not allowed"
 
     /** A test or refusal message that says a plain-HTTP host was blocked (the policy's or the HTTP client's wording). */

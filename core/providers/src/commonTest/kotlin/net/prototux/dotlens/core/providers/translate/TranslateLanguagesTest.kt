@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.providers.translate
+package net.prototux.dotlens.core.providers.translate
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.llm.ChatDelta
-import net.prototux.nothingeven.core.providers.llm.ChatRequest
-import net.prototux.nothingeven.core.providers.llm.LlmProvider
-import net.prototux.nothingeven.core.providers.llm.OpenAiChatConfig
-import net.prototux.nothingeven.core.providers.http.OpenAiEndpoint
+import net.prototux.dotlens.core.providers.llm.ChatDelta
+import net.prototux.dotlens.core.providers.llm.ChatRequest
+import net.prototux.dotlens.core.providers.llm.LlmProvider
+import net.prototux.dotlens.core.providers.llm.OpenAiChatConfig
+import net.prototux.dotlens.core.providers.http.OpenAiEndpoint
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.audio
+package net.prototux.dotlens.platform.android.audio
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -13,9 +13,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.Pcm16k
 
 /**
  * The phone microphone through AudioRecord (VOICE_RECOGNITION: no AGC or noise suppression tuned for calls),

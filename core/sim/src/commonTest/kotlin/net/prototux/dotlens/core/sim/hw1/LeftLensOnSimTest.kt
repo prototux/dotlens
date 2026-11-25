@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.sim.hw1
+package net.prototux.dotlens.core.sim.hw1
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkMetric
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.sim.hw1.Hw1Rig.Companion.connected
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkMetric
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.sim.hw1.Hw1Rig.Companion.connected
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.platform.android.tasks
+package net.prototux.dotlens.platform.android.tasks
 
-import net.prototux.nothingeven.core.providers.tasks.TaskRecord
+import net.prototux.dotlens.core.providers.tasks.TaskRecord
 import kotlin.time.Instant
 
 /** One Android tasks provider's contract: where tasks and lists are, and how a row reads and is written. */

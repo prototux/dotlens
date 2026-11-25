@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.device.g2.link
+package net.prototux.dotlens.device.g2.link
 
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.core.link.ReviveStep
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.core.link.ReviveStep
 
 /**
  * The G2's init and revive steps. The link engine runs [INIT] after the first negotiation and the [REVIVE]

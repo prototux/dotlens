@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.common
+package net.prototux.dotlens.ui.common
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Outcome
 
 /** The last finished action and its result, shown by the screen until dismissed or replaced. */
 data class Notice(val action: String, val outcome: Outcome)

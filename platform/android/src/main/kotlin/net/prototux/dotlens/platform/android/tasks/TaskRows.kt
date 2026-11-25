@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.tasks
+package net.prototux.dotlens.platform.android.tasks
 
 /**
  * The content-provider calls the tasks back-end makes, in plain types so its logic runs on the JVM:

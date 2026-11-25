@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.providers.terminal
+package net.prototux.dotlens.core.providers.terminal
 
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
-import net.prototux.nothingeven.core.providers.http.arr
-import net.prototux.nothingeven.core.providers.http.int
-import net.prototux.nothingeven.core.providers.http.obj
-import net.prototux.nothingeven.core.providers.http.parseJson
-import net.prototux.nothingeven.core.providers.http.prim
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.providers.http.arr
+import net.prototux.dotlens.core.providers.http.int
+import net.prototux.dotlens.core.providers.http.obj
+import net.prototux.dotlens.core.providers.http.parseJson
+import net.prototux.dotlens.core.providers.http.prim
+import net.prototux.dotlens.core.providers.http.str
 
 /** `status.state` of even-terminal (api doc §4). */
 enum class Phase { Busy, Idle, ThinkStart, ThinkEnd, TextStart, TextEnd, Other }

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.apps.navigate
+package net.prototux.dotlens.ui.apps.navigate
 
-import net.prototux.nothingeven.ui.model.NavSource
+import net.prototux.dotlens.ui.model.NavSource
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

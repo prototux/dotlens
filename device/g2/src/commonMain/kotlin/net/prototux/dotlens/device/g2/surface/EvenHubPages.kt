@@ -1,20 +1,20 @@
-package net.prototux.nothingeven.device.g2.surface
+package net.prototux.dotlens.device.g2.surface
 
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.OpenResult
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SurfaceSpec
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.HubMessages
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.OpenResult
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SurfaceSpec
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.HubMessages
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
 
 /** What the inbound router needs to know about a phone-drawn page: whether one is up, and that it ended. */
 interface HubPageState {

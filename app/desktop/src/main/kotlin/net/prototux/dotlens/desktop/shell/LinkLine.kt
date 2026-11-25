@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.DeviceBackend
-import net.prototux.nothingeven.ui.home.Connection
-import net.prototux.nothingeven.ui.home.LinkSummary
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.DeviceBackend
+import net.prototux.dotlens.ui.home.Connection
+import net.prototux.dotlens.ui.home.LinkSummary
 
 /** The four looks of the window and tray icon. */
 internal enum class LinkGlyph { Off, Connecting, Connected, Attention }
@@ -33,7 +33,7 @@ internal data class LinkLine(
 
     private val ringText: String? get() = ring?.let { "Ring ${it.label.lowercase()}" }
 
-    /** `NothingEven — Connected · Ring connecting`; the simulator is named so it is never mistaken for hardware. */
+    /** `DotLens — Connected · Ring connecting`; the simulator is named so it is never mistaken for hardware. */
     val title: String
         get() = buildString {
             append(APP)
@@ -55,7 +55,7 @@ internal data class LinkLine(
         }
 
     companion object {
-        const val APP = "NothingEven"
+        const val APP = "DotLens"
 
         fun of(pairing: Pairing?, glasses: GlassesStatus, ring: RingStatus?, mode: BackendMode, backendError: String?): LinkLine {
             val paired = pairing?.lenses?.keys?.containsAll(Lens.entries) == true

@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.decision
+package net.prototux.dotlens.core.providers.decision
 
 import kotlinx.serialization.json.JsonObject
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.http.str
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.http.str
 
 /**
  * The local decision model: v1's regex classification ([RuleSignals]) as answers to the [CueQuestions]. Always

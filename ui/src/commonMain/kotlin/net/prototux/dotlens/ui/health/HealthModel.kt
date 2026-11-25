@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.ui.health
+package net.prototux.dotlens.ui.health
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.core.device.HealthMetric
-import net.prototux.nothingeven.core.device.HealthRecord
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.BatteryDevice
-import net.prototux.nothingeven.ui.graph.BatterySample
-import net.prototux.nothingeven.ui.home.Connection
-import net.prototux.nothingeven.ui.home.LinkSummary
+import net.prototux.dotlens.core.device.HealthMetric
+import net.prototux.dotlens.core.device.HealthRecord
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.BatteryDevice
+import net.prototux.dotlens.ui.graph.BatterySample
+import net.prototux.dotlens.ui.home.Connection
+import net.prototux.dotlens.ui.home.LinkSummary
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours

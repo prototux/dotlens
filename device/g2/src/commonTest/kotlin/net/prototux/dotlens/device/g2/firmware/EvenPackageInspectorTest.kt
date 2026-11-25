@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2.firmware
+package net.prototux.dotlens.device.g2.firmware
 
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
-import net.prototux.nothingeven.core.device.firmware.PackageFormat
-import net.prototux.nothingeven.core.device.firmware.payload
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.device.firmware.PackageFormat
+import net.prototux.dotlens.core.device.firmware.payload
+import net.prototux.dotlens.device.g2.protocol.PbWriter
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.platform.android.notify
+package net.prototux.dotlens.platform.android.notify
 
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import net.prototux.nothingeven.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesNotification
 import kotlin.time.Instant
 
 /** The fields of a `StatusBarNotification` the glasses can use, extracted by [PhoneNotificationListener]. */

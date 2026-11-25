@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 

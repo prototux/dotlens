@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.audio
+package net.prototux.dotlens.device.g2.audio
 
 import g2.evenhub.EvenHub_Cmd_List
 import g2.evenhub.evenhub_main_msg_ctx
@@ -18,19 +18,19 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.Lc3Decoder
-import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
-import net.prototux.nothingeven.core.device.audio.Lc3Params
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.Lc3Decoder
+import net.prototux.dotlens.core.device.audio.Lc3DecoderFactory
+import net.prototux.dotlens.core.device.audio.Lc3Params
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.protocol.PbWriter
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class G2MicTest {

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 /**
  * A firmware package's bytes as read from the package store; the port or DFU engine checks it fits the device

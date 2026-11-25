@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 /**
  * The hardware test kit's debug bundle (D43): link metrics, unknown frames, logs and versions, never a secret.

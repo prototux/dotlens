@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli
+package net.prototux.dotlens.cli
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -13,9 +13,9 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import java.util.Collections
 import kotlinx.serialization.json.JsonPrimitive
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
 
 /**
  * Local stand-ins for the user's OpenAI-compatible servers (Ktor MockEngine, nothing leaves the process): speech

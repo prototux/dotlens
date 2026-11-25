@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.core.sim.audio.SimMic
-import net.prototux.nothingeven.core.sim.surface.HubImageAssembler
+import net.prototux.dotlens.core.sim.audio.SimMic
+import net.prototux.dotlens.core.sim.surface.HubImageAssembler
 
 /**
  * SID `0xE0`, the EvenHub page (`G2_BLE_PROTOCOL.md` §5-§7). Field numbers from `proto/g2/EvenHub.proto`

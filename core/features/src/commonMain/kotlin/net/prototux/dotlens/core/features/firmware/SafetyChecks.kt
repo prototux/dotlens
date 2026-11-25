@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.PackageFormat
-import net.prototux.nothingeven.core.device.firmware.PackageInfo
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.PackageFormat
+import net.prototux.dotlens.core.device.firmware.PackageInfo
+import net.prototux.dotlens.core.link.LinkState
 
 /** [Fail] and [Unknown] block a flash; [NotReported] is a check the device cannot answer; [Overridden] was forced. */
 enum class Verdict { Pass, Fail, Unknown, NotReported, Overridden }

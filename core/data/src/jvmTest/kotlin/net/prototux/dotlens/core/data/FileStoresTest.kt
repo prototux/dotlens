@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data
+package net.prototux.dotlens.core.data
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -21,15 +21,15 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.link.BdAddr
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class FileStoresTest {
-    private val dir: Path = createTempDirectory("ne-data")
+    private val dir: Path = createTempDirectory("dotlens-data")
 
     @AfterTest
     fun cleanUp() = dir.deleteRecursively()

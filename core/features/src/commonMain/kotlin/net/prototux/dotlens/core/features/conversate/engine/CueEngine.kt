@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.features.conversate.engine
+package net.prototux.dotlens.core.features.conversate.engine
 
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.providers.decision.RuleSignals
-import net.prototux.nothingeven.core.providers.decision.RulesDecisionModel
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.providers.decision.RuleSignals
+import net.prototux.dotlens.core.providers.decision.RulesDecisionModel
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.pow

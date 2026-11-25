@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.Reassembler
-import net.prototux.nothingeven.device.g2.frame.Reassembly
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.Reassembler
+import net.prototux.dotlens.device.g2.frame.Reassembly
 
 /*
  * The only file that touches the AA framing of :device:g2 (`G2_BLE_PROTOCOL.md` §2, §2.1). The sim reuses

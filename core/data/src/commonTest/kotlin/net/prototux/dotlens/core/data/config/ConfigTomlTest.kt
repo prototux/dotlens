@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,7 +50,7 @@ class ConfigTomlTest {
     @Test
     fun theFileIsHumanReadableAndSecretFree() {
         val text = ConfigToml.encode(AppConfig())
-        assertTrue(text.startsWith("# NothingEven configuration."), text)
+        assertTrue(text.startsWith("# DotLens configuration."), text)
         assertTrue(Regex("""(?m)^schema_version\s*=\s*3$""").containsMatchIn(text), text)
         assertTrue("[even_cloud]" in text, text)
         assertTrue(Regex("""(?m)^\s*enabled\s*=\s*false$""").containsMatchIn(text), text)

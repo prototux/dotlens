@@ -1,22 +1,22 @@
-package net.prototux.nothingeven.ui.shell
+package net.prototux.dotlens.ui.shell
 
 import kotlinx.coroutines.CoroutineScope
-import net.prototux.nothingeven.ui.apps.AppsModels
-import net.prototux.nothingeven.ui.console.ConsoleModel
-import net.prototux.nothingeven.ui.dashboard.DashboardModel
-import net.prototux.nothingeven.ui.devices.BackgroundModel
-import net.prototux.nothingeven.ui.devices.DevicesModel
-import net.prototux.nothingeven.ui.evenai.EvenAiModel
-import net.prototux.nothingeven.ui.firmware.FirmwareModel
-import net.prototux.nothingeven.ui.glasses.GlassesSettingsModel
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.health.HealthModel
-import net.prototux.nothingeven.ui.home.HomeModel
-import net.prototux.nothingeven.ui.notifications.NotificationsModel
-import net.prototux.nothingeven.ui.onboarding.FirstRunModel
-import net.prototux.nothingeven.ui.plugins.PluginsModel
-import net.prototux.nothingeven.ui.providers.ProvidersModel
-import net.prototux.nothingeven.ui.settings.SettingsModel
+import net.prototux.dotlens.ui.apps.AppsModels
+import net.prototux.dotlens.ui.console.ConsoleModel
+import net.prototux.dotlens.ui.dashboard.DashboardModel
+import net.prototux.dotlens.ui.devices.BackgroundModel
+import net.prototux.dotlens.ui.devices.DevicesModel
+import net.prototux.dotlens.ui.evenai.EvenAiModel
+import net.prototux.dotlens.ui.firmware.FirmwareModel
+import net.prototux.dotlens.ui.glasses.GlassesSettingsModel
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.health.HealthModel
+import net.prototux.dotlens.ui.home.HomeModel
+import net.prototux.dotlens.ui.notifications.NotificationsModel
+import net.prototux.dotlens.ui.onboarding.FirstRunModel
+import net.prototux.dotlens.ui.plugins.PluginsModel
+import net.prototux.dotlens.ui.providers.ProvidersModel
+import net.prototux.dotlens.ui.settings.SettingsModel
 
 /** One state holder per screen, alive as long as the app UI, so switching screens keeps their state. */
 class ScreenModels(graph: AppGraph, scope: CoroutineScope) {

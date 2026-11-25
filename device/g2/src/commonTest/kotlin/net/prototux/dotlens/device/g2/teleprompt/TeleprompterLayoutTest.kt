@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.teleprompt
+package net.prototux.dotlens.device.g2.teleprompt
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

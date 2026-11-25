@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.conversate
+package net.prototux.dotlens.ui.apps.conversate
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -9,15 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.apps.HistoryList
-import net.prototux.nothingeven.ui.apps.TranscriptLines
-import net.prototux.nothingeven.ui.apps.elapsed
-import net.prototux.nothingeven.ui.apps.minutesLabel
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.ConversateSession
-import net.prototux.nothingeven.ui.graph.Insights
+import net.prototux.dotlens.ui.apps.HistoryList
+import net.prototux.dotlens.ui.apps.TranscriptLines
+import net.prototux.dotlens.ui.apps.elapsed
+import net.prototux.dotlens.ui.apps.minutesLabel
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.ConversateSession
+import net.prototux.dotlens.ui.graph.Insights
 
 @Composable
 internal fun ConversateHistoryCards(model: ConversateHistoryModel) {

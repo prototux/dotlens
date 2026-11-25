@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
-import net.prototux.nothingeven.core.providers.nav.LatLon
-import net.prototux.nothingeven.core.providers.nav.Route
+import net.prototux.dotlens.core.providers.nav.LatLon
+import net.prototux.dotlens.core.providers.nav.Route
 
 /**
  * Where the user is on a [Route], one fix at a time. Ported from evenapp v1 `native/navigation.py` `_run`:

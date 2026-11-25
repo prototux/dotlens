@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import java.awt.Rectangle
 import java.io.IOException
@@ -84,7 +84,7 @@ internal data class WindowGeometry(
 }
 
 /**
- * The window geometry in [file] (`$XDG_STATE_HOME/nothingeven/window.properties`): window state, not a
+ * The window geometry in [file] (`$XDG_STATE_HOME/dotlens/window.properties`): window state, not a
  * setting, so it stays out of config.toml and its export (D25 covers settings). Errors are logged, never thrown.
  */
 internal class WindowMemory(private val file: Path, private val log: (String) -> Unit) {
@@ -107,7 +107,7 @@ internal class WindowMemory(private val file: Path, private val log: (String) ->
             Files.createDirectories(file.toAbsolutePath().parent)
             val tmp = Files.createTempFile(file.toAbsolutePath().parent, ".window", ".tmp")
             try {
-                Files.newBufferedWriter(tmp).use { w -> geometry.toProperties().store(w, "NothingEven window geometry") }
+                Files.newBufferedWriter(tmp).use { w -> geometry.toProperties().store(w, "DotLens window geometry") }
                 Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
             } finally {
                 Files.deleteIfExists(tmp)

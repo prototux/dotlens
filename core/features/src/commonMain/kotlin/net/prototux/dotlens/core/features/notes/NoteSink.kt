@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
+import net.prototux.dotlens.core.providers.notes.NoteWrite
 
 /**
  * Where other features file text as a note (Transcribe sessions, Conversate summaries): the user's notes

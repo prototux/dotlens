@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.platform.desktop.audio
+package net.prototux.dotlens.platform.desktop.audio
 
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
-import net.prototux.nothingeven.core.device.audio.Lc3Native
-import net.prototux.nothingeven.core.device.audio.NativeLc3Decoder
+import net.prototux.dotlens.core.device.audio.Lc3DecoderFactory
+import net.prototux.dotlens.core.device.audio.Lc3Native
+import net.prototux.dotlens.core.device.audio.NativeLc3Decoder
 
 /**
  * liblc3 through the JNI shim in `platform/native/lc3`, compiled for the host by the `buildLc3Host` task and

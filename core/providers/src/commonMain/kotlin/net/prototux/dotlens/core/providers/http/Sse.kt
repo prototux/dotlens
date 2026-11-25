@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.http
+package net.prototux.dotlens.core.providers.http
 
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readUTF8Line

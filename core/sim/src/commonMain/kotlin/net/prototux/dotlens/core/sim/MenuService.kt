@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 /**
  * SID 3, the launcher (`PROTOCOL_NATIVE.md` §3; `proto/g2/menu.proto`): APP_SEND_MENU_INFO (cmd 0, f3

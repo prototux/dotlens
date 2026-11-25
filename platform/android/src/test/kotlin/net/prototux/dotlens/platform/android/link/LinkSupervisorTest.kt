@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.platform.android.link
+package net.prototux.dotlens.platform.android.link
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.device.g2.ring.R1Driver
-import net.prototux.nothingeven.device.g2.ring.RingDiagnosis
-import net.prototux.nothingeven.device.g2.ring.RingHealthStore
-import net.prototux.nothingeven.platform.android.link.FakeDriver.Step
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.device.g2.ring.R1Driver
+import net.prototux.dotlens.device.g2.ring.RingDiagnosis
+import net.prototux.dotlens.device.g2.ring.RingHealthStore
+import net.prototux.dotlens.platform.android.link.FakeDriver.Step
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.search.OpenSerpConfig
-import net.prototux.nothingeven.core.providers.search.OpenSerpFactory
-import net.prototux.nothingeven.core.providers.search.SearchHit
+import net.prototux.dotlens.core.providers.search.OpenSerpConfig
+import net.prototux.dotlens.core.providers.search.OpenSerpFactory
+import net.prototux.dotlens.core.providers.search.SearchHit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

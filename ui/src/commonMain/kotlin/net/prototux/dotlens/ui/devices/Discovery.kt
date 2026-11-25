@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.devices
+package net.prototux.dotlens.ui.devices
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.Advert
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.Advert
 
 /** Both lenses of one pair of glasses as found by a scan; either may still be missing. */
 data class GlassesCandidate(val pairKey: String, val left: Advert?, val right: Advert?) {

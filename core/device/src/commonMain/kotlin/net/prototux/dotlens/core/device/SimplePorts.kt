@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device
+package net.prototux.dotlens.core.device
 
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
@@ -57,7 +57,7 @@ interface NotificationPort : Port {
 
     companion object Key : PortKey<NotificationPort>("notification") {
         /** The app id this app's own notifications (the test notification) carry. */
-        const val OWN_APP_ID = "net.prototux.nothingeven"
+        const val OWN_APP_ID = "net.prototux.dotlens"
     }
 }
 

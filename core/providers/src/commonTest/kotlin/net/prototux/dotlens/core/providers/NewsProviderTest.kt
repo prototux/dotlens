@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers
+package net.prototux.dotlens.core.providers
 
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.news.FeedDates
-import net.prototux.nothingeven.core.providers.news.RssConfig
-import net.prototux.nothingeven.core.providers.news.RssFactory
+import net.prototux.dotlens.core.providers.news.FeedDates
+import net.prototux.dotlens.core.providers.news.RssConfig
+import net.prototux.dotlens.core.providers.news.RssFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

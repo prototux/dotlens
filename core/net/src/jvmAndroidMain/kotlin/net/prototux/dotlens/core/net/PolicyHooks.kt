@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.net
+package net.prototux.dotlens.core.net
 
 import java.net.InetAddress
 import okhttp3.Dns

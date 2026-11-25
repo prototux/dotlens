@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -7,22 +7,22 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.doubleOrNull
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.EndpointConfig
-import net.prototux.nothingeven.core.data.config.EvenAiConfig
-import net.prototux.nothingeven.core.providers.nav.GeocoderProvider
-import net.prototux.nothingeven.core.providers.nav.MapTileProvider
-import net.prototux.nothingeven.core.providers.nav.MapTilesFactory
-import net.prototux.nothingeven.core.providers.nav.NavServers
-import net.prototux.nothingeven.core.providers.nav.NominatimFactory
-import net.prototux.nothingeven.core.providers.nav.OsrmFactory
-import net.prototux.nothingeven.core.providers.nav.RouterProvider
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.ui.model.AssistantBackendId
-import net.prototux.nothingeven.ui.model.EvenAiSettings
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.ProviderSettings
-import net.prototux.nothingeven.ui.model.SuggestionSource
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.EndpointConfig
+import net.prototux.dotlens.core.data.config.EvenAiConfig
+import net.prototux.dotlens.core.providers.nav.GeocoderProvider
+import net.prototux.dotlens.core.providers.nav.MapTileProvider
+import net.prototux.dotlens.core.providers.nav.MapTilesFactory
+import net.prototux.dotlens.core.providers.nav.NavServers
+import net.prototux.dotlens.core.providers.nav.NominatimFactory
+import net.prototux.dotlens.core.providers.nav.OsrmFactory
+import net.prototux.dotlens.core.providers.nav.RouterProvider
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.ui.model.AssistantBackendId
+import net.prototux.dotlens.ui.model.EvenAiSettings
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.ProviderSettings
+import net.prototux.dotlens.ui.model.SuggestionSource
 
 // The Providers and Even AI screens <-> config.toml (D25). A provider field with a typed home ([llm] base_url,
 // [lapin] url, ...) lives there, so v1 imports and hand edits keep working; every other field goes to

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.plugins.demo
+package net.prototux.dotlens.core.features.plugins.demo
 
-import net.prototux.nothingeven.core.device.surface.Gray4Canvas
+import net.prototux.dotlens.core.device.surface.Gray4Canvas
 
 /**
  * A one-player pong on a small court: a paddle on the left wall, a ball that bounces off the other three. Each

@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.device.terminal
+package net.prototux.dotlens.core.device.terminal
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
 
 /**
  * The glasses' Terminal app (G2 SID 48, decision D34): a list of coding-agent sessions, the active session's

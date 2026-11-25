@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.evenai
+package net.prototux.dotlens.device.g2.evenai
 
 import g2.even_ai.EvenAIAskInfo
 import g2.even_ai.EvenAIHistory
@@ -11,10 +11,10 @@ import g2.even_ai.EvenAIReplyInfo
 import g2.even_ai.eEvenAIHistoryDirection
 import g2.even_ai.eEvenAIHistoryPacketType
 import g2.even_ai.eEvenAIHistoryStatus
-import net.prototux.nothingeven.core.device.HistoryDirection
-import net.prototux.nothingeven.core.device.HistoryItem
-import net.prototux.nothingeven.core.device.HistoryPage
-import net.prototux.nothingeven.core.device.HistoryQuery
+import net.prototux.dotlens.core.device.HistoryDirection
+import net.prototux.dotlens.core.device.HistoryItem
+import net.prototux.dotlens.core.device.HistoryPage
+import net.prototux.dotlens.core.device.HistoryQuery
 import okio.ByteString.Companion.encodeUtf8
 
 /**

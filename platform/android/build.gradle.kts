@@ -1,8 +1,8 @@
 // Plain Android library (not KMP): it hosts the liblc3 JNI build, which the KMP Android plugin can't.
-plugins { id("ne.android.library") }
+plugins { id("dotlens.android.library") }
 
 android {
-    namespace = "net.prototux.nothingeven.platform.android"
+    namespace = "net.prototux.dotlens.platform.android"
     compileSdk = 37
     // The NDK installed on the build machine; CI must install the same one.
     ndkVersion = "28.2.13676358"

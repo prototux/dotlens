@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
-import net.prototux.nothingeven.core.data.notes.NoteRepository
-import net.prototux.nothingeven.core.data.notes.RowWrite
-import net.prototux.nothingeven.core.data.notes.StoredNote
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.data.notes.NoteRepository
+import net.prototux.dotlens.core.data.notes.RowWrite
+import net.prototux.dotlens.core.data.notes.StoredNote
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 

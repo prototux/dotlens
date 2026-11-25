@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.theme.ThemeFonts
-import net.prototux.nothingeven.ui.theme.ThemeSpecs
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.theme.ThemeFonts
+import net.prototux.dotlens.ui.theme.ThemeSpecs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

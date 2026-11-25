@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.InputSource
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.InputSource
 
 /**
  * Acts as the wearer on the simulated G2 and R1 (desktop `--sim`, the Devices screen's simulator mode), so the

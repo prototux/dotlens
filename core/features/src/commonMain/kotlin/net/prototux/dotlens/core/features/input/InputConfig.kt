@@ -1,20 +1,20 @@
-package net.prototux.nothingeven.core.features.input
+package net.prototux.dotlens.core.features.input
 
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutConfig
-import net.prototux.nothingeven.core.device.ShortcutPattern
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.configName
-import net.prototux.nothingeven.core.features.configNames
-import net.prototux.nothingeven.core.features.fromConfigName
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutConfig
+import net.prototux.dotlens.core.device.ShortcutPattern
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.configName
+import net.prototux.dotlens.core.features.configNames
+import net.prototux.dotlens.core.features.fromConfigName
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /** The matrix to send, if any, and why the configured one cannot be sent yet. */
 internal data class InputPlan(val change: SettingChange.Shortcuts?, val notes: List<String>)

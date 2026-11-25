@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.net.NetBlockedException
-import net.prototux.nothingeven.ui.graph.EndpointTester
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.Endpoint
-import net.prototux.nothingeven.ui.model.EndpointUrl
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.net.NetBlockedException
+import net.prototux.dotlens.ui.graph.EndpointTester
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.Endpoint
+import net.prototux.dotlens.ui.model.EndpointUrl
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

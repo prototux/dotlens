@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
 import kotlin.uuid.Uuid
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.link.GattLink
-import net.prototux.nothingeven.core.link.readOrNull
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.link.GattLink
+import net.prototux.dotlens.core.link.readOrNull
 
 /**
  * The R1's standard GATT services (`RING.md` "Phone ↔ ring link"): Battery `2a19` and Device Information
  * `2a24`-`2a28`. They need no command session, so they answer even while another app holds the ring's.
- * The vendor command channel is [net.prototux.nothingeven.device.g2.protocol.R1Gatt].
+ * The vendor command channel is [net.prototux.dotlens.device.g2.protocol.R1Gatt].
  */
 object R1StandardGatt {
     private fun sig(short: String) = Uuid.parse("0000$short-0000-1000-8000-00805f9b34fb")

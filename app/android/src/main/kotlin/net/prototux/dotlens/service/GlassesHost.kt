@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.service
+package net.prototux.dotlens.service
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.platform.android.link.ForegroundType
-import net.prototux.nothingeven.platform.android.link.WakePolicy
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.live.GlassesSession
+import net.prototux.dotlens.platform.android.link.ForegroundType
+import net.prototux.dotlens.platform.android.link.WakePolicy
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.live.GlassesSession
 
 /**
  * Implemented by the Application (the hand-wired AppGraph): the sessions [LinkService] runs. A new value

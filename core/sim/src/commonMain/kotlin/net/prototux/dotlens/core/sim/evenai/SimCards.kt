@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.sim.evenai
+package net.prototux.dotlens.core.sim.evenai
 
-import net.prototux.nothingeven.core.sim.PbField
-import net.prototux.nothingeven.core.sim.int
-import net.prototux.nothingeven.core.sim.message
-import net.prototux.nothingeven.core.sim.messages
-import net.prototux.nothingeven.core.sim.string
-import net.prototux.nothingeven.core.sim.strings
-import net.prototux.nothingeven.core.sim.varint
+import net.prototux.dotlens.core.sim.PbField
+import net.prototux.dotlens.core.sim.int
+import net.prototux.dotlens.core.sim.message
+import net.prototux.dotlens.core.sim.messages
+import net.prototux.dotlens.core.sim.string
+import net.prototux.dotlens.core.sim.strings
+import net.prototux.dotlens.core.sim.varint
 
 /**
  * `EvenAISkillInfo` and history payloads by field number (`even_ai.proto` 2.4.1): skill `{2 skillId, 4 text,

@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.features.evenai.tools
+package net.prototux.dotlens.core.features.evenai.tools
 
-import net.prototux.nothingeven.core.device.CardList
-import net.prototux.nothingeven.core.device.EventEntry
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.SkillCard
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.mergeSources
+import net.prototux.dotlens.core.device.CardList
+import net.prototux.dotlens.core.device.EventEntry
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.SkillCard
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.mergeSources
 import kotlin.time.Duration.Companion.hours
 
 /** Ours: what the phone knows that the assistant may read (calendar, notifications, the web search). */

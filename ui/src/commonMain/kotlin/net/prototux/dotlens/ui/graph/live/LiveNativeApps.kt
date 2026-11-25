@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -9,19 +9,19 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.data.db.teleprompt.ScriptRepository
-import net.prototux.nothingeven.core.features.teleprompt.TeleprompterFeature
-import net.prototux.nothingeven.ui.graph.AppSecrets
-import net.prototux.nothingeven.ui.graph.AppSessions
-import net.prototux.nothingeven.ui.graph.ConversateBackend
-import net.prototux.nothingeven.ui.graph.NavigateBackend
-import net.prototux.nothingeven.ui.graph.QuickListBackend
-import net.prototux.nothingeven.ui.graph.TerminalBackend
-import net.prototux.nothingeven.ui.graph.NotesBackend
-import net.prototux.nothingeven.ui.graph.NativeApps
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Script
-import net.prototux.nothingeven.ui.graph.TelepromptBackend
+import net.prototux.dotlens.core.data.db.teleprompt.ScriptRepository
+import net.prototux.dotlens.core.features.teleprompt.TeleprompterFeature
+import net.prototux.dotlens.ui.graph.AppSecrets
+import net.prototux.dotlens.ui.graph.AppSessions
+import net.prototux.dotlens.ui.graph.ConversateBackend
+import net.prototux.dotlens.ui.graph.NavigateBackend
+import net.prototux.dotlens.ui.graph.QuickListBackend
+import net.prototux.dotlens.ui.graph.TerminalBackend
+import net.prototux.dotlens.ui.graph.NotesBackend
+import net.prototux.dotlens.ui.graph.NativeApps
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Script
+import net.prototux.dotlens.ui.graph.TelepromptBackend
 import kotlin.time.Clock
 import kotlin.time.Instant
 

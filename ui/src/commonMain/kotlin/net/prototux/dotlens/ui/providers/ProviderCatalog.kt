@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.providers
+package net.prototux.dotlens.ui.providers
 
 /** How the Providers screen sorts provider kinds into groups, and which apps use each kind. */
 internal object ProviderCatalog {

@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import net.prototux.nothingeven.core.data.db.conversate.ConversateRepository
-import net.prototux.nothingeven.core.data.db.conversate.CueRecord
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.features.configName
-import net.prototux.nothingeven.core.features.conversate.engine.EngineStats
+import net.prototux.dotlens.core.data.db.conversate.ConversateRepository
+import net.prototux.dotlens.core.data.db.conversate.CueRecord
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.features.configName
+import net.prototux.dotlens.core.features.conversate.engine.EngineStats
 import kotlin.time.Duration
 import kotlin.time.Instant
 

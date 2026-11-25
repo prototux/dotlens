@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.platform.android.ble
+package net.prototux.dotlens.platform.android.ble
 
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.R1Scan
-import net.prototux.nothingeven.core.link.ScanFilter
-import net.prototux.nothingeven.device.g2.protocol.G2Gatt
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.R1Scan
+import net.prototux.dotlens.core.link.ScanFilter
+import net.prototux.dotlens.device.g2.protocol.G2Gatt
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit

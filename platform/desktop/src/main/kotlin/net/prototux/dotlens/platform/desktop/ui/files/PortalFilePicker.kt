@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.ui.files
+package net.prototux.dotlens.platform.desktop.ui.files
 
 import java.net.URI
 import java.net.URISyntaxException

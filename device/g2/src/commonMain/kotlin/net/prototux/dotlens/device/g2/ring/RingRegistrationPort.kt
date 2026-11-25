@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.BdAddr
 
 /**
  * The glasses side of ring input: a ring the glasses were never told about does nothing (`RING.md`).
- * [net.prototux.nothingeven.core.device.RingDriver.registerWith] finds it through `glasses.port(RingRegistrationPort)`.
+ * [net.prototux.dotlens.core.device.RingDriver.registerWith] finds it through `glasses.port(RingRegistrationPort)`.
  */
 interface RingRegistrationPort : Port {
     /**

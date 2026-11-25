@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -22,7 +22,7 @@ import kotlinx.coroutines.test.runTest
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class FileConfigStoreTest {
-    private val dir: Path = createTempDirectory("ne-config")
+    private val dir: Path = createTempDirectory("dotlens-config")
     private val file: Path = dir.resolve("config.toml")
     private val clock = object : Clock {
         override fun now() = Instant.fromEpochMilliseconds(1_764_000_000_000)

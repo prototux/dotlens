@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.device.firmware
+package net.prototux.dotlens.core.device.firmware
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.FirmwareImage
 
 /**
  * R1 ring firmware update: Nordic Secure DFU with the package zip (Android: Nordic's Android-DFU-Library; the sim:

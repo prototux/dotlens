@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
-import net.prototux.nothingeven.core.device.navigate.Guidance
-import net.prototux.nothingeven.core.features.evenai.LocalTime
+import net.prototux.dotlens.core.device.navigate.Guidance
+import net.prototux.dotlens.core.features.evenai.LocalTime
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.time.Duration

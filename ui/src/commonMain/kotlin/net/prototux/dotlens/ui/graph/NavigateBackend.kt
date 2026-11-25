@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.ui.model.NavSource
+import net.prototux.dotlens.ui.model.NavSource
 
 data class Place(val name: String, val address: String, val latitude: Double, val longitude: Double)
 

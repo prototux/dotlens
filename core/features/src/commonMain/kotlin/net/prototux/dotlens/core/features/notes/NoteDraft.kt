@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
 /**
  * The QuickNote voice draft: finished dictations plus the one in progress, and what the glasses show. [edit]

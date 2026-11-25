@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.quicklist
+package net.prototux.dotlens.device.g2.quicklist
 
 import g2.quicklist.QuicklistDataPackage
 import g2.quicklist.QuicklistItem
@@ -6,7 +6,7 @@ import g2.quicklist.QuicklistMultItems
 import g2.quicklist.eQuicklistCommandId
 import g2.quicklist.eQuicklistDataType
 import g2.quicklist.eQuicklistTsType
-import net.prototux.nothingeven.core.device.quicklist.QuickListEntry
+import net.prototux.dotlens.core.device.quicklist.QuickListEntry
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 

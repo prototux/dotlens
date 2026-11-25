@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
@@ -6,15 +6,15 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.providers.BuildResult
-import net.prototux.nothingeven.core.providers.ConnectionTest
-import net.prototux.nothingeven.core.providers.MockHttp
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.failed
-import net.prototux.nothingeven.core.providers.ok
-import net.prototux.nothingeven.core.providers.respondJson
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.BuildResult
+import net.prototux.dotlens.core.providers.ConnectionTest
+import net.prototux.dotlens.core.providers.MockHttp
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.failed
+import net.prototux.dotlens.core.providers.ok
+import net.prototux.dotlens.core.providers.respondJson
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals

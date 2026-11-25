@@ -1,5 +1,5 @@
 plugins {
-    id("ne.jvm")
+    id("dotlens.jvm")
     application
 }
 
@@ -17,6 +17,6 @@ dependencies {
     implementation(libs.ktor.client.mock)
 }
 application {
-    mainClass = "net.prototux.nothingeven.cli.MainKt"
+    mainClass = "net.prototux.dotlens.cli.MainKt"
     applicationName = "ne"
 }

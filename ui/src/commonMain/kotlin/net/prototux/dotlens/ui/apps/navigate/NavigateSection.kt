@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.navigate
+package net.prototux.dotlens.ui.apps.navigate
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,19 +15,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import net.prototux.nothingeven.ui.apps.FeatureOffNote
-import net.prototux.nothingeven.ui.common.ChoiceRow
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.OutcomeLine
-import net.prototux.nothingeven.ui.common.RadioOptions
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.graph.Guidance
-import net.prototux.nothingeven.ui.graph.Place
-import net.prototux.nothingeven.ui.model.NavSource
-import net.prototux.nothingeven.ui.model.TravelProfile
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.ChoiceRow
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.OutcomeLine
+import net.prototux.dotlens.ui.common.RadioOptions
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.graph.Guidance
+import net.prototux.dotlens.ui.graph.Place
+import net.prototux.dotlens.ui.model.NavSource
+import net.prototux.dotlens.ui.model.TravelProfile
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 @Composable
 fun NavigateSection(model: NavigateModel) {

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 /** One lit dot of a [DotLayout], counted from the top-left. */
 internal data class Dot(val column: Int, val row: Int)

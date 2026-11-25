@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.CoroutineScope
-import net.prototux.nothingeven.ui.apps.conversate.ConversateHistoryModel
-import net.prototux.nothingeven.ui.apps.conversate.ConversateModel
-import net.prototux.nothingeven.ui.apps.conversate.PrepNotesModel
-import net.prototux.nothingeven.ui.apps.navigate.NavigateModel
-import net.prototux.nothingeven.ui.apps.notes.NotesModel
-import net.prototux.nothingeven.ui.apps.quicklist.QuickListModel
-import net.prototux.nothingeven.ui.apps.teleprompt.TelepromptModel
-import net.prototux.nothingeven.ui.apps.terminal.TerminalModel
-import net.prototux.nothingeven.ui.apps.transcribe.TranscribeModel
-import net.prototux.nothingeven.ui.apps.translate.TranslateModel
-import net.prototux.nothingeven.ui.graph.AppGraph
+import net.prototux.dotlens.ui.apps.conversate.ConversateHistoryModel
+import net.prototux.dotlens.ui.apps.conversate.ConversateModel
+import net.prototux.dotlens.ui.apps.conversate.PrepNotesModel
+import net.prototux.dotlens.ui.apps.navigate.NavigateModel
+import net.prototux.dotlens.ui.apps.notes.NotesModel
+import net.prototux.dotlens.ui.apps.quicklist.QuickListModel
+import net.prototux.dotlens.ui.apps.teleprompt.TelepromptModel
+import net.prototux.dotlens.ui.apps.terminal.TerminalModel
+import net.prototux.dotlens.ui.apps.transcribe.TranscribeModel
+import net.prototux.dotlens.ui.apps.translate.TranslateModel
+import net.prototux.dotlens.ui.graph.AppGraph
 
 class ConversateModels(graph: AppGraph, scope: CoroutineScope) {
     val settings = ConversateModel(graph, scope)

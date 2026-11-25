@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.platform.android.audio
+package net.prototux.dotlens.platform.android.audio
 
-import net.prototux.nothingeven.core.device.audio.Lc3DecoderFactory
-import net.prototux.nothingeven.core.device.audio.Lc3Native
-import net.prototux.nothingeven.core.device.audio.NativeLc3Decoder
+import net.prototux.dotlens.core.device.audio.Lc3DecoderFactory
+import net.prototux.dotlens.core.device.audio.Lc3Native
+import net.prototux.dotlens.core.device.audio.NativeLc3Decoder
 
 /** liblc3 through the JNI shim in `platform/native/lc3`, built by externalNativeBuild into `libnelc3.so`. */
 object Lc3Jni {

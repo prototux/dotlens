@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.device.g2.conversate
+package net.prototux.dotlens.device.g2.conversate
 
 import g2.conversate.ConversateCommResp
 import g2.conversate.ConversateCommandId
 import g2.conversate.ConversateCtrlCmd
 import g2.conversate.ConversateDataPackage
 import g2.conversate.ConversateErrorCode
-import net.prototux.nothingeven.core.device.conversate.ConversateRequest
+import net.prototux.dotlens.core.device.conversate.ConversateRequest
 import kotlin.time.Duration.Companion.milliseconds
 
 /**

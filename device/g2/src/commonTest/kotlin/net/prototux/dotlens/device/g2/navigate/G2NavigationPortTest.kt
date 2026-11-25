@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.navigate
+package net.prototux.dotlens.device.g2.navigate
 
 import g2.common.eErrorCode
 import g2.navigation.Navigation_Cmd_list
@@ -15,16 +15,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.navigate.Destination
-import net.prototux.nothingeven.core.device.navigate.Gray4Image
-import net.prototux.nothingeven.core.device.navigate.Guidance
-import net.prototux.nothingeven.core.device.navigate.NavigationRequest
-import net.prototux.nothingeven.core.device.navigate.TurnSign
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.navigate.Destination
+import net.prototux.dotlens.core.device.navigate.Gray4Image
+import net.prototux.dotlens.core.device.navigate.Guidance
+import net.prototux.dotlens.core.device.navigate.NavigationRequest
+import net.prototux.dotlens.core.device.navigate.TurnSign
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.ReplyKey
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

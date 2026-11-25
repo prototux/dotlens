@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.audio
+package net.prototux.dotlens.core.providers.audio
 
 /** RIFF/WAVE for PCM16: the upload format of `/audio/transcriptions`, and one answer format of `/audio/speech`. */
 internal object Wav {

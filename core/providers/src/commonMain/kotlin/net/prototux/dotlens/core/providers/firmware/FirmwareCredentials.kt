@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.firmware
+package net.prototux.dotlens.core.providers.firmware
 
 /**
  * The Even-account material the firmware check needs, both captured by the user and held in the secret store

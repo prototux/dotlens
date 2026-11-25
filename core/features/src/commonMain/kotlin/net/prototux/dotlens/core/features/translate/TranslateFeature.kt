@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.translate
+package net.prototux.dotlens.core.features.translate
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -13,24 +13,24 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.LanguagePair
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TranslatePort
-import net.prototux.nothingeven.core.device.TranslateRequest
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.AudioIn
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.features.transcribe.CaptionConfig
-import net.prototux.nothingeven.core.features.transcribe.LiveCaptions
-import net.prototux.nothingeven.core.features.transcribe.speechInput
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
-import net.prototux.nothingeven.core.providers.stt.SttOptions
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.translate.TranslateProvider
+import net.prototux.dotlens.core.device.LanguagePair
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TranslatePort
+import net.prototux.dotlens.core.device.TranslateRequest
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.features.transcribe.CaptionConfig
+import net.prototux.dotlens.core.features.transcribe.LiveCaptions
+import net.prototux.dotlens.core.features.transcribe.speechInput
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.stt.SttOptions
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.translate.TranslateProvider
 import kotlin.concurrent.Volatile
 
 /** Everything Translate uses besides the glasses; the app graph builds it from config.toml and the SecretStore. */

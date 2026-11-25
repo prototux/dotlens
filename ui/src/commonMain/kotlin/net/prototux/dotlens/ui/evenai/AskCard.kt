@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.evenai
+package net.prototux.dotlens.ui.evenai
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -14,11 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.label
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.label
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.theme.ThemedButton
 
 /** A typed question through the same pipeline as a spoken one; the answer shows here and on the glasses. */
 @Composable

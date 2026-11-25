@@ -1,31 +1,31 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderFactory
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingValues
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
-import net.prototux.nothingeven.core.providers.weather.OpenMeteoFactory
-import net.prototux.nothingeven.ui.graph.AiHistory
-import net.prototux.nothingeven.ui.graph.AiSessionSummary
-import net.prototux.nothingeven.ui.graph.AiTurnEntry
-import net.prototux.nothingeven.ui.graph.AskEvent
-import net.prototux.nothingeven.ui.graph.Assistant
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.ProviderConfig
-import net.prototux.nothingeven.ui.graph.Readiness
-import net.prototux.nothingeven.ui.model.AssistantBackendId
-import net.prototux.nothingeven.ui.model.ProviderRef
-import net.prototux.nothingeven.ui.model.SecretRef
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderFactory
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingValues
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.weather.OpenMeteoFactory
+import net.prototux.dotlens.ui.graph.AiHistory
+import net.prototux.dotlens.ui.graph.AiSessionSummary
+import net.prototux.dotlens.ui.graph.AiTurnEntry
+import net.prototux.dotlens.ui.graph.AskEvent
+import net.prototux.dotlens.ui.graph.Assistant
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.ProviderConfig
+import net.prototux.dotlens.ui.graph.Readiness
+import net.prototux.dotlens.ui.model.AssistantBackendId
+import net.prototux.dotlens.ui.model.ProviderRef
+import net.prototux.dotlens.ui.model.SecretRef
 
 class FakeAssistant : Assistant {
     override var backends: Set<AssistantBackendId> = setOf(AssistantBackendId.Pipeline, AssistantBackendId.Lapin)

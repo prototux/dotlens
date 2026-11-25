@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /**
  * The P5 native apps' settings as the screens edit them (persisted in config.toml, D25). Servers that are

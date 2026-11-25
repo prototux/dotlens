@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -6,13 +6,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.navigate.NavigationPort
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.nav.PositionSource
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.navigate.NavigationPort
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.nav.PositionSource
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -34,7 +34,7 @@ class NavigateDeps(
  * The glasses' native Navigate (D28). A trip starts from the glasses (open Navigate, pick a favourite or recent)
  * or from the phone ([navigateTo]). With `[navigation] app = "own"` we geocode (Nominatim), route (OSRM or
  * Valhalla), follow the position and draw maps from the user's tiles; with `osmand` or `comaps` that app
- * navigates and its guidance is mirrored. Providers: [net.prototux.nothingeven.core.providers.nav.NavProviders].
+ * navigates and its guidance is mirrored. Providers: [net.prototux.dotlens.core.providers.nav.NavProviders].
  * A trip of our own interrupted by a link loss is planned again from where the user is after the reconnect.
  */
 class NavigateFeature(private val deps: NavigateDeps = NavigateDeps()) : Feature {

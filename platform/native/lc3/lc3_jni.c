@@ -2,7 +2,7 @@
  * Ported from evenapp v1 android/app/src/main/cpp/lc3_jni.c (MIT, same author), with bounds checks added:
  * the frame bytes come from the glasses, so every length is checked before liblc3 sees it.
  *
- * One library serves two Kotlin classes (net.prototux.nothingeven.platform.{android,desktop}.audio.Lc3Jni),
+ * One library serves two Kotlin classes (net.prototux.dotlens.platform.{android,desktop}.audio.Lc3Jni),
  * so EXPORT_FOR below defines every entry point once per class.
  *
  * G2 microphone: 40-byte LC3 frames, 10 ms, 16 kHz mono (evenapp v1 docs/AUDIO.md, PROTOCOL_V2.md §6). */
@@ -86,7 +86,7 @@ static jbyteArray codec_encode(JNIEnv *env, jlong handle, jshortArray pcm, jint 
     return out;
 }
 
-#define JNI_NAME(platform, method) Java_net_prototux_nothingeven_platform_##platform##_audio_Lc3Jni_##method
+#define JNI_NAME(platform, method) Java_net_prototux_dotlens_platform_##platform##_audio_Lc3Jni_##method
 
 #define EXPORT_FOR(platform)                                                                                  \
     JNIEXPORT jlong JNICALL JNI_NAME(platform, newDecoder)(JNIEnv *env, jclass cls, jint dt_us, jint sr_hz) { \

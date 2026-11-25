@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.core.sim.terminal
+package net.prototux.dotlens.core.sim.terminal
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.sim.G2Firmware
-import net.prototux.nothingeven.core.sim.G2Svc
-import net.prototux.nothingeven.core.sim.PbField
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.Reply
-import net.prototux.nothingeven.core.sim.Request
-import net.prototux.nothingeven.core.sim.has
-import net.prototux.nothingeven.core.sim.int
-import net.prototux.nothingeven.core.sim.message
-import net.prototux.nothingeven.core.sim.messages
-import net.prototux.nothingeven.core.sim.string
+import net.prototux.dotlens.core.sim.G2Firmware
+import net.prototux.dotlens.core.sim.G2Svc
+import net.prototux.dotlens.core.sim.PbField
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.Reply
+import net.prototux.dotlens.core.sim.Request
+import net.prototux.dotlens.core.sim.has
+import net.prototux.dotlens.core.sim.int
+import net.prototux.dotlens.core.sim.message
+import net.prototux.dotlens.core.sim.messages
+import net.prototux.dotlens.core.sim.string
 
 /**
  * SID 48, the Terminal app, decoded by hand from `terminal.proto` 2.4.1 (I13: independent of the driver). The

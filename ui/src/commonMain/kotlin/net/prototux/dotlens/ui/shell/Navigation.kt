@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.shell
+package net.prototux.dotlens.ui.shell
 
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.common.Glyph
+import net.prototux.dotlens.ui.common.Glyph
 
 /** The four destinations of the bottom bar (phones) or the rail (wide windows). */
 enum class Tab(val label: String, val glyph: Glyph) {

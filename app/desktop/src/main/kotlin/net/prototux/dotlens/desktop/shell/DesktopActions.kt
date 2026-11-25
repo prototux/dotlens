@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.desktop.DesktopConfigTransfer
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.Notice
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.SettingsStore
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.desktop.DesktopConfigTransfer
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.Notice
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.SettingsStore
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.ThemeId
 
 /** The tray's quick actions on the glasses: the session (the desktop's `LiveDevices.start`/`stop`) and two pushes. */
 internal interface DeviceControl {

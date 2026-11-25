@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.platform.desktop.audio
+package net.prototux.dotlens.platform.desktop.audio
 
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
 import javax.sound.sampled.Line
 import javax.sound.sampled.LineUnavailableException
-import net.prototux.nothingeven.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioException
 
 /** Signed 16-bit little-endian PCM, the format both javax.sound lines are opened with. */
 internal object PcmBytes {

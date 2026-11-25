@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import com.squareup.wire.Message
 import com.squareup.wire.WireEnum
-import net.prototux.nothingeven.device.g2.frame.AaMessage
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.frame.AaMessage
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
 
 /** A reassembled frame from the glasses, classified by the manifest's dispatch table. */
 sealed interface Inbound {

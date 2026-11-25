@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.evenai.backend
+package net.prototux.dotlens.core.features.evenai.backend
 
-import net.prototux.nothingeven.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.Pcm16k
 
 /** The microphone blocks of one utterance as the one upload an STT provider takes. */
 internal fun List<Pcm16k>.joined(): Pcm16k {

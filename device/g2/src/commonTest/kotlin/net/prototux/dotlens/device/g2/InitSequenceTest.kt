@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import kotlin.test.Test
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.transport.ReplyKey
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.core.link.FramePurpose
 import kotlin.test.assertNotNull
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -11,17 +11,17 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.device.g2.frame.toHex
-import net.prototux.nothingeven.device.g2.link.G2Steps
-import net.prototux.nothingeven.device.g2.link.InitSequence
-import net.prototux.nothingeven.device.g2.link.StepRunner
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.device.g2.frame.toHex
+import net.prototux.dotlens.device.g2.link.G2Steps
+import net.prototux.dotlens.device.g2.link.InitSequence
+import net.prototux.dotlens.device.g2.link.StepRunner
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
 
 /** g2cc fix 10: the prelude is status-checked and stops at the first failed step. */
 class InitSequenceTest {

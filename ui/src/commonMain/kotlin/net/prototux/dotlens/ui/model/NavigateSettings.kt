@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /** Where turn-by-turn guidance comes from (D28). */
 enum class NavSource(override val config: String, val label: String, val help: String, val androidOnly: Boolean) : ConfigValue {

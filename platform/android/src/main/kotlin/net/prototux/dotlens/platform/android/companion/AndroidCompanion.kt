@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.companion
+package net.prototux.dotlens.platform.android.companion
 
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.le.ScanFilter

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.navigate
+package net.prototux.dotlens.ui.apps.navigate
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -7,24 +7,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.ui.apps.editApps
-import net.prototux.nothingeven.ui.apps.refused
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Guidance
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Place
-import net.prototux.nothingeven.ui.graph.SourceStatus
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.NavSource
-import net.prototux.nothingeven.ui.model.NavigateSettings
-import net.prototux.nothingeven.ui.model.TravelProfile
-import net.prototux.nothingeven.ui.providers.ProviderKinds
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.ui.apps.editApps
+import net.prototux.dotlens.ui.apps.refused
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Guidance
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Place
+import net.prototux.dotlens.ui.graph.SourceStatus
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.NavSource
+import net.prototux.dotlens.ui.model.NavigateSettings
+import net.prototux.dotlens.ui.model.TravelProfile
+import net.prototux.dotlens.ui.providers.ProviderKinds
+import net.prototux.dotlens.ui.providers.ProvidersModel
 
 data class PlaceSearchUi(val query: String = "", val results: List<Place> = emptyList(), val result: Outcome? = null)
 

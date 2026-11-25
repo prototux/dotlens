@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.features.conversate.engine.CueEngine
-import net.prototux.nothingeven.core.features.conversate.engine.DwellFeedback
-import net.prototux.nothingeven.core.features.conversate.engine.EngineConfig
-import net.prototux.nothingeven.core.features.conversate.engine.Verdict
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.features.conversate.engine.CueEngine
+import net.prototux.dotlens.core.features.conversate.engine.DwellFeedback
+import net.prototux.dotlens.core.features.conversate.engine.EngineConfig
+import net.prototux.dotlens.core.features.conversate.engine.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -124,7 +124,7 @@ class CueEngineTest {
         assertTrue(s.words >= 8)
     }
 
-    // NothingEven additions -------------------------------------------------------------------------------------
+    // DotLens additions -------------------------------------------------------------------------------------
 
     @Test
     fun aStaleDropIsNotAModelFailure() {

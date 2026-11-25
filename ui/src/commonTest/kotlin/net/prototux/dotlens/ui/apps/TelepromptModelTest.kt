@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.FakeGraph
-import net.prototux.nothingeven.ui.apps.teleprompt.TelepromptModel
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.Script
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.TelepromptMode
+import net.prototux.dotlens.ui.FakeGraph
+import net.prototux.dotlens.ui.apps.teleprompt.TelepromptModel
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.Script
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.TelepromptMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

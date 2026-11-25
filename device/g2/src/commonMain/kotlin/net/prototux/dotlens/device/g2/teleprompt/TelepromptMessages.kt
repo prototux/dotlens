@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.teleprompt
+package net.prototux.dotlens.device.g2.teleprompt
 
 import g2.teleprompt.TelepromptAISync
 import g2.teleprompt.TelepromptCommandId
@@ -14,14 +14,14 @@ import g2.teleprompt.TelepromptModeSwitchResponse
 import g2.teleprompt.TelepromptPageData
 import g2.teleprompt.TelepromptScrollMode
 import g2.teleprompt.TelepromptSetting
-import net.prototux.nothingeven.core.device.TeleprompterMode
-import net.prototux.nothingeven.core.device.TeleprompterScript
-import net.prototux.nothingeven.core.device.TeleprompterStart
-import net.prototux.nothingeven.device.g2.evenai.ReplyChunks
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.teleprompt.TeleprompterLayout.Companion.LINES_PER_PAGE
-import net.prototux.nothingeven.device.g2.transport.G2Reply
+import net.prototux.dotlens.core.device.TeleprompterMode
+import net.prototux.dotlens.core.device.TeleprompterScript
+import net.prototux.dotlens.core.device.TeleprompterStart
+import net.prototux.dotlens.device.g2.evenai.ReplyChunks
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.teleprompt.TeleprompterLayout.Companion.LINES_PER_PAGE
+import net.prototux.dotlens.device.g2.transport.G2Reply
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.math.roundToInt
 

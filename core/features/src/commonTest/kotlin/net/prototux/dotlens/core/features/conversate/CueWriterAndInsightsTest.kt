@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.features.conversate.engine.CueRequest
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.conversate.SpeakerTurn
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.features.conversate.engine.CueRequest
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.conversate.SpeakerTurn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.ring
+package net.prototux.dotlens.device.g2.ring
 
-import net.prototux.nothingeven.core.device.HealthRecord
+import net.prototux.dotlens.core.device.HealthRecord
 
 /**
  * Local persistence for what the ring syncs; no cloud (PLAN §4b). Implemented later in :core:data (D7

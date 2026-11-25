@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.weather
+package net.prototux.dotlens.core.providers.weather
 
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderResult
 
 /**
  * Weather categories, one per G2 dashboard `WeatherType` (`PROTOCOL_NATIVE.md` §2.2), so a driver maps them

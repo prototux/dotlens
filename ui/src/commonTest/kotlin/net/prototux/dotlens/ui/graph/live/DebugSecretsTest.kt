@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.providers.builtinProviders
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.providers.builtinProviders
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

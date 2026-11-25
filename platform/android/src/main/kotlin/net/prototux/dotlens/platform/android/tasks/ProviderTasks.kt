@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.platform.android.tasks
+package net.prototux.dotlens.platform.android.tasks
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.tasks.TaskBackend
-import net.prototux.nothingeven.core.providers.tasks.TaskRecord
-import net.prototux.nothingeven.core.providers.tasks.TaskWrite
-import net.prototux.nothingeven.core.providers.tasks.readOnlyFailure
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.tasks.TaskBackend
+import net.prototux.dotlens.core.providers.tasks.TaskRecord
+import net.prototux.dotlens.core.providers.tasks.TaskWrite
+import net.prototux.dotlens.core.providers.tasks.readOnlyFailure
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock

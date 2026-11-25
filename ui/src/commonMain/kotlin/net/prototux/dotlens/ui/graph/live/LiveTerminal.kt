@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.terminal.AgentSession
-import net.prototux.nothingeven.core.providers.terminal.Liveness
-import net.prototux.nothingeven.core.providers.terminal.TerminalServer
-import net.prototux.nothingeven.core.providers.terminal.UpdateCheck
-import net.prototux.nothingeven.ui.graph.Loaded
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.TerminalBackend
-import net.prototux.nothingeven.ui.graph.TerminalSession
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.terminal.AgentSession
+import net.prototux.dotlens.core.providers.terminal.Liveness
+import net.prototux.dotlens.core.providers.terminal.TerminalServer
+import net.prototux.dotlens.core.providers.terminal.UpdateCheck
+import net.prototux.dotlens.ui.graph.Loaded
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.TerminalBackend
+import net.prototux.dotlens.ui.graph.TerminalSession
 
 /** The Terminal screen's session list, from the `terminal` provider's server ([server], D34). */
 class LiveTerminal(private val server: suspend () -> TerminalServer?) : TerminalBackend {

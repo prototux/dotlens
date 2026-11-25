@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.providers.settings.SettingError
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.providers.settings.SettingError
 
 /** What the host is doing with one feature, for the UI. */
 sealed interface FeatureState {

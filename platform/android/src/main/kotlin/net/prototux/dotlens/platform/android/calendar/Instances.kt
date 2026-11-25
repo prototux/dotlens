@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.platform.android.calendar
+package net.prototux.dotlens.platform.android.calendar
 
-import net.prototux.nothingeven.core.providers.calendar.CalendarEvent
+import net.prototux.dotlens.core.providers.calendar.CalendarEvent
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.time.Duration.Companion.days

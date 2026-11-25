@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.providers.weather
+package net.prototux.dotlens.core.providers.weather
 
-import net.prototux.nothingeven.core.providers.weather.WeatherCondition as W
+import net.prototux.dotlens.core.providers.weather.WeatherCondition as W
 
 /** Maps provider condition codes to [WeatherCondition]. */
 internal object WeatherCodes {

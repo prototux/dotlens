@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.platform.desktop.firmware
+package net.prototux.dotlens.platform.desktop.firmware
 
-import net.prototux.nothingeven.core.data.firmware.FileFirmwarePackages
-import net.prototux.nothingeven.core.device.firmware.FirmwareInspector
-import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
-import net.prototux.nothingeven.device.g2.firmware.EvenPackageInspector
+import net.prototux.dotlens.core.data.firmware.FileFirmwarePackages
+import net.prototux.dotlens.core.device.firmware.FirmwareInspector
+import net.prototux.dotlens.core.device.firmware.RingDfuEngine
+import net.prototux.dotlens.device.g2.firmware.EvenPackageInspector
 import java.nio.file.Path
 
 /**

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.link
+package net.prototux.dotlens.platform.android.link
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -12,7 +12,7 @@ interface CpuWakeLock {
 }
 
 /** `PARTIAL_WAKE_LOCK`: the CPU runs, the screen may sleep. Needs the WAKE_LOCK permission. */
-class PartialWakeLock(context: Context, tag: String = "NothingEven:link") : CpuWakeLock {
+class PartialWakeLock(context: Context, tag: String = "DotLens:link") : CpuWakeLock {
     private val lock = context.getSystemService(PowerManager::class.java)
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, tag)
         .apply { setReferenceCounted(false) }

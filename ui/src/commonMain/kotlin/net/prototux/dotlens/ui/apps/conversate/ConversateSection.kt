@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps.conversate
+package net.prototux.dotlens.ui.apps.conversate
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -9,20 +9,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.apps.ConversateModels
-import net.prototux.nothingeven.ui.apps.FeatureOffNote
-import net.prototux.nothingeven.ui.common.ChoiceRow
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.OutcomeLine
-import net.prototux.nothingeven.ui.common.RadioOptions
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.graph.EvalReport
-import net.prototux.nothingeven.ui.model.ConversateSettings
-import net.prototux.nothingeven.ui.model.DecisionBackendId
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.apps.ConversateModels
+import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.ChoiceRow
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.OutcomeLine
+import net.prototux.dotlens.ui.common.RadioOptions
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.graph.EvalReport
+import net.prototux.dotlens.ui.model.ConversateSettings
+import net.prototux.dotlens.ui.model.DecisionBackendId
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
 
 /** Conversate's settings, prep notes and knowledge base, past sessions and the eval runner. */
 @Composable

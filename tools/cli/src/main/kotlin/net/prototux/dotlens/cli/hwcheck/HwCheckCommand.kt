@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.hwcheck
+package net.prototux.dotlens.cli.hwcheck
 
 import java.nio.file.Paths
 import java.time.ZoneOffset
@@ -6,13 +6,13 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
-import net.prototux.nothingeven.cli.Ask
-import net.prototux.nothingeven.core.data.FilePairingStore
-import net.prototux.nothingeven.platform.desktop.ble.BluezCentral
+import net.prototux.dotlens.cli.Ask
+import net.prototux.dotlens.core.data.FilePairingStore
+import net.prototux.dotlens.platform.desktop.ble.BluezCentral
 
 /**
  * `ne hwcheck [options]`: runs [HwCheck] on BlueZ (the system bus), with the desktop app's saved pairing
- * (`$XDG_DATA_HOME/nothingeven/pairing.json`) as the default glasses. Returns the exit code.
+ * (`$XDG_DATA_HOME/dotlens/pairing.json`) as the default glasses. Returns the exit code.
  */
 fun hwcheck(args: List<String>): Int {
     val options = HwCheckOptions.parse(args) ?: run {

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.dfu
+package net.prototux.dotlens.platform.android.dfu
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
@@ -8,12 +8,12 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import net.prototux.nothingeven.core.device.FirmwareImage
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
-import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
-import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
-import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
+import net.prototux.dotlens.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.RealFlashAuthorization
+import net.prototux.dotlens.core.device.firmware.RingDfuEngine
+import net.prototux.dotlens.core.device.firmware.RingDfuFailure
+import net.prototux.dotlens.core.device.firmware.RingDfuProgress
 import no.nordicsemi.android.dfu.DfuBaseService
 import no.nordicsemi.android.dfu.DfuProgressListenerAdapter
 import no.nordicsemi.android.dfu.DfuServiceInitiator

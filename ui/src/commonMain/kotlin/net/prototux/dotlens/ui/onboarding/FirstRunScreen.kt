@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.onboarding
+package net.prototux.dotlens.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,13 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.devices.BackgroundCard
-import net.prototux.nothingeven.ui.devices.BackgroundModel
-import net.prototux.nothingeven.ui.devices.DevicesModel
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
-import net.prototux.nothingeven.ui.theme.ThemedButton
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.devices.BackgroundCard
+import net.prototux.dotlens.ui.devices.BackgroundModel
+import net.prototux.dotlens.ui.devices.DevicesModel
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.theme.ThemedButton
 
 /**
  * The first-run flow, full screen: one step at a time with Back, Skip setup and Next. [onOpen] leaves the flow for

@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.device.conversate
+package net.prototux.dotlens.core.device.conversate
 
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

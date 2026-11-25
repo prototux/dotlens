@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlin.time.Duration
 import kotlin.time.Instant

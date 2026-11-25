@@ -1,23 +1,23 @@
-package net.prototux.nothingeven.device.g2.link
+package net.prototux.dotlens.device.g2.link
 
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.core.link.ReviveStep
-import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
-import net.prototux.nothingeven.device.g2.protocol.ReplyCheck
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.SettingMessages
-import net.prototux.nothingeven.device.g2.protocol.SystemMessages
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.ReviveStep
+import net.prototux.dotlens.device.g2.protocol.DevCfgMessages
+import net.prototux.dotlens.device.g2.protocol.ReplyCheck
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.SettingMessages
+import net.prototux.dotlens.device.g2.protocol.SystemMessages
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.ReplyKey
 
 /**
  * The status-checked prelude (fix 10): one [StepAction] per protocol step of [G2Steps.INIT]. The state

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.ThemeId
 
 /**
  * Even-style: the tokens of v1 `assets/even-ui/app-guidelines.md` (Even OS 2.0 design language) with Hanken

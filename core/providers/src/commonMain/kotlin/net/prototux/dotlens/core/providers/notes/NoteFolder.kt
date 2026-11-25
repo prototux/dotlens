@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
 /** A file of a [NoteFolder]: name, modification time (epoch ms) and size. */
 data class FolderFile(val name: String, val modifiedMs: Long, val size: Long) {

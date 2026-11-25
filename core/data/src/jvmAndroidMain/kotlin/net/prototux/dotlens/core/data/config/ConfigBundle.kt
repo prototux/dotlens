@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import java.io.IOException
 import java.io.InputStream
@@ -12,8 +12,8 @@ import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.AppDatabase
-import net.prototux.nothingeven.core.data.writeAtomically
+import net.prototux.dotlens.core.data.db.AppDatabase
+import net.prototux.dotlens.core.data.writeAtomically
 
 /** What an import did; on anything but [Imported] nothing was changed. */
 sealed interface BundleImport {

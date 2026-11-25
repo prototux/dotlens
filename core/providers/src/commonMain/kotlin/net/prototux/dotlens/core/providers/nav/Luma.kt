@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.nav
+package net.prototux.dotlens.core.providers.nav
 
 /** ARGB pixels to [RasterTile] luminance (ITU-R BT.601 weights), transparent parts over white. Shared by the platform decoders. */
 object Luma {

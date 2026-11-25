@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.surface
+package net.prototux.dotlens.core.device.surface
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -7,12 +7,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.ContainerSurface
-import net.prototux.nothingeven.core.device.ForwardedInput
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.Rect
-import net.prototux.nothingeven.core.device.SurfaceSize
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.ContainerSurface
+import net.prototux.dotlens.core.device.ForwardedInput
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.Rect
+import net.prototux.dotlens.core.device.SurfaceSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

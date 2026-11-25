@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.settings
+package net.prototux.dotlens.core.providers.settings
 
 /**
  * Values that passed a [SettingsSchema]: types are checked and defaults applied, so a getter for a required

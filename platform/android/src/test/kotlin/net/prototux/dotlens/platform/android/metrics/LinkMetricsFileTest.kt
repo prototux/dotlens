@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.metrics
+package net.prototux.dotlens.platform.android.metrics
 
 import kotlinx.coroutines.test.runTest
 import java.io.ByteArrayOutputStream
@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalPathApi::class)
 class LinkMetricsFileTest {
-    private val dir: Path = createTempDirectory("ne-metrics")
+    private val dir: Path = createTempDirectory("dotlens-metrics")
 
     @AfterTest
     fun cleanUp() = dir.deleteRecursively()

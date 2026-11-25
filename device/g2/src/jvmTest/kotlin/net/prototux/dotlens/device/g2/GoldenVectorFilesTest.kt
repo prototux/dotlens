@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

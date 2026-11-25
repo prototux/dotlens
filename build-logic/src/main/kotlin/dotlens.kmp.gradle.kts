@@ -9,8 +9,8 @@ plugins {
 kotlin {
     jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
     android {
-        // :core:link -> net.prototux.nothingeven.core.link
-        namespace = "net.prototux.nothingeven." + project.path.removePrefix(":").replace(':', '.').replace('-', '_')
+        // :core:link -> net.prototux.dotlens.core.link
+        namespace = "net.prototux.dotlens." + project.path.removePrefix(":").replace(':', '.').replace('-', '_')
         compileSdk = 37
         minSdk = 31
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }

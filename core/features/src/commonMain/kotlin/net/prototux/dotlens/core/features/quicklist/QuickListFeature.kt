@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.quicklist
+package net.prototux.dotlens.core.features.quicklist
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
@@ -14,24 +14,24 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.quicklist.QuickListPort
-import net.prototux.nothingeven.core.device.quicklist.QuickListTick
-import net.prototux.nothingeven.core.features.Feature
-import net.prototux.nothingeven.core.features.FeatureContext
-import net.prototux.nothingeven.core.features.conversate.ActionItem
-import net.prototux.nothingeven.core.features.conversate.QuickListSink
-import net.prototux.nothingeven.core.features.conversate.SinkResult
-import net.prototux.nothingeven.core.features.evenai.tools.TaskItem
-import net.prototux.nothingeven.core.features.evenai.tools.TaskList
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
-import net.prototux.nothingeven.core.providers.tasks.TaskBackend
-import net.prototux.nothingeven.core.providers.tasks.TaskRecord
-import net.prototux.nothingeven.core.providers.tasks.TaskWrite
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.quicklist.QuickListPort
+import net.prototux.dotlens.core.device.quicklist.QuickListTick
+import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.FeatureContext
+import net.prototux.dotlens.core.features.conversate.ActionItem
+import net.prototux.dotlens.core.features.conversate.QuickListSink
+import net.prototux.dotlens.core.features.conversate.SinkResult
+import net.prototux.dotlens.core.features.evenai.tools.TaskItem
+import net.prototux.dotlens.core.features.evenai.tools.TaskList
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.providers.tasks.TaskBackend
+import net.prototux.dotlens.core.providers.tasks.TaskRecord
+import net.prototux.dotlens.core.providers.tasks.TaskWrite
 
 /**
  * [backend] is the back-end `[quicklist]` names right now (built by the app graph from config.toml and the

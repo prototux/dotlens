@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.firmware
+package net.prototux.dotlens.core.device.firmware
 
 /**
  * What an OTA or DFU engine writes to. [Simulator] is the only target that runs in this version; [Hardware]

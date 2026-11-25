@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 import kotlinx.coroutines.Job
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.sim.ring.RingCommandService
-import net.prototux.nothingeven.device.g2.protocol.R1Gatt
-import net.prototux.nothingeven.device.g2.ring.R1StandardGatt
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.sim.ring.RingCommandService
+import net.prototux.dotlens.device.g2.protocol.R1Gatt
+import net.prototux.dotlens.device.g2.ring.R1StandardGatt
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 

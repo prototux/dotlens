@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 /** `[navigation]` problems as `navigation.key: message` (see [problems]). */
 internal fun navigationProblems(n: NavigationConfig): List<String> = buildList {

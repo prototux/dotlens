@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.platform.android.dfu
+package net.prototux.dotlens.platform.android.dfu
 
-import net.prototux.nothingeven.core.device.firmware.RealFlash
-import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
-import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
-import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
+import net.prototux.dotlens.core.device.firmware.RealFlash
+import net.prototux.dotlens.core.device.firmware.RealFlashAuthorization
+import net.prototux.dotlens.core.device.firmware.RingDfuFailure
+import net.prototux.dotlens.core.device.firmware.RingDfuProgress
 
 /**
  * Why a real ring DFU must not start, or null when it may: the build switch and an unused authorization are both

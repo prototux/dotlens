@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.link
+package net.prototux.dotlens.platform.android.link
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkState
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

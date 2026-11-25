@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.data.notes
+package net.prototux.dotlens.core.data.notes
 
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.db.NeDatabase
+import net.prototux.dotlens.core.data.db.DotLensDatabase
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
@@ -22,7 +22,7 @@ sealed interface RowWrite<out T> {
 }
 
 /** D7 `note`: pinned first, newest first. Updates and deletes name the revision they read. */
-class NoteRepository internal constructor(private val db: NeDatabase, private val io: CoroutineContext) {
+class NoteRepository internal constructor(private val db: DotLensDatabase, private val io: CoroutineContext) {
     private val q get() = db.noteQueries
 
     suspend fun all(): List<StoredNote> = withContext(io) { q.all(::row).executeAsList() }

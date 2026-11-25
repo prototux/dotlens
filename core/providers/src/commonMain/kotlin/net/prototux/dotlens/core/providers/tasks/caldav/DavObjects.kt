@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.providers.tasks.caldav
+package net.prototux.dotlens.core.providers.tasks.caldav
 
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 

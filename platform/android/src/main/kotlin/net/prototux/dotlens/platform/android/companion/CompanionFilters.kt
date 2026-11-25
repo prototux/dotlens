@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.platform.android.companion
+package net.prototux.dotlens.platform.android.companion
 
-import net.prototux.nothingeven.core.link.BdAddr
+import net.prototux.dotlens.core.link.BdAddr
 
 /** One device filter of a companion association request, as data; [AndroidCompanion] builds the framework object. */
 sealed interface FilterSpec {

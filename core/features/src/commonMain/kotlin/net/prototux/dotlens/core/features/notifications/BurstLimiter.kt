@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.notifications
+package net.prototux.dotlens.core.features.notifications
 
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration

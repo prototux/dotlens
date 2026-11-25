@@ -1,17 +1,17 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import net.prototux.nothingeven.core.link.LinkMode
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.link.G2Heartbeats
-import net.prototux.nothingeven.device.g2.link.G2LinkConfig
-import net.prototux.nothingeven.device.g2.link.G2Links
-import net.prototux.nothingeven.device.g2.link.G2Probes
-import net.prototux.nothingeven.device.g2.link.G2Steps
+import net.prototux.dotlens.core.link.LinkMode
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.link.G2Heartbeats
+import net.prototux.dotlens.device.g2.link.G2LinkConfig
+import net.prototux.dotlens.device.g2.link.G2Links
+import net.prototux.dotlens.device.g2.link.G2Probes
+import net.prototux.dotlens.device.g2.link.G2Steps
 
 /** The G2 values handed to the link engine (PLAN §2.2 fixes 1, 12, 15, 17; `G2_BLE_PROTOCOL.md` §9). */
 class G2LinkConfigTest {

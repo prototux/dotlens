@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.ports
+package net.prototux.dotlens.device.g2.ports
 
 import g2.dashboard.TemperatureUnit
 import kotlin.time.Clock
@@ -9,26 +9,26 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.CalendarItem
-import net.prototux.nothingeven.core.device.DashboardPort
-import net.prototux.nothingeven.core.device.DashboardWidget
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.StockQuote
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepAction
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.protocol.CivilTime
-import net.prototux.nothingeven.device.g2.protocol.DashboardMessages
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.StockData
-import net.prototux.nothingeven.device.g2.protocol.WeatherCondition
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
-import net.prototux.nothingeven.device.g2.transport.sendAll
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.CalendarItem
+import net.prototux.dotlens.core.device.DashboardPort
+import net.prototux.dotlens.core.device.DashboardWidget
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.StockQuote
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepAction
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.protocol.CivilTime
+import net.prototux.dotlens.device.g2.protocol.DashboardMessages
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.StockData
+import net.prototux.dotlens.device.g2.protocol.WeatherCondition
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.ReplyKey
+import net.prototux.dotlens.device.g2.transport.sendAll
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * [DashboardPort] for the native dashboard (SID 1, `PROTOCOL_NATIVE.md` §2): weather in the status bar, then the

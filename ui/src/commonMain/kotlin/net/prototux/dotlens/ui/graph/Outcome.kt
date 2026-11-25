@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
-import net.prototux.nothingeven.core.device.PortResult
+import net.prototux.dotlens.core.device.PortResult
 
 /** Result of an app action (pairing, config, endpoint test) as the screens show it. Never thrown. */
 sealed interface Outcome {

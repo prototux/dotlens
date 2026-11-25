@@ -1,4 +1,4 @@
-package net.prototux.nothingeven
+package net.prototux.dotlens
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -10,16 +10,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.platform.android.notify.PhoneNotificationListener
-import net.prototux.nothingeven.platform.android.permissions.Permission
-import net.prototux.nothingeven.platform.android.permissions.granted
-import net.prototux.nothingeven.platform.android.permissions.notificationListenerGranted
-import net.prototux.nothingeven.platform.android.permissions.notificationListenerSettings
-import net.prototux.nothingeven.platform.android.permissions.runtimePermissions
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.PermissionGate
-import net.prototux.nothingeven.ui.graph.PermissionItem
-import net.prototux.nothingeven.ui.graph.PermissionTexts
+import net.prototux.dotlens.platform.android.notify.PhoneNotificationListener
+import net.prototux.dotlens.platform.android.permissions.Permission
+import net.prototux.dotlens.platform.android.permissions.granted
+import net.prototux.dotlens.platform.android.permissions.notificationListenerGranted
+import net.prototux.dotlens.platform.android.permissions.notificationListenerSettings
+import net.prototux.dotlens.platform.android.permissions.runtimePermissions
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.PermissionGate
+import net.prototux.dotlens.ui.graph.PermissionItem
+import net.prototux.dotlens.ui.graph.PermissionTexts
 
 /**
  * The first-run flow's permissions on Android: the link's runtime permissions, the optional feature ones and
@@ -83,7 +83,7 @@ internal class AndroidPermissionGate(private val app: Context) : PermissionGate 
 
         // Android 13+ greys the switch out ("Restricted setting") for an app installed from a file, not by adb
         // or a store; the user lifts it on the app's own info page.
-        const val NOTIFICATION_ACCESS_HINT = "Turn on NothingEven in the list, then come back. If the switch is " +
-            "greyed out: Settings > Apps > NothingEven > menu (three dots) > Allow restricted settings, then try again."
+        const val NOTIFICATION_ACCESS_HINT = "Turn on DotLens in the list, then come back. If the switch is " +
+            "greyed out: Settings > Apps > DotLens > menu (three dots) > Allow restricted settings, then try again."
     }
 }

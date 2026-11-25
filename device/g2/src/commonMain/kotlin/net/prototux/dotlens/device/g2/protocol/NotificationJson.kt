@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 /**
  * The two JSON documents the file service carries for notifications (`PROTOCOL_NATIVE.md` §10).

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography
@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.ThemeId
 
 // Stand-ins for the resource fonts, which need a composition to load.
 internal val testFonts = ThemeFonts(dotMatrix = FontFamily.Monospace, grotesk = FontFamily.SansSerif)

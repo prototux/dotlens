@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.shell
+package net.prototux.dotlens.ui.shell
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,10 +31,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.GlyphIcon
-import net.prototux.nothingeven.ui.onboarding.FirstRunScreen
-import net.prototux.nothingeven.ui.theme.Themed
-import net.prototux.nothingeven.ui.theme.backdrop
+import net.prototux.dotlens.ui.common.GlyphIcon
+import net.prototux.dotlens.ui.onboarding.FirstRunScreen
+import net.prototux.dotlens.ui.theme.Themed
+import net.prototux.dotlens.ui.theme.backdrop
 
 /** Phones: a bottom bar. From [RAIL_WIDTH] a navigation rail; from [TWO_PANE_WIDTH] the tab's hub stays on the left. */
 private val RAIL_WIDTH = 600.dp
@@ -163,7 +163,7 @@ private fun Rail(current: Tab, onPick: (Tab) -> Unit) {
 
 /**
  * The tab's label; under the selected one, the theme's marker dot when it has one (Nothing's red, see
- * [net.prototux.nothingeven.ui.theme.NavBarStyle.marker]). Drawn outside the label's bounds so the bar's layout
+ * [net.prototux.dotlens.ui.theme.NavBarStyle.marker]). Drawn outside the label's bounds so the bar's layout
  * is the same in every theme; decorative only.
  */
 @Composable

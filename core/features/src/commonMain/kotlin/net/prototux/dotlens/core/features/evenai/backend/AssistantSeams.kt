@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.evenai.backend
+package net.prototux.dotlens.core.features.evenai.backend
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.device.audio.PcmChunk
-import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
-import net.prototux.nothingeven.core.features.evenai.tools.ToolArgs
-import net.prototux.nothingeven.core.features.evenai.tools.ToolSpec
-import net.prototux.nothingeven.core.providers.ProviderError
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.features.evenai.tools.DeviceTools
+import net.prototux.dotlens.core.features.evenai.tools.ToolArgs
+import net.prototux.dotlens.core.features.evenai.tools.ToolSpec
+import net.prototux.dotlens.core.providers.ProviderError
 
 /*
  * The turn model Even AI runs on: one flow per turn, tools given per turn (each turn has its own cards). The

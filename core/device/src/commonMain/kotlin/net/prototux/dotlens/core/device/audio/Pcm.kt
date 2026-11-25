@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.audio
+package net.prototux.dotlens.core.device.audio
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.microseconds

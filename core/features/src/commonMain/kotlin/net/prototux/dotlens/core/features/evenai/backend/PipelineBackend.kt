@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.evenai.backend
+package net.prototux.dotlens.core.features.evenai.backend
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -7,16 +7,16 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
-import net.prototux.nothingeven.core.features.evenai.tools.SettingTools
-import net.prototux.nothingeven.core.features.evenai.tools.ToolArgs
-import net.prototux.nothingeven.core.features.evenai.tools.ToolResult
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.stt.SttProvider
-import net.prototux.nothingeven.core.providers.stt.Transcript
-import net.prototux.nothingeven.core.providers.stt.Utterance
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.features.evenai.tools.DeviceTools
+import net.prototux.dotlens.core.features.evenai.tools.SettingTools
+import net.prototux.dotlens.core.features.evenai.tools.ToolArgs
+import net.prototux.dotlens.core.features.evenai.tools.ToolResult
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.stt.SttProvider
+import net.prototux.dotlens.core.providers.stt.Transcript
+import net.prototux.dotlens.core.providers.stt.Utterance
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

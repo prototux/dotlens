@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.navigate.map
+package net.prototux.dotlens.core.features.navigate.map
 
-import net.prototux.nothingeven.core.device.navigate.Gray4Image
+import net.prototux.dotlens.core.device.navigate.Gray4Image
 
 /** 8-bit gray to the glasses' 16 levels with Floyd-Steinberg error diffusion (as v1's Pillow quantize did). */
 object Dither {

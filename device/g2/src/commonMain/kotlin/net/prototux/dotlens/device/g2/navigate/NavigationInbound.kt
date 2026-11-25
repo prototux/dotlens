@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.device.g2.navigate
+package net.prototux.dotlens.device.g2.navigate
 
 import g2.common.eErrorCode
 import g2.navigation.Navigation_Cmd_list
 import g2.navigation.navigation_main_msg_ctx
-import net.prototux.nothingeven.core.device.navigate.NavigationRequest
+import net.prototux.dotlens.core.device.navigate.NavigationRequest
 
 /**
  * Glasses-to-phone Navigate traffic (`PROTOCOL_NATIVE.md` §7: the notifies are cmds 1, 4, 13, 14, 15, 16, 17;

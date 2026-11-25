@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.net.HttpFactory
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.net.HttpFactory
 
 /**
  * Opens every client on behalf of [feature], whatever id the caller passes. Providers name their clients after

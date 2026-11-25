@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.navigate
+package net.prototux.dotlens.device.g2.navigate
 
-import net.prototux.nothingeven.core.device.navigate.TurnSign
+import net.prototux.dotlens.core.device.navigate.TurnSign
 
 /**
  * `basic_info_msg.directionSignIndex` per turn icon: the firmware's `NavigateRoadSignType` numbering as v1 read

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
-import net.prototux.nothingeven.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.BackendMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

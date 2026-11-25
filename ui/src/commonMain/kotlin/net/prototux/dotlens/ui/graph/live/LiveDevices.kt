@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -27,29 +27,29 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.updateAndGet
-import net.prototux.nothingeven.core.device.Capabilities
-import net.prototux.nothingeven.core.device.GlassesEvent
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.GlassesNotification
-import net.prototux.nothingeven.core.device.GlassesSettings
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.NotificationApp
-import net.prototux.nothingeven.core.device.NotificationPort
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.core.device.SettingsPort
-import net.prototux.nothingeven.core.link.Advert
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.BondResult
-import net.prototux.nothingeven.core.link.ScanFilter
-import net.prototux.nothingeven.ui.graph.BackendMode
-import net.prototux.nothingeven.ui.graph.BatteryDevice
-import net.prototux.nothingeven.ui.graph.DeviceBackend
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.toOutcome
+import net.prototux.dotlens.core.device.Capabilities
+import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.GlassesNotification
+import net.prototux.dotlens.core.device.GlassesSettings
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.NotificationApp
+import net.prototux.dotlens.core.device.NotificationPort
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.core.device.SettingsPort
+import net.prototux.dotlens.core.link.Advert
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.BondResult
+import net.prototux.dotlens.core.link.ScanFilter
+import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.BatteryDevice
+import net.prototux.dotlens.ui.graph.DeviceBackend
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.toOutcome
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -227,7 +227,7 @@ class LiveDevices(
                 appId = NotificationPort.OWN_APP_ID,
                 appName = APP_NAME,
                 title = "Test notification",
-                body = "Sent from NothingEven.",
+                body = "Sent from DotLens.",
                 postedAt = clock.now(),
             ),
         )
@@ -316,7 +316,7 @@ class LiveDevices(
     }
 
     private companion object {
-        const val APP_NAME = "NothingEven"
+        const val APP_NAME = "DotLens"
         const val RING_NOT_PAIRED = "The ring was not paired with this phone; tap \"Use as ring\" again and accept Android's pairing request."
 
         /** Generous for one settings write and its ack; a timeout still leaves the matrix saved for the next connect. */

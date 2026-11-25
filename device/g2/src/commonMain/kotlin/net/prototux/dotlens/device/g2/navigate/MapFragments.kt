@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.device.g2.navigate
+package net.prototux.dotlens.device.g2.navigate
 
-import net.prototux.nothingeven.core.device.navigate.MapSize
+import net.prototux.dotlens.core.device.navigate.MapSize
 
 /** One piece of a map BMP as it goes on the wire. */
 class MapFragment(val session: Int, val index: Int, val totalSize: Int, val bytes: ByteArray) {

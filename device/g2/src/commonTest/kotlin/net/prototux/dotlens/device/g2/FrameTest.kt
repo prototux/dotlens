@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -7,13 +7,13 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import net.prototux.nothingeven.device.g2.frame.AaFrame
-import net.prototux.nothingeven.device.g2.frame.ByteCounter
-import net.prototux.nothingeven.device.g2.frame.ProtoPeek
-import net.prototux.nothingeven.device.g2.frame.Reassembler
-import net.prototux.nothingeven.device.g2.frame.Reassembly
-import net.prototux.nothingeven.device.g2.frame.hexToBytes
-import net.prototux.nothingeven.device.g2.protocol.DevCfgMessages
+import net.prototux.dotlens.device.g2.frame.AaFrame
+import net.prototux.dotlens.device.g2.frame.ByteCounter
+import net.prototux.dotlens.device.g2.frame.ProtoPeek
+import net.prototux.dotlens.device.g2.frame.Reassembler
+import net.prototux.dotlens.device.g2.frame.Reassembly
+import net.prototux.dotlens.device.g2.frame.hexToBytes
+import net.prototux.dotlens.device.g2.protocol.DevCfgMessages
 
 class FrameTest {
     private val big = ByteArray(256 * 20) { it.toByte() }

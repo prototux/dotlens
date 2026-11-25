@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.SessionApp
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.shell.Route
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.SessionApp
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.shell.Route
 
 /** One glasses app in the hub: [enabled] is its Settings > Features switch, [running] a session on the glasses now. */
 data class AppTile(val route: Route, val feature: Feature, val blurb: String, val enabled: Boolean, val running: Boolean) {

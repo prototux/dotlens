@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.firmware
+package net.prototux.dotlens.core.data.firmware
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -6,8 +6,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import net.prototux.nothingeven.core.data.writeAtomically
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.data.writeAtomically
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException

@@ -1,20 +1,20 @@
-package net.prototux.nothingeven.device.g2.ports
+package net.prototux.dotlens.device.g2.ports
 
 import g2.dashboard.DashboardDataPackage
 import kotlin.time.Clock
 import kotlin.time.Duration
-import net.prototux.nothingeven.core.device.Headline
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.frame.toHex
-import net.prototux.nothingeven.device.g2.protocol.Inbound
-import net.prototux.nothingeven.device.g2.protocol.NewsMessages
-import net.prototux.nothingeven.device.g2.protocol.ReplyCheck
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.transport.G2Reply
-import net.prototux.nothingeven.device.g2.transport.G2Request
-import net.prototux.nothingeven.device.g2.transport.G2Transport
-import net.prototux.nothingeven.device.g2.transport.toPortResult
+import net.prototux.dotlens.core.device.Headline
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.frame.toHex
+import net.prototux.dotlens.device.g2.protocol.Inbound
+import net.prototux.dotlens.device.g2.protocol.NewsMessages
+import net.prototux.dotlens.device.g2.protocol.ReplyCheck
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.transport.G2Reply
+import net.prototux.dotlens.device.g2.transport.G2Request
+import net.prototux.dotlens.device.g2.transport.G2Transport
+import net.prototux.dotlens.device.g2.transport.toPortResult
 
 /**
  * The V3 news flow (`PROTOCOL_NATIVE.md` §2.2 steps 1-4): ask the glasses about their news FIFO (cmd 7, answered by

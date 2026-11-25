@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2
+package net.prototux.dotlens.device.g2
 
 import g2.dashboard.AppSendNewsData
 import g2.dashboard.DashboardDataPackage
@@ -17,19 +17,19 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.DashboardWidget
-import net.prototux.nothingeven.core.device.Headline
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.StockQuote
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.device.g2.link.StepOutcome
-import net.prototux.nothingeven.device.g2.ports.G2DashboardPort
-import net.prototux.nothingeven.device.g2.protocol.DashboardMessages
-import net.prototux.nothingeven.device.g2.protocol.NewsMessages
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
-import net.prototux.nothingeven.device.g2.protocol.StockData
-import net.prototux.nothingeven.device.g2.transport.ReplyKey
+import net.prototux.dotlens.core.device.DashboardWidget
+import net.prototux.dotlens.core.device.Headline
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.StockQuote
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.device.g2.link.StepOutcome
+import net.prototux.dotlens.device.g2.ports.G2DashboardPort
+import net.prototux.dotlens.device.g2.protocol.DashboardMessages
+import net.prototux.dotlens.device.g2.protocol.NewsMessages
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.device.g2.protocol.StockData
+import net.prototux.dotlens.device.g2.transport.ReplyKey
 
 class DashboardPortTest {
     private val now = Instant.fromEpochSeconds(1_700_000_000)

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli
+package net.prototux.dotlens.cli
 
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
@@ -17,36 +17,36 @@ import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.data.firmware.FileFirmwarePackages
-import net.prototux.nothingeven.core.device.FirmwareImage
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.Pairing
-import net.prototux.nothingeven.core.device.PairingStore
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.OtaPort
-import net.prototux.nothingeven.core.device.firmware.OtaProgress
-import net.prototux.nothingeven.core.device.firmware.OtaRequest
-import net.prototux.nothingeven.core.device.firmware.RealFlash
-import net.prototux.nothingeven.core.device.firmware.RealFlashDecision
-import net.prototux.nothingeven.core.features.firmware.FirmwareDeps
-import net.prototux.nothingeven.core.features.firmware.FirmwareFeature
-import net.prototux.nothingeven.core.features.firmware.FirmwareState
-import net.prototux.nothingeven.core.features.firmware.LinkQualityMonitor
-import net.prototux.nothingeven.core.features.firmware.SafetyCheck
-import net.prototux.nothingeven.core.link.BleCentral
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.sim.GlassesSim
-import net.prototux.nothingeven.core.sim.SimWorld
-import net.prototux.nothingeven.core.sim.firmware.OtaSimStep
-import net.prototux.nothingeven.core.sim.firmware.SimFirmwareRig
-import net.prototux.nothingeven.device.g2.G2Driver
-import net.prototux.nothingeven.device.g2.G2DriverConfig
-import net.prototux.nothingeven.device.g2.firmware.EvenPackageInspector
-import net.prototux.nothingeven.device.g2.firmware.SimOtaImage
+import net.prototux.dotlens.core.data.firmware.FileFirmwarePackages
+import net.prototux.dotlens.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.Pairing
+import net.prototux.dotlens.core.device.PairingStore
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.OtaPort
+import net.prototux.dotlens.core.device.firmware.OtaProgress
+import net.prototux.dotlens.core.device.firmware.OtaRequest
+import net.prototux.dotlens.core.device.firmware.RealFlash
+import net.prototux.dotlens.core.device.firmware.RealFlashDecision
+import net.prototux.dotlens.core.features.firmware.FirmwareDeps
+import net.prototux.dotlens.core.features.firmware.FirmwareFeature
+import net.prototux.dotlens.core.features.firmware.FirmwareState
+import net.prototux.dotlens.core.features.firmware.LinkQualityMonitor
+import net.prototux.dotlens.core.features.firmware.SafetyCheck
+import net.prototux.dotlens.core.link.BleCentral
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.sim.GlassesSim
+import net.prototux.dotlens.core.sim.SimWorld
+import net.prototux.dotlens.core.sim.firmware.OtaSimStep
+import net.prototux.dotlens.core.sim.firmware.SimFirmwareRig
+import net.prototux.dotlens.device.g2.G2Driver
+import net.prototux.dotlens.device.g2.G2DriverConfig
+import net.prototux.dotlens.device.g2.firmware.EvenPackageInspector
+import net.prototux.dotlens.device.g2.firmware.SimOtaImage
 
 /**
  * `ne sim-firmware` (PLAN §5 P7, H7 step 1): the firmware feature, the real G2/R1 drivers and the package store
@@ -61,7 +61,7 @@ class SimFirmware(private val verbose: Boolean) {
 
     fun run(): Int = runBlocking {
         val scope = CoroutineScope(coroutineContext + Job(coroutineContext[Job]))
-        val dir = Files.createTempDirectory("ne-sim-firmware")
+        val dir = Files.createTempDirectory("dotlens-sim-firmware")
         val packages = FileFirmwarePackages(dir.resolve("packages"), log = ::driverLog)
         val quality = LinkQualityMonitor()
         val rig = SimFirmwareRig(scope, metrics = quality::record, log = ::driverLog)

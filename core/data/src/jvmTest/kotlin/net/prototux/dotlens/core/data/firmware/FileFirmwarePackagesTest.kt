@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.firmware
+package net.prototux.dotlens.core.data.firmware
 
 import kotlinx.coroutines.test.runTest
 import java.io.ByteArrayOutputStream
@@ -21,7 +21,7 @@ import kotlin.time.Instant
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class FileFirmwarePackagesTest {
-    private val dir: Path = createTempDirectory("ne-fw")
+    private val dir: Path = createTempDirectory("dotlens-fw")
     private var now = Instant.parse("2026-11-22T10:00:00Z")
     private val clock = object : Clock {
         override fun now(): Instant = now

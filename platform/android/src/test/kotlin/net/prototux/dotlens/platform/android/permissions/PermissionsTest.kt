@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.permissions
+package net.prototux.dotlens.platform.android.permissions
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

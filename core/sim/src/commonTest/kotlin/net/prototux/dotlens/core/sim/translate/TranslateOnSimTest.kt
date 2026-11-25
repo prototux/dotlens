@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.translate
+package net.prototux.dotlens.core.sim.translate
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -7,13 +7,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import net.prototux.nothingeven.core.device.LanguagePair
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TranslateLanguage
-import net.prototux.nothingeven.core.device.TranslatePort
-import net.prototux.nothingeven.core.device.TranslateRequest
-import net.prototux.nothingeven.core.sim.evenai.EvenAiRig.Companion.STEP
-import net.prototux.nothingeven.core.sim.evenai.EvenAiRig.Companion.connected
+import net.prototux.dotlens.core.device.LanguagePair
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TranslateLanguage
+import net.prototux.dotlens.core.device.TranslatePort
+import net.prototux.dotlens.core.device.TranslateRequest
+import net.prototux.dotlens.core.sim.evenai.EvenAiRig.Companion.STEP
+import net.prototux.dotlens.core.sim.evenai.EvenAiRig.Companion.connected
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

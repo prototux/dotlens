@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.core.sim.navigate
+package net.prototux.dotlens.core.sim.navigate
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import net.prototux.nothingeven.core.sim.G2Firmware
-import net.prototux.nothingeven.core.sim.G2Svc
-import net.prototux.nothingeven.core.sim.PbField
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.Reply
-import net.prototux.nothingeven.core.sim.Request
-import net.prototux.nothingeven.core.sim.bytes
-import net.prototux.nothingeven.core.sim.int
-import net.prototux.nothingeven.core.sim.message
-import net.prototux.nothingeven.core.sim.string
-import net.prototux.nothingeven.core.sim.strings
+import net.prototux.dotlens.core.sim.G2Firmware
+import net.prototux.dotlens.core.sim.G2Svc
+import net.prototux.dotlens.core.sim.PbField
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.Reply
+import net.prototux.dotlens.core.sim.Request
+import net.prototux.dotlens.core.sim.bytes
+import net.prototux.dotlens.core.sim.int
+import net.prototux.dotlens.core.sim.message
+import net.prototux.dotlens.core.sim.string
+import net.prototux.dotlens.core.sim.strings
 
 /**
  * SID 8, the native Navigate, decoded by hand from `navigation.proto` (I13: independent of the driver). Modelled

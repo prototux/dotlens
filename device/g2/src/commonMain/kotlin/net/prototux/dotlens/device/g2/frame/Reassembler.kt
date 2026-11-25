@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.frame
+package net.prototux.dotlens.device.g2.frame
 
 sealed interface Reassembly {
     /** A fragment was stored; more are needed. */

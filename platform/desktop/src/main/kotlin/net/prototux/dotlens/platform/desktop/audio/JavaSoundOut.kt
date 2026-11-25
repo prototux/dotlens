@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.audio
+package net.prototux.dotlens.platform.desktop.audio
 
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.SourceDataLine
@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.device.audio.AudioException
-import net.prototux.nothingeven.core.device.audio.AudioOut
-import net.prototux.nothingeven.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioOut
+import net.prototux.dotlens.core.device.audio.PcmChunk
 
 /**
  * The desktop speaker through javax.sound. The line is reopened when a chunk changes format. [stop] cancels the

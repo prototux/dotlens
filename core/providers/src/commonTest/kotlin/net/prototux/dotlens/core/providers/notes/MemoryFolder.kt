@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.notes
+package net.prototux.dotlens.core.providers.notes
 
 /** A [NoteFolder] in memory; [touch] changes a file behind the back-end's back, as another app would. */
 class MemoryFolder : NoteFolder {

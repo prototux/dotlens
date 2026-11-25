@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.device.g2.input
+package net.prototux.dotlens.device.g2.input
 
 import g2.g2_setting.APP_Send_Shortcut_Setting
 import g2.g2_setting.ShortcutApplicationType
 import g2.g2_setting.Shortcut_Glasses_Setting
 import g2.g2_setting.Shortcut_Glasses_Target
 import g2.g2_setting.Shortcut_Ring_Setting
-import net.prototux.nothingeven.core.device.Hand
-import net.prototux.nothingeven.core.device.InputSource
-import net.prototux.nothingeven.core.device.ShortcutAction
-import net.prototux.nothingeven.core.device.ShortcutConfig
-import net.prototux.nothingeven.core.device.ShortcutPattern
+import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.InputSource
+import net.prototux.dotlens.core.device.ShortcutAction
+import net.prototux.dotlens.core.device.ShortcutConfig
+import net.prototux.dotlens.core.device.ShortcutPattern
 
 /**
  * A shortcut matrix as the 2.4.1 firmware takes it: one long-press action for one touchpad and one for the ring

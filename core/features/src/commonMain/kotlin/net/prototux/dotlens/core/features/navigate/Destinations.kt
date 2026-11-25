@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.features.navigate
+package net.prototux.dotlens.core.features.navigate
 
-import net.prototux.nothingeven.core.device.navigate.Destination
-import net.prototux.nothingeven.core.providers.nav.Place
+import net.prototux.dotlens.core.device.navigate.Destination
+import net.prototux.dotlens.core.providers.nav.Place
 
 /** Saves the recent destinations (`[navigation] recent` in config.toml); the app graph implements it on the ConfigStore. */
 fun interface RecentStore {

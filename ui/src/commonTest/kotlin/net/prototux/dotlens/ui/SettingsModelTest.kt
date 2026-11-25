@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.settings.SettingsModel
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.settings.SettingsModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

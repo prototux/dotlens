@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.decision
+package net.prototux.dotlens.core.providers.decision
 
 /**
  * The cheap local signals of the Conversate rules (ported from evenapp v1 `python/eveng2/native/conversate_engine.py`,

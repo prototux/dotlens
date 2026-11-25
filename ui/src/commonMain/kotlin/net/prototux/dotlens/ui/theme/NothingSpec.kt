@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.theme
+package net.prototux.dotlens.ui.theme
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,7 +12,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.ThemeId
 
 /**
  * Monochrome with one red accent; display and headline type in Doto (OFL dot-matrix font), everything else in

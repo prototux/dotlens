@@ -1,7 +1,7 @@
 plugins {
-    id("ne.kmp")
-    id("ne.serialization")
-    id("ne.sqldelight")
+    id("dotlens.kmp")
+    id("dotlens.serialization")
+    id("dotlens.sqldelight")
 }
 
 // File-backed stores use java.nio.file, compiled into both the JVM and the Android target from one
@@ -31,8 +31,8 @@ kotlin {
 
 sqldelight {
     databases {
-        create("NeDatabase") {
-            packageName.set("net.prototux.nothingeven.core.data.db")
+        create("DotLensDatabase") {
+            packageName.set("net.prototux.dotlens.core.data.db")
         }
     }
 }

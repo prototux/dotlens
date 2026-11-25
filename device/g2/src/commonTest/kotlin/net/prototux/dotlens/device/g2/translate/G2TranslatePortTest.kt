@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.translate
+package net.prototux.dotlens.device.g2.translate
 
 import g2.translate.TranslateCmd
 import g2.translate.TranslateDataPackage
@@ -15,14 +15,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.LanguagePair
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.TranslateLanguage
-import net.prototux.nothingeven.core.device.TranslateRequest
-import net.prototux.nothingeven.device.g2.FakeTransport
-import net.prototux.nothingeven.device.g2.protocol.PbWriter
-import net.prototux.nothingeven.device.g2.protocol.ServiceTable
+import net.prototux.dotlens.core.device.LanguagePair
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.TranslateLanguage
+import net.prototux.dotlens.core.device.TranslateRequest
+import net.prototux.dotlens.device.g2.FakeTransport
+import net.prototux.dotlens.device.g2.protocol.PbWriter
+import net.prototux.dotlens.device.g2.protocol.ServiceTable
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.test.Test
 import kotlin.test.assertEquals

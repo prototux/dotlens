@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.platform.desktop.secret
+package net.prototux.dotlens.platform.desktop.secret
 
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 
 /**
  * A [SecretStore] in the desktop keyring (GNOME Keyring, KWallet, KeePassXC) through the freedesktop Secret
@@ -61,10 +61,10 @@ class SecretServiceStore internal constructor(
     companion object {
         /** libsecret's schema attribute, so tools like seahorse group the items. */
         const val ATTR_SCHEMA = "xdg:schema"
-        const val SCHEMA = "net.prototux.nothingeven.Secret"
+        const val SCHEMA = "net.prototux.dotlens.Secret"
         const val ATTR_APPLICATION = "application"
-        const val APPLICATION = "net.prototux.nothingeven"
+        const val APPLICATION = "net.prototux.dotlens"
         const val ATTR_KEY = "key"
-        const val LABEL_PREFIX = "NothingEven: "
+        const val LABEL_PREFIX = "DotLens: "
     }
 }

@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.ui.plugins
+package net.prototux.dotlens.ui.plugins
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.core.features.plugins.PluginIcon
+import net.prototux.dotlens.core.features.plugins.PluginIcon
 
 /**
  * Plugin icons: the SVG paths of Even's pixel icons on their 32-unit grid, copied unchanged from

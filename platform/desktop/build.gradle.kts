@@ -1,4 +1,4 @@
-plugins { id("ne.jvm") }
+plugins { id("dotlens.jvm") }
 
 dependencies {
     api(projects.core.features)

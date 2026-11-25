@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim
+package net.prototux.dotlens.core.sim
 
 /**
  * SID 9, `g2_setting`: settings writes (`commandId 1`, `DeviceReceiveInfoFromAPP` in f3, field numbers from

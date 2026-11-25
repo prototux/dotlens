@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.device.audio
+package net.prototux.dotlens.core.device.audio
 
 /**
  * LC3 as the G2 microphone sends it: 10 ms frames, 16 kHz mono, 40 bytes per frame (32 kbps), five frames per

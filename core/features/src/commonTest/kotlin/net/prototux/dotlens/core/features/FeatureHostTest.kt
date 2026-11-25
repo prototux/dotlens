@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.MenuPort
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.net.FeatureId
-import net.prototux.nothingeven.core.providers.settings.SettingField
-import net.prototux.nothingeven.core.providers.settings.SettingType
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.settings.SettingsSchema
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.MenuPort
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.settings.SettingField
+import net.prototux.dotlens.core.providers.settings.SettingType
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.settings.SettingsSchema
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

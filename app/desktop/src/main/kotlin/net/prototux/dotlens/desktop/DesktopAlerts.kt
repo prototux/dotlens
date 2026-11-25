@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop
+package net.prototux.dotlens.desktop
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -6,12 +6,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.platform.desktop.ui.notify.DesktopNotification
-import net.prototux.nothingeven.platform.desktop.ui.notify.DesktopNotifier
-import net.prototux.nothingeven.ui.graph.AiSessionSummary
-import net.prototux.nothingeven.ui.graph.AiTurnEntry
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.NoteConflict
+import net.prototux.dotlens.platform.desktop.ui.notify.DesktopNotification
+import net.prototux.dotlens.platform.desktop.ui.notify.DesktopNotifier
+import net.prototux.dotlens.ui.graph.AiSessionSummary
+import net.prototux.dotlens.ui.graph.AiTurnEntry
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.NoteConflict
 
 /**
  * Desktop notifications for what the phone would tell the user while the app is in the background: a new Even

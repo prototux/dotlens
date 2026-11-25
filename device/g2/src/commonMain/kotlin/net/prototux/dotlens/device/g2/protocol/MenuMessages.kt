@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.device.g2.protocol
+package net.prototux.dotlens.device.g2.protocol
 
 import g2.menu.MenuInfoSend
 import g2.menu.Menu_Cmd_List
 import g2.menu.Menu_Item_Ctx
 import g2.menu.meun_main_msg_ctx
-import net.prototux.nothingeven.core.device.NativeApp
+import net.prototux.dotlens.core.device.NativeApp
 
 /**
  * The firmware's built-in launcher entries and their `itemAppId` (`PROTOCOL_NATIVE.md` §3.2, every one LIVE;

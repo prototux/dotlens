@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.evenai.tools
+package net.prototux.dotlens.core.features.evenai.tools
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import net.prototux.nothingeven.core.device.CardOption
-import net.prototux.nothingeven.core.device.EvenAiPort
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.SkillCard
-import net.prototux.nothingeven.core.device.TurnRef
+import net.prototux.dotlens.core.device.CardOption
+import net.prototux.dotlens.core.device.EvenAiPort
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.SkillCard
+import net.prototux.dotlens.core.device.TurnRef
 import kotlin.time.Duration
 
 sealed interface CardAnswer {

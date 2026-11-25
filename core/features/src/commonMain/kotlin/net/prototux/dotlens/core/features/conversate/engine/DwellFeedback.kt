@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.core.features.conversate.engine
+package net.prototux.dotlens.core.features.conversate.engine
 
-import net.prototux.nothingeven.core.device.conversate.CueKind
+import net.prototux.dotlens.core.device.conversate.CueKind
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes

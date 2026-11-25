@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
-import net.prototux.nothingeven.core.data.firmware.StoredPackage
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.PackageInfo
+import net.prototux.dotlens.core.data.firmware.StoredPackage
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.PackageInfo
 
 /** An imported package and what inspection found. */
 data class PackageEntry(val stored: StoredPackage, val info: PackageInfo)

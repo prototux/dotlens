@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.apps
+package net.prototux.dotlens.ui.apps
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -20,14 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.GlyphIcon
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.shell.LocalDetailRoute
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.shell.RouteLink
-import net.prototux.nothingeven.ui.theme.LocalThemeSpec
+import net.prototux.dotlens.ui.common.GlyphIcon
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.shell.LocalDetailRoute
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.shell.RouteLink
+import net.prototux.dotlens.ui.theme.LocalThemeSpec
 
 /** The Apps tab: every glasses app as a tile that opens its own screen. */
 @Composable

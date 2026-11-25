@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.firmware
+package net.prototux.dotlens.core.features.firmware
 
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -11,35 +11,35 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.firmware.FirmwareImportException
-import net.prototux.nothingeven.core.data.firmware.FirmwarePackages
-import net.prototux.nothingeven.core.data.firmware.StoredPackage
-import net.prototux.nothingeven.core.device.FirmwareImage
-import net.prototux.nothingeven.core.device.GlassesDriver
-import net.prototux.nothingeven.core.device.GlassesStatus
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.RingDriver
-import net.prototux.nothingeven.core.device.RingStatus
-import net.prototux.nothingeven.core.device.firmware.FirmwareDevice
-import net.prototux.nothingeven.core.device.firmware.FirmwareFile
-import net.prototux.nothingeven.core.device.firmware.FirmwareInspector
-import net.prototux.nothingeven.core.device.firmware.FlashTarget
-import net.prototux.nothingeven.core.device.firmware.OtaFailure
-import net.prototux.nothingeven.core.device.firmware.OtaPort
-import net.prototux.nothingeven.core.device.firmware.OtaProgress
-import net.prototux.nothingeven.core.device.firmware.OtaRequest
-import net.prototux.nothingeven.core.device.firmware.OtaStep
-import net.prototux.nothingeven.core.device.firmware.PackageFormat
-import net.prototux.nothingeven.core.device.firmware.PackageInfo
-import net.prototux.nothingeven.core.device.firmware.RealFlash
-import net.prototux.nothingeven.core.device.firmware.RealFlashAuthorization
-import net.prototux.nothingeven.core.device.firmware.RingDfuEngine
-import net.prototux.nothingeven.core.device.firmware.RingDfuFailure
-import net.prototux.nothingeven.core.device.firmware.RingDfuProgress
-import net.prototux.nothingeven.core.features.FakeDriver
-import net.prototux.nothingeven.core.features.T0
-import net.prototux.nothingeven.core.link.LinkState
+import net.prototux.dotlens.core.data.firmware.FirmwareImportException
+import net.prototux.dotlens.core.data.firmware.FirmwarePackages
+import net.prototux.dotlens.core.data.firmware.StoredPackage
+import net.prototux.dotlens.core.device.FirmwareImage
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesStatus
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.device.RingStatus
+import net.prototux.dotlens.core.device.firmware.FirmwareDevice
+import net.prototux.dotlens.core.device.firmware.FirmwareFile
+import net.prototux.dotlens.core.device.firmware.FirmwareInspector
+import net.prototux.dotlens.core.device.firmware.FlashTarget
+import net.prototux.dotlens.core.device.firmware.OtaFailure
+import net.prototux.dotlens.core.device.firmware.OtaPort
+import net.prototux.dotlens.core.device.firmware.OtaProgress
+import net.prototux.dotlens.core.device.firmware.OtaRequest
+import net.prototux.dotlens.core.device.firmware.OtaStep
+import net.prototux.dotlens.core.device.firmware.PackageFormat
+import net.prototux.dotlens.core.device.firmware.PackageInfo
+import net.prototux.dotlens.core.device.firmware.RealFlash
+import net.prototux.dotlens.core.device.firmware.RealFlashAuthorization
+import net.prototux.dotlens.core.device.firmware.RingDfuEngine
+import net.prototux.dotlens.core.device.firmware.RingDfuFailure
+import net.prototux.dotlens.core.device.firmware.RingDfuProgress
+import net.prototux.dotlens.core.features.FakeDriver
+import net.prototux.dotlens.core.features.T0
+import net.prototux.dotlens.core.link.LinkState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -93,7 +93,7 @@ class FirmwareFeatureTest {
 
     private class FakeRing(status: RingStatus) : RingDriver {
         override val status = MutableStateFlow(status)
-        override val health = emptyFlow<net.prototux.nothingeven.core.device.HealthRecord>()
+        override val health = emptyFlow<net.prototux.dotlens.core.device.HealthRecord>()
         override suspend fun run(): Unit = awaitCancellation()
         override suspend fun registerWith(glasses: GlassesDriver) = PortResult.Ok
     }

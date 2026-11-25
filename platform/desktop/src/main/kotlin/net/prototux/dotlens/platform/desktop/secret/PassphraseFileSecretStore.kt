@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.secret
+package net.prototux.dotlens.platform.desktop.secret
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -27,8 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.data.SecretStore
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 
 /** The passphrase was not given, or it does not open the file; nothing was read or written. */
 class SecretStoreLockedException(message: String) : GeneralSecurityException(message)
@@ -196,7 +196,7 @@ class PassphraseFileSecretStore(
             fun parse(bytes: ByteArray): Sealed = try {
                 val input = DataInputStream(ByteArrayInputStream(bytes))
                 val magic = ByteArray(MAGIC.size).also(input::readFully)
-                if (!magic.contentEquals(MAGIC)) throw IOException("not a NothingEven secret file")
+                if (!magic.contentEquals(MAGIC)) throw IOException("not a DotLens secret file")
                 val version = input.readUnsignedByte()
                 val kdf = input.readUnsignedByte()
                 if (version != VERSION || kdf != KDF_PBKDF2_SHA256) throw IOException("secret file version $version / kdf $kdf is not supported")

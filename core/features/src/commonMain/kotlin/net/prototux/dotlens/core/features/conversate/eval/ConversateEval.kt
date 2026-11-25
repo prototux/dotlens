@@ -1,19 +1,19 @@
-package net.prototux.nothingeven.core.features.conversate.eval
+package net.prototux.dotlens.core.features.conversate.eval
 
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.features.configName
-import net.prototux.nothingeven.core.features.conversate.engine.CueEngine
-import net.prototux.nothingeven.core.features.conversate.engine.CueRequest
-import net.prototux.nothingeven.core.features.conversate.engine.EngineConfig
-import net.prototux.nothingeven.core.features.conversate.engine.Verdict
-import net.prototux.nothingeven.core.features.conversate.engine.Verdicts
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.decision.Answer
-import net.prototux.nothingeven.core.providers.decision.CueQuestions
-import net.prototux.nothingeven.core.providers.decision.CueWindow
-import net.prototux.nothingeven.core.providers.decision.DecisionModel
-import net.prototux.nothingeven.core.providers.decision.RuleSignals
-import net.prototux.nothingeven.core.providers.decision.RulesDecisionModel
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.features.configName
+import net.prototux.dotlens.core.features.conversate.engine.CueEngine
+import net.prototux.dotlens.core.features.conversate.engine.CueRequest
+import net.prototux.dotlens.core.features.conversate.engine.EngineConfig
+import net.prototux.dotlens.core.features.conversate.engine.Verdict
+import net.prototux.dotlens.core.features.conversate.engine.Verdicts
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.decision.Answer
+import net.prototux.dotlens.core.providers.decision.CueQuestions
+import net.prototux.dotlens.core.providers.decision.CueWindow
+import net.prototux.dotlens.core.providers.decision.DecisionModel
+import net.prototux.dotlens.core.providers.decision.RuleSignals
+import net.prototux.dotlens.core.providers.decision.RulesDecisionModel
 import kotlin.time.Duration
 
 /**

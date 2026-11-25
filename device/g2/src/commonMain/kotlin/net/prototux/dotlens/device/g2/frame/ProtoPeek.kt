@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.frame
+package net.prototux.dotlens.device.g2.frame
 
 /**
  * Reads top-level varint fields of a protobuf payload without a schema.

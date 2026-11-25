@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.device.GlassesModel
-import net.prototux.nothingeven.core.device.UnknownFrame
-import net.prototux.nothingeven.core.device.UnknownLog
+import net.prototux.dotlens.core.device.GlassesModel
+import net.prototux.dotlens.core.device.UnknownFrame
+import net.prototux.dotlens.core.device.UnknownLog
 
 /**
  * [UnknownLog] in the D7 `unknown_frame` table, capped at [capBytes] of raw frames (decision D23: local only,
@@ -18,7 +18,7 @@ import net.prototux.nothingeven.core.device.UnknownLog
  * full disk cannot stall the link.
  */
 class DbUnknownLog internal constructor(
-    private val db: NeDatabase,
+    private val db: DotLensDatabase,
     private val io: CoroutineContext,
     private val capBytes: Long = DEFAULT_CAP_BYTES,
     private val log: (String) -> Unit = {},

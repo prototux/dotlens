@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.cli.protosync
+package net.prototux.dotlens.cli.protosync
 
 import java.io.IOException
 import java.nio.file.Files
@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ProtoSyncCommandTest {
-    private val root: Path = createTempDirectory("ne-proto-sync")
+    private val root: Path = createTempDirectory("dotlens-proto-sync")
     private val repo: Path = root.resolve("repo").also {
         it.resolve("tools/re").createDirectories()
         it.resolve("tools/re/delta_report.py").writeText("")

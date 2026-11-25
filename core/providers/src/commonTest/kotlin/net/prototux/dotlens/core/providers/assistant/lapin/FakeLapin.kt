@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
@@ -10,9 +10,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.prototux.nothingeven.core.providers.assistant.AssistantEvent
-import net.prototux.nothingeven.core.providers.assistant.AssistantStatus
-import net.prototux.nothingeven.core.providers.assistant.DeviceTools
+import net.prototux.dotlens.core.providers.assistant.AssistantEvent
+import net.prototux.dotlens.core.providers.assistant.AssistantStatus
+import net.prototux.dotlens.core.providers.assistant.DeviceTools
 import kotlin.random.Random
 
 /** The server end of one [LapinSocket]: what the test says goes to the client, what the client sends is kept. */

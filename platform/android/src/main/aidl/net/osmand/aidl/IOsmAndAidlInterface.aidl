@@ -1,6 +1,6 @@
-// The part of OsmAnd's AIDL API NothingEven uses (decision D28), from OsmAnd's published definition:
+// The part of OsmAnd's AIDL API DotLens uses (decision D28), from OsmAnd's published definition:
 // https://github.com/osmandapp/OsmAnd/blob/master/OsmAnd/src/net/osmand/aidl/IOsmAndAidlInterface.aidl
-// (GPL-3.0, like NothingEven; read at commit b5c6593743cb58d31dcaba927989cbbfa9a3134e, 2026-11-22).
+// (GPL-3.0, like DotLens; read at commit b5c6593743cb58d31dcaba927989cbbfa9a3134e, 2026-11-22).
 //
 // A binder call is matched by its transaction code, which AIDL numbers by declaration order. Only the methods we
 // call are declared, each with the explicit id of its position in OsmAnd's file (0-based, comments skipped), so

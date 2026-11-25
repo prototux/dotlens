@@ -1,14 +1,14 @@
-package net.prototux.nothingeven.core.features.terminal
+package net.prototux.dotlens.core.features.terminal
 
-import net.prototux.nothingeven.core.device.terminal.TerminalContentKind
-import net.prototux.nothingeven.core.device.terminal.TerminalError
-import net.prototux.nothingeven.core.device.terminal.TerminalSessionState
-import net.prototux.nothingeven.core.device.terminal.TerminalUpdate
-import net.prototux.nothingeven.core.providers.terminal.AgentQuestion
-import net.prototux.nothingeven.core.providers.terminal.AgentState
-import net.prototux.nothingeven.core.providers.terminal.PermissionOption
-import net.prototux.nothingeven.core.providers.terminal.Phase
-import net.prototux.nothingeven.core.providers.terminal.TerminalEvent
+import net.prototux.dotlens.core.device.terminal.TerminalContentKind
+import net.prototux.dotlens.core.device.terminal.TerminalError
+import net.prototux.dotlens.core.device.terminal.TerminalSessionState
+import net.prototux.dotlens.core.device.terminal.TerminalUpdate
+import net.prototux.dotlens.core.providers.terminal.AgentQuestion
+import net.prototux.dotlens.core.providers.terminal.AgentState
+import net.prototux.dotlens.core.providers.terminal.PermissionOption
+import net.prototux.dotlens.core.providers.terminal.Phase
+import net.prototux.dotlens.core.providers.terminal.TerminalEvent
 
 /**
  * What the wearer's pick on a query overlay means for the server. [Permission.toolUseId] and [Questions.toolUseId]

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.shell
+package net.prototux.dotlens.ui.shell
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

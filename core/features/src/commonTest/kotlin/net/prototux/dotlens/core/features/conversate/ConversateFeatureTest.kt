@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -6,15 +6,15 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Port
-import net.prototux.nothingeven.core.device.PortKey
-import net.prototux.nothingeven.core.device.conversate.ConversatePort
-import net.prototux.nothingeven.core.device.conversate.ConversateRequest
-import net.prototux.nothingeven.core.device.conversate.CueKind
-import net.prototux.nothingeven.core.device.conversate.PrepNoteItem
-import net.prototux.nothingeven.core.features.Harness
-import net.prototux.nothingeven.core.providers.llm.ChatRequest
-import net.prototux.nothingeven.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.device.Port
+import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.conversate.ConversatePort
+import net.prototux.dotlens.core.device.conversate.ConversateRequest
+import net.prototux.dotlens.core.device.conversate.CueKind
+import net.prototux.dotlens.core.device.conversate.PrepNoteItem
+import net.prototux.dotlens.core.features.Harness
+import net.prototux.dotlens.core.providers.llm.ChatRequest
+import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

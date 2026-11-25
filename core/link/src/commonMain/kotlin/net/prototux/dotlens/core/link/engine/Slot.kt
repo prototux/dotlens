@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.link.engine
+package net.prototux.dotlens.core.link.engine
 
-import net.prototux.nothingeven.core.link.BdAddr
-import net.prototux.nothingeven.core.link.FramePurpose
-import net.prototux.nothingeven.core.link.FrameToken
-import net.prototux.nothingeven.core.link.LinkId
-import net.prototux.nothingeven.core.link.LinkPolicy
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.core.link.RecoveryCause
+import net.prototux.dotlens.core.link.BdAddr
+import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.FrameToken
+import net.prototux.dotlens.core.link.LinkId
+import net.prototux.dotlens.core.link.LinkPolicy
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.core.link.RecoveryCause
 import kotlin.time.Instant
 
 /**
@@ -18,7 +18,7 @@ internal class Slot(val id: LinkId, val addr: BdAddr, policy: LinkPolicy, var st
     var mtu = LinkPolicy.MIN_ATT_MTU
     var mtuRequests = 0
 
-    /** The init steps ran once since [net.prototux.nothingeven.core.link.LinkInput.Start]; later connects revive. */
+    /** The init steps ran once since [net.prototux.dotlens.core.link.LinkInput.Start]; later connects revive. */
     var initDone = false
 
     /** Failed init runs since Start; at [LinkPolicy.initRetries] + 1 the link is Error. */
@@ -42,7 +42,7 @@ internal class Slot(val id: LinkId, val addr: BdAddr, policy: LinkPolicy, var st
     var probeDeadline: Instant? = null
     var probeToken: FrameToken? = null
 
-    /** A [net.prototux.nothingeven.core.link.LinkOutput.Probe] went out and its frame has not come yet. */
+    /** A [net.prototux.dotlens.core.link.LinkOutput.Probe] went out and its frame has not come yet. */
     var probeRequested = false
 
     val active: Boolean get() = state == LinkState.Ready || state == LinkState.Probing

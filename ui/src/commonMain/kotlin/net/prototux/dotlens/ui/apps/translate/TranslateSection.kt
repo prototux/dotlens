@@ -1,15 +1,15 @@
-package net.prototux.nothingeven.ui.apps.translate
+package net.prototux.dotlens.ui.apps.translate
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import net.prototux.nothingeven.ui.apps.FeatureOffNote
-import net.prototux.nothingeven.ui.common.ChoiceRow
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.model.Languages
-import net.prototux.nothingeven.ui.providers.ProviderLinkCard
+import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.ChoiceRow
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.model.Languages
+import net.prototux.dotlens.ui.providers.ProviderLinkCard
 
 @Composable
 fun TranslateSection(model: TranslateModel) {

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.data.db
+package net.prototux.dotlens.core.data.db
 
 import app.cash.sqldelight.Transacter
 import app.cash.sqldelight.db.QueryResult
@@ -16,7 +16,7 @@ class DumpException(message: String) : IllegalArgumentException(message)
  * doctored dump cannot drop tables, attach files or call functions; the schema must be the app's own version.
  */
 internal object DatabaseDump {
-    private const val HEADER = "-- NothingEven database dump"
+    private const val HEADER = "-- DotLens database dump"
     private const val VERSION_PREFIX = "-- schema_version "
 
     /** Parents before children: the delete order is the reverse. */
@@ -41,7 +41,7 @@ internal object DatabaseDump {
     fun restore(driver: SqlDriver, transacter: Transacter, dump: String) {
         val firstEnd = dump.indexOf('\n')
         val secondEnd = if (firstEnd < 0) -1 else dump.indexOf('\n', firstEnd + 1)
-        if (firstEnd < 0 || dump.substring(0, firstEnd) != HEADER) throw DumpException("not a NothingEven database dump")
+        if (firstEnd < 0 || dump.substring(0, firstEnd) != HEADER) throw DumpException("not a DotLens database dump")
         val versionLine = if (secondEnd < 0) dump.substring(firstEnd + 1) else dump.substring(firstEnd + 1, secondEnd)
         val version = versionLine.removePrefix(VERSION_PREFIX).takeIf { it != versionLine }?.toLongOrNull()
             ?: throw DumpException("the dump has no schema_version")

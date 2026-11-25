@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.evenai.backend
+package net.prototux.dotlens.core.features.evenai.backend
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -16,22 +16,22 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.device.audio.PcmChunk
-import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
-import net.prototux.nothingeven.core.features.evenai.tools.ToolArgs
-import net.prototux.nothingeven.core.features.evenai.tools.ToolSpec
-import net.prototux.nothingeven.core.features.evenai.tools.parametersSchema
-import net.prototux.nothingeven.core.providers.assistant.AssistantEvent as LinkEvent
-import net.prototux.nothingeven.core.providers.assistant.AssistantStatus
-import net.prototux.nothingeven.core.providers.assistant.DeviceTool
-import net.prototux.nothingeven.core.providers.assistant.DeviceTools as LinkTools
-import net.prototux.nothingeven.core.providers.llm.ToolSpec as LinkSpec
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.features.evenai.tools.DeviceTools
+import net.prototux.dotlens.core.features.evenai.tools.ToolArgs
+import net.prototux.dotlens.core.features.evenai.tools.ToolSpec
+import net.prototux.dotlens.core.features.evenai.tools.parametersSchema
+import net.prototux.dotlens.core.providers.assistant.AssistantEvent as LinkEvent
+import net.prototux.dotlens.core.providers.assistant.AssistantStatus
+import net.prototux.dotlens.core.providers.assistant.DeviceTool
+import net.prototux.dotlens.core.providers.assistant.DeviceTools as LinkTools
+import net.prototux.dotlens.core.providers.llm.ToolSpec as LinkSpec
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import net.prototux.nothingeven.core.providers.assistant.AssistantBackend as LinkBackend
+import net.prototux.dotlens.core.providers.assistant.AssistantBackend as LinkBackend
 
 /**
  * A :core:providers assistant with its own link (lapin) as a turn backend. Lapin declares its tools once per link

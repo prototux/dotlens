@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.desktop.secret
+package net.prototux.dotlens.platform.desktop.secret
 
 import java.io.IOException
 import java.nio.file.Files
@@ -18,11 +18,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.SecretStoreUnavailableException
+import net.prototux.dotlens.core.data.SecretStoreUnavailableException
 
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class PassphraseFileSecretStoreTest {
-    private val dir: Path = createTempDirectory("ne-secrets")
+    private val dir: Path = createTempDirectory("dotlens-secrets")
     private val file = dir.resolve(PassphraseFileSecretStore.FILE_NAME)
     private var asked = 0
 

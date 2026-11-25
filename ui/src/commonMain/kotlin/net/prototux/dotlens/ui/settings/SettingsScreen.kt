@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.settings
+package net.prototux.dotlens.ui.settings
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -10,19 +10,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.NoticeBar
-import net.prototux.nothingeven.ui.common.ScreenColumn
-import net.prototux.nothingeven.ui.common.SectionCard
-import net.prototux.nothingeven.ui.common.SelectChip
-import net.prototux.nothingeven.ui.common.SupportingText
-import net.prototux.nothingeven.ui.common.SwitchRow
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.shell.Route
-import net.prototux.nothingeven.ui.shell.RouteLink
-import net.prototux.nothingeven.ui.theme.ThemedOutlinedButton
-import net.prototux.nothingeven.ui.theme.supportsDynamicColor
+import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.ScreenColumn
+import net.prototux.dotlens.ui.common.SectionCard
+import net.prototux.dotlens.ui.common.SelectChip
+import net.prototux.dotlens.ui.common.SupportingText
+import net.prototux.dotlens.ui.common.SwitchRow
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.shell.Route
+import net.prototux.dotlens.ui.shell.RouteLink
+import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.ui.theme.supportsDynamicColor
 
 /** The Settings tab: the look, Even cloud, features, the config file, and the way to Providers and the Console. */
 @Composable

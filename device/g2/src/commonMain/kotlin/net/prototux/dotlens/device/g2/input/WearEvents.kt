@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.input
+package net.prototux.dotlens.device.g2.input
 
 import g2.onboarding.OnboardingDataPackage
 import g2.onboarding.eOnboardingEvent

@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.core.features.conversate
+package net.prototux.dotlens.core.features.conversate
 
-import net.prototux.nothingeven.core.data.db.conversate.KbKind
-import net.prototux.nothingeven.core.data.db.conversate.KnowledgeBase
+import net.prototux.dotlens.core.data.db.conversate.KbKind
+import net.prototux.dotlens.core.data.db.conversate.KnowledgeBase
 import kotlin.time.Instant
 
 /** A knowledge-base passage a cue may quote; [citation] is what the app shows next to the card. */

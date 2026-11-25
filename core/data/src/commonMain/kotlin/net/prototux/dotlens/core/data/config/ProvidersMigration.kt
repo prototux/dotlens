@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.data.config
+package net.prototux.dotlens.core.data.config
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
-import net.prototux.nothingeven.core.data.SecretKeys
+import net.prototux.dotlens.core.data.SecretKeys
 
 /**
  * Schema 2 -> 3 (decision D44, completing D41): servers and accounts live only in `[providers]`.

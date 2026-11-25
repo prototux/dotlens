@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.features.T0
-import net.prototux.nothingeven.core.features.evenai.history.AiTurnRecord
-import net.prototux.nothingeven.core.features.evenai.history.MemoryHistoryStore
-import net.prototux.nothingeven.core.features.evenai.history.OptionalHistoryStore
-import net.prototux.nothingeven.core.providers.ProviderSet
+import net.prototux.dotlens.core.features.T0
+import net.prototux.dotlens.core.features.evenai.history.AiTurnRecord
+import net.prototux.dotlens.core.features.evenai.history.MemoryHistoryStore
+import net.prototux.dotlens.core.features.evenai.history.OptionalHistoryStore
+import net.prototux.dotlens.core.providers.ProviderSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

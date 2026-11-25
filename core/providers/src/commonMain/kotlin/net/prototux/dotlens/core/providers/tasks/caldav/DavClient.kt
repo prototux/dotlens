@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.providers.tasks.caldav
+package net.prototux.dotlens.core.providers.tasks.caldav
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
@@ -16,13 +16,13 @@ import io.ktor.http.Url
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
 import io.ktor.util.encodeBase64
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.http.guarded
-import net.prototux.nothingeven.core.providers.http.httpError
-import net.prototux.nothingeven.core.providers.http.networkError
-import net.prototux.nothingeven.core.providers.http.redact
-import net.prototux.nothingeven.core.providers.news.XmlException
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.http.guarded
+import net.prototux.dotlens.core.providers.http.httpError
+import net.prototux.dotlens.core.providers.http.networkError
+import net.prototux.dotlens.core.providers.http.redact
+import net.prototux.dotlens.core.providers.news.XmlException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 

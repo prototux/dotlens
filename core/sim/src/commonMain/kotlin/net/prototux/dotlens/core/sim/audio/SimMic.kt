@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.sim.audio
+package net.prototux.dotlens.core.sim.audio
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -6,19 +6,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.prototux.nothingeven.core.link.CharId
-import net.prototux.nothingeven.core.sim.DropReason
-import net.prototux.nothingeven.core.sim.G2LensSim
-import net.prototux.nothingeven.core.sim.G2Svc
-import net.prototux.nothingeven.core.sim.GlassesView
-import net.prototux.nothingeven.core.sim.PbWriter
-import net.prototux.nothingeven.core.sim.Reply
-import net.prototux.nothingeven.core.sim.Request
-import net.prototux.nothingeven.core.sim.SimEnv
-import net.prototux.nothingeven.core.sim.SimRecord
-import net.prototux.nothingeven.core.sim.int
-import net.prototux.nothingeven.core.sim.message
-import net.prototux.nothingeven.device.g2.protocol.G2Gatt as DriverGatt
+import net.prototux.dotlens.core.link.CharId
+import net.prototux.dotlens.core.sim.DropReason
+import net.prototux.dotlens.core.sim.G2LensSim
+import net.prototux.dotlens.core.sim.G2Svc
+import net.prototux.dotlens.core.sim.GlassesView
+import net.prototux.dotlens.core.sim.PbWriter
+import net.prototux.dotlens.core.sim.Reply
+import net.prototux.dotlens.core.sim.Request
+import net.prototux.dotlens.core.sim.SimEnv
+import net.prototux.dotlens.core.sim.SimRecord
+import net.prototux.dotlens.core.sim.int
+import net.prototux.dotlens.core.sim.message
+import net.prototux.dotlens.device.g2.protocol.G2Gatt as DriverGatt
 
 /**
  * The G2 microphone (evenapp v1 `docs/PROTOCOL_V2.md` §6, `docs/AUDIO.md`): EvenHub cmd 15 `{18:{1:1|0}}` switches

@@ -1,13 +1,13 @@
-package net.prototux.nothingeven.core.sim.hw1
+package net.prototux.dotlens.core.sim.hw1
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.device.Container
-import net.prototux.nothingeven.core.device.OpenResult
-import net.prototux.nothingeven.core.device.PortResult
-import net.prototux.nothingeven.core.device.Rect
-import net.prototux.nothingeven.core.device.SurfaceSpec
-import net.prototux.nothingeven.core.sim.hw1.Hw1Rig.Companion.connected
+import net.prototux.dotlens.core.device.Container
+import net.prototux.dotlens.core.device.OpenResult
+import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.Rect
+import net.prototux.dotlens.core.device.SurfaceSpec
+import net.prototux.dotlens.core.sim.hw1.Hw1Rig.Companion.connected
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

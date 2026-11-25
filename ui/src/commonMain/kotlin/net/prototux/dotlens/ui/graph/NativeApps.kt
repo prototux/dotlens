@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.ui.graph
+package net.prototux.dotlens.ui.graph
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.data.config.NotesConfig
-import net.prototux.nothingeven.core.data.config.QuickListConfig
+import net.prototux.dotlens.core.data.config.NotesConfig
+import net.prototux.dotlens.core.data.config.QuickListConfig
 
 /**
  * The P5 native apps' backends as the screens see them. The defaults answer "not wired" so a graph without them

@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.desktop.shell
+package net.prototux.dotlens.desktop.shell
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,9 +18,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import net.prototux.nothingeven.ui.common.label
-import net.prototux.nothingeven.ui.desktop.BundledLicence
-import net.prototux.nothingeven.ui.desktop.bundledFontLicences
+import net.prototux.dotlens.ui.common.label
+import net.prototux.dotlens.ui.desktop.BundledLicence
+import net.prototux.dotlens.ui.desktop.bundledFontLicences
 
 /** The Help menu's two dialogs. */
 internal enum class InfoDialog { About, Licences }

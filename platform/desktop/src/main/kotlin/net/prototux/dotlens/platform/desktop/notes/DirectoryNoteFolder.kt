@@ -1,9 +1,9 @@
-package net.prototux.nothingeven.platform.desktop.notes
+package net.prototux.dotlens.platform.desktop.notes
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.prototux.nothingeven.core.providers.notes.FolderFile
-import net.prototux.nothingeven.core.providers.notes.NoteFolder
+import net.prototux.dotlens.core.providers.notes.FolderFile
+import net.prototux.dotlens.core.providers.notes.NoteFolder
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path

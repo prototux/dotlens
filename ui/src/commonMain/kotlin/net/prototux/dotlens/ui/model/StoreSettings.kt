@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /** A CalDAV collection; the password is a secret. */
 data class CalDavAccount(

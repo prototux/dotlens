@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
-import net.prototux.nothingeven.core.device.NotificationApp
+import net.prototux.dotlens.core.device.NotificationApp
 
 enum class ThemeId(val label: String) { Material("Material 3"), Nothing("Nothing"), Even("Even-style") }
 

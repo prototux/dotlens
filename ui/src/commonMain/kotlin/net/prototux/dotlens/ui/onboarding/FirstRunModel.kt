@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.onboarding
+package net.prototux.dotlens.ui.onboarding
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,19 +8,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.SettingsEditor
-import net.prototux.nothingeven.ui.common.guarded
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.graph.PermissionItem
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.DarkMode
-import net.prototux.nothingeven.ui.model.ThemeId
-import net.prototux.nothingeven.ui.model.userUrls
-import net.prototux.nothingeven.ui.providers.ProvidersModel
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.SettingsEditor
+import net.prototux.dotlens.ui.common.guarded
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.PermissionItem
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.ThemeId
+import net.prototux.dotlens.ui.model.userUrls
+import net.prototux.dotlens.ui.providers.ProvidersModel
 
 enum class FirstRunStep(val title: String) {
     Theme("Pick a look"),

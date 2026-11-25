@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.service
+package net.prototux.dotlens.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -6,9 +6,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.platform.android.link.LinkPhase
-import net.prototux.nothingeven.platform.android.link.LinkSummary
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.platform.android.link.LinkPhase
+import net.prototux.dotlens.platform.android.link.LinkSummary
 
 /** The persistent notification of [LinkService]. English only until the UI brings string resources. */
 internal class LinkNotification(private val context: Context) {
@@ -16,14 +16,14 @@ internal class LinkNotification(private val context: Context) {
 
     fun createChannel() {
         val channel = NotificationChannel(CHANNEL, "Glasses connection", NotificationManager.IMPORTANCE_LOW)
-        channel.description = "Shown while NothingEven keeps the link to your glasses"
+        channel.description = "Shown while DotLens keeps the link to your glasses"
         manager.createNotificationChannel(channel)
     }
 
     fun build(summary: LinkSummary): Notification =
         Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle("NothingEven")
+            .setContentTitle("DotLens")
             .setContentText(textOf(summary))
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -1,7 +1,7 @@
-package net.prototux.nothingeven.platform.desktop.ble
+package net.prototux.dotlens.platform.desktop.ble
 
-import net.prototux.nothingeven.core.link.WriteMode
-import net.prototux.nothingeven.core.link.WriteStatus
+import net.prototux.dotlens.core.link.WriteMode
+import net.prototux.dotlens.core.link.WriteStatus
 import org.bluez.exceptions.BluezInvalidValueLengthException
 import org.bluez.exceptions.BluezNotConnectedException
 import org.freedesktop.dbus.errors.UnknownObject

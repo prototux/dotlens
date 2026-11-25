@@ -1,21 +1,21 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.flow.StateFlow
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.net.HttpFactory
-import net.prototux.nothingeven.core.providers.BuildResult
-import net.prototux.nothingeven.core.providers.Provider
-import net.prototux.nothingeven.core.providers.ProviderKind
-import net.prototux.nothingeven.core.providers.ProviderRegistry
-import net.prototux.nothingeven.core.providers.ProviderSet
-import net.prototux.nothingeven.core.providers.Providers
-import net.prototux.nothingeven.core.providers.calendar.CalendarProvider
-import net.prototux.nothingeven.core.providers.news.NewsProvider
-import net.prototux.nothingeven.core.providers.settings.SettingValue
-import net.prototux.nothingeven.core.providers.stocks.StocksProvider
-import net.prototux.nothingeven.core.providers.weather.WeatherProvider
-import net.prototux.nothingeven.ui.model.Feature
-import net.prototux.nothingeven.ui.model.WidgetKind
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.net.HttpFactory
+import net.prototux.dotlens.core.providers.BuildResult
+import net.prototux.dotlens.core.providers.Provider
+import net.prototux.dotlens.core.providers.ProviderKind
+import net.prototux.dotlens.core.providers.ProviderRegistry
+import net.prototux.dotlens.core.providers.ProviderSet
+import net.prototux.dotlens.core.providers.Providers
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
+import net.prototux.dotlens.core.providers.news.NewsProvider
+import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.stocks.StocksProvider
+import net.prototux.dotlens.core.providers.weather.WeatherProvider
+import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.WidgetKind
 import kotlin.concurrent.Volatile
 
 /**

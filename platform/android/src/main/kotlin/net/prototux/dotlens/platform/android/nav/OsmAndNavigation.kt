@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.platform.android.nav
+package net.prototux.dotlens.platform.android.nav
 
 import android.content.ComponentName
 import android.content.Context
@@ -22,10 +22,10 @@ import net.osmand.aidl.navigation.ADirectionInfo
 import net.osmand.aidl.navigation.ANavigationUpdateParams
 import net.osmand.aidl.navigation.NavigateParams
 import net.osmand.aidl.navigation.StopNavigationParams
-import net.prototux.nothingeven.core.features.navigate.HandoffApp
-import net.prototux.nothingeven.core.features.navigate.NavUpdate
-import net.prototux.nothingeven.core.providers.nav.Place
-import net.prototux.nothingeven.core.providers.nav.TravelProfile
+import net.prototux.dotlens.core.features.navigate.HandoffApp
+import net.prototux.dotlens.core.features.navigate.NavUpdate
+import net.prototux.dotlens.core.providers.nav.Place
+import net.prototux.dotlens.core.providers.nav.TravelProfile
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * OsmAnd as the navigation app (D28), through its AIDL API (`src/main/aidl`): while [guidance] is collected the
  * app is bound to OsmAnd's `OsmandAidlService`, registered for navigation updates, and bound again when OsmAnd's
- * process dies. OsmAnd refuses the registration (-1) until the user enables NothingEven in OsmAnd's connected-apps
+ * process dies. OsmAnd refuses the registration (-1) until the user enables DotLens in OsmAnd's connected-apps
  * settings, so it is retried every [REGISTER_RETRY] ([NavRegistration]). Binder calls run on [Dispatchers.IO], never on the binder
  * thread that delivers the callback (OpenMyGlass's notes on cross-process deadlocks).
  * Unverified on hardware: everything; the AIDL transaction ids come from OsmAnd's source.
@@ -156,7 +156,7 @@ class OsmAndNavigation(
     private fun register(bound: IOsmAndAidlInterface, callback: IOsmAndAidlCallback): Long = try {
         // -1: not allowed; OsmAnd's UNKNOWN_API_ERROR is negative too.
         val id = bound.registerForNavigationUpdates(ANavigationUpdateParams(subscribeToUpdates = true), callback)
-        if (id < 0) log("navigate: OsmAnd refused navigation updates ($id); enable NothingEven in OsmAnd's connected apps")
+        if (id < 0) log("navigate: OsmAnd refused navigation updates ($id); enable DotLens in OsmAnd's connected apps")
         if (id < 0) NavRegistration.NOT_REGISTERED else id
     } catch (e: RemoteException) {
         log("navigate: OsmAnd registration failed: $e")

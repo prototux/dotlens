@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.ui.model
+package net.prototux.dotlens.ui.model
 
 /**
  * A provider the user can pick for a widget. Even-cloud ones are hidden while the master switch is off.
@@ -6,7 +6,7 @@ package net.prototux.nothingeven.ui.model
  */
 data class ProviderChoice(val id: String, val label: String, val evenCloud: Boolean = false, val factoryId: String? = null)
 
-/** The widgets of 2.4.1's dashboard that [net.prototux.nothingeven.core.device.DashboardWidget] covers. */
+/** The widgets of 2.4.1's dashboard that [net.prototux.dotlens.core.device.DashboardWidget] covers. */
 enum class WidgetKind(val label: String, val providers: List<ProviderChoice>) {
     Calendar(
         "Calendar",

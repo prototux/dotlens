@@ -1,10 +1,10 @@
-package net.prototux.nothingeven.core.features.notes
+package net.prototux.dotlens.core.features.notes
 
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.ProviderResult
-import net.prototux.nothingeven.core.providers.notes.Note
-import net.prototux.nothingeven.core.providers.notes.NoteWrite
-import net.prototux.nothingeven.core.providers.notes.NotesBackend
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.notes.Note
+import net.prototux.dotlens.core.providers.notes.NoteWrite
+import net.prototux.dotlens.core.providers.notes.NotesBackend
 import kotlin.coroutines.cancellation.CancellationException
 
 /** How [fileNote] ended. */

@@ -1,6 +1,6 @@
-package net.prototux.nothingeven.ui.apps.navigate
+package net.prototux.dotlens.ui.apps.navigate
 
-import net.prototux.nothingeven.ui.model.NavSource
+import net.prototux.dotlens.ui.model.NavSource
 
 /**
  * Setup steps per guidance source, from research nav_handoff.md (OsmAnd §4: AIDL `registerForNavigationUpdates`,
@@ -16,12 +16,12 @@ internal object SourceHelp {
         )
         NavSource.OsmAnd -> listOf(
             "Install OsmAnd (free or OsmAnd+).",
-            "When OsmAnd asks, allow NothingEven to receive navigation updates (OsmAnd: Menu > Plugins; the place varies by version).",
+            "When OsmAnd asks, allow DotLens to receive navigation updates (OsmAnd: Menu > Plugins; the place varies by version).",
             "Start navigation here or in OsmAnd; each turn goes to the glasses.",
         )
         NavSource.CoMaps -> listOf(
             "Install CoMaps.",
-            "Give NothingEven notification access (the same access the Notifications screen needs).",
+            "Give DotLens notification access (the same access the Notifications screen needs).",
             "Start navigation in CoMaps; distance and street go to the glasses. CoMaps shows no arrival time.",
         )
     }

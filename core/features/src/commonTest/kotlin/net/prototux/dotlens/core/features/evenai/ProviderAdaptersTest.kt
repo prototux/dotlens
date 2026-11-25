@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features.evenai
+package net.prototux.dotlens.core.features.evenai
 
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
@@ -14,33 +14,33 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.prototux.nothingeven.core.device.AiTrigger
-import net.prototux.nothingeven.core.device.audio.Pcm16k
-import net.prototux.nothingeven.core.device.audio.PcmChunk
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantEvent
-import net.prototux.nothingeven.core.features.evenai.backend.AssistantFailure
-import net.prototux.nothingeven.core.features.evenai.backend.ChatDelta
-import net.prototux.nothingeven.core.features.evenai.backend.ChatMessage
-import net.prototux.nothingeven.core.features.evenai.backend.ChatRequest
-import net.prototux.nothingeven.core.features.evenai.backend.LinkedAssistant
-import net.prototux.nothingeven.core.features.evenai.backend.ToolCall
-import net.prototux.nothingeven.core.features.evenai.backend.forTurns
-import net.prototux.nothingeven.core.features.evenai.tools.DeviceTools
-import net.prototux.nothingeven.core.features.evenai.tools.ParamType
-import net.prototux.nothingeven.core.features.evenai.tools.ToolArgs
-import net.prototux.nothingeven.core.features.evenai.tools.ToolParam
-import net.prototux.nothingeven.core.features.evenai.tools.ToolResult
-import net.prototux.nothingeven.core.features.evenai.tools.ToolSpec
-import net.prototux.nothingeven.core.providers.ProviderError
-import net.prototux.nothingeven.core.providers.assistant.AssistantBackend as LinkBackend
-import net.prototux.nothingeven.core.providers.assistant.AssistantEvent as LinkEvent
-import net.prototux.nothingeven.core.providers.assistant.AssistantStatus
-import net.prototux.nothingeven.core.providers.assistant.DeviceTools as LinkTools
-import net.prototux.nothingeven.core.providers.llm.ChatDelta as PChatDelta
-import net.prototux.nothingeven.core.providers.llm.ChatRequest as PChatRequest
-import net.prototux.nothingeven.core.providers.llm.LlmProvider as PLlm
-import net.prototux.nothingeven.core.providers.llm.Role
-import net.prototux.nothingeven.core.providers.llm.ToolCall as PToolCall
+import net.prototux.dotlens.core.device.AiTrigger
+import net.prototux.dotlens.core.device.audio.Pcm16k
+import net.prototux.dotlens.core.device.audio.PcmChunk
+import net.prototux.dotlens.core.features.evenai.backend.AssistantEvent
+import net.prototux.dotlens.core.features.evenai.backend.AssistantFailure
+import net.prototux.dotlens.core.features.evenai.backend.ChatDelta
+import net.prototux.dotlens.core.features.evenai.backend.ChatMessage
+import net.prototux.dotlens.core.features.evenai.backend.ChatRequest
+import net.prototux.dotlens.core.features.evenai.backend.LinkedAssistant
+import net.prototux.dotlens.core.features.evenai.backend.ToolCall
+import net.prototux.dotlens.core.features.evenai.backend.forTurns
+import net.prototux.dotlens.core.features.evenai.tools.DeviceTools
+import net.prototux.dotlens.core.features.evenai.tools.ParamType
+import net.prototux.dotlens.core.features.evenai.tools.ToolArgs
+import net.prototux.dotlens.core.features.evenai.tools.ToolParam
+import net.prototux.dotlens.core.features.evenai.tools.ToolResult
+import net.prototux.dotlens.core.features.evenai.tools.ToolSpec
+import net.prototux.dotlens.core.providers.ProviderError
+import net.prototux.dotlens.core.providers.assistant.AssistantBackend as LinkBackend
+import net.prototux.dotlens.core.providers.assistant.AssistantEvent as LinkEvent
+import net.prototux.dotlens.core.providers.assistant.AssistantStatus
+import net.prototux.dotlens.core.providers.assistant.DeviceTools as LinkTools
+import net.prototux.dotlens.core.providers.llm.ChatDelta as PChatDelta
+import net.prototux.dotlens.core.providers.llm.ChatRequest as PChatRequest
+import net.prototux.dotlens.core.providers.llm.LlmProvider as PLlm
+import net.prototux.dotlens.core.providers.llm.Role
+import net.prototux.dotlens.core.providers.llm.ToolCall as PToolCall
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

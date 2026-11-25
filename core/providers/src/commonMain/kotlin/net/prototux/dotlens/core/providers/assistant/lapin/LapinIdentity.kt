@@ -1,8 +1,8 @@
-package net.prototux.nothingeven.core.providers.assistant.lapin
+package net.prototux.dotlens.core.providers.assistant.lapin
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import net.prototux.nothingeven.core.data.SecretStore
+import net.prototux.dotlens.core.data.SecretStore
 import kotlin.uuid.Uuid
 
 /** The device id and pairing token lapin knows us by. [toString] never shows the token. */
@@ -23,7 +23,7 @@ class LapinIdentityStore(private val secrets: SecretStore) {
     private val lock = Mutex()
 
     /**
-     * Throws [net.prototux.nothingeven.core.data.SecretStoreUnavailableException] when the store cannot be read
+     * Throws [net.prototux.dotlens.core.data.SecretStoreUnavailableException] when the store cannot be read
      * (a locked keyring), or the store's own exception when it cannot be written.
      */
     suspend fun load(): LapinIdentity = lock.withLock {

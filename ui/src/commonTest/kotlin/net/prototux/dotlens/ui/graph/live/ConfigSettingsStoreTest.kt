@@ -1,16 +1,16 @@
-package net.prototux.nothingeven.ui.graph.live
+package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.core.data.config.AppConfig
-import net.prototux.nothingeven.core.data.config.EvenAiConfig
-import net.prototux.nothingeven.core.data.config.UiConfig
-import net.prototux.nothingeven.core.device.SettingChange
-import net.prototux.nothingeven.ui.graph.Outcome
-import net.prototux.nothingeven.ui.model.Endpoint
-import net.prototux.nothingeven.ui.model.EndpointKind
-import net.prototux.nothingeven.ui.model.AppSettings
-import net.prototux.nothingeven.ui.model.ThemeId
+import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.EvenAiConfig
+import net.prototux.dotlens.core.data.config.UiConfig
+import net.prototux.dotlens.core.device.SettingChange
+import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.model.Endpoint
+import net.prototux.dotlens.ui.model.EndpointKind
+import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.ThemeId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

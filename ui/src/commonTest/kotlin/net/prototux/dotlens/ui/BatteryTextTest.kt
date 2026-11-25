@@ -1,12 +1,12 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
-import net.prototux.nothingeven.core.device.Lens
-import net.prototux.nothingeven.core.link.LinkState
-import net.prototux.nothingeven.ui.common.localTime
-import net.prototux.nothingeven.ui.common.wallClock
-import net.prototux.nothingeven.ui.home.BatteryText
-import net.prototux.nothingeven.ui.home.Connection
-import net.prototux.nothingeven.ui.home.LensUi
+import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.link.LinkState
+import net.prototux.dotlens.ui.common.localTime
+import net.prototux.dotlens.ui.common.wallClock
+import net.prototux.dotlens.ui.home.BatteryText
+import net.prototux.dotlens.ui.home.Connection
+import net.prototux.dotlens.ui.home.LensUi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

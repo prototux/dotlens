@@ -1,11 +1,11 @@
-package net.prototux.nothingeven.ui
+package net.prototux.dotlens.ui
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import net.prototux.nothingeven.ui.console.ConsoleModel
-import net.prototux.nothingeven.ui.graph.DebugBundle
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.ui.console.ConsoleModel
+import net.prototux.dotlens.ui.graph.DebugBundle
+import net.prototux.dotlens.ui.graph.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,14 +17,14 @@ class ConsoleBundleTest {
     fun theDebugBundleIsWrittenByThePlatformAndItsPlaceReported() = runTest {
         val graph = FakeGraph()
         var exports = 0
-        graph.debugBundle = DebugBundle { Outcome.Ok("Downloads/nothingeven-debug.zip").also { exports++ } }
+        graph.debugBundle = DebugBundle { Outcome.Ok("Downloads/dotlens-debug.zip").also { exports++ } }
         val model = ConsoleModel(graph, backgroundScope)
         runCurrent()
         assertTrue(model.state.value.debugBundle)
         model.exportDebugBundle()
         runCurrent()
         assertEquals(1, exports)
-        assertEquals(Outcome.Ok("Downloads/nothingeven-debug.zip"), model.state.value.actions.last?.outcome)
+        assertEquals(Outcome.Ok("Downloads/dotlens-debug.zip"), model.state.value.actions.last?.outcome)
         assertTrue(graph.devices.calls.isEmpty(), "exporting touches no link")
     }
 

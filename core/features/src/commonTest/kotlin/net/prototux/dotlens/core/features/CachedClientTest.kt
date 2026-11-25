@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.core.features
+package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

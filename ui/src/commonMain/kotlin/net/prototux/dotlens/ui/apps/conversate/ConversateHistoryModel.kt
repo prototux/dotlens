@@ -1,18 +1,18 @@
-package net.prototux.nothingeven.ui.apps.conversate
+package net.prototux.dotlens.ui.apps.conversate
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import net.prototux.nothingeven.ui.common.ActionStatus
-import net.prototux.nothingeven.ui.common.ActionTracker
-import net.prototux.nothingeven.ui.common.BrowserUi
-import net.prototux.nothingeven.ui.common.HistoryBrowser
-import net.prototux.nothingeven.ui.graph.AppGraph
-import net.prototux.nothingeven.ui.graph.ConversateSession
-import net.prototux.nothingeven.ui.graph.ConversateSessionSummary
-import net.prototux.nothingeven.ui.graph.Outcome
+import net.prototux.dotlens.ui.common.ActionStatus
+import net.prototux.dotlens.ui.common.ActionTracker
+import net.prototux.dotlens.ui.common.BrowserUi
+import net.prototux.dotlens.ui.common.HistoryBrowser
+import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.graph.ConversateSession
+import net.prototux.dotlens.ui.graph.ConversateSessionSummary
+import net.prototux.dotlens.ui.graph.Outcome
 
 data class ConversateHistoryUi(
     val history: BrowserUi<ConversateSessionSummary, ConversateSession> = BrowserUi(),

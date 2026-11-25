@@ -1,4 +1,4 @@
-package net.prototux.nothingeven.device.g2.navigate
+package net.prototux.dotlens.device.g2.navigate
 
 import g2.common.eErrorCode
 import g2.navigation.LocationList_msg
@@ -8,8 +8,8 @@ import g2.navigation.extend_info_msg
 import g2.navigation.max_map_msg
 import g2.navigation.mini_map_msg
 import g2.navigation.navigation_main_msg_ctx
-import net.prototux.nothingeven.core.device.navigate.Destination
-import net.prototux.nothingeven.core.device.navigate.Guidance
+import net.prototux.dotlens.core.device.navigate.Destination
+import net.prototux.dotlens.core.device.navigate.Guidance
 import okio.ByteString.Companion.toByteString
 
 /**
