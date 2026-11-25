@@ -22,12 +22,11 @@ application {
 }
 
 // `ne`, this tool's name before the rename to DotLens (D59), stays as an alias in the installed tool.
-val neAlias = layout.buildDirectory.file("install/dotlens/bin/ne")
-tasks.named("installDist") {
+tasks.named<Sync>("installDist") {
+    // A plain File captured by the action (no script reference), so the configuration cache can store it.
+    val alias = destinationDir.resolve("bin/ne")
     doLast {
-        neAlias.get().asFile.apply {
-            writeText("#!/bin/sh\n# `ne` was this tool's name before the rename to DotLens (D59).\nexec \"$(dirname \"$(readlink -f \"$0\")\")/dotlens\" \"$@\"\n")
-            setExecutable(true)
-        }
+        alias.writeText("#!/bin/sh\n# `ne` was this tool's name before the rename to DotLens (D59).\nexec \"$(dirname \"$(readlink -f \"$0\")\")/dotlens\" \"$@\"\n")
+        alias.setExecutable(true)
     }
 }
