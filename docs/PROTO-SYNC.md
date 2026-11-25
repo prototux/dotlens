@@ -1,6 +1,6 @@
 # proto-sync: following a new Even app release
 
-`ne proto-sync` takes a new release of the official Even Realities app, pulls the protocol schema out of it and
+`dotlens proto-sync` takes a new release of the official Even Realities app, pulls the protocol schema out of it and
 tells you what changed against `proto/g2`, in plain words, with a suggested patch. **It never changes
 `proto/g2` itself**: a human reads the report, reviews the patch and applies it.
 
@@ -11,12 +11,12 @@ PLAN §2.3 (schema-driven protocol), P8 exit H8. Tools: `tools/re/`. Tests: `too
 
 ```bash
 # from anywhere inside the checkout; paths may be relative to where you are
-ne proto-sync ~/Downloads/Even+Realities_2.5.0_APKPure.xapk --check   # requirements + libapp.so hash only
-ne proto-sync ~/Downloads/Even+Realities_2.5.0_APKPure.xapk           # the whole run (several minutes)
-ne proto-sync tools/re/snapshots/2.4.1                                # report only, on an existing snapshot
+dotlens proto-sync ~/Downloads/Even+Realities_2.5.0_APKPure.xapk --check   # requirements + libapp.so hash only
+dotlens proto-sync ~/Downloads/Even+Realities_2.5.0_APKPure.xapk           # the whole run (several minutes)
+dotlens proto-sync tools/re/snapshots/2.4.1                                # report only, on an existing snapshot
 ```
 
-Without the `ne` binary, the same two steps by hand:
+Without the `dotlens` binary, the same two steps by hand:
 
 ```bash
 tools/re/extract_new.sh 2.5.0 ~/Downloads/Even+Realities_2.5.0_APKPure.xapk

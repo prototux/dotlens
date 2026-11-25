@@ -172,4 +172,4 @@ No `TerminalAsrResult`/`TerminalVoiceInput` counterpart exists in even-terminal 
 `dist/claude-sync/hook-receiver.js`; `dist/claude-sync/wrapped-session.js` (grep); `dist/codex/session.js` (grep);
 `dist/codex/provider.js` (grep); `dist/codex/app-server.js` (partial read); `dist/expose/registry.js`;
 `dist/expose/providers/{pinggy,bore,ngrok}.js` (grep). Cross-referenced against
-`proto/g2/terminal.proto`.
+`proto/g2/terminal.proto` in this repository.

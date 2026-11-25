@@ -28,7 +28,7 @@ modifying even-terminal itself.
 
 - **Licence and provenance.** even-terminal ships without a licence field. Do not copy, port or vendor
   any of its code. Implement the client from the API reference only. The app's own licence is the
-  owner's choice (recommendation: GPL-3.0-or-later, like NothingEven).
+  owner's choice (recommendation: GPL-3.0-or-later, like DotLens).
 - **No Android emulator.** Never start an emulator or AVD on the build machine: it freezes the VM.
   Test logic with JVM unit tests and a fake server; the owner installs the APK on a real phone.
 - **Build machine rules.** ~17 GiB RAM, no swap. Every Gradle run goes through
@@ -77,7 +77,7 @@ modifying even-terminal itself.
    offered option (`options[].key` is what you send back). For `user_question`: each question with
    its options (single or multi-select, show `description` and `preview`) and a free-text answer.
    The sheet also opens from a notification.
-5. **Settings.** Theme (follow system; optionally the NothingEven themes: Material 3, Nothing,
+5. **Settings.** Theme (follow system; optionally the DotLens themes: Material 3, Nothing-inspired dot matrix,
    Even-style), notification preferences per event type, background mode (§6), about/licences.
 
 ## 5. Architecture
@@ -149,7 +149,7 @@ decision is sent from the notification without opening the app.
 4. Voice input: Android `SpeechRecognizer` (may use Google's online service on some phones) vs the
    owner's own STT server (OpenAI-compatible `/v1/audio/transcriptions`) vs none.
 5. Codex support in the first version, or Claude Code only.
-6. Whether to share UI themes or code with NothingEven (separate repo recommended; copy the theme
+6. Whether to share UI themes or code with DotLens (separate repo recommended; copy the theme
    tokens rather than depend on its modules).
 
 ## 10. Out of scope for the first version

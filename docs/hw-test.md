@@ -1,6 +1,6 @@
 # First hardware test: checklist
 
-The first time NothingEven meets a real G2 and R1 (decision D43). Everything before this ran on the simulator,
+The first time DotLens meets a real G2 and R1 (decision D43). Everything before this ran on the simulator,
 so expect failures: each one you record with its capture is worth more than a pass. Install first:
 [INSTALL.md](INSTALL.md).
 
@@ -19,7 +19,7 @@ Fill this in once per session:
 | Desktop: distribution, BlueZ version (`bluetoothctl --version`) | |
 | G2 firmware, left / right (Glasses > Firmware screen) | |
 | R1 firmware | |
-| Battery optimisation for NothingEven: Unrestricted / Optimised | |
+| Battery optimisation for DotLens: Unrestricted / Optimised | |
 | Official Even app: force-stopped / uninstalled / its phone's Bluetooth off | |
 
 In the **Result** column write `pass`, `fail`, `skip` or `n/a`, plus a short note and the time of a failure
@@ -44,10 +44,10 @@ alone could not (hardware test 1).
 | **B** | debug bundle | Settings > Console > **Export debug bundle**: it lands in Downloads (share it from the phone's Files app; no computer needed). It holds the last 5000 log lines (frequent link metrics are summarised there, all of them are in `link-metrics.jsonl`) and, with the frame trace on, `frame-trace.jsonl`. `scripts/pull-debug.sh` still fetches it over adb if you prefer |
 | **L** | app log | `scripts/pull-debug.sh --logcat` (the app must still be running) |
 | **H** | HCI snoop log | see below; needed for anything about the link, frames, acks, or a gesture that did nothing |
-| **R** | hwcheck report | the JSON `ne hwcheck` wrote (desktop only) |
+| **R** | hwcheck report | the JSON `dotlens hwcheck` wrote (desktop only) |
 
 `scripts/pull-debug.sh` puts everything in `hw-reports/raw/<UTC time>/` (ignored by git). These files are raw: they
-can hold notification text, transcripts and Bluetooth addresses. The `ne hwcheck` report is already scrubbed
+can hold notification text, transcripts and Bluetooth addresses. The `dotlens hwcheck` report is already scrubbed
 (addresses shortened) and can go into `hw-reports/` directly.
 
 ### Android HCI snoop log (exact steps)
@@ -55,7 +55,7 @@ can hold notification text, transcripts and Bluetooth addresses. The `ne hwcheck
 1. Developer options must be on: Settings > About phone > tap **Build number** seven times.
 2. Settings > System > Developer options > **Enable Bluetooth HCI snoop log** > **Enabled** (not "Enabled
    Filtered": the filtered log drops the payloads we need). On some phones it is a plain switch.
-3. Turn Bluetooth **off and on again**: the log starts when Bluetooth starts. Let NothingEven reconnect.
+3. Turn Bluetooth **off and on again**: the log starts when Bluetooth starts. Let DotLens reconnect.
 4. Reproduce the failure and note the time.
 5. On the computer: `scripts/pull-debug.sh --hci` (add `--logcat` while the app runs). It runs `adb bugreport`
    (one to three minutes), extracts `btsnoop_hci.log` into `hci/`, and deletes the bug report, which holds far
@@ -86,15 +86,15 @@ device at a time).
 | 1.3 | Glasses > Firmware screen | both lens versions shown, the same release on both | S | |
 | 1.4 | "Pair your ring" (or Glasses > R1 ring > scan), wake the ring, "Use as ring" | ring connected, battery shown; "Register with glasses" succeeds | S (ring card, its diagnosis line), B, H | |
 | 1.5 | Swipe the app away from recents, wait 1 min | the link stays (the status notification remains) | T, B | |
-| 1.6 | Force-stop NothingEven, open it again | both lenses reconnect without a scan, within 15 s | T, B, H | |
+| 1.6 | Force-stop DotLens, open it again | both lenses reconnect without a scan, within 15 s | T, B, H | |
 | 1.7 | Phone Bluetooth off for 30 s, then on | the app says Bluetooth is off, then reconnects by itself within 15 s of Bluetooth on | T, B, H | |
 | 1.8 | Walk out of range (or leave the glasses in another room) for 2 min, come back | lenses show Recovering, then Ready within 15 s of being back in range, no rescan | T, B, H | |
 | 1.9 | Glasses into the case, close it for 1 min, take them out | they disconnect, then reconnect by themselves | T, B | |
 | 1.10 | Phone screen off in a pocket for 30 min, then open the app | still connected; Console > Metrics shows no recovery (or note how many) | B | |
 | 1.11 | Optional, forced Doze: `adb shell dumpsys deviceidle force-idle`, screen off 30 min, then `adb shell dumpsys deviceidle unforce` | link survives; no heartbeat gap in the link metrics | B, H | |
 | 1.12 | Ring: leave it still for 10 min, then move it | it sleeps, then reconnects by itself (no rescan) | T, B | |
-| 1.13 | Desktop: phone Bluetooth off, desktop app closed, then `ne hwcheck --out hw-reports/hwcheck-<date>.json` and follow it | Result: PASS; both lenses ready, notification and calendar item seen | R, desktop HCI log | |
-| 1.14 | Desktop, optional long soak: `ne hwcheck --hold 60`, answer "y" to the walk-out question and walk out of range once | PASS; each reconnect under 15 s | R | |
+| 1.13 | Desktop: phone Bluetooth off, desktop app closed, then `dotlens hwcheck --out hw-reports/hwcheck-<date>.json` and follow it | Result: PASS; both lenses ready, notification and calendar item seen | R, desktop HCI log | |
+| 1.14 | Desktop, optional long soak: `dotlens hwcheck --hold 60`, answer "y" to the walk-out question and walk out of range once | PASS; each reconnect under 15 s | R | |
 
 ## Phase 2: dashboard
 
@@ -112,7 +112,7 @@ Apps > Dashboard (or the dashboard part of Home). Look up (head-up) or use your 
 ## Phase 3: notifications
 
 Allow Notification access when asked (system page). If its switch is greyed out ("Restricted setting", an APK
-opened from the Files app on Android 13+): Settings > Apps > NothingEven > menu (three dots) > Allow restricted
+opened from the Files app on Android 13+): Settings > Apps > DotLens > menu (three dots) > Allow restricted
 settings, then try again. Notifications screen: pick which apps go to the glasses.
 
 | # | Do | Expect | Capture | Result |
@@ -334,7 +334,7 @@ second, battery. Swipe on the temple (or the ring) moves the paddle, tap pauses,
 
 | # | Do | Expect | Capture | Result |
 |---|---|---|---|---|
-| 20.1 | Settings > Appearance: Nothing, Even-style, Material, light and dark, while connected | every screen readable; the link stays (Console > Metrics: no reconnect) | S, B | |
+| 20.1 | Settings > Appearance: Dot matrix, Even-style, Material, light and dark, while connected | every screen readable; the link stays (Console > Metrics: no reconnect) | S, B | |
 | 20.2 | Export the configuration on the phone, import it on the desktop | the same providers and app settings (keys re-entered) | S | |
 | 20.3 | Desktop: phases 2, 3, 5 again | as on the phone | as above | |
 | 20.4 | Export a debug bundle, open the zip | README.txt, report.json, logs.txt, link-metrics.jsonl (the phone also adds config.toml); no password, token or key in any file | B | |

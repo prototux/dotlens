@@ -1,6 +1,6 @@
-<img src="assets/brand/logo-512.png" alt="NothingEven logo: dot-matrix glasses with one red dot" width="96">
+<img src="assets/brand/logo-512.png" alt="DotLens logo: dot-matrix glasses with one red dot" width="96">
 
-# NothingEven (codename)
+# DotLens
 
 A self-hosted companion for the Even Realities **G2** glasses and **R1** ring, for Android and the Linux
 desktop, built on one Kotlin Multiplatform core. The glasses draw their own native apps (Even AI,
@@ -25,15 +25,15 @@ core/providers   STT, LLM, TTS, search, weather, news, calendar, maps, decision 
 core/net         the only HTTP client; enforces the Even-cloud switch
 core/data        database, TOML config, secret store interface
 core/sim         G2 + R1 simulator used by tests and the desktop app
-ui               Compose Multiplatform screens and themes (Material 3, Nothing, Even-style)
+ui               Compose Multiplatform screens and themes (Material 3, Nothing-inspired dot matrix, Even-style)
 platform/*       Bluetooth, mic, keystore: Android and Linux (BlueZ)
 app/*            thin entry points
-tools/*          capture decoding and the `ne` CLI (simulator demos, `ne ask`, `ne hwcheck`); tools/re holds the
+tools/*          capture decoding and the `dotlens` CLI (simulator demos, `dotlens ask`, `dotlens hwcheck`); tools/re holds the
                  APK schema extraction
 proto/g2         protocol definitions (source of truth for the generated code)
 server/*         small self-hosted services the app can use (stocks-proxy: Flask cache of Stooq/yfinance)
-scripts/*        test-kit helpers: build the APK + desktop app + `ne` into dist/, pull debug data from the phone
-testdata/*       golden vectors and sample inputs (a labelled Conversate transcript for `ne conversate-eval`)
+scripts/*        test-kit helpers: build the APK + desktop app + `dotlens` into dist/, pull debug data from the phone
+testdata/*       golden vectors and sample inputs (a labelled Conversate transcript for `dotlens conversate-eval`)
 docs/            plan, decisions, status, install and hardware-test guides, firmware API notes
 docs/specs/      protocol notes of third-party servers we talk to (even-terminal)
 hw-reports/      scrubbed hardware-test reports; hw-reports/raw/ (raw pulls) stays out of git
@@ -47,16 +47,16 @@ one task at a time):
 ```bash
 MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :app:desktop:run --args=--sim
 MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :tools:cli:installDist
-tools/cli/build/install/ne/bin/ne sim-apps          # every glasses app on the simulated G2, headless
+tools/cli/build/install/dotlens/bin/dotlens sim-apps          # every glasses app on the simulated G2, headless
 ./gradlew --stop
 ```
 
 With real glasses: build the test kit, install it, then follow the checklist.
 
 ```bash
-scripts/build-test-kit.sh                           # dist/: debug APK, desktop app, ne (version + git hash in the names)
-adb install -r dist/nothingeven-*-debug.apk
-ne hwcheck                                          # desktop: guided link check, writes a scrubbed JSON report
+scripts/build-test-kit.sh                           # dist/: debug APK, desktop app, dotlens CLI (version + git hash in the names)
+adb install -r dist/dotlens-*-debug.apk
+dotlens hwcheck                                          # desktop: guided link check, writes a scrubbed JSON report
 scripts/pull-debug.sh --logcat --hci                # after a failure: debug bundle, app log, HCI log from the phone
 ```
 

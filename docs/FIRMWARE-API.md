@@ -1,7 +1,7 @@
 # Even firmware API (download + signing)
 
 What the official Even app (`com.even.sg`) does to check for and download firmware, recovered by
-reading the decompiled 2.4.1 `libapp.so`, and how NothingEven re-implements the **download** side
+reading the decompiled 2.4.1 `libapp.so`, and how DotLens re-implements the **download** side
 (decision D35). Flashing is **not** in this document and **not** implemented: no real G2 OTA frame
 is sent before the C16 capture (PLAN §5 P7, FIRMWARE SAFETY RULES).
 
@@ -80,7 +80,7 @@ disables "Check Even servers" and says why.
 
 ### Signing inputs
 
-| Input | Source in the app | How NothingEven supplies it |
+| Input | Source in the app | How DotLens supplies it |
 |---|---|---|
 | HTTP method | the request | `"GET"` for the check |
 | path | `PreparedApiRequest.path` | the endpoint path |
@@ -179,10 +179,10 @@ onto `subPath`. `OtaFirmwareFileValidator.validate` then checks:
   **MD5**, 64 → **SHA-256**; compare lower-case hex; any other length → skip.
 - For glasses, a `_validateG2Structure` step parses a `BleG2OtaHeader` (`otaMagic1, components,
   otaMagic2, payloadCrc32`) — **header layout unknown, modelled as a placeholder only** (FIRMWARE.md,
-  PLAN C16). NothingEven does the size + sign checks; the G2 header parse is left to the P7 OTA/sim
+  PLAN C16). DotLens does the size + sign checks; the G2 header parse is left to the P7 OTA/sim
   work and is not required to *download* and store the file.
 
-NothingEven mirrors the size + `fileSign` logic (`FirmwareHashes.checkSign`) but does not count a
+DotLens mirrors the size + `fileSign` logic (`FirmwareHashes.checkSign`) but does not count a
 skipped hash as a pass (D35): a file is `verified` only when a 32- or 64-hex `fileSign` was compared
 and matched. With no usable `fileSign` it is kept only when `fileSize` was given and matched, and the
 screen shows it with a warning (simulator runs only, never real hardware); with neither, or an empty
@@ -202,7 +202,7 @@ use (memory/disk rules).
 
 ## 8. Flashing is disabled (safety)
 
-- NothingEven **downloads** firmware only. It sends **no** OTA/DFU wire frame to real hardware in
+- DotLens **downloads** firmware only. It sends **no** OTA/DFU wire frame to real hardware in
   this phase.
 - A config flag `firmware.real_flash_enabled` must exist and default **false**; the real-flash code
   path (P7) must additionally require an explicit, typed, per-run user confirmation and must refuse

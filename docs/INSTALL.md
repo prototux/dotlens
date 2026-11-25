@@ -1,6 +1,6 @@
-# Installing NothingEven for the first hardware test
+# Installing DotLens for the first hardware test
 
-This guide gets the phone app, the desktop app and the `ne` tool onto your devices, pairs a reset G2 and R1,
+This guide gets the phone app, the desktop app and the `dotlens` tool onto your devices, pairs a reset G2 and R1,
 and sets up your own servers. The test itself is in [hw-test.md](hw-test.md).
 
 What this build is: a **debug build**, version 0.1.0, tested on the simulator only (nothing has run on real
@@ -12,7 +12,7 @@ simulator. Even's cloud is off and stays off unless you turn it on.
 On the build machine, from the repository root:
 
 ```bash
-scripts/build-test-kit.sh            # APK, desktop app and ne; or --apk / --desktop / --cli
+scripts/build-test-kit.sh            # APK, desktop app and the dotlens CLI; or --apk / --desktop / --cli
 ```
 
 Each Gradle task runs alone through the memory-capped queue (`~/.cache/amtest/heavy.sh`), and the Gradle daemons
@@ -20,9 +20,9 @@ are stopped at the end. The result is in `dist/`:
 
 | File | What |
 |---|---|
-| `nothingeven-<version>-<hash>-debug.apk` | the Android app (arm64 and x86_64 phones, Android 12 or later) |
-| `nothingeven-desktop-<version>-<hash>-linux-<arch>.tar.gz` | the desktop app with its own Java runtime |
-| `ne-<version>-<hash>.tar.gz` | the `ne` command-line tool (`ne hwcheck`, `ne ask`, the simulator demos); needs Java 17 or later |
+| `dotlens-<version>-<hash>-debug.apk` | the Android app (arm64 and x86_64 phones, Android 12 or later) |
+| `dotlens-desktop-<version>-<hash>-linux-<arch>.tar.gz` | the desktop app with its own Java runtime |
+| `dotlens-cli-<version>-<hash>.tar.gz` | the `dotlens` command-line tool (`dotlens hwcheck`, `dotlens ask`, the simulator demos); needs Java 17 or later |
 | `SHA256SUMS` | checksums of the above |
 
 `<hash>` is the git commit; it ends in `-dirty` when the build had uncommitted changes. Write it on the test
@@ -37,26 +37,33 @@ Developer options > USB debugging):
 
 ```bash
 adb devices                                         # the phone must show as "device"
-adb install -r dist/nothingeven-*-debug.apk         # -r keeps the app's data on an update
+adb install -r dist/dotlens-*-debug.apk             # -r keeps the app's data on an update
 ```
 
 **Without adb**: copy the APK to the phone (USB file transfer, a cloud folder, e-mail), open it in the Files app
 and allow "Install unknown apps" for that app when Android asks. Android 13 and later then greys out the
-Notification access switch ("Restricted setting"): Settings > Apps > NothingEven > menu (three dots) > **Allow
+Notification access switch ("Restricted setting"): Settings > Apps > DotLens > menu (three dots) > **Allow
 restricted settings**, then turn Notification access on again. An adb install does not need this.
 
 The app's data is not in Android's backup or in a phone-to-phone transfer (settings, pairing, history, notes):
 on a new phone, install again and use the config export (desktop) or set it up again.
 
+**Coming from NothingEven** (the codename of earlier builds, decision D59): DotLens has a new application id
+(`net.prototux.dotlens`), so Android installs it as a new app beside the old one and nothing carries over.
+No migration is possible: uninstall NothingEven (`adb uninstall net.prototux.nothingeven`, or Settings > Apps),
+install DotLens, re-enter your settings and keys, and pair the glasses and the ring again. On the desktop,
+settings move by themselves (section 3), and a config bundle exported there (Settings > Export) can be imported
+again with Settings > Import; API keys, tokens and private calendar or feed links are not in the bundle.
+
 If Android says the package conflicts with an existing one, a build signed with another debug key is
-installed: uninstall it first (`adb uninstall net.prototux.nothingeven`), which deletes its settings and history.
+installed: uninstall it first (`adb uninstall net.prototux.dotlens`), which deletes its settings and history.
 
 Background running (D50): the first run (and Devices > Background connection) asks Android to associate the
 glasses, then the ring, with the app ("Allow background connection"; Android's own dialog, one per device, with
 Bluetooth and Location on). That lets the app run and start its link service in the background, exempts it from
 battery optimisation, and brings the link back after a reboot or when the glasses come back in range, without
 opening the app. If you decline or the phone has no companion setup, the step offers **Allow unrestricted
-battery** instead (the same as Settings > Apps > NothingEven > Battery > Unrestricted); then, after a reboot,
+battery** instead (the same as Settings > Apps > DotLens > Battery > Unrestricted); then, after a reboot,
 open the app once. Note on the test sheet which one you used.
 
 ## 3. Run the desktop app (optional)
@@ -66,23 +73,27 @@ Service (GNOME Keyring, KWallet); without one, the app asks for a passphrase on 
 from.
 
 ```bash
-mkdir -p ~/opt && tar -C ~/opt -xzf dist/nothingeven-desktop-*.tar.gz
-~/opt/nothingeven/bin/nothingeven    # add --sim for the built-in simulator, --verbose for the driver log
+mkdir -p ~/opt && tar -C ~/opt -xzf dist/dotlens-desktop-*.tar.gz
+~/opt/dotlens/bin/dotlens    # add --sim for the built-in simulator, --verbose for the driver log
 ```
 
 Run it from this folder, not with `./gradlew :app:desktop:run`: a long session must not sit under a Gradle
-daemon. Its files: settings in `~/.config/nothingeven/config.toml`, pairing and database in
-`~/.local/share/nothingeven/`, window state in `~/.local/state/nothingeven/`.
+daemon. Its files: settings in `~/.config/dotlens/config.toml`, pairing and database in
+`~/.local/share/dotlens/`, window state in `~/.local/state/dotlens/`. The first start after the rename (D59)
+moves the old `nothingeven` folders there (only when the `dotlens` ones do not exist yet; the app log says what
+moved), and keyring entries move the first time each one is read.
 
 The phone and the desktop cannot hold the glasses at the same time: each lens talks to one device. Use one at a
 time, and turn Bluetooth off (or quit the app) on the other.
 
-**The `ne` tool**:
+**The `dotlens` tool**:
 
 ```bash
-tar -C ~/opt -xzf dist/ne-*.tar.gz
-~/opt/ne/bin/ne hwcheck --help
+tar -C ~/opt -xzf dist/dotlens-cli-*.tar.gz
+~/opt/dotlens/bin/dotlens hwcheck --help
 ```
+
+`ne`, the tool's name before the rename, is still installed beside it as an alias.
 
 ## 4. Before pairing: free the glasses and the ring
 
@@ -91,7 +102,7 @@ tar -C ~/opt -xzf dist/ne-*.tar.gz
    one device at a time; a running official app takes them back.
 2. Turn off auto-update in the official app first if you keep it, so it does not update the firmware between
    test days.
-3. **Reset the glasses** as Even's help describes, so no other phone holds them. NothingEven pairs and signs
+3. **Reset the glasses** as Even's help describes, so no other phone holds them. DotLens pairs and signs
    in a reset pair by itself (decision D12). It never creates an Android or BlueZ bond: do not pair the glasses
    in the system Bluetooth settings.
 4. **Reset the ring** if it was paired with another phone, then wake it by moving it.
@@ -99,10 +110,10 @@ tar -C ~/opt -xzf dist/ne-*.tar.gz
 
 ## 5. First run on the phone
 
-Open NothingEven. The first-run flow has seven steps; each can be skipped and run again later from
+Open DotLens. The first-run flow has seven steps; each can be skipped and run again later from
 Settings > Run setup again.
 
-1. **Pick a look**: Nothing, Even-style or Material. Only the look changes; you can switch any time.
+1. **Pick a look**: Dot matrix (Nothing-inspired), Even-style or Material. Only the look changes; you can switch any time.
 2. **What the app needs**: each permission with its reason. Required: Nearby devices (Bluetooth). Asked when
    used: Microphone (Even AI, Conversate, Translate, Transcribe, Notes), Notifications (the app's own status),
    Calendar (dashboard events from the phone calendar), Location (Navigate on the phone's GPS), Notification
@@ -154,8 +165,8 @@ Then on each app screen pick the provider and the behaviour (languages, modes): 
 Transcribe, Teleprompt, Navigate (own routing, OsmAnd or CoMaps), QuickList (local, CalDAV or an Android task
 app), Notes (local, CalDAV journal; a Markdown folder on the desktop), Terminal.
 
-Quick checks from the desktop before the test: `ne ask "What is 2 + 2?"` answers through the same Even AI
-providers (it reads `~/.config/nothingeven/config.toml` and the desktop secret store).
+Quick checks from the desktop before the test: `dotlens ask "What is 2 + 2?"` answers through the same Even AI
+providers (it reads `~/.config/dotlens/config.toml` and the desktop secret store).
 
 To move settings between phone and desktop: Settings > Configuration > Export, then Import on the other. API
 keys are never exported; enter them again there.
@@ -178,4 +189,4 @@ opens nothing. Turn it off again the same way; that never asks.
   metrics.
 - Pull it, with the app log and optionally the Bluetooth HCI log: `scripts/pull-debug.sh [--logcat] [--hci]`
   (steps in [hw-test.md](hw-test.md#capturing-a-failure)).
-- On the desktop: `ne hwcheck` checks the link on its own and writes a report you can share.
+- On the desktop: `dotlens hwcheck` checks the link on its own and writes a report you can share.

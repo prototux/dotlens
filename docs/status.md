@@ -739,6 +739,25 @@ docs), and that Nothing OS honours the association's battery exemption. API limi
 has no id (address only), presence by id needs 36; the battery fallback alone does not restart the app after a
 reboot. The desktop CLI tools read config.toml directly, so they do not see the private links.
 
+## D59: public name DotLens (2026-11-25)
+
+The codename NothingEven is retired (D59, I123-I126): package root `net.prototux.dotlens` (directories moved
+in a commit of pure moves, so `git log --follow` tracks every file), Android applicationId `net.prototux.dotlens`
+(a fresh install, see INSTALL.md), desktop app and image `dotlens`, CLI `dotlens` (`ne` kept as an alias in
+installDist), test kit `dotlens-<version>-<hash>-debug.apk`, `dotlens-desktop-…`, `dotlens-cli-…`. Desktop files
+move from `~/.config|.local/share|.local/state/nothingeven` to `…/dotlens` at the first start (AppDirs, logged);
+keyring items, CalDAV pins and dumps written under the old name are still read. The Nothing theme is labelled
+"Dot matrix" (Nothing-inspired). Historical entries in this file, decisions.md and PLAN.md keep the old name.
+
+Tests (each alone through heavy.sh): core:link 67, core:device 25, core:net 24, core:data 104, core:providers 208, core:features 259, device:g2 274,
+core:sim 121 (jvmTest); :ui:jvmTest 349; :platform:android:testDebugUnitTest 113; :platform:desktop:test 79;
+:app:desktop:test 32; :tools:cli:test 34; all passed. `:app:desktop:compileKotlin` and `:tools:cli:installDist`
+(bin/dotlens and the bin/ne alias, both run) passed. `dotlens sim-demo` fails its notification step (the demo's app
+id is not on the simulated whitelist); the same check failed before the rename by reading, not re-run on the old tree.
+Not verified: the directory move and the keyring move on a real desktop session (tests use temp dirs and a
+fake Secret Service bus); the new APK on a phone; that the old and the new Android app are not both installed.
+Test kit: @@APK@@ (SHA256SUMS refreshed).
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
