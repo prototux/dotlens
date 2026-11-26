@@ -278,7 +278,7 @@ CalDAV needs no library: `PROPFIND`/`REPORT` over Ktor plus the ICS parser we al
 
 Pre-condition for every hardware test: the official Even app must not hold the link (force-stop it); each lens and
 the ring serve one central at a time (`V1D/RING.md`). The user turns off auto-update in the official app.
-Build rule for every phase: Gradle only through `MEM=5 ~/.cache/amtest/heavy.sh`, `./gradlew --stop` after; long
+Build rule for every phase: Gradle only through the memory-capped job queue, `./gradlew --stop` after; long
 sessions (H1 soak, H6 day) run the app from `installDist/` or the installed APK, never under a Gradle daemon; at
 each phase end `./gradlew clean` and a `df -h /home` note in `docs/status.md` (not a committed report).
 
@@ -288,7 +288,7 @@ each phase end `./gradlew clean` and a `df -h /home` note in `docs/status.md` (n
   `kotlin.daemon.jvmargs=-Xmx1536m`, `org.gradle.workers.max=2`, local build cache, 7-day cache retention;
   compileSdk pinned to the installed android-37.0 platform.
 - **Disk budget (req 14).** Today 16 GB free; `~/.gradle` 8.7 GB, system images 8.2 + 4.3 GB, AVDs 2.8 GB, three Gradle
-  dists. heavy.sh refuses under 8 GB. Estimated new footprint: KMP + Compose + AGP + Wire deps ≈ 2.5 GB; per-module
+  dists. The queue refuses under 8 GB. Estimated new footprint: KMP + Compose + AGP + Wire deps ≈ 2.5 GB; per-module
   `build/` ≈ 1.5 GB after a full build; NDK + CMake for liblc3 ≈ 1.5 GB (NDK only; no full SDK add-ons); P9 models
   0.8-2 GB (stored under a user-chosen path outside `/home` or capped, D13); raw captures + 24 h pcaps ≈ 1-3 GB
   (outside the repo, D13). **Measured footprint after the first P1 build replaces these estimates.** Target ≥ 25 GB
@@ -431,7 +431,7 @@ heartbeat every 8-15 s per the fact-check), verified only on the friend's hardwa
 - **Conversate eval:** labelled windows; metrics = cue precision, staleness drops, cards/min; rules vs Laya zero-shot vs
   Laya fine-tuned; the H5 A/B rating is the judge.
 - **Hardware checks:** `ne hwcheck <name>` with y/n prompts writes scrubbed JSON to `hw-reports/` (privacy per D13).
-- **Running:** locally one targeted class at a time, e.g. `MEM=5 ~/.cache/amtest/heavy.sh ./gradlew :core:link:jvmTest
+- **Running:** locally one targeted class at a time, e.g. `./gradlew :core:link:jvmTest
   --tests '*Watchdog*'`; CI (D2) runs every suite plus an Android assemble. UI: state-holder tests only.
 - **Not covered:** visual fidelity, real RF, real Doze, firmware acceptance of 2.4.1 messages, ring wake state, cue
   usefulness. Those are what H0-H8 are for.
@@ -447,7 +447,7 @@ heartbeat every 8-15 s per the fact-check), verified only on the friend's hardwa
 | 5 | Bricking glasses or ring | No guessed wire values; no real OTA frame before C16; ring same-version first; sim pass; typed consent; explicit OK |
 | 6 | Even cloud firmware fetch needs the signed API (`EvenSignature`) and a login token | C17 capture; D16 may choose manual import only |
 | 7 | Disk exhaustion (16 GB free, 8 GB floor) | No Kotlin/Native, pinned SDK, D13 cleanup before P1, 7-day cache retention, budget table + measured footprint, clean per phase, models/captures outside `/home` |
-| 8 | OOM from Gradle + Kotlin daemon + Compose compiler + local LM | heavy.sh for every build, capped daemons and workers, `--stop`, app runs outside Gradle, LM under `MemoryMax` |
+| 8 | OOM from Gradle + Kotlin daemon + Compose compiler + local LM | a memory-capped queue for every build, capped daemons and workers, `--stop`, app runs outside Gradle, LM under `MemoryMax` |
 | 9 | Conversate not better than Even's (Laya zero-shot ~0.35) | Rules default; `laya-train` on labelled windows; H5 A/B; diarisation optional |
 | 10 | Licence contamination (AGPL g2cc/Gadgetbridge, unlicensed damage-wm, Mapbox/OSM tile terms) | `docs/provenance.md`; no copied code; provenance line per port commit; D14 tile source with attribution; CI asset-licence check |
 
@@ -492,7 +492,7 @@ Also: the name "NothingEven" combines two trademarks (D21); blutter already fail
   Even AI cloud backend (C10, unless D16 asks), Mapbox.
 - Even's bundled on-device ASR model and every file under `v1/assets/reference/` (copyrighted).
 - Later, not requirements: quiet hours tied to wear, shortcut conflict hints, health CSV export, desktop D-Bus
-  notification forwarding, a `ne disk-check`/disk report tool (heavy.sh's 8 GB guard and `df -h` suffice).
+  notification forwarding, a `ne disk-check`/disk report tool (the build queue's 8 GB guard and `df -h` suffice).
 - Android emulator testing, screenshot-test libraries, Koin, Room, a separate DataStore: cost without requirement (D3).
 - Rewriting the Python RE tools in Kotlin.
 - v0's look-alike glasses apps, and any code from g2cc, damage-wm or Gadgetbridge.
@@ -525,7 +525,7 @@ Also: the name "NothingEven" combines two trademarks (D21); blutter already fail
 | Wrong fact: Kable rejected for UniFFI/libdbus licences, "hides GATT knobs" | §3: licences are GPL-compatible (NOTICE only); unverified knob claim removed; rejection rests on experimental JVM + Rust FFI natives. |
 | Wrong fact: diarisation "not available" | §4b, §2.1, §9: it is a provider capability (sherpa-onnx, STT with speakers). |
 | Wrong fact: OTA numeric SIDs unknown | P7 cites `service_id_def.proto` (192/193) and `ota_transmit.proto`; only header layout and semantics unknown. |
-| Over-engineering: `ne disk-check` + disk report | Removed; `df -h` note in `docs/status.md`, heavy.sh guard. |
+| Over-engineering: `ne disk-check` + disk report | Removed; `df -h` note in `docs/status.md`, the build queue's disk guard. |
 | Over-engineering: `FramebufferSurface` with no implementation | Removed; intent recorded as an ADR (§2, §9). |
 | Over-engineering: 14 1:1 Ports | Ports only for shareable capabilities; G2-only apps use the `G2Apps` facade (C2, §2.1). |
 | Over-engineering: hidden EvenCloud backend in P4 | Deferred until D16 selects it (C10, §9). |

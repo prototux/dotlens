@@ -20,9 +20,10 @@
 # work-dir must be on disk, not on the tmpfs /tmp: the blutter output would otherwise sit in RAM.
 # Then run: tools/re/delta_report.py tools/re/snapshots/<version>   (or: dotlens proto-sync <app.xapk>)
 #
-# Environment: BLUTTER (checkout, default <workdir>/blutter), BLUTTER_PY (python with
-# pyelftools, default <workdir>/blutter-venv/bin/python3), HEAVY (memory-capped runner,
-# default ~/.cache/amtest/heavy.sh; systemd-run --user --scope with a 5 GB cap when it is missing).
+# Environment: RE_WORKDIR (default ~/re-work), BLUTTER (checkout, default $RE_WORKDIR/blutter),
+# BLUTTER_PY (python with pyelftools, default $RE_WORKDIR/blutter-venv/bin/python3), HEAVY (optional
+# memory-capped queue runner, called as `MEM=5 $HEAVY <command>`, used only if it exists; otherwise
+# blutter runs in a systemd-run --user scope capped at $MEM_MAX, default 5G, or directly when there is none).
 # SNAPSHOTS and RE_VERSIONS move the snapshot root and the VERSIONS file (the tests use them).
 # Exit status: 0 snapshot written (or --check passed), 1 failed, 2 usage.
 set -euo pipefail
@@ -35,14 +36,16 @@ if [ $# -lt 2 ] || [ $# -gt 3 ]; then
 fi
 VER=$1
 INPUT=$2
-WORK=${3:-$HOME/re-work/re-$VER}
+RE_WORKDIR=${RE_WORKDIR:-$HOME/re-work}
+WORK=${3:-$RE_WORKDIR/re-$VER}
 HERE=$(cd "$(dirname "$0")" && pwd)
 SNAPSHOTS=${SNAPSHOTS:-$HERE/snapshots}
 SNAPDIR=$SNAPSHOTS/$VER
 STAGE=$SNAPSHOTS/.staging-$VER
-BLUTTER=${BLUTTER:-$HOME/re-work/blutter}
-PY=${BLUTTER_PY:-$HOME/re-work/blutter-venv/bin/python3}
-HEAVY=${HEAVY:-$HOME/.cache/amtest/heavy.sh}
+BLUTTER=${BLUTTER:-$RE_WORKDIR/blutter}
+PY=${BLUTTER_PY:-$RE_WORKDIR/blutter-venv/bin/python3}
+HEAVY=${HEAVY:-$(command -v heavy.sh 2>/dev/null || echo "$HOME/.cache/amtest/heavy.sh")}
+MEM_MAX=${MEM_MAX:-5G}
 RE_VERSIONS=${RE_VERSIONS:-$HERE/VERSIONS}
 # shellcheck source=versions.sh
 . "$HERE/versions.sh"
@@ -67,9 +70,6 @@ if [ "$CHECK" = 0 ]; then
         problems+=("no python for blutter at $PY (make a venv with: $(sed -n 's/^BLUTTER_PYTHON_DEPS = //p' "$RE_VERSIONS"); or set BLUTTER_PY)")
     elif ! "$PY" -c 'import elftools' 2> /dev/null; then
         problems+=("$PY has no pyelftools (pip install pyelftools requests in that venv)")
-    fi
-    if [ ! -x "$HEAVY" ] && ! command -v systemd-run > /dev/null; then
-        problems+=("no memory-capped runner: neither $HEAVY nor systemd-run (blutter needs several GB; never run it uncapped)")
     fi
 fi
 mkdir -p "$WORK" 2> /dev/null || problems+=("cannot create work dir $WORK")
@@ -128,11 +128,15 @@ if [ "$CHECK" = 1 ]; then
 fi
 
 # --- 4. blutter; it exits non-zero on the known SIGSEGV (see VERSIONS); what it wrote before is usable.
+# blutter needs several GB: cap it when the machine offers a way to.
 if [ -x "$HEAVY" ]; then
     RUN=(env MEM=5 "$HEAVY" timeout 3600)
+elif command -v systemd-run > /dev/null && systemd-run --user --scope -q true > /dev/null 2>&1; then
+    say "capping blutter with a systemd-run scope (MemoryMax=$MEM_MAX, no swap)"
+    RUN=(systemd-run --user --scope -q -p MemoryMax="$MEM_MAX" -p MemorySwapMax=0 timeout 3600)
 else
-    say "$HEAVY missing: capping blutter with systemd-run (5 GB, no swap)"
-    RUN=(systemd-run --user --scope -q -p MemoryMax=5G -p MemorySwapMax=0 timeout 3600)
+    say "no memory cap available (no \$HEAVY, no systemd-run user scope): blutter runs uncapped and needs several GB"
+    RUN=(timeout 3600)
 fi
 blutter_status=ok
 (cd "$BLUTTER" && "${RUN[@]}" "$PY" blutter.py "$WORK/lib" "$WORK/out") > "$WORK/blutter.log" 2>&1 || {

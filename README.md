@@ -41,12 +41,12 @@ hw-reports/      scrubbed hardware-test reports; hw-reports/raw/ (raw pulls) sta
 
 ## Quick start
 
-Try it without glasses, on the desktop simulator (each Gradle run goes through this machine's memory-capped queue,
+Try it without glasses, on the desktop simulator (on a small machine run each Gradle task under a memory cap,
 one task at a time):
 
 ```bash
-MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :app:desktop:run --args=--sim
-MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :tools:cli:installDist
+./gradlew :app:desktop:run --args=--sim
+./gradlew :tools:cli:installDist
 tools/cli/build/install/dotlens/bin/dotlens sim-apps          # every glasses app on the simulated G2, headless
 ./gradlew --stop
 ```
@@ -65,9 +65,9 @@ scripts/pull-debug.sh --logcat --hci                # after a failure: debug bun
 Targeted tasks only; the full suites run in CI.
 
 ```bash
-MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :device:g2:jvmTest --tests '*Frame*'
-MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :app:android:assembleDebug
-MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 ./gradlew :tools:cli:test --tests '*hwcheck*'
+./gradlew :device:g2:jvmTest --tests '*Frame*'
+./gradlew :app:android:assembleDebug
+./gradlew :tools:cli:test --tests '*hwcheck*'
 ./gradlew --stop
 ```
 

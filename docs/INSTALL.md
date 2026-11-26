@@ -15,8 +15,9 @@ On the build machine, from the repository root:
 scripts/build-test-kit.sh            # APK, desktop app and the dotlens CLI; or --apk / --desktop / --cli
 ```
 
-Each Gradle task runs alone through the memory-capped queue (`~/.cache/amtest/heavy.sh`), and the Gradle daemons
-are stopped at the end. The result is in `dist/`:
+Each Gradle task runs alone and the Gradle daemons are stopped after each one. The Android and Compose builds
+need several GB of memory: the script caps each task with a `systemd-run --user` scope (`MEM_MAX`, default `5G`)
+when it can, or with your own job queue if you point `HEAVY` at one, and otherwise runs it directly. The result is in `dist/`:
 
 | File | What |
 |---|---|

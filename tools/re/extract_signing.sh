@@ -10,8 +10,8 @@
 #   S=/path/to/work/sig; mkdir -p $S/lib
 #   unzip -o -q Even+Realities_2.4.1_APKPure.xapk config.arm64_v8a.apk -d $S
 #   unzip -o -q -j $S/config.arm64_v8a.apk lib/arm64-v8a/libapp.so lib/arm64-v8a/libflutter.so -d $S/lib
-#   (cd <workdir>/blutter && MEM=5 ~/.cache/amtest/heavy.sh timeout 3600 \
-#       <workdir>/blutter-venv/bin/python3 blutter.py $S/lib $OUT) || true   # SIGSEGV after `even` is fine
+#   (cd $RE_WORKDIR/blutter && systemd-run --user --scope -p MemoryMax=5G -p MemorySwapMax=0 timeout 3600 \
+#       $RE_WORKDIR/blutter-venv/bin/python3 blutter.py $S/lib $OUT) || true   # SIGSEGV after `even` is fine
 #   tools/re/extract_signing.sh $OUT $S/lib/libapp.so
 #   rm -rf $OUT $S/lib   # ~450 MB, delete after use (disk/memory rules)
 #

@@ -8,7 +8,9 @@ import os
 import re
 import sys
 
-ROOT = '<workdir>/blutter-out/asm'
+# blutter's asm/ output; override with --root or $BLUTTER_ASM.
+ROOT = os.environ.get('BLUTTER_ASM', os.path.join(os.environ.get('RE_WORKDIR', os.path.expanduser('~/re-work')),
+                                                  'blutter-out', 'asm'))
 
 
 def scan(root, pattern):

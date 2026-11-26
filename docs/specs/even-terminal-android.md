@@ -31,9 +31,9 @@ modifying even-terminal itself.
   owner's choice (recommendation: GPL-3.0-or-later, like DotLens).
 - **No Android emulator.** Never start an emulator or AVD on the build machine: it freezes the VM.
   Test logic with JVM unit tests and a fake server; the owner installs the APK on a real phone.
-- **Build machine rules.** ~17 GiB RAM, no swap. Every Gradle run goes through
-  `MEM=5 ~/.cache/amtest/heavy.sh timeout 1800 ./gradlew ...` with targeted tasks, then
-  `./gradlew --stop`. Keep 10 GB of disk free. (The global CLAUDE.md has the full rules.)
+- **Build machine rules.** Run targeted Gradle tasks (`./gradlew ...`), one at a time and under a
+  memory cap on a small machine (for example `systemd-run --user --scope -p MemoryMax=5G`), then
+  `./gradlew --stop`. Keep 10 GB of disk free.
 - **The owner decides** architecture, dependencies, data formats and security trade-offs. Section 9
   lists the decisions to bring to them before building; inside an approved design, decide alone.
 

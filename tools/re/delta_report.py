@@ -282,8 +282,8 @@ def next_steps(snapshot_rel, patch_rel, has_patch):
             f'2. Apply it from the repository root: `git apply --check {patch_rel} && git apply {patch_rel}`.',
             '3. New service: add its `[[service]]` to proto/g2/manifest.toml and the row to device/g2 '
             'ServiceTable.kt; set `snapshot` in manifest.toml to this version.',
-            '4. Regenerate the Wire code and run the consistency test (through the memory-capped queue): '
-            '`MEM=5 ~/.cache/amtest/heavy.sh ./gradlew :device:g2:jvmTest --tests \'*ManifestConsistency*\'`.',
+            '4. Regenerate the Wire code and run the consistency test (under a memory cap if the machine is small): '
+            '`./gradlew :device:g2:jvmTest --tests \'*ManifestConsistency*\'`.',
             f'5. Check: `python3 tools/re/proto-diff.py {snapshot_rel} proto/g2 --enums` prints "no differences".',
         ]
     else:

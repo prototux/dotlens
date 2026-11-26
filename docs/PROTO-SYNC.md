@@ -24,10 +24,10 @@ tools/re/delta_report.py tools/re/snapshots/2.5.0
 ```
 
 Through Gradle, pass absolute paths: `./gradlew :tools:cli:run` runs in `tools/cli/`, so relative paths would
-start there (and run it through the memory-capped queue like every Gradle task).
+start there (and run it under a memory cap on a small machine, like every Gradle task).
 
 Options: `--version X.Y.Z` (needed for a plain `.apk`; an xapk's `manifest.json` gives it), `--work <dir>` (blutter
-work directory, default `<workdir>/re-<version>`; must be on disk, not tmpfs), `--previous <snapshot>|none`
+work directory, default `<workdir>/re-<version>`, where `<workdir>` is `$RE_WORKDIR`, default `~/re-work`; must be on disk, not tmpfs), `--previous <snapshot>|none`
 (what the app changes are compared with; default: the highest older snapshot), `--repo <dir>`, `--check`.
 
 Exit status: **0** proto/g2 matches the app, **1** it differs (report and patch written), **2** bad arguments, a
@@ -40,7 +40,7 @@ missing requirement or a failed step (the message says which).
 | `bash`, `unzip`, `sha256sum`, `git`, `df`, `python3` (3.11 or later: `tomllib`) | the scripts | `PATH` |
 | blutter checkout at the commit pinned in `tools/re/VERSIONS` | Dart AOT disassembler | `$BLUTTER`, default `<workdir>/blutter` |
 | a Python with `pyelftools` and `requests` | blutter's own script | `$BLUTTER_PY`, default `<workdir>/blutter-venv/bin/python3` |
-| a memory cap | blutter needs several GB | `$HEAVY` (default `~/.cache/amtest/heavy.sh`, run as `MEM=5 heavy.sh timeout 3600 ...`); without it `systemd-run --user --scope -p MemoryMax=5G -p MemorySwapMax=0` |
+| a memory cap (recommended) | blutter needs several GB | `$HEAVY`, an optional job-queue script run as `MEM=5 $HEAVY timeout 3600 ...`, if it exists; else `systemd-run --user --scope -p MemoryMax=$MEM_MAX -p MemorySwapMax=0` (default `5G`); else blutter runs uncapped |
 | 2 GB free in the work directory | blutter writes about 450-600 MB | `--work` |
 
 No Python package beyond the standard library is used by the proto-sync tools. `extract_new.sh` checks all of
@@ -113,7 +113,7 @@ less tools/re/snapshots/2.5.0/proto-g2.patch
 git apply --check tools/re/snapshots/2.5.0/proto-g2.patch && git apply tools/re/snapshots/2.5.0/proto-g2.patch
 # a new service: its [[service]] in proto/g2/manifest.toml, the row in device/g2 ServiceTable.kt,
 # and manifest.toml's snapshot = "2.5.0"
-MEM=5 ~/.cache/amtest/heavy.sh ./gradlew :device:g2:jvmTest --tests '*ManifestConsistency*'   # Wire + manifest
+./gradlew :device:g2:jvmTest --tests '*ManifestConsistency*'                                 # Wire + manifest
 tools/re/proto-diff.py tools/re/snapshots/2.5.0 proto/g2 --enums                              # "no differences"
 ```
 
@@ -138,7 +138,7 @@ same file you gave blutter.
 
 ```bash
 python3 -m unittest tools/re/test_proto_sync.py tools/re/test_re_tools.py      # no blutter, under a second
-MEM=5 ~/.cache/amtest/heavy.sh ./gradlew :tools:cli:test --tests '*ProtoSync*'
+./gradlew :tools:cli:test --tests '*ProtoSync*'
 ```
 
 `test_proto_sync.py` covers H8 (2.4.1 vs proto/g2 is empty; a doctored snapshot with an added field is detected,

@@ -7,14 +7,17 @@
 #
 #   scripts/build-test-kit.sh [--apk] [--desktop] [--cli]     (no option: all three)
 #
-# Every Gradle task runs alone through the memory-capped queue (~/.cache/amtest/heavy.sh; on a machine without
-# it, a systemd-run scope capped at 5 GB), one after the other, and the Gradle daemons are stopped at the end.
+# Every Gradle task runs alone, one after the other, and the Gradle daemons are stopped after each one. A memory
+# cap is used when one is available: $HEAVY (a memory-capped job queue script, if you have one), else a
+# systemd-run user scope capped at $MEM_MAX (default 5G), else the task runs directly.
 # <hash> ends in -dirty when tracked files have uncommitted changes. Never starts an emulator (D37).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DIST=$ROOT/dist
-HEAVY=${HEAVY:-$HOME/.cache/amtest/heavy.sh}
+# Optional memory-capped queue runner (called as `MEM=5 $HEAVY <command>`); used only if it exists.
+HEAVY=${HEAVY:-$(command -v heavy.sh 2>/dev/null || echo "$HOME/.cache/amtest/heavy.sh")}
+MEM_MAX=${MEM_MAX:-5G}
 APK_OUT=$ROOT/app/android/build/outputs/apk/debug
 DESKTOP_OUT=$ROOT/app/desktop/build/compose/binaries/main/app
 CLI_OUT=$ROOT/tools/cli/build/install/dotlens
@@ -34,17 +37,26 @@ if [ $((want_apk + want_desktop + want_cli)) -eq 0 ]; then want_apk=1 want_deskt
 say() { printf '== %s\n' "$*"; }
 die() { printf 'build-test-kit: %s\n' "$*" >&2; exit 1; }
 
-# One Gradle task per queued job; the timeout sits inside the queue (heavy.sh waits for memory first).
-# The daemon is stopped after each task: an idle Gradle daemon (and its Kotlin daemon) holds ~2.5 GB, and
-# heavy.sh would wait for that memory before the next task.
-gradle_task() {
-    say "gradle $* (queued, memory-capped)"
-    local run='./gradlew "$@"; rc=$?; ./gradlew --stop >/dev/null 2>&1; exit $rc'
-    if [ -x "$HEAVY" ]; then
-        (cd "$ROOT" && MEM=5 "$HEAVY" timeout 3600 sh -c "$run" gradle "$@")
-    else
-        (cd "$ROOT" && systemd-run --user --scope -p MemoryMax=5G -p MemorySwapMax=0 timeout 3600 sh -c "$run" gradle "$@")
+# How Gradle tasks are run: "queue" ($HEAVY), "scope" (systemd-run) or "direct".
+runner() {
+    if [ -x "$HEAVY" ]; then echo queue
+    elif command -v systemd-run >/dev/null && systemd-run --user --scope -q true >/dev/null 2>&1; then echo scope
+    else echo direct
     fi
+}
+
+# One Gradle task per job; the timeout sits inside the cap (a queue may wait for memory first).
+# The daemon is stopped after each task: an idle Gradle daemon (and its Kotlin daemon) holds ~2.5 GB, which
+# the next task would otherwise have to share.
+gradle_task() {
+    say "gradle $* ($RUNNER)"
+    local run='./gradlew "$@"; rc=$?; ./gradlew --stop >/dev/null 2>&1; exit $rc'
+    case $RUNNER in
+        queue) (cd "$ROOT" && MEM=5 "$HEAVY" timeout 3600 sh -c "$run" gradle "$@") ;;
+        scope) (cd "$ROOT" && systemd-run --user --scope -q -p MemoryMax="$MEM_MAX" -p MemorySwapMax=0 \
+                    timeout 3600 sh -c "$run" gradle "$@") ;;
+        *) (cd "$ROOT" && timeout 3600 sh -c "$run" gradle "$@") ;;
+    esac
 }
 
 stop_daemons() { (cd "$ROOT" && ./gradlew --stop >/dev/null 2>&1) || true; }
@@ -52,11 +64,16 @@ trap stop_daemons EXIT
 
 preflight() {
     local free_gb avail_mb
-    free_gb=$(df -BG --output=avail /home | tail -1 | tr -dc 0-9)
-    [ "${free_gb:-0}" -ge 10 ] || die "only ${free_gb} GB free on /home; keep 10 GB free (go clean -cache, docker builder prune -f)"
+    free_gb=$(df -BG --output=avail "$ROOT" | tail -1 | tr -dc 0-9)
+    [ "${free_gb:-0}" -ge 10 ] || die "only ${free_gb} GB free under $ROOT; the build needs up to 10 GB"
     avail_mb=$(( $(awk '/MemAvailable/ {print $2}' /proc/meminfo) / 1024 ))
     say "disk ${free_gb} GB free, memory ${avail_mb} MiB available"
-    [ -x "$HEAVY" ] || say "heavy.sh not found at $HEAVY: using a systemd-run scope capped at 5 GB"
+    RUNNER=$(runner)
+    case $RUNNER in
+        queue) say "memory cap: queue $HEAVY" ;;
+        scope) say "memory cap: systemd-run scope, MemoryMax=$MEM_MAX" ;;
+        *) say "no memory cap available (no \$HEAVY, no systemd-run user scope): running Gradle directly" ;;
+    esac
 }
 
 version_name() {

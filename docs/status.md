@@ -78,7 +78,7 @@ notification port waits out late acks instead of blocking until a reconnect. Ver
 
 ## P2: Android link, daily-driver features, shared UI (integrated, 2026-11-22)
 
-Tests (JVM, all green, run one module at a time through heavy.sh): :core:link 55, :core:device 3, :core:net 23,
+Tests (JVM, all green, run one module at a time through the memory-capped queue): :core:link 55, :core:device 3, :core:net 23,
 :core:data 26, :core:providers 34, :core:features 26, :device:g2 102, :core:sim 29, :ui 63,
 :platform:android 45 (testDebugUnitTest), :platform:desktop 31, :app:desktop 5 (437 total).
 Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `:tools:cli:installDist`.
@@ -143,7 +143,7 @@ sim does not model "no keepalive -> SID 0x01 refused".
 
 ## P3: R1 ring, input matrix, wear (integrated, 2026-11-22)
 
-Tests (JVM, all green, run one module at a time through heavy.sh): :core:link 59, :core:device 3, :device:g2 127,
+Tests (JVM, all green, run one module at a time through the memory-capped queue): :core:link 59, :core:device 3, :device:g2 127,
 :core:sim 48, :core:features 33, :ui 87, :platform:android 54 (testDebugUnitTest), :platform:desktop 37,
 :app:desktop 6 (454 in these nine modules; :core:net 23, :core:data 26 and :core:providers 34 are unchanged and were
 not re-run). Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `:tools:cli:installDist`.
@@ -221,7 +221,7 @@ Not verified: on hardware (R1 idle timeout, Android autoConnect re-armed back to
 
 ## P4: Even AI, providers, audio, data (integrated, 2026-11-22)
 
-Tests (JVM, all green, one module at a time through heavy.sh): :core:link 62, :core:device 7, :core:net 23,
+Tests (JVM, all green, one module at a time through the memory-capped queue): :core:link 62, :core:device 7, :core:net 23,
 :core:data 43, :core:providers 86, :core:features 73, :device:g2 159, :core:sim 62, :ui 140,
 :platform:android 73 (testDebugUnitTest), :platform:desktop 54, :app:desktop 6 (788). Built:
 `:app:desktop:compileKotlin`, `:app:android:assembleDebug` (liblc3 through the NDK, `libnelc3.so` for arm64-v8a
@@ -283,7 +283,7 @@ Three review findings, all confirmed and fixed (decisions I58-I60):
   `OptionalHistoryStoreTest`.
 - v1 import erased `[providers]` and the NothingEven-only `[even_ai]` keys (I60). Test:
   `V1ImportTest.applyingKeepsTheProvidersScreenAndNothingEvenOnlyEvenAiKeys` (failed before: providers empty).
-Verified (heavy.sh, all green): `:core:data:jvmTest --tests '*V1ImportTest*'` 7, `:ui:jvmTest --tests
+Verified (memory-capped queue, all green): `:core:data:jvmTest --tests '*V1ImportTest*'` 7, `:ui:jvmTest --tests
 '*AssistantGraph*'` 6, `:core:features:jvmTest` (OptionalHistoryStore, PhoneAsk, HistoryPager, DbHistoryStore,
 EvenAiFeature) 20, `:core:providers:jvmTest --tests '*LapinBackendTest*'` 18, `:platform:desktop:test` (Secret
 Service, passphrase file) 9, `:platform:android:testDebugUnitTest --tests '*EncryptedFileSecretStoreTest*'` 5,
@@ -294,7 +294,7 @@ the next session; v1 files without `save_history` still set it back to true (v1'
 
 ## P5: Conversate+, Translate, Transcribe, Navigate, Teleprompt, QuickList, Notes, Terminal (integrated, 2026-11-22)
 
-Tests (JVM, all green, one module at a time through heavy.sh): :core:link 62, :core:device 7, :core:net 23,
+Tests (JVM, all green, one module at a time through the memory-capped queue): :core:link 62, :core:device 7, :core:net 23,
 :core:data 70, :core:providers 144, :core:features 186, :device:g2 223, :core:sim 82, :ui 185, :platform:android 88
 (testDebugUnitTest), :platform:desktop 59, :app:desktop 6 (1135). server/stocks-proxy: pytest 12 passed (scratchpad
 venv). Built: `:app:desktop:compileKotlin`, `:app:android:assembleDebug`, `:tools:cli:installDist`. Headless:
@@ -370,7 +370,7 @@ Four review findings, all confirmed and fixed, each with a test that failed on t
   Test: `ForegroundPositionsTest`. Unverified on a device (no emulator, D37): the system's behaviour for a
   START_STICKY background restart, as for the microphone.
 
-Verified (through heavy.sh): `:core:providers:jvmTest --tests '*ICalTextTest*' --tests '*CalDav*'` 21 passed,
+Verified (through the memory-capped queue): `:core:providers:jvmTest --tests '*ICalTextTest*' --tests '*CalDav*'` 21 passed,
 `:core:features:jvmTest --tests '*notes*' --tests '*transcribe*'` 22 passed, `:platform:android:testDebugUnitTest
 --tests '*Foreground*'` 7 passed, `:app:desktop:compileKotlin`, `:tools:cli:compileKotlin`, `:app:android:assembleDebug`.
 
@@ -383,14 +383,14 @@ Pending the architect
 
 ## P6: phone UI, three themes, desktop parity (integrated, 2026-11-22)
 
-Tests (JVM, one module at a time through heavy.sh, all green): :core:data 79, :core:providers 154, :core:features
+Tests (JVM, one module at a time through the memory-capped queue, all green): :core:data 79, :core:providers 154, :core:features
 202, :ui 243 (jvmTest), :platform:android 93 (testDebugUnitTest), :platform:desktop 74, :app:desktop 29 (with the
 screenshot test). server/stocks-proxy: pytest 14 passed (scratchpad venv). Built: `:app:desktop:compileKotlin`,
 `:app:android:assembleDebug`, `:tools:cli:installDist`; `ne sim-apps` exits 0. Screens rendered offscreen on the
 simulator (I79): 288 PNGs, the 5 first-run steps and 19 routes x three themes x light/dark x phone/desktop. Not
 run: the GUIs on a display, Android on a device (D37), the D-Bus portal and notifications against a real bus.
 
-P6 review fixes (2026-11-22, targeted runs through heavy.sh, all green): :core:data DebugBundleTest,
+P6 review fixes (2026-11-22, targeted runs through the memory-capped queue, all green): :core:data DebugBundleTest,
 :core:features UnsyncedNotesTest and CueWriterAndInsightsTest, :ui jvmTest 16 classes / 76 tests (LiveNotes,
 NativeScreens, NativeAppsGraph, DebugSecrets, the app models, the theme tests), :app:desktop DebugBundleTest;
 `:app:desktop:compileKotlin`, `:app:android:assembleDebug`. All 288 screenshots re-rendered (two runs: a single run
@@ -450,7 +450,7 @@ Pending the architect
 
 ## P7: firmware updates, simulator only (integrated, 2026-11-22)
 
-Tests (JVM, through heavy.sh, all green): :core:net 24, :core:device 12, :core:data 94, :device:g2 240,
+Tests (JVM, through the memory-capped queue, all green): :core:net 24, :core:device 12, :core:data 94, :device:g2 240,
 :core:providers 192, :core:features 222, :core:sim 97, :ui 284 (jvmTest), :platform:android 95 (testDebugUnitTest),
 :platform:desktop 74, :app:desktop 31 (with the screenshot test). Built: `:app:desktop:compileKotlin`,
 `:app:android:assembleDebug`, `:tools:cli:installDist`; `ne sim-firmware` exits 0. Screens rendered offscreen on the
@@ -531,7 +531,7 @@ Pending the architect
 
 ## P8: render surface, plugins, proto-sync, firmware leftovers, hardware-test kit (integrated, 2026-11-22)
 
-Tests (JVM, through heavy.sh, all green): :core:link 62, :core:device 25, :core:net 24, :core:data 94,
+Tests (JVM, through the memory-capped queue, all green): :core:link 62, :core:device 25, :core:net 24, :core:data 94,
 :core:providers 201, :core:features 246, :device:g2 259, :core:sim 113, :ui 304 (jvmTest), :platform:android 95
 (testDebugUnitTest), :platform:desktop 74, :app:desktop 31 (with the screenshot test), :tools:cli 34; 1562 in
 total. Python: server/stocks-proxy 14, tools/re 28 (pytest in a scratch venv). Built: `:app:desktop:compileKotlin`,
@@ -605,7 +605,7 @@ Pending the architect
 
 ## Release review fixes (2026-11-22, before the first hardware test)
 
-Seven findings, all real (I103-I107 in decisions.md). Tests through heavy.sh, targeted: :core:data
+Seven findings, all real (I103-I107 in decisions.md). Tests through the memory-capped queue, targeted: :core:data
 ConfigBundleTest 6 and DebugBundleTest 6 (the two new cases failed before the fix: "offline mode stays on",
 "leaks private-0123abcd"), :app:desktop DesktopConfigTransferTest 5, :platform:android ScannedDevicesTest 2 and
 AndroidGattLinkTest 23; `:app:desktop:compileKotlin`; APK: `scripts/build-test-kit.sh --apk` from f9e0daf gave `dist/nothingeven-0.1.0-f9e0dafff7-dirty-debug.apk`
@@ -643,7 +643,7 @@ Pending the architect
 ## agentd support (2026-11-22)
 
 The user's even-terminal server is now agentd (same API, port and token, plus liveness, 409 codes, toolUseId,
-`expired`, `pi` sessions); Terminal speaks both (I108), every new field optional. Tests through heavy.sh,
+`expired`, `pi` sessions); Terminal speaks both (I108), every new field optional. Tests through the memory-capped queue,
 targeted: :core:providers jvmTest terminal 24 (AgentdClientTest 6 new, MockEngine incl. SSE);
 (the whole module compiled, its other tests not re-run: the shared change is an optional `code` field); :core:features terminal 26 (TerminalAgentdTest 6 new, mapper 3 new); :core:sim terminal 2;
 :ui Terminal 4 (LiveTerminalTest 1 new); `:tools:cli:compileKotlin`, `:app:desktop:compileKotlin`. APK:
@@ -749,7 +749,7 @@ move from `~/.config|.local/share|.local/state/nothingeven` to `…/dotlens` at 
 keyring items, CalDAV pins and dumps written under the old name are still read. The Nothing theme is labelled
 "Dot matrix" (Nothing-inspired). Historical entries in this file, decisions.md and PLAN.md keep the old name.
 
-Tests (each alone through heavy.sh): core:link 67, core:device 25, core:net 24, core:data 104, core:providers 208, core:features 259, device:g2 274,
+Tests (each alone through the memory-capped queue): core:link 67, core:device 25, core:net 24, core:data 104, core:providers 208, core:features 259, device:g2 274,
 core:sim 121 (jvmTest); :ui:jvmTest 349; :platform:android:testDebugUnitTest 113; :platform:desktop:test 79;
 :app:desktop:test 32; :tools:cli:test 34; all passed. `:app:desktop:compileKotlin` and `:tools:cli:installDist`
 (bin/dotlens and the bin/ne alias, both run) passed. `dotlens sim-demo` fails its notification step (the demo's app
