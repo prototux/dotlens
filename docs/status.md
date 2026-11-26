@@ -759,6 +759,17 @@ fake Secret Service bus); the new APK on a phone; that the old and the new Andro
 Test kit: dist/dotlens-0.1.0-849b79f63f-debug.apk (from 849b79f, a clean tree; package net.prototux.dotlens, label
 DotLens per aapt2; SHA256SUMS refreshed).
 
+## Public release preparation (2026-11-26)
+
+Real BLE addresses replaced by fake ones in every form (I127); machine paths and the private build queue gone
+from docs and scripts (I128); proto-sync's raw extraction output and reports removed and git-ignored, schema
+snapshots kept (D60); `dotlens sim-demo` allow-lists its demo app before its notification (D57), with
+SimDemoTest; README rewritten for the public, SECURITY.md, CI for GitHub (not run there yet).
+Tests (each alone, memory-capped): :device:g2:jvmTest 274, :core:sim:jvmTest 121, :core:link:jvmTest 67,
+:core:data:jvmTest 104, :ui:jvmTest 349, :platform:android:testDebugUnitTest 113, :platform:desktop:test 79,
+:tools:cli:test 35, tools/re unittest 30; all passed. `:app:desktop:compileKotlin`, `:tools:cli:installDist` and
+`dotlens sim-demo` (exit 0) passed. Not verified: the CI workflow on GitHub's runners.
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in
