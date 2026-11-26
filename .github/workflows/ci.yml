@@ -1,18 +1,64 @@
 name: CI
+
 on:
   push:
+    branches: [master, main]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Android SDK with its licences accepted, so AGP can install the NDK and CMake that
+      # :platform:android asks for (liblc3).
       - uses: android-actions/setup-android@v3
+
       - uses: gradle/actions/setup-gradle@v4
-      - name: Tests (all modules, JVM)
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: JVM tests (every module)
         run: ./gradlew --console=plain jvmTest test
-      - name: Android and desktop builds
-        run: ./gradlew --console=plain :app:android:assembleDebug :app:desktop:packageDistributionForCurrentOS
+
+      - name: Android debug APK
+        run: ./gradlew --console=plain :app:android:assembleDebug
+
+      - name: Desktop app and CLI
+        run: ./gradlew --console=plain :app:desktop:compileKotlin :tools:cli:installDist
+
+      - name: Simulator demo
+        run: tools/cli/build/install/dotlens/bin/dotlens sim-demo
+
+      - name: Schema tools (tools/re)
+        run: python3 -m unittest tools/re/test_proto_sync.py tools/re/test_re_tools.py
+
+      - name: stocks-proxy
+        working-directory: server/stocks-proxy
+        run: |
+          python3 -m pip install -r requirements-dev.txt
+          python3 -m pytest -q
+
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: '**/build/reports/tests/'
+          if-no-files-found: ignore
