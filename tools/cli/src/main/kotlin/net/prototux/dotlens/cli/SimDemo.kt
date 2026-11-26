@@ -21,6 +21,7 @@ import net.prototux.dotlens.core.device.DashboardWidget
 import net.prototux.dotlens.core.device.GlassesModel
 import net.prototux.dotlens.core.device.GlassesNotification
 import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.NotificationApp
 import net.prototux.dotlens.core.device.NotificationPort
 import net.prototux.dotlens.core.device.Pairing
 import net.prototux.dotlens.core.device.PairingStore
@@ -37,7 +38,7 @@ import net.prototux.dotlens.device.g2.G2DriverConfig
 
 /**
  * `dotlens sim-demo`: the real G2 driver and link engine against the simulated G2, in real time. Runs
- * connect -> init -> notification -> dashboard calendar -> link drop -> reconnect and prints every link
+ * connect -> init -> allow-list the demo app -> notification -> dashboard calendar -> link drop -> reconnect and prints every link
  * state transition. Exit code 0 when every step had the expected effect on the simulated glasses.
  */
 class SimDemo(private val verbose: Boolean) {
@@ -54,6 +55,10 @@ class SimDemo(private val verbose: Boolean) {
         val job = launch { driver.run() }
 
         step("connect and init") { awaitReady(driver) }
+        // As a user would in Settings > Notifications (D57): only allow-listed apps reach the glasses.
+        step("allow the demo app") {
+            driver.port(NotificationPort)!!.setAllowed(listOf(NotificationApp(DEMO_APP_ID, DEMO_APP_NAME, enabled = true))) == PortResult.Ok
+        }
         step("notification") {
             val sent = driver.port(NotificationPort)!!.notify(notification())
             sent == PortResult.Ok && withTimeoutOrNull(STEP_TIMEOUT) {
@@ -141,8 +146,8 @@ class SimDemo(private val verbose: Boolean) {
 
     private fun notification() = GlassesNotification(
         id = 1,
-        appId = "net.prototux.dotlens.demo",
-        appName = "Sim demo",
+        appId = DEMO_APP_ID,
+        appName = DEMO_APP_NAME,
         title = "Hello from the sim",
         body = "If you can read this, the notification path works.",
         postedAt = Clock.System.now(),
@@ -157,6 +162,8 @@ class SimDemo(private val verbose: Boolean) {
     }
 
     private companion object {
+        const val DEMO_APP_ID = "net.prototux.dotlens.demo"
+        const val DEMO_APP_NAME = "Sim demo"
         val STEP_TIMEOUT = 10.seconds
 
         /** The engine rate-limits recovery to one connect cycle per 10 s (G2LinkConfig). */
