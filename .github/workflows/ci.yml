@@ -26,7 +26,11 @@ jobs:
 
       # Android SDK with its licences accepted, so AGP can install the NDK and CMake that
       # :platform:android asks for (liblc3).
+      # The runner ships the Android SDK; install nothing extra (the action's default 'tools' package no
+      # longer exists). AGP downloads the platform and build tools it needs.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - uses: gradle/actions/setup-gradle@v4
 
