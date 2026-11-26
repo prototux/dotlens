@@ -10,3 +10,14 @@ local.properties
 __pycache__/
 
 .cxx/
+
+# proto-sync (tools/re/extract_new.sh, delta_report.py) writes raw extraction output and its reports next to
+# each snapshot. They stay local and are never published (D60); only the schema files (proto/*.txt, uuids.txt,
+# SOURCE.txt) are committed.
+/tools/re/snapshots/*/app_strings_en.json
+/tools/re/snapshots/*/screen_routes.txt
+/tools/re/snapshots/*/hosts.txt
+/tools/re/snapshots/*/paths.txt
+/tools/re/snapshots/*/DELTA.md
+/tools/re/snapshots/*/proto-g2.patch
+/tools/re/snapshots/.staging-*/

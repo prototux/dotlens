@@ -67,6 +67,12 @@ disassembler first (slow; needs cmake, ninja and a C++ compiler): see blutter's 
 5. **Report** (`delta_report.py`): `DELTA.md` and, when proto/g2 differs, `proto-g2.patch` in the snapshot
    directory.
 
+Only the schema files are committed (`proto/*.txt`, `uuids.txt`, `SOURCE.txt`). The raw extraction output
+(`app_strings_en.json`, `screen_routes.txt`, `hosts.txt`, `paths.txt`) and the reports (`DELTA.md`,
+`proto-g2.patch`) are written locally for review and ignored by git (D60): they are the official app's own
+strings and internal endpoints, not facts the protocol code needs. The report's string, route, path and host
+sections compare against the previous snapshot only when its local copies are still there.
+
 ### Snapshot levels
 
 blutter decides how much survives; the report always says which level it got.

@@ -395,5 +395,28 @@ class ExtractNewTest(TempDir):
         self.assertIn('not a pinned app version', r.stderr)
 
 
+class PublishedSnapshotFiles(unittest.TestCase):
+    """D60: the raw extraction output and the reports stay local; the schema files are committed."""
+    LOCAL = ('app_strings_en.json', 'screen_routes.txt', 'hosts.txt', 'paths.txt', 'DELTA.md', 'proto-g2.patch')
+    KEPT = ('proto/messages.txt', 'proto/enums.txt', 'proto/pb_enums.txt', 'proto/pbenums.txt', 'uuids.txt',
+            'SOURCE.txt')
+
+    def ignored(self, rel):
+        r = subprocess.run(['git', '-C', str(HERE), 'check-ignore', '-q', '--no-index', rel],
+                           capture_output=True)
+        if r.returncode not in (0, 1):
+            self.skipTest('not in a git checkout')
+        return r.returncode == 0
+
+    def test_raw_output_and_reports_are_ignored_in_every_snapshot(self):
+        for version in ('2.4.1', '9.9.9'):
+            for name in self.LOCAL:
+                self.assertTrue(self.ignored(f'snapshots/{version}/{name}'), f'{version}/{name} must stay local')
+
+    def test_schema_files_are_not_ignored(self):
+        for name in self.KEPT:
+            self.assertFalse(self.ignored(f'snapshots/2.4.1/{name}'), f'{name} must be committable')
+
+
 if __name__ == '__main__':
     unittest.main()
