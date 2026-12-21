@@ -113,6 +113,11 @@ internal class FakeDialer(
     val randomHints = mutableListOf<Boolean>()
     lateinit var callbacks: GattCallbacks
 
+    /** Bluetooth switched off, say. */
+    var off: String? = null
+
+    override fun unavailable(): String? = off
+
     /** Applied to each new port before its connection callback fires. */
     var configure: (FakePort) -> Unit = {}
 

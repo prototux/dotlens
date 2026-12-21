@@ -66,6 +66,9 @@ internal sealed interface Dial {
 
 /** Opens a GATT client to one address (`BluetoothDevice.connectGatt`). */
 internal interface GattDialer {
+    /** Why nothing can connect now (Bluetooth off, no adapter), or null. */
+    fun unavailable(): String?
+
     /** [mayBeRandomStatic]: see [net.prototux.dotlens.core.link.ConnectOpts.mayBeRandomStatic]. */
     fun dial(autoConnect: Boolean, callbacks: GattCallbacks, mayBeRandomStatic: Boolean): Dial
 }

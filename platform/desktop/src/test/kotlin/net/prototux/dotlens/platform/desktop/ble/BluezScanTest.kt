@@ -1,7 +1,10 @@
 package net.prototux.dotlens.platform.desktop.ble
 
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
@@ -81,6 +84,18 @@ class BluezScanTest {
         assertEquals(0, bus.calls.count { it.startsWith("stopDiscovery") }, "the other scan is still running")
         long.await()
         assertEquals(1, bus.calls.count { it.startsWith("startDiscovery") })
+        assertEquals(1, bus.calls.count { it.startsWith("stopDiscovery") })
+    }
+
+    @Test
+    fun aScanCancelledWhileDiscoveryStartsLeavesNothingBehind() = runBlocking<Unit> {
+        val bus = FakeBluezBus().also { G2Tree.adapter(it) }
+        val listeners = bus.listenerCount()
+        val scan = launch(start = CoroutineStart.LAZY) { Discovery(bus, Dispatchers.IO).updates(G2Tree.ADAPTER).collect {} }
+        bus.onStartDiscovery = { scan.cancel() }
+        scan.start()
+        scan.join()
+        assertEquals(listeners, bus.listenerCount())
         assertEquals(1, bus.calls.count { it.startsWith("stopDiscovery") })
     }
 

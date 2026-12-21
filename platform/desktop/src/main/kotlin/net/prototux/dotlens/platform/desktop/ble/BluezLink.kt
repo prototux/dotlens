@@ -134,6 +134,12 @@ internal class BluezLink(
         for (ch in opts.notify) blocking { bus.startNotify(chars.getValue(ch)) }
         mtu.set(readMtu(chars.values))
         session.set(Session(path, chars))
+        // A drop before the line above found no session to end, so nobody reported it.
+        if (deviceProps.value.let { it.bool("Connected") == false || it.bool("ServicesResolved") != true }) {
+            session.set(null)
+            dropAfterFailure(path)
+            return Attempt.Retry("link dropped during setup")
+        }
         emit(GattEvent.Connected)
         return Attempt.Done(ConnectResult.Connected(mtu.get()))
     }
@@ -206,9 +212,10 @@ internal class BluezLink(
         }
     }
 
-    override suspend fun requestMtu(mtu: Int): Int {
-        val s = session.get() ?: return this.mtu.get()
+    override suspend fun requestMtu(mtu: Int): Int? {
+        val s = session.get() ?: return null
         val effective = readMtu(s.chars.values)
+        if (session.get() !== s) return null
         this.mtu.set(effective)
         if (effective < mtu) log.log(Level.INFO, "$addr: BlueZ negotiates the MTU itself: asked $mtu, in effect $effective")
         return effective

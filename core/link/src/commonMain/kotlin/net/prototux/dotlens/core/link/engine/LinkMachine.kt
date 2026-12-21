@@ -187,8 +187,12 @@ internal class LinkMachine(
     }
 
     /** Below [LinkPolicy.minMtu] the largest frame would be truncated: retry, then fail loudly, never carry on. */
-    private fun onMtu(s: Slot, mtu: Int, now: Instant) {
+    private fun onMtu(s: Slot, mtu: Int?, now: Instant) {
         if (s.state != Negotiating) return
+        if (mtu == null) {
+            // Not a small MTU but no link. The adapter's Disconnected may still be on its way, or never come.
+            return recover(s, RecoveryCause.LinkLost, now, linkUp = true, reason = "link lost during the MTU exchange")
+        }
         s.mtu = mtu
         out += LinkOutput.Metric(LinkMetric.MtuNegotiated(s.id, mtu))
         when {
@@ -234,6 +238,7 @@ internal class LinkMachine(
         s.initDone = true
         s.reconnectCause = null
         s.badTicks = 0
+        s.writesFailing = false
         s.watchdogAt = watchdogFrom(s, now)
         beats.arm(s.id, mode, anchorOr(now), now)
         s.lostAt?.let { out += LinkOutput.Metric(LinkMetric.Reconnected(s.id, now - it)) }
@@ -276,9 +281,17 @@ internal class LinkMachine(
 
     /**
      * A failed write ends its frame and nothing else (fix 5), except a heartbeat on an [ProbePlan.unwatched]
-     * link: there the heartbeat write is the only liveness signal, so its failure recovers the link.
+     * link: there the heartbeat write is the only liveness signal, so its failure recovers the link. On a watched
+     * link writes that keep failing are bad ticks: a failed write leaves nothing outstanding, so without this a
+     * radio that refuses everything would look idle.
      */
     private fun onWriteDone(s: Slot, input: LinkInput.WriteDone, now: Instant) {
+        when (input.status) {
+            WriteStatus.Ok -> s.writesFailing = false
+            WriteStatus.NotConnected, is WriteStatus.Failed -> s.writesFailing = true
+            // The frame's fault, not the link's.
+            is WriteStatus.TooLong, is WriteStatus.UnknownCharacteristic -> Unit
+        }
         val failed = s.outbox.onWriteDone(input.token, input.packet, input.status, now, out) ?: return
         if (failed.purpose == FramePurpose.Heartbeat && s.id in probe.unwatched && s.state in LINK_UP) {
             recover(s, RecoveryCause.ProbeFailed, now, linkUp = true, reason = "heartbeat write failed: ${input.status}")
@@ -312,7 +325,7 @@ internal class LinkMachine(
         // A probe asked for a tick ago never came: the driver has none, which is no evidence against the link.
         if (s.probeRequested) return probeUnavailable(s)
         val oldest = s.outbox.oldestOutstandingAt()
-        if (oldest == null || now - oldest <= probe.tick) {
+        if (!s.writesFailing && (oldest == null || now - oldest <= probe.tick)) {
             s.badTicks = 0
             return
         }
@@ -343,6 +356,7 @@ internal class LinkMachine(
         moveTo(s, Ready, "probe acked")
         s.outbox.abandonAcksIssuedBefore(since, out)
         s.badTicks = 0
+        s.writesFailing = false
         s.watchdogAt = watchdogFrom(s, now)
         s.probeStartedAt = null
         s.probeDeadline = null

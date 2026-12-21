@@ -19,6 +19,8 @@ import net.prototux.dotlens.core.link.WriteMode
 import java.util.UUID
 import kotlin.uuid.Uuid
 
+private const val NO_ADAPTER = "no Bluetooth adapter"
+
 /**
  * [GattDialer] over `BluetoothDevice.connectGatt` (LE transport). A missing BLUETOOTH_CONNECT grant
  * surfaces as a SecurityException on every call; it is caught here and mapped to a status. The handle comes,
@@ -37,9 +39,14 @@ internal class BluetoothGattDialer(
     @Volatile
     private var toldAddressOnly = false
 
+    override fun unavailable(): String? {
+        val adapter = manager?.adapter ?: return NO_ADAPTER
+        return if (adapter.isEnabled) null else "Bluetooth is off"
+    }
+
     override fun dial(autoConnect: Boolean, callbacks: GattCallbacks, mayBeRandomStatic: Boolean): Dial {
-        val adapter = manager?.adapter ?: return Dial.Unavailable("no Bluetooth adapter")
-        if (!adapter.isEnabled) return Dial.Unavailable("Bluetooth is off")
+        unavailable()?.let { return Dial.Unavailable(it) }
+        val adapter = manager?.adapter ?: return Dial.Unavailable(NO_ADAPTER)
         return try {
             val device = scanned() ?: bonded(adapter) ?: byAddress(adapter, mayBeRandomStatic)
             device.connectGatt(context, autoConnect, CallbackBridge(callbacks), BluetoothDevice.TRANSPORT_LE)

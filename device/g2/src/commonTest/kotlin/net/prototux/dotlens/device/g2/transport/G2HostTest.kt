@@ -12,15 +12,19 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.dotlens.core.device.Lens
+import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.link.BdAddr
 import net.prototux.dotlens.core.link.BleCentral
 import net.prototux.dotlens.core.link.FramePurpose
@@ -65,7 +69,7 @@ class G2HostTest {
         override fun log(message: String) = Unit
     }
 
-    private class Rig(val host: G2Host, val link: FakeG2Link, val recorder: Recorder)
+    private class Rig(val host: G2Host, val link: FakeG2Link, val recorder: Recorder, val job: Job)
 
     private val basePolicy: LinkPolicy = G2LinkConfig.policy.copy(initSteps = emptyList(), reviveSteps = emptyMap())
 
@@ -80,10 +84,10 @@ class G2HostTest {
         }
         val recorder = Recorder()
         val host = G2Host(central, clock, LinkEngine(policy, HeartbeatPlan.NONE, probe), recorder, trace = trace)
-        backgroundScope.launch { host.run(mapOf(Lens.Right to ADDR)) }
+        val job = backgroundScope.launch { host.run(mapOf(Lens.Right to ADDR)) }
         runCurrent()
         assertEquals(LinkState.Ready, recorder.states.last())
-        return Rig(host, link, recorder)
+        return Rig(host, link, recorder, job)
     }
 
     private fun hub(timeout: Duration? = null, purpose: FramePurpose = FramePurpose.Content) =
@@ -158,6 +162,59 @@ class G2HostTest {
         assertTrue(replies.all { it is G2Reply.TimedOut }, "$replies")
         assertFalse(LinkState.Probing in r.recorder.states, "states: ${r.recorder.states}")
         assertFalse(LinkState.Recovering in r.recorder.states)
+    }
+
+    @Test
+    fun aRequestThatMeetsTheShutdownIsAnsweredEvenUncancellably() = runTest {
+        val r = rig()
+        // Both sides stop in the same instant: the request is posted before the host's actor sees its cancel.
+        val goodbye = async { withContext(NonCancellable) { r.host.send(hub(timeout = 5.seconds)) } }
+        r.job.cancel()
+        advanceTimeBy(60.seconds)
+        runCurrent()
+        assertTrue(goodbye.isCompleted, "a plugin's NonCancellable close hung here and froze the session restart")
+        assertEquals(G2Reply.Failed(PortResult.NotConnected), goodbye.await())
+        assertEquals(G2Reply.Failed(PortResult.NotConnected), r.host.send(hub()), "and after the stop")
+    }
+
+    @Test
+    fun aCancelledCallersQueuedFrameNeverGoesOut() = runTest {
+        val r = rig()
+        val first = async { r.host.send(hub(timeout = 5.seconds)) }
+        runCurrent()
+        val second = launch { r.host.send(hub(timeout = 5.seconds)) }
+        runCurrent()
+        assertEquals(1, r.link.requests.size, "the second waits for the first one's ack")
+        second.cancel()
+        runCurrent()
+        r.link.notify(FakeG2Link.echo(r.link.requests.single()))
+        advanceTimeBy(1.seconds)
+        assertIs<G2Reply.Replied>(first.await())
+        assertEquals(1, r.link.requests.size, "nobody waits for the second any more")
+    }
+
+    @Test
+    fun aReviveIsCancelledWithItsConnection() = runTest {
+        val step = ReviveStep("revive")
+        val r = rig(policy = basePolicy.copy(reviveSteps = mapOf(LinkMode.Native to listOf(step))))
+        var started = 0
+        var finished = 0
+        r.recorder.revive = {
+            started++
+            delay(15.seconds)
+            finished++
+            null
+        }
+        advanceTimeBy(30.seconds)
+        r.link.drop()
+        advanceTimeBy(1.seconds)
+        assertEquals(1, started)
+        r.link.drop()
+        advanceTimeBy(12.seconds)
+        assertEquals(2, started)
+        advanceTimeBy(20.seconds)
+        assertEquals(1, finished, "the first run must not report into the second connection")
+        assertEquals(LinkState.Ready, r.recorder.states.last())
     }
 
     @Test

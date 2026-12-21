@@ -119,8 +119,9 @@ class G2NotificationPort(
 
     /** Revive step: the whitelist switch, then the last whitelist file, on the new connection. */
     val reviveWhitelist: StepAction = revive@{ lens ->
-        lock.withLock { timedOutAt = null }
         if (lens != Lens.Right) return@revive StepOutcome.Skipped("file service is on the right lens")
+        // A new connection of the lens that owes the ack: only now can it not come any more.
+        lock.withLock { timedOutAt = null }
         when (whitelistMode) {
             null -> StepOutcome.Skipped("no whitelist set")
             WhitelistMode.AllApps -> {
@@ -176,7 +177,7 @@ class G2NotificationPort(
         // A phase's timeout runs from its first write, not from the submit: queued behind a slow EvenHub frame on
         // the right lens it would otherwise expire before it is sent (notify diagnosis H3).
         fun req(sid: Int, reply: ReplyKey, bytes: ByteArray) =
-            G2Request(sid, Lens.Right, reply, timeout.takeIf { reply != ReplyKey.None }, GROUP, purpose, timeoutFromWrite = true) { bytes }
+            G2Request(sid, Lens.Right, reply, timeout.takeIf { reply != ReplyKey.None }, purpose, timeoutFromWrite = true) { bytes }
         return listOf(
             req(ServiceTable.FILE_CMD, ReplyKey.FilePhase(FileService.PHASE_START), FileService.start(type, content)),
             req(ServiceTable.FILE_CMD, ReplyKey.None, FileService.DATA_BEGIN),
@@ -192,7 +193,6 @@ class G2NotificationPort(
          */
         val LATE_ACK_WINDOW = 5.seconds
 
-        private const val GROUP = "file-transfer"
         private const val OWN_APP_NAME = "DotLens"
 
         /** Between two SID 4 controls (MentraOS `G2.kt`, "verified device requirement between control commands"). */

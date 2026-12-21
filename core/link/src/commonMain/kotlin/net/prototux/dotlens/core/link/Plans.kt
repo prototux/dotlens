@@ -32,7 +32,8 @@ data class HeartbeatPlan(val beats: List<HeartbeatBeat>) {
 
 /**
  * Watchdog (fix 12). A tick is bad when an ack has been outstanding for longer than [tick], or a frame
- * cancelled while waiting for its ack (a request timeout) was issued longer ago than that with no ack since.
+ * cancelled while waiting for its ack (a request timeout) was issued longer ago than that with no ack since, or
+ * the latest write failed.
  * After [badThreshold] consecutive bad ticks the engine asks for a probe of the [kinds] entry for the current
  * mode; it enters Probing only once the driver sends that probe frame, and no ack within [timeout] means the
  * slot is dead and recovery starts. Defaults are g2cc's 6 x 3 s, unverified on hardware with this app.

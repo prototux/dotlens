@@ -4,6 +4,7 @@ import kotlin.time.Duration
 import net.prototux.dotlens.core.device.Lens
 import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.link.FramePurpose
+import net.prototux.dotlens.core.link.host.LinkRequest
 import net.prototux.dotlens.device.g2.protocol.Inbound
 import net.prototux.dotlens.device.g2.protocol.ReplyCheck
 
@@ -28,15 +29,14 @@ class G2Request(
     val lens: Lens = Lens.Right,
     val reply: ReplyKey = ReplyKey.MsgId,
     /** Null waits until the link engine resolves the frame (ack or link loss): the ack-gated model (fix 7). */
-    val timeout: Duration? = null,
-    val group: String? = null,
-    val purpose: FramePurpose = FramePurpose.Content,
+    override val timeout: Duration? = null,
+    override val purpose: FramePurpose = FramePurpose.Content,
     /** Reuse the glasses' magic when answering them (dashboard cmd 3, `PROTOCOL_NATIVE.md` §2.5). */
     val fixedMsgId: Int? = null,
     /** [timeout] runs from the frame's first write instead of from the submit (file phases queued behind content). */
-    val timeoutFromWrite: Boolean = false,
+    override val timeoutFromWrite: Boolean = false,
     val build: (msgId: Int) -> ByteArray,
-) {
+) : LinkRequest {
     override fun toString(): String = "G2Request(sid=$sid, $lens, $reply, $purpose)"
 }
 

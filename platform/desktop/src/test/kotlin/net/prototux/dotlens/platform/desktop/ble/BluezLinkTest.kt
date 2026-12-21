@@ -106,6 +106,19 @@ class BluezLinkTest {
     }
 
     @Test
+    fun aDropDuringSetupFailsTheAttemptInsteadOfLeavingADeadSession() = runBlocking<Unit> {
+        val bus = G2Tree.full()
+        bus.onStartNotify = {
+            bus.onStartNotify = {}
+            bus.changed(G2Tree.DEVICE, Bluez.DEVICE, mapOf("ServicesResolved" to false, "Connected" to false))
+        }
+        val link = linkOn(bus)
+        assertIs<ConnectResult.Failed>(link.connect(opts.copy(attempts = 1)))
+        assertEquals(null, link.requestMtu(247), "no session, so no MTU to report")
+        assertEquals(ConnectResult.Connected(247), link.connect(opts), "and the next connect starts afresh")
+    }
+
+    @Test
     fun missingMtuPropertyReportsTheAttDefault() = runBlocking<Unit> {
         // Fail loud (g2cc fix 1): v1 assumed 247 here.
         assertEquals(ConnectResult.Connected(ATT_DEFAULT_MTU), linkOn(G2Tree.full(mtu = null)).connect(opts))

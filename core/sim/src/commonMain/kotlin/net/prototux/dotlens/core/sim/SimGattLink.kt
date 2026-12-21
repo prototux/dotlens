@@ -51,8 +51,8 @@ class SimGattLink internal constructor(override val addr: BdAddr, private val ce
     override suspend fun write(ch: CharId, data: ByteArray, mode: WriteMode): WriteStatus =
         env.locked { writeLocked(ch, data.copyOf()) }
 
-    override suspend fun requestMtu(mtu: Int): Int = env.locked {
-        val c = conn ?: return@locked SimTimings.DEFAULT_MTU
+    override suspend fun requestMtu(mtu: Int): Int? = env.locked {
+        val c = conn ?: return@locked null
         if (!c.peripheral.faults.mtuRefused) {
             c.mtu = minOf(mtu, SimTimings.PEER_MTU).coerceAtLeast(SimTimings.DEFAULT_MTU)
             emit(GattEvent.MtuChanged(c.mtu))

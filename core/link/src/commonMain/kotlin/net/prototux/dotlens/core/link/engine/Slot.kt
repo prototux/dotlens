@@ -37,6 +37,9 @@ internal class Slot(val id: LinkId, val addr: BdAddr, policy: LinkPolicy, var st
     var lostAt: Instant? = null
 
     var badTicks = 0
+    
+    /** The last write that said anything about the link failed. */
+    var writesFailing = false
     var watchdogAt: Instant? = null
     var probeStartedAt: Instant? = null
     var probeDeadline: Instant? = null

@@ -163,7 +163,8 @@ class R1Driver(
 
     private suspend fun converse(link: GattLink, session: R1Session) {
         setLink(LinkState.Negotiating)
-        session.mtu = link.requestMtu(RING_MTU)
+        // Null: the link is gone, and the Disconnected event ends this session.
+        link.requestMtu(RING_MTU)?.let { session.mtu = it }
         readDeviceInformation(link)
         readBattery(link)
         setLink(LinkState.Reviving)

@@ -66,18 +66,20 @@ internal class Discovery(private val bus: BluezBus, private val io: CoroutineCon
                 if (Bluez.DEVICE in interfaces) trySend(DeviceUpdate(path, emptyMap(), removed = true))
             }
         })
+        // Set by [io] before runInterruptible returns or throws, so a cancelled start is undone as well.
+        var acquired = false
         try {
             runInterruptible(io) {
                 for ((path, ifaces) in bus.managedObjects()) ifaces[Bluez.DEVICE]?.let { trySend(DeviceUpdate(path, it)) }
                 acquire(adapter)
+                acquired = true
             }
+            awaitClose()
         } catch (e: BluezError) {
-            subscription.close()
             throw BluetoothUnavailableException("discovery on $adapter failed: ${e.message}", e)
-        }
-        awaitClose {
+        } finally {
             subscription.close()
-            release(adapter)
+            if (acquired) release(adapter)
         }
     }.buffer(Channel.UNLIMITED)
 

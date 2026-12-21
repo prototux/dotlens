@@ -14,7 +14,8 @@ sealed interface LinkInput {
 
     data class ConnectDone(val link: LinkId, val result: ConnectResult) : LinkInput
 
-    data class MtuDone(val link: LinkId, val mtu: Int) : LinkInput
+    /** [mtu] null: the link went down during the exchange. */
+    data class MtuDone(val link: LinkId, val mtu: Int?) : LinkInput
 
     data class WriteDone(val link: LinkId, val token: FrameToken, val packet: Int, val status: WriteStatus) : LinkInput
 

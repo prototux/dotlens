@@ -72,6 +72,29 @@ class UnwatchedLinkTest {
     }
 
     @Test
+    fun writesThatKeepFailingRecoverAWatchedLink() {
+        val beats = HeartbeatPlan(listOf(HeartbeatBeat(sync, L, 5.seconds)))
+        val sim = Sim(heartbeat = beats)
+        sim.start()
+        sim.writeStatus = { WriteStatus.Failed(null, "busy") }
+        sim.advance(30.seconds)
+        assertTrue(Ready to Probing in sim.transitions(), "the probe decides, not the failed writes (fix 5)")
+        assertTrue(Probing to Recovering in sim.transitions())
+    }
+
+    @Test
+    fun oneFailedWriteAmongGoodOnesIsForgotten() {
+        val beats = HeartbeatPlan(listOf(HeartbeatBeat(sync, L, 5.seconds)))
+        val sim = Sim(heartbeat = beats)
+        sim.start()
+        var writes = 0
+        sim.writeStatus = { if (writes++ == 0) WriteStatus.Failed(133, "once") else WriteStatus.Ok }
+        sim.advance(60.seconds)
+        assertTrue(sim.outputs<LinkOutput.Probe>().isEmpty())
+        assertEquals(Ready, sim.state())
+    }
+
+    @Test
     fun aFailedHeartbeatWriteRecoversAnUnwatchedLinkOnly() {
         val beats = HeartbeatPlan(listOf(HeartbeatBeat(sync, L, 15.seconds), HeartbeatBeat(sync, R, 15.seconds)))
         val sim = Sim(heartbeat = beats, probe = testProbe().copy(unwatched = setOf(L)))

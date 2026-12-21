@@ -79,7 +79,12 @@ internal class FakeBluezBus : BluezBus {
         }
     }
 
-    override fun startNotify(characteristic: String) = record("startNotify $characteristic")
+    var onStartNotify: () -> Unit = {}
+
+    override fun startNotify(characteristic: String) {
+        record("startNotify $characteristic")
+        onStartNotify()
+    }
 
     override fun writeValue(characteristic: String, data: ByteArray, withResponse: Boolean) =
         record("writeValue $characteristic ${data.size} ${if (withResponse) "request" else "command"}")

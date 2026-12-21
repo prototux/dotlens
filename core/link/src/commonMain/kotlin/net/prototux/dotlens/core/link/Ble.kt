@@ -75,8 +75,11 @@ interface GattLink {
      */
     suspend fun read(ch: CharId): ReadResult = ReadResult.Failed(WriteStatus.Failed(null, "this link has no GATT reads"))
 
-    /** Returns the MTU in effect after the request; a failed request returns the unchanged (often 23) MTU. */
-    suspend fun requestMtu(mtu: Int): Int
+    /**
+     * Returns the MTU in effect after the request; a failed request returns the unchanged (often 23) MTU, and a
+     * link that is down or drops meanwhile returns null: that says nothing about the MTU the device accepts.
+     */
+    suspend fun requestMtu(mtu: Int): Int?
 
     /** Submits connection priority and PHY hints (fixes 2, 3). */
     fun tune(priority: ConnPriority, phy: PhyPref): TuneStatus

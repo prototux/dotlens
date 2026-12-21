@@ -155,6 +155,29 @@ class AndroidGattLinkTest {
     }
 
     @Test
+    fun bluetoothSwitchedOffDropsThePendingClientAndIsReported() = runTest {
+        val dialer = FakeDialer(DialScript.Silent, DialScript.Connect)
+        val l = link(dialer)
+        assertIs<ConnectResult.Failed>(l.connect(opts.copy(attempts = 1, attemptTimeout = 1.seconds)))
+        dialer.off = "Bluetooth is off"
+        assertEquals(ConnectResult.AdapterUnavailable("Bluetooth is off"), l.connect(opts))
+        assertTrue(dialer.port.closed, "Android does not revive an old client after an off/on")
+        dialer.off = null
+        assertEquals(ConnectResult.Connected(ATT_DEFAULT_MTU), l.connect(opts))
+        assertEquals(2, dialer.ports.size)
+    }
+
+    @Test
+    fun anMtuRequestTheDropEndsReportsNoMtu() = runTest {
+        val (l, dialer) = connected()
+        dialer.port.mtuReply = null
+        val asked = async(start = CoroutineStart.UNDISPATCHED) { l.requestMtu(247) }
+        dialer.callbacks.onConnectionState(GattCodes.HCI_CONNECTION_TIMEOUT, connected = false)
+        assertEquals(null, asked.await())
+        assertEquals(null, l.requestMtu(247))
+    }
+
+    @Test
     fun aDirectConnectReleasesAPendingClient() = runTest {
         val dialer = FakeDialer(DialScript.Silent, DialScript.Connect)
         val l = link(dialer)

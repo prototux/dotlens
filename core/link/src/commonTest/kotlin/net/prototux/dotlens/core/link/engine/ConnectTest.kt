@@ -60,6 +60,16 @@ class ConnectTest {
     }
 
     @Test
+    fun aLinkLostDuringTheMtuExchangeRecoversInsteadOfFailing() {
+        val sim = Sim()
+        sim.mtuResults[L] = ArrayDeque(listOf(null))
+        sim.start()
+        assertEquals(LinkState.Recovering, sim.state())
+        sim.advance(11.seconds)
+        assertEquals(Ready, sim.state(), "it reconnects by itself")
+    }
+
+    @Test
     fun noRetryWhenThePolicyAllowsNone() {
         val sim = Sim(testPolicy().copy(mtuRetries = 0))
         sim.mtuResults[L] = ArrayDeque(listOf(23))

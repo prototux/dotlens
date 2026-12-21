@@ -106,6 +106,11 @@ internal class AndroidGattLink(
     private suspend fun attempt(opts: ConnectOpts): Attempt {
         localDisconnect.set(false)
         mtu.set(ATT_DEFAULT_MTU)
+        dialer.unavailable()?.let { why ->
+            // A client left pending does not outlive Bluetooth being switched off: dial again once it is back.
+            current.get()?.let(::release)
+            return Attempt.Done(ConnectResult.AdapterUnavailable(why))
+        }
         // An adopted client already has its port; a fresh one is dialled.
         val c = adoptPending(opts) ?: Client(opts.autoConnect)
         if (c.port == null) {
@@ -232,9 +237,10 @@ internal class AndroidGattLink(
         return result
     }
 
-    override suspend fun requestMtu(mtu: Int): Int {
-        val port = session.get()?.port ?: return this.mtu.get()
+    override suspend fun requestMtu(mtu: Int): Int? {
+        val port = session.get()?.port ?: return null
         val r = queue.run(OpKey.Mtu, timing.op) { port.requestMtu(mtu) }
+        if (r == OpOutcome.Aborted) return null
         val effective = this.mtu.get()
         when {
             r != OpOutcome.Done(GattCodes.GATT_SUCCESS) -> log("$addr: MTU request for $mtu: ${describe(r)}; in effect $effective")

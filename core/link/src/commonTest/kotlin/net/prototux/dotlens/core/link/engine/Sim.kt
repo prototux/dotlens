@@ -72,7 +72,7 @@ class Sim(
 
     // --- script ---
     val connectResults = mutableMapOf<LinkId, ArrayDeque<ConnectResult>>()
-    val mtuResults = mutableMapOf<LinkId, ArrayDeque<Int>>()
+    val mtuResults = mutableMapOf<LinkId, ArrayDeque<Int?>>()
     val reviveFailures = mutableMapOf<LinkId, ArrayDeque<ReviveStep>>()
     var writeStatus: (LinkOutput.WriteFrame) -> WriteStatus = { WriteStatus.Ok }
     var autoAck: (OutFrame) -> Boolean = { true }
@@ -177,7 +177,8 @@ class Sim(
             is LinkOutput.Connect -> if (answerConnect) pending += LinkInput.ConnectDone(o.link, nextConnect(o.link))
             is LinkOutput.Reconnect -> if (answerConnect) pending += LinkInput.ConnectDone(o.link, nextConnect(o.link))
             is LinkOutput.RequestMtu -> if (answerMtu) {
-                pending += LinkInput.MtuDone(o.link, mtuResults[o.link]?.removeFirstOrNull() ?: o.mtu)
+                val script = mtuResults[o.link]
+                pending += LinkInput.MtuDone(o.link, if (script.isNullOrEmpty()) o.mtu else script.removeFirst())
             }
             is LinkOutput.WriteFrame -> if (holdWrites) heldWrites += o else completeWrite(o, writeStatus(o))
             is LinkOutput.Heartbeat -> pending += LinkInput.Send(frame(o.link, FramePurpose.Heartbeat, key()))
