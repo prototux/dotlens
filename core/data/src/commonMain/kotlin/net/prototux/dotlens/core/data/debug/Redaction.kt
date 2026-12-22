@@ -8,6 +8,7 @@ package net.prototux.dotlens.core.data.debug
  *   `key=value` items inside arrays such as `[providers] values`; and every URL under a key that holds
  *   capability links ([isLinkName]: private calendar links, feeds) cut down to `scheme://host/<redacted>`, since
  *   their token (and often the account's e-mail) is in the path.
+ * Bluetooth addresses are masked too: they identify the user's devices.
  * Values shorter than [MIN_SECRET] characters are not matched by value (masking every "1" would destroy the
  * logs); the shape rules still apply to them.
  */
@@ -24,6 +25,7 @@ class Redaction(secrets: Collection<String>) {
         out = URL_USERINFO.replace(out) { "${it.groupValues[1]}$MASK@" }
         out = SECRET_PARAM.replace(out) { "${it.groupValues[1]}$MASK" }
         out = BEARER.replace(out) { "${it.groupValues[1]}$MASK" }
+        out = BLUETOOTH_ADDRESS.replace(out, ADDRESS_MASK)
         return out
     }
 
@@ -55,6 +57,7 @@ class Redaction(secrets: Collection<String>) {
 
     companion object {
         const val MASK = "<redacted>"
+        const val ADDRESS_MASK = "<address>"
         const val MIN_SECRET = 4
 
         /** Last name segments that mean "a secret" (`caldav_password`, `lapin.token`, `api_key`...). */
@@ -99,6 +102,9 @@ class Redaction(secrets: Collection<String>) {
             """([?&;](?:token|access_token|api_key|apikey|key|password|secret|auth|sig|signature)=)[^&\s"'#]+""",
             RegexOption.IGNORE_CASE,
         )
+
+        /** `AA:BB:CC:DD:EE:FF`, or with `_` as in BlueZ's object paths (`dev_AA_BB_...`). */
+        private val BLUETOOTH_ADDRESS = Regex("""(?<![0-9A-Fa-f][:_])(?<![0-9A-Fa-f])[0-9A-Fa-f]{2}([:_])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])""")
 
         private val BEARER = Regex("""(Bearer\s+|Authorization:\s*Basic\s+)[A-Za-z0-9._~+/=-]{4,}""", RegexOption.IGNORE_CASE)
     }

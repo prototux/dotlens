@@ -46,7 +46,7 @@ data class V1Import(
                 // Not imported from v1 (P5 sections: DotLens's own, or v1's keys left behind, see [notes]).
                 terminal = current.terminal, conversate = current.conversate, quicklist = current.quicklist,
                 notes = current.notes, translation = current.translation, transcribe = current.transcribe,
-                teleprompter = current.teleprompter,
+                teleprompter = current.teleprompter, brief = current.brief, g1 = current.g1,
                 stocks = config.stocks.copy(proxyUrl = current.stocks.proxyUrl),
                 // v1 had four [even_ai] keys we read; the others are DotLens's own and stay as they are.
                 evenAi = current.evenAi.copy(

@@ -25,6 +25,7 @@ import net.prototux.dotlens.core.providers.ProviderResult
 import net.prototux.dotlens.core.providers.http.guarded
 import net.prototux.dotlens.core.providers.http.httpError
 import net.prototux.dotlens.core.providers.http.redact
+import net.prototux.dotlens.core.providers.http.sameOrigin
 import net.prototux.dotlens.core.providers.map
 import net.prototux.dotlens.core.providers.mergeSources
 import net.prototux.dotlens.core.providers.caldav.CalDavAccount
@@ -89,7 +90,19 @@ class CalDavCalendar(
         from: Instant,
         until: Instant,
         parser: IcsParser,
-    ): ProviderResult<List<CalendarEvent>> = dav("REPORT", resolve(calendar.href), CalDavXml.calendarQuery(from, until)) { responses ->
+    ): ProviderResult<List<CalendarEvent>> {
+        val url = resolve(calendar.href)
+            ?: return ProviderResult.Failed(ProviderError.BadResponse("$host: named a calendar on another server; not followed (the login stays with $host)"))
+        return dav("REPORT", url, CalDavXml.calendarQuery(from, until)) { responses -> read(calendar, responses, from, until, parser) }
+    }
+
+    private fun read(
+        calendar: CalDavXml.Response,
+        responses: List<CalDavXml.Response>,
+        from: Instant,
+        until: Instant,
+        parser: IcsParser,
+    ): ProviderResult<List<CalendarEvent>> {
         val parsed = responses.mapNotNull { it.data }.map { parser.parse(it, from, until) }
         val skipped = parsed.sumOf { it.skipped }
         val problems = if (skipped > 0) {
@@ -97,7 +110,7 @@ class CalDavCalendar(
         } else {
             emptyList()
         }
-        ProviderResult.Ok(parsed.flatMap { it.events }, problems)
+        return ProviderResult.Ok(parsed.flatMap { it.events }, problems)
     }
 
     /** One Depth-1 WebDAV request whose 207 answer [read] turns into a result. */
@@ -127,9 +140,11 @@ class CalDavCalendar(
         return "Basic " + "$user:${cfg.password.orEmpty()}".encodeBase64()
     }
 
-    /** Hrefs are usually absolute paths on the same server. */
-    private fun resolve(href: String): String {
-        if (href.startsWith("http://") || href.startsWith("https://")) return href
+    /** Hrefs are usually absolute paths on the same server; null for one on another server, which must not get the login. */
+    private fun resolve(href: String): String? {
+        if (href.startsWith("http://", ignoreCase = true) || href.startsWith("https://", ignoreCase = true)) {
+            return href.takeIf { sameOrigin(cfg.url, it) }
+        }
         val afterScheme = cfg.url.indexOf("://") + 3
         val origin = cfg.url.indexOf('/', afterScheme).let { if (it < 0) cfg.url else cfg.url.substring(0, it) }
         return if (href.startsWith("/")) origin + href else cfg.url.trimEnd('/') + "/" + href

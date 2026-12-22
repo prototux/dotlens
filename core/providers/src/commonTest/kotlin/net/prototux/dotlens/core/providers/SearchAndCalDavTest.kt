@@ -110,10 +110,10 @@ class SearchAndCalDavTest {
         val oneDown = MockHttp { request ->
             when (request.method.value) {
                 "PROPFIND" -> respond(
-                    multistatus(collection("/a/", "A", true), collection("https://other.lan/b/", "B", true)),
+                    multistatus(collection("/a/", "A", true), collection("/b/", "B", true)),
                     HttpStatusCode.MultiStatus,
                 )
-                else -> if (request.url.host == "other.lan") {
+                else -> if (request.url.encodedPath == "/b/") {
                     respondText("nope", HttpStatusCode.Unauthorized)
                 } else {
                     respond(multistatus(event("/a/1.ics", ics("1", "20261124T090000Z", "A1"))), HttpStatusCode.MultiStatus)
@@ -124,6 +124,14 @@ class SearchAndCalDavTest {
         assertEquals(listOf("A1"), partly.value.map { it.title })
         assertEquals(401, (partly.problems.single() as ProviderError.Http).status)
         assertEquals("https://cloud.lan/a/", oneDown.requests[1].url.toString())
+    }
+
+    @Test
+    fun aCalendarOnAnotherServerIsNotFollowedWithTheLogin() = runTest {
+        val http = MockHttp { respond(multistatus(collection("https://other.lan/b/", "B", true)), HttpStatusCode.MultiStatus) }
+        val r = CalDavCalendar(CalDavConfig(home, "me", "app-pass", 30.seconds), http.client("t")) { TimeZone.UTC }.events(from, until)
+        assertTrue("another server" in r.failed().message)
+        assertEquals(listOf("cloud.lan"), http.requests.map { it.url.host })
     }
 
     @Test

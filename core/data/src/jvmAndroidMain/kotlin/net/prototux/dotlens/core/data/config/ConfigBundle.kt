@@ -85,7 +85,10 @@ object ConfigBundle {
             is ConfigDecode.Failed -> return BundleImport.Refused("$CONFIG_ENTRY: ${decoded.problem.message}")
         }
         val dump = entries[DATABASE_ENTRY]
+        // The rows as they are now, to go back to when the config then cannot be saved.
+        var before: String? = null
         val restored = if (dump != null && database != null) {
+            before = StringBuilder().also { database.dump(it) }.toString()
             try {
                 database.restore(dump)
             } catch (e: CancellationException) {
@@ -105,11 +108,13 @@ object ConfigBundle {
             security = ImportSecurity.diffs(current, config, replaceSecurity)
             ImportSecurity.merge(current, config, replaceSecurity)
         }
-        return when (val saved = update) {
-            is ConfigUpdate.Saved -> BundleImport.Imported(saved.config, restored, security, previous)
-            is ConfigUpdate.Invalid -> BundleImport.Refused("$CONFIG_ENTRY: ${saved.problems.joinToString("; ")}")
-            is ConfigUpdate.WriteFailed -> BundleImport.Refused(saved.message)
+        val refused = when (val saved = update) {
+            is ConfigUpdate.Saved -> return BundleImport.Imported(saved.config, restored, security, previous)
+            is ConfigUpdate.Invalid -> "$CONFIG_ENTRY: ${saved.problems.joinToString("; ")}"
+            is ConfigUpdate.WriteFailed -> saved.message
         }
+        before?.let { database?.restore(it) }
+        return BundleImport.Refused(refused)
     }
 
     private fun readEntries(source: Path): Map<String, String> {

@@ -31,6 +31,13 @@ fun AppConfig.problems(): List<String> = buildList {
     inRange(display.hudHeight, 0..12, "display.hud_height")
     inRange(display.hudDepth, 0..2, "display.hud_depth")
 
+    inRange(g1.height, 0..8, "g1.height")
+    inRange(g1.depth, 1..9, "g1.depth")
+    g1.doubleTap?.let { oneOf(it, G1Config.DOUBLE_TAPS, "g1.double_tap") }
+    oneOf(g1.dashboardLayout, G1Config.LAYOUTS, "g1.dashboard_layout")
+    oneOf(g1.dashboardPane, G1Config.PANES, "g1.dashboard_pane")
+    oneOf(g1.dateOrder, G1Config.DATE_ORDERS, "g1.date_order")
+
     rule(input.dominantHand == null || input.dominantHand in InputConfig.HANDS, "input.dominant_hand") {
         "'${input.dominantHand}' is not one of ${InputConfig.HANDS}"
     }

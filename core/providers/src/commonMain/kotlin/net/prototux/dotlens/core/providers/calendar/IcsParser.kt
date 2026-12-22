@@ -89,16 +89,17 @@ internal class IcsParser(private val localZone: TimeZone) {
 
     /** RFC 5545 §3.1: a line starting with a space or tab continues the previous one. */
     private fun unfold(text: String): List<String> {
-        val lines = mutableListOf<String>()
-        for (raw in text.split('\n')) {
+        val lines = mutableListOf<StringBuilder>()
+        for (raw in text.lineSequence()) {
             val line = raw.removeSuffix("\r")
             if ((line.startsWith(' ') || line.startsWith('\t')) && lines.isNotEmpty()) {
-                lines[lines.size - 1] = lines.last() + line.substring(1)
+                // Appended in place: an inline attachment is folded into tens of thousands of lines.
+                lines.last().append(line, 1, line.length)
             } else if (line.isNotEmpty()) {
-                lines += line
+                lines += StringBuilder(line)
             }
         }
-        return lines
+        return lines.map { it.toString() }
     }
 
     /** `NAME;PARAM=a;PARAM="b:c":value`; the first colon outside quotes ends the parameters. */

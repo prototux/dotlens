@@ -145,4 +145,10 @@ class DebugBundleTest {
         assertEquals("""{"at":"2026-11-22T10:15:30Z","model":"G2","channel":21506,"command":7,"firmware":"2.4.1","raw":"aa01"}""" + "\n", entry.text)
         assertEquals("dotlens-debug-20261122T101530Z.zip", DebugBundle.fileName(at))
     }
+
+    @Test
+    fun bluetoothAddressesAreMasked() {
+        val out = Redaction(emptyList()).text("C0:11:22:33:44:5F: ready at 12:34:56, /org/bluez/hci0/dev_C0_11_22_33_44_5F")
+        assertEquals("<address>: ready at 12:34:56, /org/bluez/hci0/dev_<address>", out)
+    }
 }

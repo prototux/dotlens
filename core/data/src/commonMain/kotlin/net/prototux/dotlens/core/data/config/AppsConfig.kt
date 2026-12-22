@@ -30,3 +30,14 @@ data class TeleprompterConfig(
     val mode: String = "manual",
     val wpm: Int = 140,
 )
+
+/** The live brief, an experiment beside `[conversate]`: off until [enabled], unlike the `[features]` apps. */
+@Serializable
+data class BriefConfig(
+    val enabled: Boolean = false,
+    /** ISO 639-1 code or `auto`. */
+    val language: String = "auto",
+    /** Seconds between two updates of the brief while people talk: fewer calls, or a fresher page. */
+    @SerialName("update_interval_s") val updateIntervalS: Int = 20,
+    @SerialName("save_to_notes") val saveToNotes: Boolean = false,
+)

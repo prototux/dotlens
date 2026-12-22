@@ -74,16 +74,19 @@ object ProviderInstances {
         generateSequence(1) { it + 1 }.map { instanceId(factoryId, it) }.first { it !in taken }
 }
 
-/** The configured provider instances, by kind, in the user's order. */
+/**
+ * The configured provider instances, by kind, in the user's order. Asked at the time of use, not kept: the settings may
+ * have changed since. Suspending, since a provider's stored key or login is read when it is built.
+ */
 interface Providers {
-    fun <P : Provider> all(kind: ProviderKind<P>): List<P>
+    suspend fun <P : Provider> all(kind: ProviderKind<P>): List<P>
 
-    fun <P : Provider> first(kind: ProviderKind<P>): P? = all(kind).firstOrNull()
+    suspend fun <P : Provider> first(kind: ProviderKind<P>): P? = all(kind).firstOrNull()
 }
 
 class ProviderSet private constructor(private val byKind: Map<ProviderKind<*>, List<Provider>>) : Providers {
     @Suppress("UNCHECKED_CAST") // add() only stores a P under ProviderKind<P>.
-    override fun <P : Provider> all(kind: ProviderKind<P>): List<P> = byKind[kind].orEmpty() as List<P>
+    override suspend fun <P : Provider> all(kind: ProviderKind<P>): List<P> = byKind[kind].orEmpty() as List<P>
 
     class Builder {
         private val byKind = mutableMapOf<ProviderKind<*>, MutableList<Provider>>()

@@ -167,6 +167,33 @@ class ConfigBundleTest {
         assertEquals(NewsConfig().feeds, store.config.value.news.feeds)
     }
 
+    @Test
+    fun anImportKeepsThisDevicesPrivateLinks() = runTest {
+        ConfigBundle.export(bundle, AppConfig(ui = UiConfig(theme = "nothing")), null)
+        val store = FileConfigStore.open(dir.resolve("config.toml"))
+        val mine = CalendarConfig(icsUrls = listOf("https://cloud.example/s3cr3t.ics"))
+        store.update { it.copy(calendar = mine) }
+        assertIs<BundleImport.Imported>(ConfigBundle.import(bundle, store, null))
+        assertEquals("nothing", store.config.value.ui.theme)
+        assertEquals(mine, store.config.value.calendar)
+    }
+
+    @Test
+    fun aConfigThatCannotBeSavedPutsTheRowsBack() = runTest {
+        JvmDatabase.open(null, EmptyCoroutineContext).use { db ->
+            db.suggestions.learn("from the file", t0)
+            ConfigBundle.export(bundle, AppConfig(), db)
+        }
+        val broken = object : ConfigStore by FileConfigStore.open(dir.resolve("config.toml")) {
+            override suspend fun update(transform: (AppConfig) -> AppConfig): ConfigUpdate = ConfigUpdate.WriteFailed("disk full")
+        }
+        JvmDatabase.open(null, EmptyCoroutineContext).use { db ->
+            db.suggestions.learn("mine", t0)
+            assertIs<BundleImport.Refused>(ConfigBundle.import(bundle, broken, db))
+            assertEquals(listOf("mine"), db.suggestions.top(5).first().map { it.text })
+        }
+    }
+
     private fun zip(vararg entries: Pair<String, String>) {
         ZipOutputStream(Files.newOutputStream(bundle)).use { zip ->
             entries.forEach { (name, text) ->

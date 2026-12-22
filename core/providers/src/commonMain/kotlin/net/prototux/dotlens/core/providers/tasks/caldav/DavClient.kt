@@ -12,7 +12,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.Url
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
 import io.ktor.util.encodeBase64
@@ -22,6 +21,7 @@ import net.prototux.dotlens.core.providers.http.guarded
 import net.prototux.dotlens.core.providers.http.httpError
 import net.prototux.dotlens.core.providers.http.networkError
 import net.prototux.dotlens.core.providers.http.redact
+import net.prototux.dotlens.core.providers.http.sameOrigin
 import net.prototux.dotlens.core.providers.news.XmlException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
@@ -166,19 +166,11 @@ internal class DavClient(private val cfg: DavConfig, private val http: HttpClien
      */
     fun resolve(href: String): String? {
         if (href.startsWith("http://", ignoreCase = true) || href.startsWith("https://", ignoreCase = true)) {
-            return href.takeIf { sameOrigin(it) }
+            return href.takeIf { sameOrigin(cfg.url, it) }
         }
         val afterScheme = cfg.url.indexOf("://") + 3
         val origin = cfg.url.indexOf('/', afterScheme).let { if (it < 0) cfg.url else cfg.url.substring(0, it) }
         return if (href.startsWith("/")) origin + href else collection + href
-    }
-
-    private fun sameOrigin(url: String): Boolean = try {
-        val a = Url(cfg.url)
-        val b = Url(url)
-        a.protocol == b.protocol && a.host.equals(b.host, ignoreCase = true) && a.port == b.port
-    } catch (e: Exception) { // URLParserException: an href that is not a URL is not ours either
-        false
     }
 
     private fun foreign(): ProviderError = ProviderError.BadResponse("$host: named a resource on another server; not followed (the login stays with $host)")

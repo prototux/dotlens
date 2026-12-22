@@ -1,5 +1,7 @@
 package net.prototux.dotlens.core.providers
 
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import net.prototux.dotlens.core.providers.calendar.CalendarEvent
@@ -118,5 +120,13 @@ class CalendarProviderTest {
         val b = CalendarEvent("a", t("2026-11-23T09:00:00Z"), null, null, false)
         val source = PhoneCalendarSource { _, _ -> listOf(a, b) }
         assertEquals(listOf(b, a), PhoneCalendar(source).events(from, until).ok().value)
+    }
+
+    @Test
+    fun aLargeInlineAttachmentUnfoldsInLinearTime() = runTest {
+        val body = "BEGIN:VEVENT\r\nUID:a\r\nDTSTART:20261122T100000Z\r\nSUMMARY:Meet\r\nATTACH;ENCODING=BASE64:" +
+            "\r\n ".plus("A".repeat(73)).repeat(60_000) + "\r\nEND:VEVENT"
+        val took = measureTime { assertEquals("Meet", events(ics(body)).value.single().title) }
+        assertTrue(took < 10.seconds, "took $took")
     }
 }

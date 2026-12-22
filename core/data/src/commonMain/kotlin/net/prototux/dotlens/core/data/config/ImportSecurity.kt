@@ -29,6 +29,12 @@ internal object ImportSecurity {
 
     /** [bundled] with this device's security keys, unless [replace]; secret moves are always this device's. */
     fun merge(current: AppConfig, bundled: AppConfig, replace: Boolean): AppConfig {
+        val merged = mergeSettings(current, bundled, replace)
+        // An export leaves the private links out (D55): that is no wish to delete this device's.
+        return if (PrivateLinks.of(merged).isEmpty()) PrivateLinks.of(current).into(merged) else merged
+    }
+
+    private fun mergeSettings(current: AppConfig, bundled: AppConfig, replace: Boolean): AppConfig {
         val providers = bundled.providers.copy(secretMoves = current.providers.secretMoves)
         if (replace) return bundled.copy(providers = providers)
         return bundled.copy(
@@ -100,14 +106,10 @@ internal object ImportSecurity {
     }
 
     private fun url(value: String): Url? {
-        val m = URL.matchEntire(value.trim()) ?: return null
-        val scheme = m.groupValues[1].lowercase()
-        val authority = m.groupValues[2].substringAfterLast('@')
-        val host = if (authority.startsWith('[')) authority.substringBefore(']').removePrefix("[") else authority.substringBefore(':')
-        if (host.isEmpty()) return null
-        return Url(host.lowercase(), plain = scheme == "http" || scheme == "ws")
+        val u = UrlHost.of(value)?.takeIf { it.scheme in SCHEMES } ?: return null
+        return Url(u.host, plain = u.scheme == "http" || u.scheme == "ws")
     }
 
-    private val URL = Regex("""^(https?|wss?)://([^/?#]*).*""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val SCHEMES = setOf("http", "https", "ws", "wss")
     private val JSON = Json { encodeDefaults = true }
 }

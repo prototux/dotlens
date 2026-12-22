@@ -41,6 +41,7 @@ class OkHttpFactory internal constructor(
                     followRedirects(false)
                     followSslRedirects(false)
                     interceptors().add(0, PolicyInterceptor(policy, feature))
+                    interceptors().add(1, ResponseLimit())
                 }
             }
         }

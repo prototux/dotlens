@@ -22,6 +22,7 @@ data class AppConfig(
     val ui: UiConfig = UiConfig(),
     val features: FeaturesConfig = FeaturesConfig(),
     val display: DisplayConfig = DisplayConfig(),
+    val g1: G1Config = G1Config(),
     val input: InputConfig = InputConfig(),
     val llm: EndpointConfig = EndpointConfig(),
     val stt: EndpointConfig = EndpointConfig(),
@@ -47,6 +48,7 @@ data class AppConfig(
     val translation: TranslationConfig = TranslationConfig(),
     val transcribe: TranscribeConfig = TranscribeConfig(),
     val teleprompter: TeleprompterConfig = TeleprompterConfig(),
+    val brief: BriefConfig = BriefConfig(),
     // Search, Terminal (ServersConfig.kt).
     val terminal: TerminalConfig = TerminalConfig(),
     // Firmware updates (core/data/firmware, P7).
@@ -224,6 +226,31 @@ data class NavigationConfig(
         val LOCATION_SOURCES = setOf("auto", "phone", "gpsd", "fixed", "simulate")
         val UNITS = setOf("metric", "imperial")
         val ROTATIONS = setOf("glasses", "phone")
+    }
+}
+
+/**
+ * What only the G1 has. Null leaves the glasses' value; applied like [DisplayConfig], and with its `apply_on_connect`.
+ * The dashboard's units are `[dashboard] celsius` and `clock_24h`.
+ */
+@Serializable
+data class G1Config(
+    /** Where the picture sits, 0 to 8, and how far away it seems, 1 to 9; sent only together. */
+    val height: Int? = null,
+    val depth: Int? = null,
+    @SerialName("double_tap") val doubleTap: String? = null,
+    /** Of the glasses' own texts, as a two-letter code. */
+    val language: String? = null,
+    @SerialName("dashboard_layout") val dashboardLayout: String = "dual",
+    @SerialName("dashboard_pane") val dashboardPane: String = "notes",
+    @SerialName("date_order") val dateOrder: String = "dmy",
+) {
+    companion object {
+        const val MAP = "map"
+        val DOUBLE_TAPS = setOf("none", "dashboard", "navigate", "translate", "teleprompt", "transcribe")
+        val LAYOUTS = setOf("full", "dual", "minimal")
+        val PANES = setOf("notes", "stocks", "news", "calendar", MAP)
+        val DATE_ORDERS = setOf("mdy", "ymd", "dmy")
     }
 }
 
