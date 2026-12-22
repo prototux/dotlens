@@ -193,4 +193,15 @@ class G2NavigationPortTest {
         assertEquals(1, t.sent.size)
         runner.cancel()
     }
+
+    @Test
+    fun theHeartbeatStopsWithTheLink() = runTest {
+        val t = FakeTransport()
+        val p = port(t)
+        backgroundScope.launch { p.run() }
+        p.start()
+        t.respond = { G2Reply.Failed(PortResult.NotConnected) }
+        delay(120.seconds)
+        assertEquals(1, t.decoded().count { it.cmd == Navigation_Cmd_list.APP_SEND_HEARTBEAT_CMD })
+    }
 }

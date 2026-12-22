@@ -41,7 +41,6 @@ import net.prototux.dotlens.device.g2.protocol.DeviceInfoReply
 import net.prototux.dotlens.device.g2.protocol.Inbound
 import net.prototux.dotlens.device.g2.protocol.ServiceTable
 import net.prototux.dotlens.device.g2.surface.HubPageState
-import net.prototux.dotlens.device.g2.transport.G2Reply
 
 /**
  * Turns decoded frames into driver state and [GlassesEvent]s. Frames no decoder claims go to the
@@ -127,11 +126,10 @@ class InboundRouter(
     }
 
     /** Glasses-side dashboard traffic (`PROTOCOL_NATIVE.md` §2.1-§2.3); replies to our pushes are matched by the host. */
-    private suspend fun dashboardFrame(inbound: Inbound.Decoded, body: DashboardDataPackage) {
+    private fun dashboardFrame(inbound: Inbound.Decoded, body: DashboardDataPackage) {
         when (body.commandId) {
             eDashboardCommandId.APP_Respond -> if (inbound.message.isNotify) {
-                val reply = dashboard.answer(inbound.msgId ?: 0, body.appReceive?.packageId ?: 0)
-                if (reply is G2Reply.Failed) log("dashboard answer failed: ${reply.result}")
+                dashboard.onQuestion(inbound.msgId ?: 0, body.appReceive?.packageId ?: 0)
                 if (body.appReceive?.widgetComponents?.news?.applyEvent != null) dashboard.onNewsWanted()
             }
             // The reader scrolled past the last article: the only way the news widget is refilled (v1).

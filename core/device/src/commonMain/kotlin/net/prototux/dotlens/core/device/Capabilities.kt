@@ -9,6 +9,8 @@ data class Capabilities(
     val ports: Set<PortKey<*>> = emptySet(),
     /** True when [GlassesDriver.openSurface] can succeed (G2: EvenHub containers). */
     val surfaces: Boolean = false,
+    /** The lenses that must be linked before anything can be shown: the G2's right lens, both arms of the G1. */
+    val primary: Set<Lens> = setOf(Lens.Right),
 ) {
     fun supports(key: PortKey<*>): Boolean = key in ports
 }

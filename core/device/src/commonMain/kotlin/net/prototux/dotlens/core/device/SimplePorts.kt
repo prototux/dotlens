@@ -43,6 +43,9 @@ data class NotificationDisplay(
 interface NotificationPort : Port {
     suspend fun notify(n: GlassesNotification): PortResult
 
+    /** The user dismissed notification [id] ([GlassesNotification.id]) on the phone. */
+    suspend fun remove(id: Long): PortResult = PortResult.Unsupported
+
     /**
      * Which apps the glasses may show (G2: the `notify_whitelist.json` file push, `G2_BLE_PROTOCOL.md` §8). The
      * app's own id ([OWN_APP_ID], the test notification) is always allowed too.

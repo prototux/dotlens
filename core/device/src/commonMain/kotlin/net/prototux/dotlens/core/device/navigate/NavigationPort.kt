@@ -19,6 +19,9 @@ interface NavigationPort : Port {
     val miniMapSize: MapSize
     val overviewMapSize: MapSize
 
+    /** False: the phone has to draw the small map heading-up. */
+    val turnsMap: Boolean get() = true
+
     /** Opens the navigation screen; the session stays open until [stop] or [NavigationRequest.Exited]. */
     suspend fun start(): PortResult
 

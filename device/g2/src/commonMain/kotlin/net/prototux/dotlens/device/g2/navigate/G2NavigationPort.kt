@@ -70,7 +70,11 @@ class G2NavigationPort(
             sleep(HEARTBEAT)
             if (active) {
                 val r = transport.send(request(FramePurpose.Content, ReplyKey.None) { NavigationMessages.simple(it, Navigation_Cmd_list.APP_SEND_HEARTBEAT_CMD) })
-                if (r is G2Reply.Failed) log("navigation: heartbeat ${r.result}")
+                if (r is G2Reply.Failed) {
+                    log("navigation: heartbeat ${r.result}")
+                    // The session ended with the link; the next connection starts its own.
+                    if (r.result == PortResult.NotConnected) active = false
+                }
             }
         }
     }

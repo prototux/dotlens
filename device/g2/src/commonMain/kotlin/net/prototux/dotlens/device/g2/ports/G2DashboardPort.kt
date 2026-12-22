@@ -6,6 +6,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -43,10 +45,13 @@ class G2DashboardPort(
     private val timeout: Duration,
     private val log: (String) -> Unit = {},
 ) : DashboardPort {
+    private class Question(val magic: Int, val packageId: Int)
+
     private val lock = Mutex()
     private val shown = mutableMapOf<WidgetKind, DashboardWidget>()
     private val news = G2NewsFeed(transport, wallClock, timeout, log)
     private val newsWanted = Channel<Unit>(Channel.CONFLATED)
+    private val questions = Channel<Question>(Channel.UNLIMITED)
     private val clearDone = Channel<Unit>(Channel.CONFLATED)
 
     override suspend fun push(widgets: List<DashboardWidget>): PortResult = lock.withLock {
@@ -90,6 +95,11 @@ class G2DashboardPort(
             },
         )
 
+    /** The glasses' cmd 3, answered by [serveGlassesRequests]: the inbound router must not wait for the write. */
+    fun onQuestion(glassesMagic: Int, packageId: Int) {
+        questions.trySend(Question(glassesMagic, packageId))
+    }
+
     /** The glasses want news (cmd 11 after the reader scrolled past the end, or a cmd 3 `applyEvent`). */
     fun onNewsWanted() {
         newsWanted.trySend(Unit)
@@ -101,11 +111,17 @@ class G2DashboardPort(
     }
 
     /**
-     * Serves [onNewsWanted] until cancelled: the last pushed headlines go through the slot handshake again. Every
+     * Serves [onQuestion] and [onNewsWanted] until cancelled. For news, the last pushed headlines go through the slot handshake again. Every
      * request is answered with the full set, whatever `requiredStartId`/`requiredCount` asked for, whose meaning
      * is unverified (v1 read the start id as 1-based).
      */
-    suspend fun serveGlassesRequests() {
+    suspend fun serveGlassesRequests(): Unit = coroutineScope {
+        launch {
+            for (q in questions) {
+                val reply = answer(q.magic, q.packageId)
+                if (reply is G2Reply.Failed) log("dashboard answer failed: ${reply.result}")
+            }
+        }
         while (true) {
             newsWanted.receive()
             lock.withLock {
@@ -121,6 +137,7 @@ class G2DashboardPort(
         is DashboardWidget.Calendar -> transport.sendAll(calendarRequests(widget.events, purpose))
         is DashboardWidget.Stocks -> transport.sendAll(stockRequests(widget.quotes, purpose))
         is DashboardWidget.News -> news.push(widget.headlines, purpose)
+        is DashboardWidget.Map -> PortResult.Unsupported
     }
 
     private suspend fun resend(purpose: FramePurpose, kinds: List<WidgetKind>): PortResult {

@@ -75,6 +75,8 @@ class G2SettingsPort(
                 add { id -> SettingMessages.shortcuts(id, plan.setting) }
             }
         }
+        // The G1's.
+        is SettingChange.DisplayPosition, is SettingChange.DoubleTap, is SettingChange.Language, is SettingChange.HeadLevel -> null
     }
 
     /**
@@ -114,5 +116,6 @@ class G2SettingsPort(
         is SettingChange.WearDetection -> copy(wearDetection = change.on)
         is SettingChange.SilentMode -> copy(silentMode = change.on)
         is SettingChange.Shortcuts -> copy(shortcuts = change.shortcuts)
+        is SettingChange.DisplayPosition, is SettingChange.DoubleTap, is SettingChange.Language, is SettingChange.HeadLevel -> this
     }
 }
