@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, main, audit-g1-brief]
+    branches: [master, main, 'ci/**']
   pull_request:
 
 permissions:
