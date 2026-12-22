@@ -56,8 +56,8 @@ class ConversateFeatureTest {
         knowledge: FakeKnowledge,
         store: FakeStore,
         mic: Boolean = true,
-        sink: QuickListSink? = null,
         phoneMic: AudioIn? = null,
+        sink: QuickListSink? = null,
     ): Rig {
         val port = FakeConversatePort()
         val llm = llm()
