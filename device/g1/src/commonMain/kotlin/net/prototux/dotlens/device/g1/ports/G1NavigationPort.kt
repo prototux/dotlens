@@ -86,7 +86,7 @@ internal class G1NavigationPort(private val transport: G1Transport, private val 
         requests.tryEmit(NavigationRequest.Exited)
     }
 
-    suspend fun run() = open.collectLatest { isOpen ->
+    suspend fun run(): Nothing = open.collectLatest { isOpen ->
         var beat = 1
         var silent = 0
         while (isOpen) {

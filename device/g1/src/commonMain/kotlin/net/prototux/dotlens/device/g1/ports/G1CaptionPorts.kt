@@ -169,7 +169,7 @@ internal class G1TranscribePort(private val transport: G1Transport, private val 
     }
 
     /** The glasses close it after 30 s of silence, and say in this answer when they have. */
-    suspend fun run() = open.collectLatest { isOpen ->
+    suspend fun run(): Nothing = open.collectLatest { isOpen ->
         while (isOpen) {
             delay(ALIVE_EVERY)
             val frame = G1Frames.framed(G1Op.TRANSCRIBE_ALIVE, transport.seq(), 0x03, G1Frames.bytes(0))

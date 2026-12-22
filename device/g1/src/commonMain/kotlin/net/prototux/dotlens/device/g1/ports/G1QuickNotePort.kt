@@ -128,7 +128,7 @@ internal class G1QuickNotePort(
         dictating.value = false
     }
 
-    suspend fun run() = dictating.collectLatest { on ->
+    suspend fun run(): Nothing = dictating.collectLatest { on ->
         var beat = 0
         while (on) {
             delay(ALIVE_EVERY)

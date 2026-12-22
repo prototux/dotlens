@@ -109,7 +109,7 @@ internal class G1TeleprompterPort(private val transport: G1Transport, private va
         requests.tryEmit(TeleprompterRequest.Scrolled(s.lines[top].start))
     }
 
-    suspend fun run() = session.collectLatest { s ->
+    suspend fun run(): Nothing = session.collectLatest { s ->
         if (s == null) return@collectLatest
         coroutineScope {
             if (s.start.mode == TeleprompterMode.Auto) launch { scroll(s) }

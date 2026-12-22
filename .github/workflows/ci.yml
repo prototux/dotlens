@@ -39,7 +39,7 @@ jobs:
           python-version: '3.12'
 
       - name: JVM tests (every module)
-        run: ./gradlew --console=plain jvmTest test
+        run: ./gradlew --console=plain --continue jvmTest test
 
       - name: Android debug APK
         run: ./gradlew --console=plain :app:android:assembleDebug
