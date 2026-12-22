@@ -34,6 +34,7 @@ Glasses apps, each fed by a provider you configure:
 |---|---|
 | **Even AI** | Voice questions: any OpenAI-compatible speech-to-text, LLM and text-to-speech, or a lapin assistant server; optional web search |
 | **Conversate** | Live conversation hints; the decision model is Laya, Jev or local rules; `dotlens conversate-eval` measures them on labelled transcripts |
+| **Live brief** | Experiment, off by default: your language model keeps a short brief of the talk on a steady page; tap for a suggested answer or a recap |
 | **Translate** | Live speech translation through your STT and translation/LLM provider |
 | **Transcribe** | Live captions on the glasses, optionally saved as a note |
 | **Teleprompt** | Scripts scrolled on the glasses, following your voice |
@@ -42,7 +43,7 @@ Glasses apps, each fed by a provider you configure:
 | **Notifications** | Phone notifications forwarded to the glasses, per-app allow list (off for every app by default) |
 | **QuickList / Notes** | Tasks and notes in CalDAV (VTODO/VJOURNAL), a Markdown folder, the Android tasks provider (OpenTasks, Tasks.org) or local storage |
 | **Terminal** | Coding-agent sessions on the glasses through [even-terminal](docs/specs/even-terminal-api.md) or agentd |
-| **Health** | The R1 ring's health records (heart rate, SpO2, temperature, HRV, steps, calories), stored locally |
+| **Health** | The R1 ring's health records (heart rate, SpO2, temperature, HRV, steps, calories), kept in memory while the app runs |
 | **R1 ring** | Pairing, registration with the glasses (as their input device), status and battery |
 | **Firmware tools** | Update and recovery flows, **simulator only** |
 | **Plugins** | Your own glasses apps drawn by the phone on an EvenHub page ([docs/plugins.md](docs/plugins.md)); compiled in, API unstable |
@@ -122,6 +123,7 @@ core/net                     the only HTTP client; enforces the Even cloud switc
 core/data                    database (SQLDelight), TOML config, secret store interface
 core/device                  device-neutral interfaces: glasses and ring drivers, ports, render surfaces
 core/link                    sans-IO link engine: write queue, acks, watchdog, recovery
+device/g1                    G1 wire format and driver (simulator-tested only)
 device/g2                    G2/R1 wire format, Wire code generated from proto/g2, the driver
 core/sim                     G2 + R1 simulator used by the tests, the CLI and the desktop app
 platform/android, desktop    Bluetooth (Android, BlueZ), microphone, secret stores; native LC3 codec
@@ -141,7 +143,8 @@ Decisions and their reasons are in [docs/decisions.md](docs/decisions.md); the o
 ## Roadmap
 
 - Hardware validation of every feature, one by one ([docs/hw-test.md](docs/hw-test.md)).
-- G1 glasses support (optional, P9).
+- G1 glasses: the official app's features are in ([list](docs/specs/g1-parity.md)), tested only against a simulator
+  written from public notes. It needs someone with a G1.
 - Offline, on-device speech-to-text, text-to-speech and a small LLM (optional, P9).
 - Even cloud features, only behind the switch.
 - Windows and macOS desktop builds.
@@ -173,6 +176,7 @@ DotLens builds on facts and behaviour documented by other projects. No code was 
   R1 framing and checksums.
 - [MentraOS](https://github.com/Mentra-Community/MentraOS) (Apache-2.0): G2 and G1 command order and timings.
 - [EvenDemoApp](https://github.com/even-realities/EvenDemoApp) (BSD-2-Clause): G1 reference.
+- [G1_Extended](https://github.com/LabbeSimon/G1_Extended) (EUPL-1.2): G1 protocol notes; facts only.
 - [G2CC](https://github.com/expectbugs/G2CC) (AGPL-3.0) and damage-wm (no licence): link-stability behaviour and
   ideas, facts only.
 - [everything-evenhub](https://github.com/even-realities/everything-evenhub) and

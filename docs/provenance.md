@@ -10,7 +10,7 @@ licence; anything not listed was written for this project.
 | tools/re/*.py | evenapp v1 tools (same author) | MIT | Copied |
 | Bluetooth stability behaviour | expectbugs/G2CC (AGPL-3.0): behaviour only, from its README, changelog and commit messages | — | Re-implemented; no code copied |
 | Simulator ideas | expectbugs/damage-wm (no licence) | — | Ideas only; no code copied |
-| G1 protocol (P9) | MentraOS G1.kt (Apache-2.0), EvenDemoApp (BSD-2-Clause) | Apache-2.0 / BSD-2 | Reference; any ported code gets a line here |
+| device/g1 (commands, layouts, reply codes, screen ids, events, limits), core/sim `g1/` | [G1_Extended](https://github.com/LabbeSimon/G1_Extended) `docs/protocol/*.md` at 602d7c9 (its analysis of the official app 1.6.5 and firmware 1.6.6); cross-checked with EvenDemoApp, MentraOS `G1.kt`, [Fahrplan](https://github.com/meyskens/fahrplan) `lib/models/g1/`, and [Even-G1-Firmware](https://github.com/JohnRThomas/Even-G1-Firmware) (map bit order and shades) | EUPL-1.2 / BSD-2-Clause / Apache-2.0 / BSD-2-Clause / MIT (unofficial) | Protocol facts re-implemented in Kotlin; no code copied. MentraOS's glyph table was not used |
 | Icons | even-realities/everything-evenhub, JustinasLa/evenhub-app-ui | MIT | Rasterised for the glasses |
 | ui/…/composeResources/font/doto.ttf | google/fonts commit 7380f7ce, `ofl/doto` (sha256 6f4fe7d3…) | OFL-1.1 (`doto_ofl.txt` shipped beside it) | Copied, renamed only (resource names must be identifiers) |
 | ui/…/composeResources/font/hanken_grotesk.ttf | google/fonts commit c1eda923, `ofl/hankengrotesk` (sha256 813b3f8f…) | OFL-1.1 (`hanken_grotesk_ofl.txt`) | Copied, renamed only |
