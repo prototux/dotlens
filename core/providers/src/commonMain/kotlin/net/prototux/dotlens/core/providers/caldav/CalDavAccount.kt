@@ -10,6 +10,7 @@ import net.prototux.dotlens.core.providers.Provider
 import net.prototux.dotlens.core.providers.ProviderFactory
 import net.prototux.dotlens.core.providers.ProviderKind
 import net.prototux.dotlens.core.providers.ProviderResult
+import net.prototux.dotlens.core.providers.http.sameOrigin
 import net.prototux.dotlens.core.providers.settings.SettingField
 import net.prototux.dotlens.core.providers.settings.SettingType
 import net.prototux.dotlens.core.providers.settings.SettingValue
@@ -30,9 +31,13 @@ interface CalDavAccount : Provider, ConnectionTest {
 
     /**
      * The login for [collection]: an absolute URL is used as it is, a path is taken relative to the account URL,
-     * and an empty one is the account URL itself (an account set up with a collection's URL).
+     * and an empty one is the account URL itself (an account set up with a collection's URL). On another server
+     * than the account's the user name and password are left out: that server may only be asked without them.
      */
-    fun at(collection: String): DavConfig = login.copy(url = resolve(login.url, collection.trim()))
+    fun at(collection: String): DavConfig {
+        val url = resolve(login.url, collection.trim())
+        return if (url == login.url || sameOrigin(url, login.url)) login.copy(url = url) else login.copy(url = url, username = null, password = null)
+    }
 
     companion object Kind : ProviderKind<CalDavAccount>("caldav_account") {
         /** The first account's id; the others are `caldav-2`, `caldav-3`... */
@@ -81,7 +86,7 @@ object CalDavAccountFactory : ProviderFactory<DavConfig, CalDavAccount> {
         listOf(
             SettingField(
                 "url", SettingType.Url, "Server", required = true,
-                help = "e.g. https://cloud.example/remote.php/dav/ or https://radicale.lan:5232/me/; each app picks its collection",
+                help = "e.g. https://cloud.example/remote.php/dav/ or https://radicale.lan:5232/me/; each app picks its collection. The login is sent to this server only",
             ),
             SettingField("username", SettingType.Text, "User name"),
             SettingField("password", SettingType.Secret, "Password", help = "An app password where the server offers them"),

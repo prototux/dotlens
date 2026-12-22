@@ -39,6 +39,10 @@ class CalDavAccountTest {
         assertEquals("https://dav.lan/remote.php/dav/calendars/me/tasks/", a.at("calendars/me/tasks/").url)
         assertEquals("https://dav.lan/other/journal/", a.at("/other/journal/").url)
         assertEquals("https://elsewhere.lan/j/", a.at("https://elsewhere.lan/j/").url)
+        for (other in listOf("https://elsewhere.lan/j/", "http://dav.lan/j/", "https://dav.lan:8443/j/", "https://dav.lan@elsewhere.lan/j/")) {
+            assertEquals(null to null, a.at(other).let { it.username to it.password }, "$other must not get the login")
+        }
+        assertEquals("app-pass", a.at("https://DAV.lan/j/").password, "the same server, written out")
         assertEquals("me", a.at("x/").username)
         assertEquals("app-pass", a.at("x/").password)
         assertTrue("app-pass" !in a.login.toString())
