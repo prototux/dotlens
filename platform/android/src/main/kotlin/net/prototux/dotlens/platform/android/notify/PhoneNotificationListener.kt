@@ -29,6 +29,7 @@ class PhoneNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         (application as? CoMapsNavigation.Host)?.coMaps?.removed(sbn)
+        (application as? PhoneNotificationFeed.Host)?.notificationFeed?.removed(sbn.key)
     }
 
     private fun phoneNotificationOf(sbn: StatusBarNotification): PhoneNotification {

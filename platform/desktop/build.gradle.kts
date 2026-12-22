@@ -2,6 +2,7 @@ plugins { id("dotlens.jvm") }
 
 dependencies {
     api(projects.core.features)
+    api(projects.device.g1)
     api(projects.device.g2)
     implementation(libs.bluez.dbus)
     // Found by dbus-java through ServiceLoader at runtime (decision I22).

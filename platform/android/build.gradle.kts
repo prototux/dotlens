@@ -25,6 +25,7 @@ android {
 
 dependencies {
     api(projects.core.features)
+    api(projects.device.g1)
     api(projects.device.g2)
     // Ring DFU (dfu/NordicRingDfu.kt, decision D3); BSD-3-Clause.
     implementation(libs.nordic.dfu)

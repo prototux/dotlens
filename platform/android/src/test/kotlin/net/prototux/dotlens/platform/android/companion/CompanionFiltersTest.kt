@@ -20,6 +20,8 @@ class CompanionFiltersTest {
         assertFalse(name.matches("Even G2_32_L_D4DE80"), "not the left lens")
         assertFalse(name.matches("Even G2_32_R_D4DE81"), "not another pair")
         assertFalse(name.matches("Even G2_32_R_D4DE80x"))
+        assertTrue(name.matches("Even G1_45_R_92333"), "a G1 name carries no address")
+        assertFalse(name.matches("Even G1_45_L_92333"))
     }
 
     @Test

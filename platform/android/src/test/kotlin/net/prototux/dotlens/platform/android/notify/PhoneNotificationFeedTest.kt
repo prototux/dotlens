@@ -50,6 +50,21 @@ class PhoneNotificationFeedTest {
     }
 
     @Test
+    fun aDismissedNotificationIsReportedOnceByItsEventsId() = runTest {
+        val feed = feed()
+        val gone = mutableListOf<Long>()
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) { feed.dismissed.collect { gone += it } }
+        feed.offer(signal)
+        feed.offer(signal.copy(text = "changed"))
+        feed.removed(signal.key)
+        feed.removed(signal.key)
+        feed.removed("never seen")
+        runCurrent()
+        assertEquals(listOf(2L), gone)
+        assertTrue(feed.offer(signal.copy(text = "changed")), "posted again after it was dismissed")
+    }
+
+    @Test
     fun noiseIsDropped() {
         val feed = feed()
         assertFalse(feed.offer(signal.copy(packageName = "net.prototux.dotlens")), "our own service notification")

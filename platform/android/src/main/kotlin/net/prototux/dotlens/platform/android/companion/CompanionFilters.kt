@@ -35,8 +35,11 @@ object CompanionFilters {
     fun glasses(rightLens: BdAddr): List<FilterSpec> =
         listOf(FilterSpec.LeAddress(rightLens.value), FilterSpec.LeName(rightLensName(rightLens)))
 
-    /** Case-insensitive, anchored: `Even G2_32_R_D4DE80` for `02:00:00:D4:DE:80`. */
-    fun rightLensName(addr: BdAddr): String = "(?i)^Even G2_[^_]+_R_${addr.value.takeLast(8).replace(":", "")}$"
+    /**
+     * Case-insensitive, anchored: `Even G2_32_R_D4DE80` for `02:00:00:D4:DE:80`. A G1's
+     * name does not carry its address, so any right G1 arm is listed; the picked address is checked against the pairing.
+     */
+    fun rightLensName(addr: BdAddr): String = "(?i)^Even (G2_[^_]+_R_${addr.value.takeLast(8).replace(":", "")}|G1_[^_]+_R_[^_]+)$"
 
     /**
      * The R1 ring, bonded since D49: among the bonded devices (its address may be random static, I115, which an

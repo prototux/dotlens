@@ -44,6 +44,16 @@ class PhoneNotificationFeed(
     )
     val events: SharedFlow<GlassesNotification> = flow.asSharedFlow()
 
+    private val gone = MutableSharedFlow<Long>(extraBufferCapacity = BUFFER, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Ids of [events] whose notification left the phone. */
+    val dismissed: SharedFlow<Long> = gone.asSharedFlow()
+
+    /** The event last made of each notification, by [PhoneNotification.key]. */
+    private val lastId = object : LinkedHashMap<String, Long>(RECENT, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > RECENT
+    }
+
     private val lastContent = object : LinkedHashMap<String, Pair<String, String>>(RECENT, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<String, String>>?) = size > RECENT
     }
@@ -70,8 +80,17 @@ class PhoneNotificationFeed(
             postedAt = n.postedAt,
             subtitle = n.subText?.trim()?.takeIf { it.isNotEmpty() },
         )
+        lastId[n.key] = event.id
         flow.tryEmit(event) // Never fails: DROP_OLDEST.
         return true
+    }
+
+    /** The notification [key] was dismissed, read or withdrawn. */
+    @Synchronized
+    fun removed(key: String) {
+        // The same text may be posted again later, and is then news.
+        lastContent.remove(key)
+        lastId.remove(key)?.let(gone::tryEmit)
     }
 
     private companion object {
