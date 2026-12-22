@@ -18,11 +18,11 @@ import net.prototux.dotlens.core.device.TextPort
 import net.prototux.dotlens.core.device.audio.AudioIn
 import net.prototux.dotlens.core.features.Feature
 import net.prototux.dotlens.core.features.FeatureContext
-import net.prototux.dotlens.core.features.FeatureId
 import net.prototux.dotlens.core.features.evenai.LocalTime
 import net.prototux.dotlens.core.features.notes.NoteSink
-import net.prototux.dotlens.core.features.notes.NoteWrite
+import net.prototux.dotlens.core.net.FeatureId
 import net.prototux.dotlens.core.providers.llm.LlmProvider
+import net.prototux.dotlens.core.providers.notes.NoteWrite
 import net.prototux.dotlens.core.providers.settings.SettingField
 import net.prototux.dotlens.core.providers.settings.SettingType
 import net.prototux.dotlens.core.providers.settings.SettingValue

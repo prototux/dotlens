@@ -203,7 +203,7 @@ class G2DashboardPort(
 
     /** Push order of §2.4's connect flow; one entry per widget kind. */
     private enum class WidgetKind {
-        Weather, Calendar, Stocks, News;
+        Weather, Calendar, Stocks, News, Map;
 
         companion object {
             fun of(w: DashboardWidget): WidgetKind = when (w) {
@@ -211,6 +211,7 @@ class G2DashboardPort(
                 is DashboardWidget.Calendar -> Calendar
                 is DashboardWidget.Stocks -> Stocks
                 is DashboardWidget.News -> News
+                is DashboardWidget.Map -> Map
             }
         }
     }

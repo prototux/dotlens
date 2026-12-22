@@ -209,7 +209,7 @@ internal class NavigateSession(
         port, label, GuidanceFormat(cfg().imperial, local), ctx.clock, cfg().methodCode, painter, scope, status, ctx.log,
     )
 
-    private fun painter(c: NavigateConfig): MapPainter? {
+    private suspend fun painter(c: NavigateConfig): MapPainter? {
         if (!c.miniMap && !c.overviewMap) return null
         val tiles = ctx.providers.first(MapTileProvider) ?: return null
         return MapPainter(tiles, port, ctx.timeSource, c.mapZoom, c.miniMap, c.overviewMap, c.rotateOnPhone || !port.turnsMap, ctx.log)

@@ -23,6 +23,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class ProviderRegistryTest {
     private object EvenCloudWeather : ProviderFactory<Unit, WeatherProvider> {
@@ -84,7 +85,7 @@ class ProviderRegistryTest {
     }
 
     @Test
-    fun providerSetLooksUpByKind() {
+    fun providerSetLooksUpByKind() = runTest {
         val weather = object : WeatherProvider {
             override suspend fun current(): ProviderResult<WeatherReport> = error("unused")
         }

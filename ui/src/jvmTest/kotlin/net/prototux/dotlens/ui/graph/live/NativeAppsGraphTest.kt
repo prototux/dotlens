@@ -80,7 +80,7 @@ class NativeAppsGraphTest {
     }
 
     @Test
-    fun navigateServersFollowTheirProviders() {
+    fun navigateServersFollowTheirProviders() = runTest {
         val g = graph()
         val first = assertNotNull(g.providers.first(RouterProvider))
         assertSame(first, g.providers.first(RouterProvider), "kept while the router provider is unchanged")

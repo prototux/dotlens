@@ -157,7 +157,7 @@ class NavProvidersTest {
     }
 
     @Test
-    fun theServersPickValhallaAndLeaveTilesOutWithoutADecoder() {
+    fun theServersPickValhallaAndLeaveTilesOutWithoutADecoder() = runTest {
         val http = MockHttp { error("no request") }
         val set = NavProviders.build(NavServers(routerId = "valhalla"), http, decoder = null)
         assertIs<ValhallaRouter>(set.first(RouterProvider))

@@ -184,7 +184,8 @@ class ConfigBundleTest {
             db.suggestions.learn("from the file", t0)
             ConfigBundle.export(bundle, AppConfig(), db)
         }
-        val broken = object : ConfigStore by FileConfigStore.open(dir.resolve("config.toml")) {
+        val real = FileConfigStore.open(dir.resolve("config.toml"))
+        val broken = object : ConfigStore by real {
             override suspend fun update(transform: (AppConfig) -> AppConfig): ConfigUpdate = ConfigUpdate.WriteFailed("disk full")
         }
         JvmDatabase.open(null, EmptyCoroutineContext).use { db ->
