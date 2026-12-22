@@ -66,7 +66,7 @@ class NativeAppsGraphTest {
         val session = featureSession(IdleDriver, ProviderSet.Empty, SettingsFeatureConfig(config), evenAi = EvenAiDeps(), apps = graph())
         val apps = assertNotNull(session.apps)
         assertEquals(
-            listOf("conversate", "translate", "transcribe", "teleprompt", "navigate", "quick_list", "notes", "terminal"),
+            listOf("conversate", "translate", "transcribe", "teleprompt", "navigate", "quick_list", "notes", "terminal", "brief", "quick_notes"),
             apps.all.map { it.id.value },
         )
         assertNotNull(session.evenAi)

@@ -3,8 +3,8 @@
 This guide gets the phone app, the desktop app and the `dotlens` tool onto your devices, pairs a reset G2 and R1,
 and sets up your own servers. The test itself is in [hw-test.md](hw-test.md).
 
-What this build is: a **debug build**, version 0.1.0, tested on the simulator only (nothing has run on real
-glasses yet). Real firmware updates are switched off in the code; the Firmware screen can only rehearse on the
+What this build is: a **debug build**, version 0.1.0, tested on the simulator, with one
+short run on a real G2 so far and none on a G1. Real firmware updates are switched off in the code; the Firmware screen can only rehearse on the
 simulator. Even's cloud is off and stays off unless you turn it on.
 
 ## 1. Build the test kit

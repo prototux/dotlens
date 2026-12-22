@@ -770,6 +770,16 @@ Tests (each alone, memory-capped): :device:g2:jvmTest 274, :core:sim:jvmTest 121
 :tools:cli:test 35, tools/re unittest 30; all passed. `:app:desktop:compileKotlin`, `:tools:cli:installDist` and
 `dotlens sim-demo` (exit 0) passed. Not verified: the CI workflow on GitHub's runners.
 
+## Audit, G1 support, live brief (2026-12-22)
+
+Audit findings and their status: `docs/audit-2026-12-21.md`; the ones marked "architect" wait for a decision. G1
+features against the official app's: `docs/specs/g1-parity.md`. Decisions D61, I129-I140.
+
+Tested by GitHub CI only (every module's JVM and Android unit tests, both apps, the CLI and the simulator demo).
+Not verified: anything on a real G1; the live brief on a real G2 (its page is drawn by the phone); that a slow or
+broken microphone, a full disk or a lost link behaves on a phone as in the tests. Fixes without a test of their
+own: B7 (closed CalDAV client) and B8 (export and import buttons).
+
 ## P4 dependency requests
 
 None added. `tools:cli` uses `ktor-client-mock` (already in the catalog, Apache-2.0, approved Ktor stack) in

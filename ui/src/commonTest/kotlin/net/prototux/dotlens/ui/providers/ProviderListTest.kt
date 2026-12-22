@@ -26,7 +26,7 @@ class ProviderListTest {
 
         val llm = groups.first().rows.single()
         assertEquals("Language model (LLM)", llm.label)
-        assertEquals("Used by Even AI, Conversate, Translate", llm.usedBy)
+        assertEquals("Used by Even AI, Conversate, Live brief, Translate", llm.usedBy)
         val caldav = groups.last().rows.first()
         assertNull(caldav.form, "not in this build")
         assertEquals(ProviderStatus(ProviderHealth.NotConfigured, NOT_IN_THIS_VERSION), caldav.status)
