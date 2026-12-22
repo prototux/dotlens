@@ -70,7 +70,7 @@ class NavigateFeature(private val deps: NavigateDeps = NavigateDeps()) : Feature
         launch { port.requests.collect { commands.send(Command.Glasses(it)) } }
         deps.handoff.forEach { app -> launch { session.mirror(app) } }
         activeTrip?.let { trip ->
-            ctx.log("navigate: resuming the trip to ${trip.label}")
+            ctx.log("navigate: resuming the trip")
             session.start(trip)
         }
         for (c in commands) session.handle(c)

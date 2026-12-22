@@ -52,9 +52,10 @@ internal class DashboardRefresher(
         status.update { it.copy(lastRefresh = ctx.clock.now()) }
     }
 
-    /** Null when the data is what the glasses already show. */
+    /** Null when the data, and what the phone says about it, is unchanged. */
     private suspend fun push(kind: WidgetKind, widget: DashboardWidget): WidgetStatus? {
-        if (shown[kind] == widget) return null
+        // The glasses show it already; after a failed fetch the phone still has to hear that it is good again.
+        if (shown[kind] == widget) return WidgetStatus.Shown(ctx.clock.now()).takeIf { status.value.widgets[kind] !is WidgetStatus.Shown }
         return when (val r = port.push(listOf(widget))) {
             PortResult.Ok -> {
                 shown[kind] = widget

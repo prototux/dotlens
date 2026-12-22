@@ -82,6 +82,12 @@ class NotificationsFeature : Feature {
                     wake.trySend(Unit)
                 }
             }
+            launch {
+                ctx.dismissedNotifications.collect { id ->
+                    // One still waiting must not turn up after it was dismissed.
+                    if (!queueLock.withLock { queue.remove(id) }) port.remove(id)
+                }
+            }
             sendLoop(ctx, port, wake) { queueLock.withLock { queue.poll() } }
         }
     }

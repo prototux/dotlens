@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -164,8 +165,14 @@ class TranscribeFeature(private val deps: TranscribeDeps = TranscribeDeps()) : F
         suspend fun finish(closeGlasses: Boolean) {
             val began = startedAt ?: return
             startedAt = null
-            listening?.cancel()
+            // Joined, so the last line is in and nobody writes [lines] any more.
+            listening?.cancelAndJoin()
             listening = null
+            // From here on the session is over for a second finish, so a link lost now must not cancel the save.
+            withContext(NonCancellable) { closeAndSave(began, closeGlasses) }
+        }
+
+        private suspend fun closeAndSave(began: Instant, closeGlasses: Boolean) {
             if (closeGlasses && glassesOpen) port.close().takeIf { it != PortResult.Ok }?.let { ctx.log("transcribe: close: $it") }
             glassesOpen = false
             sessionState.value = null

@@ -1,5 +1,8 @@
 package net.prototux.dotlens.core.features.notes
 
+import kotlin.time.Duration
+import kotlin.time.Instant
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -11,6 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.prototux.dotlens.core.device.PortKey
 import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.device.audio.AudioIn
@@ -30,8 +34,6 @@ import net.prototux.dotlens.core.providers.notes.NotesBackend
 import net.prototux.dotlens.core.providers.settings.SettingsSchema
 import net.prototux.dotlens.core.providers.stt.SttOptions
 import net.prototux.dotlens.core.providers.stt.SttProvider
-import kotlin.time.Duration
-import kotlin.time.Instant
 
 /**
  * [backend] is the back-end `[notes]` names right now (built by the app graph), null while it is not set up;
@@ -81,6 +83,18 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
 
     /** A phone-side change: the running session reloads and tells the glasses. */
     private val changed = Channel<Unit>(Channel.CONFLATED)
+    private val editCount = MutableStateFlow(0)
+
+    /** Counts the changes made on this phone, for [QuickNotesFeature]. */
+    internal val edits: StateFlow<Int> = editCount.asStateFlow()
+
+    /** Every note as the back-end has it now; null when it cannot be read. */
+    internal suspend fun current(): List<Note>? = (backendOrNull()?.list() as? ProviderResult.Ok)?.value
+
+    private fun edited() {
+        changed.trySend(Unit)
+        editCount.update { it + 1 }
+    }
 
     override suspend fun run(ctx: FeatureContext) {
         val port = ctx.port(NotePort) ?: return
@@ -95,7 +109,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
         val stt = deps.stt() ?: ctx.providers.first(SttProvider)
         val layout = NoteLayout(LocalTime(deps.utcOffset)) { ctx.clock.now() }
         val session = NotesSession(
-            port, backend, layout, stt?.let { Dictation(it, SttOptions(language = s.language)) }, microphone(ctx), this, ctx.log, deps.local,
+            port, CurrentNotes(backend, ::backendOrNull), layout, stt?.let { Dictation(it, SttOptions(language = s.language)) }, microphone(ctx), this, ctx.log, deps.local,
             deps.unsynced,
         ) { notesState.value = it }
         changed.tryReceive()
@@ -108,7 +122,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
         try {
             port.requests.collect { session.handle(it) }
         } finally {
-            session.discard()
+            withContext(NonCancellable) { session.rescue() }
         }
     }
 
@@ -121,9 +135,9 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
 
     /** On the user's back-end, else kept in this device's notes (logged as not synced); Failed only when neither took it. */
     override suspend fun save(title: String, body: String): NoteWrite = when (val f = fileNote(::backendOrNull, deps.local, title, body, deps.unsynced)) {
-        is Filed.Synced -> NoteWrite.Saved(f.note).also { changed.trySend(Unit) }
+        is Filed.Synced -> NoteWrite.Saved(f.note).also { edited() }
         is Filed.KeptLocally -> NoteWrite.Saved(f.note).also {
-            deps.log("notes: the notes back-end did not take '$title' (${f.reason}); kept in this device's notes, not synced")
+            deps.log("notes: the notes back-end did not take a note (${f.reason}); kept in this device's notes, not synced")
         }
         is Filed.Lost -> NoteWrite.Failed(ProviderError.Source(f.reason))
     }
@@ -152,7 +166,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
 
     /** Re-read the back-end now (the UI's refresh); ignored while the glasses are not connected. */
     fun refreshNow() {
-        changed.trySend(Unit)
+        edited()
     }
 
     /** Even AI's notes source: the newest titles. */
@@ -166,7 +180,7 @@ class NotesFeature(private val deps: NotesDeps) : Feature, NoteSink {
     private suspend fun phoneWrite(mine: Note?, op: suspend (NotesBackend) -> NoteWrite): NoteWrite {
         val w = op(backend())
         when (w) {
-            is NoteWrite.Saved -> changed.trySend(Unit)
+            is NoteWrite.Saved -> edited()
             is NoteWrite.Conflict -> if (mine != null) conflictState.update { it + NoteConflict(mine, w.current) }
             is NoteWrite.Failed -> {}
         }

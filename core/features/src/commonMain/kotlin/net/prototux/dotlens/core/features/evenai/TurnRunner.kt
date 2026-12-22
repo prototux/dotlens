@@ -3,6 +3,7 @@ package net.prototux.dotlens.core.features.evenai
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
@@ -14,6 +15,7 @@ import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.device.SettingsPort
 import net.prototux.dotlens.core.device.TurnId
 import net.prototux.dotlens.core.device.TurnRef
+import net.prototux.dotlens.core.device.audio.AudioException
 import net.prototux.dotlens.core.device.audio.AudioIn
 import net.prototux.dotlens.core.device.audio.FallbackAudioIn
 import net.prototux.dotlens.core.device.audio.MicPort
@@ -87,8 +89,10 @@ internal class TurnRunner(
             ctx.log("even_ai: ${s.backend} unreachable (${outcome.failure?.detail}), answering with the pipeline")
             outcome = turn.play(pipeline, input)
         }
-        finish(turn, outcome, services)
+        finish(turn, outcome)
+        // Before the answer is read aloud: closing the popup meanwhile cancels the turn, not its place in the history.
         save(session, turnId, outcome)
+        speakAnswer(turn, outcome, services)
         progress(AskProgress.Done(outcome.failure?.let { failureMessage(it) }, onGlasses = true))
         return outcome.followUp && outcome.failure == null
     }
@@ -114,7 +118,7 @@ internal class TurnRunner(
                 is TurnInput.Voice -> microphone()?.let { backend.session(input.trigger, it.capture().until(speechEnd), tools) }
             }
             if (events == null) failure = AssistantEvent.Failed(AssistantFailure.Audio, "no microphone")
-            events?.collect { e ->
+            events?.failingAsAudio()?.collect { e ->
                 when (e) {
                     is AssistantEvent.Question -> {
                         question = e.text
@@ -140,32 +144,40 @@ internal class TurnRunner(
             Outcome(question, text.toString(), failure, followUp, voiced, asked)
         }
 
+        /** A microphone that fails (permission, busy) ends the turn like any other failure, with an answer on the glasses. */
+        private fun Flow<AssistantEvent>.failingAsAudio(): Flow<AssistantEvent> = catch { e ->
+            if (e !is AudioException) throw e
+            emit(AssistantEvent.Failed(AssistantFailure.Audio, e.message ?: "microphone failed"))
+        }
+
         /** Without cards (2.3.2) the question goes out as text and the backend hears the answer or times out (v1). */
         private suspend fun confirm(e: AssistantEvent.Confirm) {
             when (cards.confirm(e.summary)) {
                 Confirmation.Yes -> e.answer.complete(true)
                 Confirmation.No -> e.answer.complete(false)
                 // Silence is not a "no": the backend's own timeout answers it (P4 review).
-                Confirmation.NoAnswer -> ctx.log("even_ai: no answer to \"${e.summary}\"")
+                Confirmation.NoAnswer -> ctx.log("even_ai: a confirmation got no answer")
                 null -> port.reply(answer, "${e.summary}?", final = true)
             }
         }
     }
 
-    private suspend fun finish(turn: Turn, o: Outcome, services: AssistantServices) {
+    private suspend fun finish(turn: Turn, o: Outcome) {
         val failure = o.failure
         if (failure == null) {
             port.reply(turn.answer, "", final = true)
-            val out = deps.audioOut
-            val tts = services.tts
-            if (turn.s.speakReplies && !o.voiced && o.answer.isNotBlank() && tts != null && out != null) {
-                speak(out) { tts.speak(o.answer).audio { ctx.log("even_ai: text to speech failed: ${it.message}") } }
-            }
             return
         }
         ctx.log("even_ai: turn failed, ${failure.failure}: ${failure.detail}")
         port.prompt(turn.answer, promptFor(failure.failure))
         if (failure.failure != AssistantFailure.NothingHeard) port.reply(turn.answer, failureMessage(failure), final = true)
+    }
+
+    private suspend fun speakAnswer(turn: Turn, o: Outcome, services: AssistantServices) {
+        val out = deps.audioOut ?: return
+        val tts = services.tts ?: return
+        if (o.failure != null || o.voiced || o.answer.isBlank() || !turn.s.speakReplies) return
+        speak(out) { tts.speak(o.answer).audio { ctx.log("even_ai: text to speech failed: ${it.message}") } }
     }
 
     private suspend fun save(session: Long, turnId: Long, o: Outcome) {
@@ -220,7 +232,7 @@ internal class TurnRunner(
         deps.history.turns(session).filter { it.id != turnId && it.failed == null }.takeLast(turns)
             .flatMap { listOf(ChatMessage.User(it.question), ChatMessage.Assistant(it.answer)) }
 
-    private fun tools(services: AssistantServices, cards: CardHost, s: EvenAiSettings) = GlassesTools(
+    private suspend fun tools(services: AssistantServices, cards: CardHost, s: EvenAiSettings) = GlassesTools(
         ToolContext(
             settings = ctx.port(SettingsPort),
             notifications = ctx.port(NotificationPort),

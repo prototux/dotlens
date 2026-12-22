@@ -51,6 +51,7 @@ class FeatureHost(
     private val restartDelay: Duration = RESTART_DELAY,
     private val log: (String) -> Unit = {},
     private val paused: Flow<Boolean> = flowOf(false),
+    private val dismissedNotifications: Flow<Long> = emptyFlow(),
 ) {
     private val stateFlow = MutableStateFlow<Map<FeatureId, FeatureState>>(
         registry.features.associate { it.id to FeatureState.Waiting },
@@ -59,7 +60,7 @@ class FeatureHost(
 
     /** Runs until cancelled. */
     suspend fun run() {
-        val ready = driver.status.map { it.isReady() }.distinctUntilChanged()
+        val ready = driver.status.map { it.isReady(driver.caps.value.primary) }.distinctUntilChanged()
         combine(ready, paused.distinctUntilChanged()) { r, p -> r to p }.distinctUntilChanged().collectLatest { (isReady, isPaused) ->
             when {
                 !isReady -> registry.features.forEach { set(it, FeatureState.Waiting) }
@@ -120,7 +121,7 @@ class FeatureHost(
     }
 
     private fun contextFor(settings: StateFlow<SettingValues>) =
-        FeatureContext(driver, providers, settings, clock, timeSource, phoneNotifications, log)
+        FeatureContext(driver, providers, settings, clock, timeSource, phoneNotifications, log, dismissedNotifications)
 
     private fun set(f: Feature, state: FeatureState) = stateFlow.update { it + (f.id to state) }
 
@@ -130,11 +131,11 @@ class FeatureHost(
 }
 
 /**
- * The primary (right) lens is up: it carries all display, input and settings traffic (`G2_BLE_PROTOCOL.md`
- * §1.1), so only its revive is a glasses-level revive that restarts features. A left-lens drop and reconnect only
- * changes that lens's status (I110): on the first hardware run every left reconnect restarted all 14 features and
- * re-pushed the right lens's state. Probing counts as ready: writes still flow while the watchdog's probe is out
- * (`LinkState.Probing`), so a probe must not restart every feature either.
+ * The [primary] lenses are up. On the G2 that is the right lens: it carries all display, input and settings traffic
+ * (`G2_BLE_PROTOCOL.md` §1.1), so only its revive is a glasses-level revive that restarts features. A left-lens drop
+ * and reconnect only changes that lens's status (I110): on the first hardware run every left reconnect restarted all
+ * 14 features and re-pushed the right lens's state. The G1 needs both arms. Probing counts as ready: writes still
+ * flow while the watchdog's probe is out (`LinkState.Probing`), so a probe must not restart every feature either.
  */
-internal fun GlassesStatus.isReady(): Boolean =
-    links[Lens.Right] == LinkState.Ready || links[Lens.Right] == LinkState.Probing
+internal fun GlassesStatus.isReady(primary: Set<Lens>): Boolean =
+    primary.all { links[it] == LinkState.Ready || links[it] == LinkState.Probing }

@@ -8,6 +8,8 @@ data class CaptionLine(val at: Duration, val speaker: String?, val text: String)
 
 /** What the app's Conversate screen shows. [lines] keeps the newest [ConversateState.MAX_LINES]. */
 data class ConversateState(
+    /** Counts the sessions since the app started. */
+    val id: Int = 0,
     val running: Boolean = false,
     val note: String? = null,
     val decisionModel: String = ConversateSettings.RULES,

@@ -199,7 +199,7 @@ internal class NavigateSession(
     }
 
     private suspend fun fail(target: TripTarget, reason: String, detail: String) {
-        ctx.log("navigate: ${target.label}: $reason ($detail)")
+        ctx.log("navigate: trip not started or ended: $reason ($detail)")
         report("error line", port.error(reason))
         status.value = NavigateStatus.Failed(target.label, reason, detail)
         remember(null)
@@ -212,7 +212,7 @@ internal class NavigateSession(
     private fun painter(c: NavigateConfig): MapPainter? {
         if (!c.miniMap && !c.overviewMap) return null
         val tiles = ctx.providers.first(MapTileProvider) ?: return null
-        return MapPainter(tiles, port, ctx.timeSource, c.mapZoom, c.miniMap, c.overviewMap, c.rotateOnPhone, ctx.log)
+        return MapPainter(tiles, port, ctx.timeSource, c.mapZoom, c.miniMap, c.overviewMap, c.rotateOnPhone || !port.turnsMap, ctx.log)
     }
 
     /** The platform's live position for the configured source, for the start of a trip. */

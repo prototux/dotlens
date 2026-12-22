@@ -70,7 +70,7 @@ class QuickListFeature(private val deps: QuickListDeps) : Feature, QuickListSink
         val ticks = Channel<QuickListTick>(Channel.UNLIMITED)
         // Subscribed before the first push, so no tick made right after it is missed.
         launch(start = CoroutineStart.UNDISPATCHED) { port.ticks.collect { ticks.send(it) } }
-        val mirror = QuickListMirror(port, backend, s, statusState, ctx.log)
+        val mirror = QuickListMirror(port, CurrentTasks(backend, deps.backend), s, statusState, ctx.log)
         dirty.tryReceive()
         mirror.reload()
         while (true) {

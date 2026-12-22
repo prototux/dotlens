@@ -1,5 +1,6 @@
 package net.prototux.dotlens.core.features.transcribe
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import net.prototux.dotlens.core.device.LanguagePair
 import net.prototux.dotlens.core.device.PortResult
@@ -79,6 +80,9 @@ class FakeTranscribePort : TranscribePort {
     val captions = mutableListOf<Pair<String, Boolean>>()
     var opens = 0
     var closes = 0
+
+    /** Set: the close waits for it, like a write on a link that is going away. */
+    var closeGate: CompletableDeferred<Unit>? = null
     var openAnswer: PortResult = PortResult.Ok
 
     override suspend fun open(): PortResult {
@@ -93,6 +97,7 @@ class FakeTranscribePort : TranscribePort {
 
     override suspend fun close(): PortResult {
         closes++
+        closeGate?.await()
         return PortResult.Ok
     }
 }

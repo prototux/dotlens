@@ -2,6 +2,7 @@ package net.prototux.dotlens.core.features.conversate
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.device.audio.AudioException
@@ -86,6 +88,9 @@ internal class ConversateSession(
     @Volatile private var sessionId: Long? = null
     @Volatile private var warned = emptySet<String>()
 
+    /** Which [ConversateState] is ours: a session still wrapping up must not write over the next one's. */
+    private var stateId = 0
+
     /** The running session's scope, for decisions launched from the caption stream. */
     @Volatile private var jobs: CoroutineScope? = null
 
@@ -99,7 +104,8 @@ internal class ConversateSession(
         }
         if (writer == null) warn("llm", "conversate: no language model configured, captions only")
         sessionId = store?.let { st -> guarded("store") { st.start(startedAt, title, note?.docId, runner.modelId) } }
-        state.value = ConversateState(running = true, note = note?.title, decisionModel = runner.modelId)
+        stateId = state.value.id + 1
+        state.value = ConversateState(id = stateId, running = true, note = note?.title, decisionModel = runner.modelId)
     }
 
     /** Runs until cancelled. */
@@ -146,15 +152,22 @@ internal class ConversateSession(
         store?.let { st -> guarded("store") { st.dwell(sid, id, shown) } }
     }
 
-    /** After the live jobs were cancelled: the closing card, the close, the save, the insights. */
+    /**
+     * After the live jobs were cancelled: the save, the closing card, the close, the insights. Saved first: the wearer
+     * often puts the glasses away right after ending a session, and the lost link cancels whatever follows.
+     */
     suspend fun finish(reason: EndReason) {
-        if (reason == EndReason.WearerEnded) closingCard()
-        if (reason != EndReason.GlassesClosed) {
-            val r = port.close()
-            if (r != PortResult.Ok) ctx.log("conversate: close not confirmed: $r")
+        withContext(NonCancellable) { saveRaw() }
+        try {
+            if (reason == EndReason.WearerEnded) closingCard()
+            if (reason != EndReason.GlassesClosed) {
+                val r = port.close()
+                if (r != PortResult.Ok) ctx.log("conversate: close not confirmed: $r")
+            }
+            wrapUp()
+        } finally {
+            show { it.copy(running = false, partial = "") }
         }
-        saveRaw()
-        wrapUp()
     }
 
     /** The transcript and counters, before any model call (and when the link was lost mid-session). */
@@ -169,7 +182,7 @@ internal class ConversateSession(
             speech.captions(audio.capture()).collect { onCaption(it) }
         } catch (e: AudioException) {
             ctx.log("conversate: microphone failed: ${e.message}")
-            state.update { it.copy(problem = "microphone failed: ${e.message}") }
+            show { it.copy(problem = "microphone failed: ${e.message}") }
         }
     }
 
@@ -178,7 +191,7 @@ internal class ConversateSession(
             is CaptionEvent.Partial -> {
                 lastSpeech = now()
                 if (captions && !paused) captionResult(port.caption(e.text, final = false))
-                state.update { it.copy(partial = e.text) }
+                show { it.copy(partial = e.text) }
             }
             is CaptionEvent.Final -> {
                 lastSpeech = now()
@@ -270,6 +283,7 @@ internal class ConversateSession(
         val ins = insights ?: return
         if (!summaryLock.tryLock()) return
         try {
+            val asOf = now()
             val (text, words) = lock.withLock {
                 val since = lines.filter { it.at >= lastSummaryAt }.joinToString("\n") { it.text }
                 since to engine.stats().words
@@ -280,9 +294,9 @@ internal class ConversateSession(
             if (r !is ProviderResult.Ok || r.value.isBlank()) return
             lock.withLock {
                 summaries += MidSummary(now(), r.value)
-                lastSummaryAt = now()
+                lastSummaryAt = asOf
                 lastSummaryWords = words
-                state.update { it.copy(summaries = summaries.toList()) }
+                show { it.copy(summaries = summaries.toList()) }
             }
         } finally {
             summaryLock.unlock()
@@ -322,7 +336,7 @@ internal class ConversateSession(
             result = result.copy(talk = TalkRatio.of(turns), summaries = summaries.toList())
             finished(summary, result.toJson())
         }
-        state.update { it.copy(running = false, partial = "", summary = summary, insights = result) }
+        show { it.copy(running = false, partial = "", summary = summary, insights = result) }
         val sid = sessionId
         if (sid != null) store?.let { st -> guarded("store") { st.finish(sid, done) } }
         if (sid != null && plain.isNotBlank()) {
@@ -354,8 +368,11 @@ internal class ConversateSession(
         val stats = engine.stats()
         val shownLines = lines.takeLast(ConversateState.MAX_LINES)
         val shownCues = cues.toList()
-        state.update { it.copy(stats = stats, lines = shownLines, cues = shownCues, partial = "") }
+        show { it.copy(stats = stats, lines = shownLines, cues = shownCues, partial = "") }
     }
+
+    private inline fun show(change: (ConversateState) -> ConversateState) =
+        state.update { if (it.id == stateId) change(it) else it }
 
     private fun captionResult(r: PortResult) {
         if (r != PortResult.Ok) warn("caption", "conversate: caption not shown: $r")

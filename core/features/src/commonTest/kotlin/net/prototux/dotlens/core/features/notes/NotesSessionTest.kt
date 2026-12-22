@@ -1,7 +1,12 @@
 package net.prototux.dotlens.core.features.notes
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import net.prototux.dotlens.core.device.audio.AudioException
+import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.Pcm16k
 import net.prototux.dotlens.core.device.notes.DraftAction
 import net.prototux.dotlens.core.device.notes.NoteListDirection
 import net.prototux.dotlens.core.device.notes.NoteRequest
@@ -57,6 +62,31 @@ class NotesSessionTest {
         s.handle(NoteRequest.Draft(DraftAction.Save))
         assertEquals("What time is it?", local.notes.single().body)
         assertTrue(logs.any { "not synced" in it })
+    }
+
+    @Test
+    fun aDraftStillOpenWhenTheSessionEndsIsFiledAsANote() = runTest {
+        val backend = MemoryNotes()
+        val s = session(FakeNotePort(), backend)
+        dictate(s)
+        s.rescue()
+        assertEquals("What time is it?", backend.notes.single().body)
+        s.rescue()
+        assertEquals(1, backend.notes.size, "nothing left to file")
+    }
+
+    @Test
+    fun aFailingMicrophoneEndsTheDictationButNotTheSession() = runTest {
+        val backend = MemoryNotes()
+        val broken = object : AudioIn {
+            override val name = "busy"
+            override fun capture(): Flow<Pcm16k> = flow { throw AudioException("in use by another app") }
+        }
+        val s = NotesSession(FakeNotePort(), backend, layout, Dictation(FakeStt(), SttOptions()), broken, backgroundScope, { logs += it }, null) {}
+        s.handle(NoteRequest.Voice(VoiceAction.Start))
+        testScheduler.runCurrent()
+        assertTrue(logs.any { "microphone failed" in it }, "$logs")
+        s.handle(NoteRequest.ListPage(1, NoteListDirection.First, null))
     }
 
     @Test

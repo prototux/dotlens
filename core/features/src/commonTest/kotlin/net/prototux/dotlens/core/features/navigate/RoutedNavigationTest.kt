@@ -124,4 +124,15 @@ class RoutedNavigationTest {
         assertEquals(TestRoute.C, fixes.last())
         assertEquals(6, fixes.size) // 0, 50, 100, 150, 200 m, then standing at the end
     }
+
+    @Test
+    fun reroutesThatDoNotHelpWaitLongerEachTime() = runTest {
+        val at = mutableListOf<Long>()
+        val router = FakeRouter { _, _ ->
+            at += testScheduler.currentTime / 1000
+            ProviderResult.Failed(ProviderError.Network("down"))
+        }
+        navigation(List(12) { offPath } + TestRoute.C, router).guidance().toList()
+        assertEquals(listOf(0L, 10L, 30L, 60L), at)
+    }
 }

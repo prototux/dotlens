@@ -1,5 +1,6 @@
 package net.prototux.dotlens.core.features.transcribe
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -16,6 +17,7 @@ import net.prototux.dotlens.core.features.notes.FlakyNotes
 import net.prototux.dotlens.core.features.notes.MemoryNotes
 import net.prototux.dotlens.core.features.notes.NotesDeps
 import net.prototux.dotlens.core.features.notes.NotesFeature
+import net.prototux.dotlens.core.link.LinkState
 import net.prototux.dotlens.core.providers.settings.SettingValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -99,6 +101,22 @@ class TranscribeFeatureTest {
         advanceTimeBy(5.seconds)
         h.reconnect()
         assertEquals(1, notes.saved.size)
+    }
+
+    @Test
+    fun aLinkLostDuringTheCloseStillSavesTheTranscriptOnce() = runTest {
+        val (h, feature) = started()
+        glasses(TranscribeRequest.Opened)
+        advanceTimeBy(5.seconds)
+        val gate = CompletableDeferred<Unit>()
+        port.closeGate = gate
+        assertTrue(feature.stop())
+        runCurrent()
+        h.driver.links(LinkState.Ready, LinkState.Recovering)
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("What time is it?"), notes.saved.map { it.second })
     }
 
     @Test

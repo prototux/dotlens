@@ -1,5 +1,6 @@
 package net.prototux.dotlens.core.features.dashboard
 
+import net.prototux.dotlens.core.device.DashboardLook
 import net.prototux.dotlens.core.features.Feature
 import net.prototux.dotlens.core.providers.settings.SettingField
 import net.prototux.dotlens.core.providers.settings.SettingType
@@ -25,10 +26,17 @@ internal data class DashboardConfig(
     val refresh: Duration,
     val calendarDaysAhead: Int,
     val clearOnConnect: Boolean,
+    val look: DashboardLook,
 ) {
     companion object {
         /** v1 never refreshed faster than once a minute (`DashboardNative.run`). */
         const val MIN_REFRESH_S = 60.0
+
+        const val LAYOUT = "layout"
+        const val PANE = "pane"
+        const val DATE = "date_order"
+        const val FAHRENHEIT = "fahrenheit"
+        const val TWELVE_HOURS = "twelve_hours"
 
         val schema = SettingsSchema(
             listOf(
@@ -52,6 +60,12 @@ internal data class DashboardConfig(
                     default = SettingValue.Flag(true),
                     help = "Removes what the official app left on the dashboard",
                 ),
+                // The G1's; the G2 keeps its own layout.
+                choice(LAYOUT, "Layout", DashboardLook().layout),
+                choice(PANE, "Large pane", DashboardLook().pane),
+                choice(DATE, "Date", DashboardLook().date),
+                SettingField(FAHRENHEIT, SettingType.Flag, "Fahrenheit", default = SettingValue.Flag(false)),
+                SettingField(TWELVE_HOURS, SettingType.Flag, "12-hour clock", default = SettingValue.Flag(false)),
             ),
         )
 
@@ -60,6 +74,13 @@ internal data class DashboardConfig(
             refresh = v.real("refresh_s").seconds,
             calendarDaysAhead = v.int("days_ahead").toInt(),
             clearOnConnect = v.flag("clear_on_connect"),
+            look = DashboardLook(
+                enumValueOf(v.text(LAYOUT)), enumValueOf(v.text(PANE)), v.flag(FAHRENHEIT), v.flag(TWELVE_HOURS), enumValueOf(v.text(DATE)),
+            ),
+        )
+
+        private inline fun <reified E : Enum<E>> choice(key: String, label: String, default: E) = SettingField(
+            key, SettingType.Text, label, default = SettingValue.Text(default.name), choices = enumValues<E>().map { it.name },
         )
     }
 }

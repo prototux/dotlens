@@ -1,5 +1,6 @@
 package net.prototux.dotlens.core.features.conversate
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
@@ -35,10 +36,17 @@ class FakeConversatePort : ConversatePort {
     val switches = mutableListOf<Triple<Boolean, Boolean, Boolean>>()
     var closes = 0
 
+    /** Set: the next cue waits for it, like a write on a link that is going away. */
+    var cueGate: CompletableDeferred<Unit>? = null
+
     override suspend fun prepNotes(notes: List<PrepNoteItem>, setup: ConversateSetup): PortResult = PortResult.Ok.also { noteLists += notes }
     override suspend fun start(setup: ConversateSetup, note: PrepNote?): PortResult = PortResult.Ok.also { starts += setup to note }
     override suspend fun caption(text: String, final: Boolean): PortResult = PortResult.Ok.also { captions += text to final }
-    override suspend fun cue(card: CueCard): PortResult = PortResult.Ok.also { cues += card }
+    override suspend fun cue(card: CueCard): PortResult {
+        cueGate?.await()
+        cues += card
+        return PortResult.Ok
+    }
     override suspend fun configure(setup: ConversateSetup): PortResult = PortResult.Ok
     override suspend fun interfaceSwitched(captions: Boolean, cues: Boolean, accepted: Boolean): PortResult =
         PortResult.Ok.also { switches += Triple(captions, cues, accepted) }

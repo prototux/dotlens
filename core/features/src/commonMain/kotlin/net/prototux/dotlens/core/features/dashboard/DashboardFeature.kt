@@ -5,17 +5,23 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
+import net.prototux.dotlens.core.device.DashboardLook
+import net.prototux.dotlens.core.device.DashboardPane
 import net.prototux.dotlens.core.device.DashboardPort
 import net.prototux.dotlens.core.device.PortKey
 import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.features.Feature
 import net.prototux.dotlens.core.features.FeatureContext
 import net.prototux.dotlens.core.net.FeatureId
+import net.prototux.dotlens.core.providers.nav.PositionSource
 import net.prototux.dotlens.core.providers.settings.SettingsSchema
 
 /**
@@ -23,7 +29,10 @@ import net.prototux.dotlens.core.providers.settings.SettingsSchema
  * the official app goes, `PROTOCOL_NATIVE.md` §2.4), then a full push; afterwards a refresh every
  * `refresh_s`, at once when the settings change, or on [refreshNow].
  */
-class DashboardFeature : Feature {
+class DashboardFeature(
+    /** Where the wearer is, for glasses with a map on their dashboard; null when nobody knows. */
+    private val positions: () -> PositionSource? = { null },
+) : Feature {
     override val id = ID
     override val requires: Set<PortKey<*>> = setOf(DashboardPort)
     override val settings: SettingsSchema = DashboardConfig.schema
@@ -47,9 +56,23 @@ class DashboardFeature : Feature {
         coroutineScope {
             val changed = Channel<Unit>(Channel.CONFLATED)
             launch { ctx.settings.drop(1).collect { changed.send(Unit) } }
-            val refresher = DashboardRefresher(port, ctx, statusState)
+            launch {
+                ctx.settings.map { DashboardConfig.from(it).look }.distinctUntilChanged().collectLatest { look ->
+                    if (look.pane == DashboardPane.Map) DashboardMap(port, ctx).run(look.layout, positions() ?: return@collectLatest)
+                }
+            }
+            var refresher = DashboardRefresher(port, ctx, statusState)
+            var look: DashboardLook? = null
             while (true) {
                 val cfg = DashboardConfig.from(ctx.settings.value)
+                if (cfg.look != look) {
+                    when (val r = port.configure(cfg.look)) {
+                        PortResult.Ok, PortResult.Unsupported -> look = cfg.look
+                        else -> ctx.log("dashboard: layout not set: $r")
+                    }
+                    // Another pane shows other widgets: everything goes out again.
+                    refresher = DashboardRefresher(port, ctx, statusState)
+                }
                 refresher.refresh(cfg)
                 withTimeoutOrNull(cfg.refresh) {
                     select {

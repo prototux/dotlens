@@ -96,12 +96,13 @@ class FakeEvenAiPort(full: Boolean = true) : EvenAiPort {
 }
 
 /** [voiced] blocks of loud audio after [quiet] silent ones, then silence until cancelled (100 ms blocks). */
-class FakeMic(private val quiet: Int = 2, private val voiced: Int = 10, private val endless: Boolean = true) : AudioIn {
+class FakeMic(private val quiet: Int = 2, private val voiced: Int = 10, private val endless: Boolean = true, private val failure: Exception? = null) : AudioIn {
     var opened = 0
     override val name = "fake"
 
     override fun capture(): Flow<Pcm16k> = flow {
         opened++
+        failure?.let { throw it }
         suspend fun send(level: Short) {
             delay(BLOCK)
             emit(block(level))
@@ -163,7 +164,11 @@ class FakeSpeaker : AudioOut {
     var played = 0
     var stops = 0
 
+    /** Set: playing lasts until it completes. */
+    var gate: CompletableDeferred<Unit>? = null
+
     override suspend fun play(pcm: Flow<PcmChunk>) {
+        gate?.await()
         pcm.collect { played++ }
     }
 

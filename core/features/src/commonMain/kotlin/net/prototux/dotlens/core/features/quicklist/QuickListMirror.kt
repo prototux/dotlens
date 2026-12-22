@@ -49,11 +49,11 @@ internal class QuickListMirror(
                 status.update { s -> s.copy(tasks = s.tasks.map { if (it.id == w.task.id) w.task else it }) }
             }
             is TaskWrite.Conflict -> {
-                log("quicklist: '${task.title}' changed in ${backend.name} meanwhile; its copy wins, the tick is dropped")
+                log("quicklist: a task changed in ${backend.name} meanwhile; its copy wins, the tick is dropped")
                 revert()
             }
             is TaskWrite.Failed -> {
-                log("quicklist: tick of '${task.title}' not saved: ${w.error.message}")
+                log("quicklist: a tick was not saved: ${w.error.message}")
                 status.update { it.copy(problem = w.error.message) }
                 revert()
             }

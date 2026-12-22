@@ -25,5 +25,8 @@ internal class NotificationQueue(private val capacity: Int) {
         return Offer.DroppedOldest
     }
 
+    /** True when [id] was still waiting. */
+    fun remove(id: Long): Boolean = items.removeAll { it.id == id }
+
     fun poll(): GlassesNotification? = items.removeFirstOrNull()
 }

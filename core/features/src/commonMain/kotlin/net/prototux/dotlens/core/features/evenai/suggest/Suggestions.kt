@@ -20,7 +20,7 @@ data class HomeScreen(val greeting: String, val suggestions: List<Suggestion>)
 
 /** What the generator reads; an absent source gives nothing. */
 class SuggestionInputs(
-    val calendars: List<CalendarProvider> = emptyList(),
+    val calendars: suspend () -> List<CalendarProvider> = { emptyList() },
     val tasks: TaskList? = null,
     val notes: NoteList? = null,
     val notifications: () -> List<GlassesNotification> = { emptyList() },
@@ -54,7 +54,7 @@ class SuggestionMaker(private val inputs: SuggestionInputs, private val local: L
     }
 
     private suspend fun calendar(now: Instant): List<String> {
-        val events = inputs.calendars.flatMap { c ->
+        val events = inputs.calendars().flatMap { c ->
             when (val r = c.events(now, now + CALENDAR_AHEAD)) {
                 is ProviderResult.Ok -> r.value
                 is ProviderResult.Failed -> emptyList()

@@ -59,4 +59,8 @@ private fun SettingChange.slot(): String = when (this) {
     is SettingChange.SilentMode -> GlassesSettingsConfig.SILENT_MODE
     // Sent by the input feature only; never in this feature's plan.
     is SettingChange.Shortcuts -> "shortcuts"
+    is SettingChange.DisplayPosition -> "display_position"
+    is SettingChange.DoubleTap -> GlassesSettingsConfig.DOUBLE_TAP
+    is SettingChange.Language -> GlassesSettingsConfig.LANGUAGE
+    is SettingChange.HeadLevel -> "head_level"
 }

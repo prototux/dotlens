@@ -127,7 +127,7 @@ class GlassesToolsTest {
         history.saveTurn(AiTurnRecord(history.newTurn(s, T0), s, T0, "Who won the match?", "Us."))
         tasks.add("buy milk")
         val cal = FakeCalendar(ProviderResult.Ok(listOf(CalendarEvent("Standup", T0 + 1.hours, null, null, allDay = false))))
-        val maker = SuggestionMaker(SuggestionInputs(calendars = listOf(cal), tasks = tasks, history = history), local)
+        val maker = SuggestionMaker(SuggestionInputs(calendars = { listOf(cal) }, tasks = tasks, history = history), local)
         val all = maker.home(T0, SuggestionKind.entries.toSet())
         assertEquals("Good morning", all.greeting)
         assertEquals(

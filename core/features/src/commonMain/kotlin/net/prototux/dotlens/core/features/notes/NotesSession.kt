@@ -3,10 +3,12 @@ package net.prototux.dotlens.core.features.notes
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.prototux.dotlens.core.device.PortResult
+import net.prototux.dotlens.core.device.audio.AudioException
 import net.prototux.dotlens.core.device.audio.AudioIn
 import net.prototux.dotlens.core.device.notes.DraftAction
 import net.prototux.dotlens.core.device.notes.NoteListDirection
@@ -14,6 +16,7 @@ import net.prototux.dotlens.core.device.notes.NotePort
 import net.prototux.dotlens.core.device.notes.NoteRequest
 import net.prototux.dotlens.core.device.notes.VoiceAction
 import net.prototux.dotlens.core.features.evenai.until
+import net.prototux.dotlens.core.providers.ProviderError
 import net.prototux.dotlens.core.providers.ProviderResult
 import net.prototux.dotlens.core.providers.notes.Note
 import net.prototux.dotlens.core.providers.notes.NotesBackend
@@ -122,11 +125,16 @@ internal class NotesSession(
         val signal = CompletableDeferred<Unit>()
         stop = signal
         listening = scope.launch {
-            val r = d.run(audio.capture().until(signal)) { partial ->
-                draftLock.withLock {
-                    draft.live(partial)
-                    show(final = false)
+            val r = try {
+                d.run(audio.capture().until(signal)) { partial ->
+                    draftLock.withLock {
+                        draft.live(partial)
+                        show(final = false)
+                    }
                 }
+            } catch (e: AudioException) {
+                // Only this dictation: what was dictated before stays, and so does the Notes app.
+                ProviderResult.Failed(ProviderError.Source("microphone failed: ${e.message}"))
             }
             draftLock.withLock {
                 when (r) {
@@ -163,6 +171,23 @@ internal class NotesSession(
                 report("offline", port.offline(true))
             }
         }
+    }
+
+    /**
+     * The session ends with a draft nobody saved (the link dropped, a setting changed): filed as a note, since a long
+     * dictation cannot be repeated.
+     */
+    suspend fun rescue() {
+        listening?.cancelAndJoin()
+        val text = draftLock.withLock { draft.text }
+        if (text.isNotBlank()) {
+            when (val f = fileNote({ backend }, local, NoteDraft.title(text), text, unsynced)) {
+                is Filed.Synced -> log("notes: the session ended with an unsaved draft; saved as a note")
+                is Filed.KeptLocally -> log("notes: the session ended with an unsaved draft; kept in this device's notes, not synced")
+                is Filed.Lost -> log("notes: the session ended and its draft could not be saved (${f.reason})")
+            }
+        }
+        discard()
     }
 
     suspend fun discard() {

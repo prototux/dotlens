@@ -20,6 +20,7 @@ import net.prototux.dotlens.core.device.PortKey
 import net.prototux.dotlens.core.device.SettingChange
 import net.prototux.dotlens.core.device.SettingsPort
 import net.prototux.dotlens.core.device.SkillCard
+import net.prototux.dotlens.core.device.audio.AudioException
 import net.prototux.dotlens.core.device.audio.PcmChunk
 import net.prototux.dotlens.core.features.FakeSettings
 import net.prototux.dotlens.core.features.Harness
@@ -93,6 +94,27 @@ class EvenAiFeatureTest {
 
         advanceTimeBy(31.seconds)
         assertEquals("exit", port.calls.last())
+    }
+
+    @Test
+    fun aFailingMicrophoneIsAnsweredOnTheGlassesOnce() = runTest {
+        mic = FakeMic(failure = AudioException("no permission"))
+        val (h, _) = started()
+        wake(h)
+        advanceTimeBy(5.seconds)
+        assertEquals(1, mic.opened, "no retry loop")
+        assertTrue(h.logs.none { "restarting" in it }, "${h.logs}")
+        assertTrue(port.lines("reply").isNotEmpty(), "${port.calls}")
+    }
+
+    @Test
+    fun theAnswerIsInTheHistoryBeforeItIsReadAloud() = runTest {
+        speaker.gate = CompletableDeferred()
+        val (h, _) = started(settings = mapOf(EvenAiConfigs.SPEAK_REPLIES to SettingValue.Flag(true)))
+        wake(h)
+        advanceTimeBy(5.seconds)
+        assertEquals(1, tts.spoken.size)
+        assertEquals("It is eight.", history.turns(1).single().answer, "while the speech still plays")
     }
 
     @Test

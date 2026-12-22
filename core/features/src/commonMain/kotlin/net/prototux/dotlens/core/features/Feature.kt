@@ -1,6 +1,7 @@
 package net.prototux.dotlens.core.features
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.StateFlow
 import net.prototux.dotlens.core.device.GlassesDriver
 import net.prototux.dotlens.core.device.GlassesEvent
@@ -54,6 +55,8 @@ class FeatureContext(
     /** Phone notifications from the platform listener (Android NotificationListener, desktop D-Bus). */
     val phoneNotifications: Flow<GlassesNotification>,
     val log: (String) -> Unit,
+    /** The ids of [phoneNotifications] the user has dismissed on the phone. */
+    val dismissedNotifications: Flow<Long> = emptyFlow(),
 ) {
     val status: StateFlow<GlassesStatus> get() = driver.status
     val events: Flow<GlassesEvent> get() = driver.events

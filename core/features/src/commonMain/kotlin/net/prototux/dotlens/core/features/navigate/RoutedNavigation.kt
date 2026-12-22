@@ -1,5 +1,8 @@
 package net.prototux.dotlens.core.features.navigate
 
+import kotlin.math.max
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
@@ -10,8 +13,6 @@ import net.prototux.dotlens.core.providers.nav.PositionSource
 import net.prototux.dotlens.core.providers.nav.Route
 import net.prototux.dotlens.core.providers.nav.RouterProvider
 import net.prototux.dotlens.core.providers.nav.TravelProfile
-import kotlin.math.max
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Guidance from our own router: steps along [first] from [positions], a reroute from where the user is after
@@ -37,6 +38,7 @@ class RoutedNavigation(
 
     override fun guidance(): Flow<NavUpdate> = flow {
         var route = first
+        var reroutes = 0
         while (true) {
             val tracker = RouteTracker(route, offRouteM)
             var leg: Leg = Leg.PositionsEnded
@@ -44,6 +46,7 @@ class RoutedNavigation(
             positions(route).fixes().firstOrNull { fix ->
                 when (val r = tracker.update(fix.position)) {
                     is RouteTracker.Result.OnRoute -> {
+                        reroutes = 0
                         emit(step(route, r, fix))
                         false
                     }
@@ -65,6 +68,9 @@ class RoutedNavigation(
                 }
                 is Leg.Reroute -> {
                     emit(NavUpdate.Rerouting)
+                    // Off any road, or with the router down, every few fixes would ask again for the whole trip.
+                    delay(REROUTE_WAIT * reroutes.coerceAtMost(MAX_REROUTE_WAITS))
+                    reroutes++
                     when (val r = router.route(l.from, destination, profile)) {
                         is ProviderResult.Ok -> route = r.value
                         is ProviderResult.Failed -> log("navigate: reroute failed, keeping the route: ${r.error.message}")
@@ -91,5 +97,9 @@ class RoutedNavigation(
 
     companion object {
         const val NO_POSITION = "No position"
+
+        /** Ours: added per reroute that did not bring the user back on a route, up to [MAX_REROUTE_WAITS] times. */
+        val REROUTE_WAIT = 10.seconds
+        const val MAX_REROUTE_WAITS = 6
     }
 }

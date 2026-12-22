@@ -143,4 +143,18 @@ class DashboardFeatureTest {
         testScheduler.advanceTimeBy(1.minutes)
         assertEquals(2, weather.calls)
     }
+
+    @Test
+    fun aFailureThatPassedIsNoLongerReportedEvenWhenTheDataIsTheSame() = runTest {
+        val h = harness()
+        h.start()
+        h.ready()
+        weather.failing = true
+        testScheduler.advanceTimeBy(301.seconds)
+        assertIs<WidgetStatus.FetchFailed>(feature.status.value.widgets[WidgetKind.Weather])
+        weather.failing = false
+        testScheduler.advanceTimeBy(300.seconds)
+        assertIs<WidgetStatus.Shown>(feature.status.value.widgets[WidgetKind.Weather])
+        assertEquals(4, port.pushes.size, "the glasses already show it")
+    }
 }

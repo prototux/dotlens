@@ -62,7 +62,7 @@ internal class EvenAiEngine(
     private val runner = TurnRunner(port, ctx, deps, shared)
     private val suggestions = SuggestionMaker(
         SuggestionInputs(
-            calendars = ctx.providers.all(CalendarProvider),
+            calendars = { ctx.providers.all(CalendarProvider) },
             tasks = deps.apps.tasks,
             notes = deps.apps.notes,
             notifications = shared::recentNotifications,

@@ -1,5 +1,6 @@
 package net.prototux.dotlens.core.features
 
+import net.prototux.dotlens.core.providers.ProviderError
 import net.prototux.dotlens.core.providers.ProviderResult
 import net.prototux.dotlens.core.providers.calendar.CalendarEvent
 import net.prototux.dotlens.core.providers.calendar.CalendarProvider
@@ -14,9 +15,11 @@ import kotlin.time.Instant
 
 class FakeWeather(var temperature: Double = 12.34) : WeatherProvider {
     var calls = 0
+    var failing = false
 
     override suspend fun current(): ProviderResult<WeatherReport> {
         calls++
+        if (failing) return ProviderResult.Failed(ProviderError.Network("down"))
         return ProviderResult.Ok(WeatherReport(temperature, WeatherCondition.Rain, night = false, "rain", "Paris"))
     }
 }

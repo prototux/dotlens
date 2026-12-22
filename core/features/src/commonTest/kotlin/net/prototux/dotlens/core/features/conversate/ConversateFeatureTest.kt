@@ -1,5 +1,6 @@
 package net.prototux.dotlens.core.features.conversate
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
@@ -135,6 +136,25 @@ class ConversateFeatureTest {
         assertEquals(0, r.port.closes)
         assertTrue(r.port.cues.none { it.kind == CueKind.Summary })
         assertEquals(2, store.finished.size)
+    }
+
+    @Test
+    fun aLinkLostWhileTheClosingCardIsWrittenKeepsTheTranscript() = runTest {
+        val store = FakeStore()
+        val r = rig(FakeKnowledge(listOf(note)), store)
+        r.port.requests.emit(ConversateRequest.PrepNotesWanted)
+        runCurrent()
+        r.port.requests.emit(ConversateRequest.NoteSelected(1))
+        advanceTimeBy(8.seconds)
+        runCurrent()
+        r.port.cueGate = CompletableDeferred()
+        r.port.requests.emit(ConversateRequest.EndRequested)
+        runCurrent()
+        assertTrue(store.finished.isNotEmpty(), "saved before anything that can hang on the link")
+        r.h.reconnect()
+        val state = r.feature.state.value
+        assertEquals(false, state.running)
+        assertEquals("", state.partial)
     }
 
     @Test
