@@ -152,7 +152,9 @@ internal class G1TranscribePort(private val transport: G1Transport, private val 
         return transport.both(
             parts.mapIndexed { i, p ->
                 val header = G1Frames.le16(parts.size) + G1Frames.le16(i + 1) + ByteArray(FLAGS)
-                G1Frames.framed(G1Op.TRANSCRIBE, transport.seq(), TEXT, header + p.joinToString("\n").encodeToByteArray())
+                // The break between two parts is sent too, as Even AI's answers do; the notes do not say if the glasses add one.
+                val end = if (i < parts.lastIndex) "\n" else ""
+                G1Frames.framed(G1Op.TRANSCRIBE, transport.seq(), TEXT, header + (p.joinToString("\n") + end).encodeToByteArray())
             },
         )
     }

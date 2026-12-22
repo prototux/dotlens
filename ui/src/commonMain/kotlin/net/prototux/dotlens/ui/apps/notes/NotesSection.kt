@@ -64,7 +64,7 @@ private fun DictationCard(text: String?, model: NotesModel) {
     SectionCard("On the glasses") {
         SupportingText("The dashboard shows your first four notes. Hold the right touch bar to record a note; it is written down once the phone is near.")
         if (text != null) Text(text.ifEmpty { "Listening…" })
-        ThemedButton(onClick = if (text == null) model::startDictation else model::finishDictation) {
+        ThemedButton(onClick = { if (text == null) model.startDictation() else model.finishDictation() }) {
             Text(if (text == null) "Dictate a note" else "Finish and save")
         }
     }

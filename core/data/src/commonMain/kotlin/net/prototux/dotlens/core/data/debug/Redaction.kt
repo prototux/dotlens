@@ -104,7 +104,7 @@ class Redaction(secrets: Collection<String>) {
         )
 
         /** `AA:BB:CC:DD:EE:FF`, or with `_` as in BlueZ's object paths (`dev_AA_BB_...`). */
-        private val BLUETOOTH_ADDRESS = Regex("""(?<![0-9A-Fa-f][:_])(?<![0-9A-Fa-f])[0-9A-Fa-f]{2}([:_])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])""")
+        private val BLUETOOTH_ADDRESS = Regex("""(?<![0-9A-Fa-f][:_])(?<![0-9A-Fa-f])[0-9A-Fa-f]{2}([:_])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}(?![:_]?[0-9A-Fa-f])""")
 
         private val BEARER = Regex("""(Bearer\s+|Authorization:\s*Basic\s+)[A-Za-z0-9._~+/=-]{4,}""", RegexOption.IGNORE_CASE)
     }

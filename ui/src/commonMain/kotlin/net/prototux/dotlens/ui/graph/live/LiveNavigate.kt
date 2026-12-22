@@ -37,7 +37,7 @@ import net.prototux.dotlens.core.providers.nav.Place as GeoPlace
 class LiveNavigate(
     private val config: StateFlow<AppConfig>,
     private val saveConfig: suspend ((AppConfig) -> AppConfig) -> Unit,
-    private val geocoder: () -> GeocoderProvider?,
+    private val geocoder: suspend () -> GeocoderProvider?,
     sessions: StateFlow<GlassesSession?>,
     handoff: Set<String>,
     scope: CoroutineScope,

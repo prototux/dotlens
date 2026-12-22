@@ -8,7 +8,7 @@ glasses; the simulator is made from the same public notes as the driver.
 | Even AI: hold the left bar, answer scrolls, taps page | Even AI, any provider | Built |
 | "Hey Even" wake word | - | Missing: the official app listens on the phone; it needs a wake-word engine (a new dependency) |
 | Translate, translation level and original head-up | Translate | Built |
-| Transcribe | Transcribe | Built |
+| Transcribe | Transcribe | Built. Check on hardware that no blank line appears between lines 2 and 3 |
 | Teleprompter: auto, manual, follow the speaker | Teleprompt | Built |
 | Navigate with turn arrow, small and wide map | Navigate | Built. The position arrow on the wide map is drawn into the map |
 | Dashboard: time, weather, units, date order, three layouts | Dashboard | Built |

@@ -168,8 +168,8 @@ class FakeSpeaker : AudioOut {
     var gate: CompletableDeferred<Unit>? = null
 
     override suspend fun play(pcm: Flow<PcmChunk>) {
-        gate?.await()
         pcm.collect { played++ }
+        gate?.await()
     }
 
     override fun stop() {

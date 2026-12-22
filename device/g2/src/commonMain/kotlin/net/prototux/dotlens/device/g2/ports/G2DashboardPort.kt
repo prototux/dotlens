@@ -5,6 +5,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -116,7 +117,8 @@ class G2DashboardPort(
      * is unverified (v1 read the start id as 1-based).
      */
     suspend fun serveGlassesRequests(): Unit = coroutineScope {
-        launch {
+        // Started at once: an answer that waits already goes out before the news it asks for.
+        launch(start = CoroutineStart.UNDISPATCHED) {
             for (q in questions) {
                 val reply = answer(q.magic, q.packageId)
                 if (reply is G2Reply.Failed) log("dashboard answer failed: ${reply.result}")

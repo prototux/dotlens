@@ -11,7 +11,7 @@ import net.prototux.dotlens.core.device.HeadLevelStep
 import net.prototux.dotlens.ui.common.ChoiceButton
 import net.prototux.dotlens.ui.common.SectionCard
 import net.prototux.dotlens.ui.common.SupportingText
-import net.prototux.dotlens.ui.common.ThemedButton
+import net.prototux.dotlens.ui.theme.ThemedButton
 
 /** The settings only the G1 has. */
 @Composable

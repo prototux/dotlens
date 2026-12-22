@@ -41,11 +41,16 @@ jobs:
       - name: JVM tests (every module)
         run: ./gradlew --console=plain --continue jvmTest test
 
-      - name: Android debug APK
-        run: ./gradlew --console=plain :app:android:assembleDebug
+      # The runner signs the APK with a throwaway debug key; a release is signed again with the maintainer's.
+      - name: Android APK, desktop app and CLI
+        run: scripts/build-test-kit.sh
 
-      - name: Desktop app and CLI
-        run: ./gradlew --console=plain :app:desktop:compileKotlin :tools:cli:installDist
+      - name: Keep the built apps
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-kit
+          path: dist/
+          retention-days: 7
 
       - name: Simulator demo
         run: tools/cli/build/install/dotlens/bin/dotlens sim-demo
