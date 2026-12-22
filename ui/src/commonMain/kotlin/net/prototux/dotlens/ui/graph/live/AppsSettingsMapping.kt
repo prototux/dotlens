@@ -23,6 +23,7 @@ import net.prototux.dotlens.ui.model.TranscribeSettings
 import net.prototux.dotlens.ui.model.TranslateSettings
 import net.prototux.dotlens.ui.model.TravelProfile
 import net.prototux.dotlens.ui.model.fromConfig
+import net.prototux.dotlens.ui.model.BriefSettings
 
 // The Apps screen's settings <-> config.toml (D25). Each section is copied, so keys the screens do not show
 // (`[conversate] refractory_s`, `[navigation] gpsd_host`, ...) are kept. A value the UI does not know (a
@@ -43,6 +44,7 @@ internal fun AppConfig.appsSettings(): AppsSettings = AppsSettings(
     ),
     translate = TranslateSettings(translation.sourceLang, translation.targetLang, translation.showOriginal),
     transcribe = TranscribeSettings(transcribe.language, transcribe.saveToNotes),
+    brief = BriefSettings(brief.language, brief.updateIntervalS, brief.saveToNotes),
     teleprompt = TelepromptSettings(fromConfig(teleprompter.mode, TelepromptMode.Manual), teleprompter.wpm),
     navigate = NavigateSettings(
         source = fromConfig(navigation.app, NavSource.Own),
@@ -83,6 +85,7 @@ private fun AppConfig.withAppSections(a: AppsSettings): AppConfig = copy(
         targetLang = a.translate.targetLanguage,
         showOriginal = a.translate.showOriginal,
     ),
+    brief = brief.copy(language = a.brief.language, updateIntervalS = a.brief.intervalSeconds, saveToNotes = a.brief.saveToNotes),
     transcribe = transcribe.copy(language = a.transcribe.language, saveToNotes = a.transcribe.saveToNotes),
     teleprompter = teleprompter.copy(mode = a.teleprompt.mode.config, wpm = a.teleprompt.wordsPerMinute),
     navigation = navigation.copy(app = a.navigate.source.config, profile = a.navigate.profile.config),

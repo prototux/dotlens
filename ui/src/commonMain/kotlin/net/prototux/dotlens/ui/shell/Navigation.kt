@@ -28,6 +28,7 @@ enum class Route(val title: String, val tab: Tab, val glyph: Glyph, val isRoot: 
 
     EvenAi("Even AI", Tab.Apps, Glyph.EvenAi),
     Conversate("Conversate", Tab.Apps, Glyph.Conversate),
+    Brief("Live brief", Tab.Apps, Glyph.Brief),
     Translate("Translate", Tab.Apps, Glyph.Translate),
     Transcribe("Transcribe", Tab.Apps, Glyph.Transcribe),
     Teleprompt("Teleprompt", Tab.Apps, Glyph.Teleprompt),

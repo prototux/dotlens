@@ -18,7 +18,7 @@ data class AppSettings(
     val dynamicColor: Boolean = true,
     /** The Even-cloud master switch (D8): OFF by default; when off no feature may reach Even's servers. */
     val evenCloud: Boolean = false,
-    val features: Map<Feature, FeatureSettings> = Feature.entries.associateWith { FeatureSettings() },
+    val features: Map<Feature, FeatureSettings> = Feature.entries.associateWith { FeatureSettings(enabled = it != Feature.Brief) },
     val endpoints: Map<EndpointKind, Endpoint> = emptyMap(),
     val dashboard: DashboardSettings = DashboardSettings(),
     val notifications: NotificationSettings = NotificationSettings(),
@@ -63,6 +63,7 @@ enum class Feature(val label: String, val evenCloudCapable: Boolean, val cloudUs
     Conversate("Conversate", true, "Conversation audio goes to Even for captions and cues"),
     Translate("Translate", true, "Speech goes to Even for translation"),
     Transcribe("Transcribe", true, "Speech goes to Even for transcription"),
+    Brief("Live brief (experiment)", false),
     Navigate("Navigate", false),
     Teleprompt("Teleprompt", false),
     QuickList("QuickList", false),

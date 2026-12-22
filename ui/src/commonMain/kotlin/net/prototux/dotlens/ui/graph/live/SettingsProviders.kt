@@ -1,13 +1,12 @@
 package net.prototux.dotlens.ui.graph.live
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import net.prototux.dotlens.core.data.config.AppConfig
-import net.prototux.dotlens.core.net.HttpFactory
-import net.prototux.dotlens.core.providers.BuildResult
 import net.prototux.dotlens.core.providers.Provider
 import net.prototux.dotlens.core.providers.ProviderKind
-import net.prototux.dotlens.core.providers.ProviderRegistry
-import net.prototux.dotlens.core.providers.ProviderSet
 import net.prototux.dotlens.core.providers.Providers
 import net.prototux.dotlens.core.providers.calendar.CalendarProvider
 import net.prototux.dotlens.core.providers.news.NewsProvider
@@ -15,57 +14,47 @@ import net.prototux.dotlens.core.providers.settings.SettingValue
 import net.prototux.dotlens.core.providers.stocks.StocksProvider
 import net.prototux.dotlens.core.providers.weather.WeatherProvider
 import net.prototux.dotlens.ui.model.Feature
+import net.prototux.dotlens.ui.model.ProviderRef
 import net.prototux.dotlens.ui.model.WidgetKind
-import kotlin.concurrent.Volatile
 
 /**
- * The dashboard's providers as config.toml picks them, rebuilt when the picks or their sections change. Their
- * clients are opened on behalf of the dashboard feature ([FeatureHttp]), so its Even-cloud toggle applies. A
- * provider whose settings are incomplete (Open-Meteo without a location) is left out and logged once per
- * rebuild; the dashboard then shows that widget as unavailable.
- *
- * API keys are not passed yet: providers are built synchronously and the SecretStore is suspending.
+ * The dashboard's providers as config.toml picks them, built for every use like Even AI's ([AssistantProviders]), so an
+ * edit, a new API key or another CalDAV login applies to the next refresh. Their clients are opened on behalf of the
+ * dashboard feature, so its Even-cloud toggle applies. A provider whose settings are incomplete (Open-Meteo without a
+ * location) is left out and logged once; the dashboard then shows that widget as unavailable.
  */
 class SettingsProviders(
     private val config: StateFlow<AppConfig>,
-    private val registry: ProviderRegistry,
-    http: HttpFactory,
+    private val builder: ProviderBuilder,
     private val log: (String) -> Unit = {},
 ) : Providers {
-    private val http = FeatureHttp(Feature.Dashboard.id, http)
+    /** What was last logged per widget: the dashboard asks again at every refresh. */
+    private val problems = MutableStateFlow<Map<WidgetKind, String>>(emptyMap())
 
-    private class Built(val key: Any, val set: ProviderSet)
-
-    @Volatile
-    private var built: Built? = null
-
-    override fun <P : Provider> all(kind: ProviderKind<P>): List<P> = current().all(kind)
-
-    private fun current(): ProviderSet {
-        val c = config.value
-        val key = listOf(c.dashboard, c.weather, c.news, c.stocks, c.calendar, c.dashboardMayUseEvenCloud())
-        built?.takeIf { it.key == key }?.let { return it.set }
-        return build(c).also { built = Built(key, it) }
+    @Suppress("UNCHECKED_CAST") // The builder only returns providers of the kind the ref names.
+    override suspend fun <P : Provider> all(kind: ProviderKind<P>): List<P> {
+        val widget = WidgetKind.entries.firstOrNull { it.providerKind == kind } ?: return emptyList()
+        return listOfNotNull(build(widget, config.value) as P?)
     }
 
-    private fun build(c: AppConfig): ProviderSet {
-        val out = ProviderSet.Builder()
-        val settings = c.toSettings()
-        for (widget in settings.dashboard.widgets.filter { it.enabled }) {
-            val kind = widget.kind.providerKind
-            val id = PROVIDER_IDS[widget.provider]
-            val factory = id?.let { registry.find(kind, it, c.dashboardMayUseEvenCloud()) }
-            if (factory == null) {
-                log("dashboard: ${widget.kind.label} provider '${widget.provider}' is not available in this build")
-                continue
-            }
-            when (val r = factory.build(rawSettings(factory.id, c), http)) {
-                is BuildResult.Built -> out.addAny(kind, r.provider)
-                is BuildResult.Invalid ->
-                    log("dashboard: ${widget.kind.label} provider '${factory.id}' needs ${r.errors.joinToString { it.key }}")
-            }
+    private suspend fun build(kind: WidgetKind, c: AppConfig): Provider? {
+        val widget = c.toSettings().dashboard.widget(kind).takeIf { it.enabled } ?: return null
+        val evenCloud = c.dashboardMayUseEvenCloud()
+        val ref = PROVIDER_IDS[widget.provider]?.let { ProviderRef(kind.providerKindName, it) }
+        if (ref == null || builder.factory(ref, evenCloud) == null) {
+            return null.also { problem(kind, "provider '${widget.provider}' is not available in this build") }
         }
-        return out.build()
+        val saved = c.savedProviders()
+        // What the Providers screen holds wins over the section's value, which is what the Dashboard screen edits.
+        val values = rawSettings(ref.id, c) + saved.values(ref)
+        return when (val b = builder.build(ref, values, Feature.Dashboard.id, evenCloud, saved = saved)) {
+            is ProviderBuild.Ok -> b.provider.also { problems.update { it - kind } }
+            is ProviderBuild.Missing -> null.also { problem(kind, b.why) }
+        }
+    }
+
+    private fun problem(kind: WidgetKind, why: String) {
+        if (problems.getAndUpdate { it + (kind to why) }[kind] != why) log("dashboard: ${kind.label}: $why")
     }
 
     /** A provider's settings from its config section; unset values are left out so its defaults apply. */
@@ -107,10 +96,10 @@ class SettingsProviders(
     }
 
     private companion object {
-        /** The screens' provider ids (`WidgetKind.providers`) to the registry's factory ids; CalDAV is not built yet. */
+        /** The screens' provider ids (`WidgetKind.providers`) to the registry's factory ids. */
         val PROVIDER_IDS = mapOf(
             "open-meteo" to "open_meteo", "openweathermap" to "openweather", "rss" to "rss",
-            "json" to "json", "proxy" to "stocks_proxy", "ics" to "ics", "device" to "phone",
+            "json" to "json", "proxy" to "stocks_proxy", "ics" to "ics", "caldav" to "caldav", "device" to "phone",
         )
     }
 }
@@ -124,8 +113,3 @@ private val WidgetKind.providerKind: ProviderKind<*>
         WidgetKind.News -> NewsProvider
         WidgetKind.Stocks -> StocksProvider
     }
-
-@Suppress("UNCHECKED_CAST") // The registry only returns factories of [kind], so the provider is a P of that kind.
-private fun ProviderSet.Builder.addAny(kind: ProviderKind<*>, provider: Provider) {
-    add(kind as ProviderKind<Provider>, provider)
-}

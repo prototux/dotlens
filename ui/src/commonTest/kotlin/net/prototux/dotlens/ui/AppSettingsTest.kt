@@ -1,5 +1,8 @@
 package net.prototux.dotlens.ui
 
+import net.prototux.dotlens.ui.graph.live.withSettings
+import net.prototux.dotlens.ui.graph.live.toSettings
+import net.prototux.dotlens.core.data.config.AppConfig
 import net.prototux.dotlens.ui.model.AppSettings
 import net.prototux.dotlens.ui.model.EndpointUrl
 import net.prototux.dotlens.ui.model.Feature
@@ -64,5 +67,16 @@ class AppSettingsTest {
     @Test
     fun everyEvenCloudToggleSaysWhatTheFeatureWouldSend() {
         Feature.entries.forEach { f -> assertEquals(f.evenCloudCapable, f.cloudUse != null, f.label) }
+    }
+
+    @Test
+    fun theLiveBriefIsOffByDefaultAndItsSwitchLivesInItsOwnSection() {
+        val fresh = AppConfig()
+        assertFalse(fresh.toSettings().feature(Feature.Brief).enabled)
+        assertFalse(AppSettings().feature(Feature.Brief).enabled)
+        val on = fresh.withSettings(fresh.toSettings().withFeature(Feature.Brief) { it.copy(enabled = true) })
+        assertTrue(on.brief.enabled)
+        assertEquals(fresh.features, on.features)
+        assertTrue(on.toSettings().feature(Feature.Brief).enabled)
     }
 }

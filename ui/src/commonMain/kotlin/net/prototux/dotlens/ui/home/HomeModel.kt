@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import net.prototux.dotlens.core.device.GlassesModel
 import net.prototux.dotlens.core.device.GlassesSettings
 import net.prototux.dotlens.core.device.GlassesStatus
 import net.prototux.dotlens.core.device.Hand
@@ -51,6 +52,7 @@ enum class Wear(val label: String) {
 }
 
 data class HomeUi(
+    val model: GlassesModel = GlassesModel.G2,
     val mode: BackendMode = BackendMode.Bluetooth,
     val backendError: String? = null,
     val glasses: Connection = Connection.NotPaired,
@@ -160,6 +162,7 @@ class HomeModel(private val graph: AppGraph, scope: CoroutineScope) {
     private fun DeviceSnapshot.toUi(mode: BackendMode, error: String?, a: ActionStatus): HomeUi {
         val paired = pairing?.lenses?.keys?.containsAll(Lens.entries) == true
         return HomeUi(
+            model = pairing?.model ?: GlassesModel.G2,
             mode = mode,
             backendError = error,
             glasses = LinkSummary.ofGlasses(paired, glasses.links),
@@ -193,6 +196,7 @@ val SessionApp.feature: Feature get() = when (this) {
     SessionApp.Conversate -> Feature.Conversate
     SessionApp.Translate -> Feature.Translate
     SessionApp.Transcribe -> Feature.Transcribe
+    SessionApp.Brief -> Feature.Brief
     SessionApp.Teleprompt -> Feature.Teleprompt
     SessionApp.Navigate -> Feature.Navigate
 }

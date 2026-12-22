@@ -1,5 +1,6 @@
 package net.prototux.dotlens.ui
 
+import net.prototux.dotlens.core.device.GlassesModel
 import net.prototux.dotlens.core.device.Lens
 import net.prototux.dotlens.core.link.Advert
 import net.prototux.dotlens.core.link.BdAddr
@@ -40,6 +41,15 @@ class DiscoveryTest {
         assertEquals(strongL, found.glasses[0].left)
         assertFalse(found.glasses[1].complete)
         assertNull(found.glasses[1].right)
+    }
+
+    @Test
+    fun aG1AndAG2WithTheSameKeyStayTwoPairs() {
+        val adverts = listOf("Even G1_32_L_92333", "Even G1_32_R_92334", "Even G2_32_L_D4DE7F", "Even G2_32_R_D4DE80")
+            .mapIndexed { i, name -> advert("02:00:00:00:05:0$i", name) }
+        val found = Discovery.group(adverts).glasses
+        assertEquals(setOf(GlassesModel.G1, GlassesModel.G2), found.map { it.model }.toSet())
+        assertTrue(found.all { it.complete })
     }
 
     @Test

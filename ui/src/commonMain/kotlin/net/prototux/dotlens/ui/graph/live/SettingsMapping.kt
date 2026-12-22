@@ -29,7 +29,7 @@ fun AppConfig.toSettings(): AppSettings = AppSettings(
     firstRunDone = ui.firstRunDone,
     evenCloud = evenCloud.enabled,
     features = Feature.entries.associateWith { f ->
-        FeatureSettings(enabled = f.id.value !in features.disabled, evenCloud = f.id.value in evenCloud.features)
+        FeatureSettings(enabled = if (f == Feature.Brief) brief.enabled else f.id.value !in features.disabled, evenCloud = f.id.value in evenCloud.features)
     },
     endpoints = EndpointKind.entries.mapNotNull { kind ->
         endpoint(kind).takeIf { it.url.isNotEmpty() || it.model.isNotEmpty() }?.let { kind to it }
@@ -55,11 +55,13 @@ fun AppConfig.withSettings(s: AppSettings): AppConfig {
         ),
         features = features.copy(
             // Ids of features this build does not know stay as they are.
-            disabled = features.disabled.filter { it !in knownIds } + Feature.entries.filter { !s.feature(it).enabled }.map { it.id.value },
+            disabled = features.disabled.filter { it !in knownIds } + Feature.entries.filter { it != Feature.Brief && !s.feature(it).enabled }.map { it.id.value },
         ),
+        // Off by default, so its switch is its own section's and not one more "disabled" id.
+        brief = brief.copy(enabled = s.feature(Feature.Brief).enabled),
         evenCloud = evenCloud.copy(enabled = s.evenCloud, features = evenCloud.features.filter { it !in knownIds } + evenCloudIds),
         network = network.copy(cleartextHosts = s.network.cleartextHosts),
-    ).withProviders(s.providers).withEndpoints(s, was = this).withDashboard(s.dashboard).withNotifications(s.notifications).withEvenAi(s.evenAi)
+    ).withProviders(s.providers).withEndpoints(s, was = this).withDashboard(s.dashboard).withLook(s.dashboard.look).withNotifications(s.notifications).withEvenAi(s.evenAi)
         .withApps(s.apps, was = this)
 }
 
@@ -130,6 +132,7 @@ private fun AppConfig.dashboardSettings(): DashboardSettings {
         refreshMinutes = (dashboard.refreshS / 60).coerceAtLeast(1),
         weather = if (weather.lat != null && weather.lon != null) WeatherLocation(weather.lat!!, weather.lon!!, weather.city) else null,
         stockSymbols = stocks.symbols,
+        look = look(),
     )
 }
 

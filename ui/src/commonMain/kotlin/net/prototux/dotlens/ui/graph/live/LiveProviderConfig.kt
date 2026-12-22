@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import net.prototux.dotlens.core.data.SecretStore
 import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.UrlHost
 import net.prototux.dotlens.core.net.FeatureId
 import net.prototux.dotlens.core.net.NetPolicy
 import net.prototux.dotlens.core.net.Verdict
@@ -95,14 +96,7 @@ class LiveProviderConfig(
     }
 
     /** The host of a `scheme://host...` text and whether the scheme is a secure one; null for anything else. */
-    private fun hostOf(text: String): Pair<String, Boolean>? {
-        val t = text.trim()
-        val scheme = t.substringBefore("://", "").lowercase()
-        if (scheme.isEmpty() || scheme.any { !it.isLetter() }) return null
-        val host = t.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
-            .substringAfterLast('@').let { if (it.startsWith('[')) it.substringBefore(']') + "]" else it.substringBefore(':') }
-        return if (host.isEmpty()) null else host to (scheme == "https" || scheme == "wss")
-    }
+    private fun hostOf(text: String): Pair<String, Boolean>? = UrlHost.of(text)?.let { it.host to it.secure }
 
     private fun saved(): SavedProviders = config()?.savedProviders() ?: SavedProviders.None
 

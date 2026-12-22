@@ -96,6 +96,8 @@ class SettingsModel(private val graph: AppGraph, scope: CoroutineScope) {
         if (on && (!s.evenCloud || !feature.evenCloudCapable)) s else s.withFeature(feature) { it.copy(evenCloud = on) }
     }
 
+    val canTransferConfig: Boolean get() = graph.settings.canTransfer
+
     fun exportConfig() = actions.run(EXPORT) { graph.settings.export() }
 
     fun importConfig() = actions.run(IMPORT) { graph.settings.import() }

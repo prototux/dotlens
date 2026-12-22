@@ -1,12 +1,9 @@
 package net.prototux.dotlens.ui.evenai
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -15,8 +12,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import net.prototux.dotlens.ui.common.CheckRow
 import net.prototux.dotlens.ui.common.ChoiceButton
 import net.prototux.dotlens.ui.common.NoticeBar
+import net.prototux.dotlens.ui.common.RadioRow
 import net.prototux.dotlens.ui.common.ScreenColumn
 import net.prototux.dotlens.ui.common.SectionCard
 import net.prototux.dotlens.ui.common.SupportingText
@@ -42,16 +41,13 @@ fun EvenAiScreen(model: EvenAiModel) {
 private fun BackendCard(ui: EvenAiUi, model: EvenAiModel) {
     SectionCard("Who answers") {
         ui.backends.forEach { b ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = ui.settings.backend == b.id, onClick = { model.setBackend(b.id) }, enabled = b.available)
-                Column(Modifier.weight(1f)) {
-                    Text(b.id.label, style = MaterialTheme.typography.bodyLarge)
-                    SupportingText(b.id.help)
-                    val r = b.readiness
-                    when {
-                        !b.available -> SupportingText("Not available in this version")
-                        r != null -> SupportingText(r.detail, if (r.ready) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
-                    }
+            RadioRow(ui.settings.backend == b.id, { model.setBackend(b.id) }, enabled = b.available) {
+                Text(b.id.label, style = MaterialTheme.typography.bodyLarge)
+                SupportingText(b.id.help)
+                val r = b.readiness
+                when {
+                    !b.available -> SupportingText("Not available in this version")
+                    r != null -> SupportingText(r.detail, if (r.ready) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -68,8 +64,7 @@ private fun GlassesCard(s: EvenAiSettings, model: EvenAiModel) {
         SupportingText("The glasses close Even AI after this long without activity.")
         Text("Home screen suggestions from", style = MaterialTheme.typography.titleSmall)
         SuggestionSource.entries.forEach { source ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = source in s.suggestionSources, onCheckedChange = { model.setSuggestionSource(source, it) })
+            CheckRow(source in s.suggestionSources, { model.setSuggestionSource(source, it) }, Modifier.fillMaxWidth()) {
                 Text(source.label, style = MaterialTheme.typography.bodyLarge)
             }
         }

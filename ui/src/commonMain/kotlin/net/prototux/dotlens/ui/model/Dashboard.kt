@@ -1,8 +1,10 @@
 package net.prototux.dotlens.ui.model
 
+import net.prototux.dotlens.core.device.DashboardLook
+
 /**
  * A provider the user can pick for a widget. Even-cloud ones are hidden while the master switch is off.
- * [factoryId] is the `ProviderFactory.id` that implements it; null while none is built (CalDAV, Even cloud).
+ * [factoryId] is the `ProviderFactory.id` that implements it; null while none is built (Even cloud).
  */
 data class ProviderChoice(val id: String, val label: String, val evenCloud: Boolean = false, val factoryId: String? = null)
 
@@ -12,7 +14,7 @@ enum class WidgetKind(val label: String, val providers: List<ProviderChoice>) {
         "Calendar",
         listOf(
             ProviderChoice("ics", "ICS feed", factoryId = "ics"),
-            ProviderChoice("caldav", "CalDAV"),
+            ProviderChoice("caldav", "CalDAV", factoryId = "caldav"),
             ProviderChoice("device", "Phone calendar", factoryId = "phone"),
         ),
     ),
@@ -54,6 +56,8 @@ data class DashboardSettings(
     val weather: WeatherLocation? = null,
     /** Upper case, in display order, no duplicates. */
     val stockSymbols: List<String> = emptyList(),
+    /** The G1's layout, large pane and units. */
+    val look: DashboardLook = DashboardLook(),
 ) {
     fun widget(kind: WidgetKind): WidgetSettings = widgets.firstOrNull { it.kind == kind } ?: WidgetSettings(kind)
 

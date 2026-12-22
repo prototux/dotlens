@@ -10,11 +10,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import net.prototux.dotlens.core.data.SecretStore
 import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.G1Config
 import net.prototux.dotlens.core.data.config.SecretMoves
 import net.prototux.dotlens.core.data.db.AppDatabase
 import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.device.audio.AudioIn
 import net.prototux.dotlens.core.features.Feature
+import net.prototux.dotlens.core.features.brief.BriefDeps
+import net.prototux.dotlens.core.features.brief.BriefFeature
 import net.prototux.dotlens.core.features.conversate.ConversateDeps
 import net.prototux.dotlens.core.features.conversate.ConversateFeature
 import net.prototux.dotlens.core.features.conversate.ConversateServices
@@ -30,6 +33,7 @@ import net.prototux.dotlens.core.features.navigate.RecentStore
 import net.prototux.dotlens.core.features.notes.NotesBackends
 import net.prototux.dotlens.core.features.notes.NotesDeps
 import net.prototux.dotlens.core.features.notes.NotesFeature
+import net.prototux.dotlens.core.features.notes.QuickNotesFeature
 import net.prototux.dotlens.core.features.notes.UnsyncedNotes
 import net.prototux.dotlens.core.features.quicklist.QuickListBackends
 import net.prototux.dotlens.core.features.quicklist.QuickListDeps
@@ -99,8 +103,11 @@ class NativeFeatures(
     val quickList: QuickListFeature,
     val notes: NotesFeature,
     val terminal: TerminalFeature,
+    val brief: BriefFeature,
+    val quickNotes: QuickNotesFeature,
 ) {
-    val all: List<Feature> get() = listOf(conversate, translate, transcribe, teleprompter, navigate, quickList, notes, terminal)
+    val all: List<Feature>
+        get() = listOf(conversate, translate, transcribe, teleprompter, navigate, quickList, notes, terminal, brief, quickNotes)
 
     /** Even AI's app tools on these features (QuickList, notes, Navigate); the others are not wired yet. */
     fun evenAiApps(): AppActions = AppActions(
@@ -189,7 +196,7 @@ class NativeAppsGraph(
         }
 
     /** Navigate's place search (the `geocoder` provider, Nominatim). */
-    fun geocoder(): GeocoderProvider? = providers.all(GeocoderProvider).firstOrNull()
+    suspend fun geocoder(): GeocoderProvider? = providers.first(GeocoderProvider)
 
     /** The QuickList screen; [backends] and the task apps are the platform's. */
     fun quickListScreen(
@@ -219,9 +226,9 @@ class NativeAppsGraph(
         @Volatile
         private var built: Pair<Any, ProviderSet>? = null
 
-        override fun <P : Provider> all(kind: ProviderKind<P>): List<P> {
+        override suspend fun <P : Provider> all(kind: ProviderKind<P>): List<P> {
             val c = config.value
-            val key = c.navServers() to (c.navigation.minimap || c.navigation.overviewMap)
+            val key = c.navServers() to (c.navigation.minimap || c.navigation.overviewMap || c.g1.dashboardPane == G1Config.MAP)
             val set = built?.takeIf { it.first == key }?.second
                 ?: NavProviders.build(key.first, FeatureHttp(NavigateFeature.ID, http), platform.tileDecoder, maps = key.second, log = log)
                     .also { built = key to it }
@@ -229,19 +236,21 @@ class NativeAppsGraph(
         }
     }
 
+    /** For the dashboard's map; null while the platform has no position. */
+    fun positions(): PositionSource? = platform.positions(config.value.navigation.locationSource)
+
     fun features(): NativeFeatures {
         val quickList = QuickListFeature(QuickListDeps { quickListBackends.build(config.value.quicklist) })
-        val notes = NotesFeature(
-            NotesDeps(
-                backend = { notesBackend() },
-                audioIn = platform.audioIn,
-                utcOffset = utcOffset,
-                local = LocalNotes(db.notes),
-                log = log,
-                stt = { build("stt", "openai", NotesFeature.ID) },
-                unsynced = unsynced,
-            ),
+        val notesDeps = NotesDeps(
+            backend = { notesBackend() },
+            audioIn = platform.audioIn,
+            utcOffset = utcOffset,
+            local = LocalNotes(db.notes),
+            log = log,
+            stt = { build("stt", "openai", NotesFeature.ID) },
+            unsynced = unsynced,
         )
+        val notes = NotesFeature(notesDeps)
         val stt: suspend () -> SttProvider? = { build("stt", "openai", TranscribeFeature.ID) }
         return NativeFeatures(
             conversate = ConversateFeature(
@@ -272,6 +281,16 @@ class NativeAppsGraph(
                 TerminalDeps(
                     server = { build<TerminalServer>("terminal", "even_terminal", TerminalFeature.ID, pick = false) },
                     stt = { build("stt", "openai", TerminalFeature.ID) },
+                ),
+            ),
+            quickNotes = QuickNotesFeature(notes, notesDeps),
+            brief = BriefFeature(
+                BriefDeps(
+                    phoneMic = platform.audioIn,
+                    stt = { build("stt", "openai", BriefFeature.ID) },
+                    llm = { build<LlmProvider>("llm", "openai", BriefFeature.ID) },
+                    notes = notes,
+                    utcOffset = utcOffset,
                 ),
             ),
         )
@@ -317,5 +336,5 @@ internal fun EvenAiDeps.withApps(apps: AppActions) = EvenAiDeps(history, audioIn
 
 /** Both sets, the dashboard's first. */
 internal class CombinedProviders(private val first: Providers, private val second: Providers) : Providers {
-    override fun <P : Provider> all(kind: ProviderKind<P>): List<P> = first.all(kind) + second.all(kind)
+    override suspend fun <P : Provider> all(kind: ProviderKind<P>): List<P> = first.all(kind) + second.all(kind)
 }

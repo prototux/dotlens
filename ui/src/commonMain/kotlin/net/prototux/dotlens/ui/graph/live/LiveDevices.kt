@@ -146,10 +146,10 @@ class LiveDevices(
         return restart()
     }
 
-    override suspend fun pairGlasses(left: BdAddr, right: BdAddr): Outcome {
+    override suspend fun pairGlasses(model: GlassesModel, left: BdAddr, right: BdAddr): Outcome {
         val store = current().pairing
         val ring = store.load()?.ring
-        store.save(Pairing(GlassesModel.G2, mapOf(Lens.Left to left, Lens.Right to right), ring, clock.now()))
+        store.save(Pairing(model, mapOf(Lens.Left to left, Lens.Right to right), ring, clock.now()))
         return restart()
     }
 

@@ -1,7 +1,11 @@
 package net.prototux.dotlens.desktop
 
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import net.prototux.dotlens.core.data.config.AppConfig
 import net.prototux.dotlens.core.data.config.BundleImport
 import net.prototux.dotlens.core.data.config.ConfigBundle
@@ -24,6 +28,8 @@ internal class DesktopConfigTransfer(
     private val database: AppDatabase?,
     /** D53: deletes the stored secrets of the providers the import repointed and says which ([ImportedSecrets.drop]). */
     private val dropRepointed: (suspend (before: AppConfig, after: AppConfig) -> String)? = null,
+    /** Where a copy of this device's settings and rows goes before an import replaces them; null (tests): no copy. */
+    private val backups: Path? = null,
     private val today: () -> LocalDate = LocalDate::now,
 ) : ConfigTransfer {
     override suspend fun export(): Outcome {
@@ -46,13 +52,29 @@ internal class DesktopConfigTransfer(
         } catch (e: FilePickerException) {
             return noChooser("Import", e)
         } ?: return CANCELLED
+        val copy = try {
+            backup()
+        } catch (e: IOException) {
+            return Outcome.Failed("Not imported, nothing changed: no copy of the current settings could be saved (${e.message ?: e::class.simpleName})")
+        }
         return when (val r = ConfigBundle.import(source, store, database)) {
             is BundleImport.Refused -> Outcome.Failed("Not imported, nothing changed: ${r.reason}")
             is BundleImport.Imported -> {
                 val dropped = r.previous?.let { before -> dropRepointed?.invoke(before, r.config) }.orEmpty()
-                Outcome.Ok(listOf(importedText(source.fileName.toString(), r), dropped).filter { it.isNotEmpty() }.joinToString(" "))
+                Outcome.Ok(listOf(importedText(source.fileName.toString(), r), dropped, copy?.let { "What was here before is in $it." }.orEmpty()).filter { it.isNotEmpty() }.joinToString(" "))
             }
         }
+    }
+
+    /** An import replaces every setting and row; the copy is an ordinary bundle, imported the same way. */
+    private suspend fun backup(): Path? {
+        val dir = backups ?: return null
+        val target = withContext(Dispatchers.IO) {
+            Files.createDirectories(dir)
+            generateSequence(1) { it + 1 }.map { dir.resolve("before-import-${today()}-$it.zip") }.first { Files.notExists(it) }
+        }
+        ConfigBundle.export(target, store.config.value, database)
+        return target
     }
 
     private fun noChooser(what: String, e: FilePickerException) = Outcome.Failed("$what: no file chooser (${e.message})")

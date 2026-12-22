@@ -33,6 +33,7 @@ object LineIcons {
         Glyph.EvenAi -> "M12 3L13.8 10.2L21 12L13.8 13.8L12 21L10.2 13.8L3 12L10.2 10.2Z"
         Glyph.Conversate -> "M4 5h16v11H9l-5 4z"
         Glyph.Translate -> "M4 6h9M8.5 4v2M6 6c1 4 4 7 7 8M11 6c-1 4 -4 7 -7 8M13 20l4 -9l4 9M14.5 17h5"
+        Glyph.Brief -> "M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"
         Glyph.Transcribe -> "M4 6h16M4 10h16M4 14h10M4 18h7"
         Glyph.Teleprompt -> "M3 5h18v12H3zM12 14V8M9 11l3 -3l3 3M8 21h8"
         Glyph.Navigate -> "M12 3L19 20L12 16L5 20Z"

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import net.prototux.dotlens.core.device.Capabilities
 import net.prototux.dotlens.core.device.GlassesEvent
+import net.prototux.dotlens.core.device.GlassesModel
 import net.prototux.dotlens.core.device.GlassesSettings
 import net.prototux.dotlens.core.device.GlassesStatus
 import net.prototux.dotlens.core.device.NotificationApp
@@ -94,7 +95,7 @@ interface DeviceBackend {
     fun scan(): Flow<Advert>
 
     suspend fun setMode(mode: BackendMode): Outcome
-    suspend fun pairGlasses(left: BdAddr, right: BdAddr): Outcome
+    suspend fun pairGlasses(model: GlassesModel, left: BdAddr, right: BdAddr): Outcome
     suspend fun forgetGlasses(): Outcome
     suspend fun pairRing(addr: BdAddr): Outcome
     suspend fun forgetRing(): Outcome
@@ -118,6 +119,9 @@ interface SettingsStore {
     val settings: StateFlow<AppSettings>
 
     suspend fun update(transform: (AppSettings) -> AppSettings): Outcome
+
+    /** Whether this platform has a file chooser for [export] and [import]; the buttons are hidden without one. */
+    val canTransfer: Boolean get() = true
 
     /** Writes the config to a place the platform chooses and says where in [Outcome.Ok.detail]. */
     suspend fun export(): Outcome

@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import net.prototux.dotlens.core.device.DashboardLook
+import net.prototux.dotlens.core.device.GlassesModel
 import net.prototux.dotlens.core.features.dashboard.DashboardFeature
 import net.prototux.dotlens.ui.common.ActionStatus
 import net.prototux.dotlens.ui.common.ActionTracker
@@ -32,6 +34,9 @@ data class DashboardUi(
     val refreshMinutes: Int = DashboardSettings.DEFAULT_REFRESH_MINUTES,
     val weather: WeatherLocation? = null,
     val stockSymbols: List<String> = emptyList(),
+    val look: DashboardLook = DashboardLook(),
+    /** The glasses let the phone choose layout and units (G1). */
+    val hasLook: Boolean = false,
     val actions: ActionStatus = ActionStatus(),
 ) {
     /** Symbols past the glasses' slot count are kept but not shown. */
@@ -43,7 +48,9 @@ class DashboardModel(private val graph: AppGraph, scope: CoroutineScope) {
     private val actions = ActionTracker(scope)
     private val editor = SettingsEditor(graph.settings, actions, scope)
 
-    val state: StateFlow<DashboardUi> = combine(graph.settings.settings, actions.status) { s, a -> s.toUi(a) }
+    val state: StateFlow<DashboardUi> = combine(graph.settings.settings, actions.status, graph.devices.capabilities) { s, a, c ->
+        s.toUi(a).copy(hasLook = c?.model == GlassesModel.G1)
+    }
         .stateIn(scope, SharingStarted.Eagerly, graph.settings.settings.value.toUi(ActionStatus()))
 
     fun setEnabled(kind: WidgetKind, on: Boolean) = edit { it.update(kind) { w -> w.copy(enabled = on) } }
@@ -73,6 +80,8 @@ class DashboardModel(private val graph: AppGraph, scope: CoroutineScope) {
         is Parsed.Ok -> edit { it.copy(stockSymbols = p.value) }
     }
 
+    fun setLook(look: DashboardLook) = edit { it.copy(look = look) }
+
     fun refreshNow() = actions.run(REFRESH) { graph.devices.refreshDashboard().toOutcome() }
 
     fun dismissNotice() = actions.dismiss()
@@ -85,6 +94,7 @@ class DashboardModel(private val graph: AppGraph, scope: CoroutineScope) {
         refreshMinutes = dashboard.refreshMinutes,
         weather = dashboard.weather,
         stockSymbols = dashboard.stockSymbols,
+        look = dashboard.look,
         actions = a,
     )
 

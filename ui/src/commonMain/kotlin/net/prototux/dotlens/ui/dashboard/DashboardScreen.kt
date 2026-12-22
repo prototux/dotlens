@@ -17,6 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import net.prototux.dotlens.core.device.DashboardLayout
+import net.prototux.dotlens.core.device.DashboardLook
+import net.prototux.dotlens.core.device.DashboardPane
+import net.prototux.dotlens.core.device.DateOrder
 import net.prototux.dotlens.ui.common.ChoiceButton
 import net.prototux.dotlens.ui.common.NoticeBar
 import net.prototux.dotlens.ui.common.ScreenColumn
@@ -39,6 +43,7 @@ fun DashboardScreen(model: DashboardModel) {
             ui.widgets.forEachIndexed { i, w -> WidgetRow(w, first = i == 0, last = i == ui.widgets.lastIndex, model) }
             LocalNavigator.current?.let { nav -> ThemedOutlinedButton(onClick = { nav.open(Route.Providers) }) { Text("Set up providers") } }
         }
+        if (ui.hasLook) LookCard(ui.look, model)
         WeatherCard(ui.weather, model)
         StocksCard(ui, model)
         SectionCard("Refresh") {
@@ -50,6 +55,30 @@ fun DashboardScreen(model: DashboardModel) {
         }
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LookCard(look: DashboardLook, model: DashboardModel) {
+    SectionCard("Layout") {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            ChoiceButton("Layout: ${look.layout.name}", DashboardLayout.entries, { it.name }, { model.setLook(look.copy(layout = it)) })
+            ChoiceButton("Large pane: ${look.pane.label}", DashboardPane.entries, { it.label }, { model.setLook(look.copy(pane = it)) })
+            ChoiceButton("Date: ${look.date.label}", DateOrder.entries, { it.label }, { model.setLook(look.copy(date = it)) })
+        }
+        SupportingText("Stocks, news and the map need the large pane; only the chosen one is shown.")
+        SwitchRow("12-hour clock", look.twelveHours, { model.setLook(look.copy(twelveHours = it)) })
+        SwitchRow("Fahrenheit", look.fahrenheit, { model.setLook(look.copy(fahrenheit = it)) })
+    }
+}
+
+private val DashboardPane.label: String get() = if (this == DashboardPane.QuickNotes) "Quick notes" else name
+
+private val DateOrder.label: String
+    get() = when (this) {
+        DateOrder.MonthDay -> "Month/day"
+        DateOrder.YearMonthDay -> "Year-month-day"
+        DateOrder.DayMonth -> "Day/month"
+    }
 
 /** Two lines, so the name keeps its width on a phone: the switch and name, then the provider and the order. */
 @OptIn(ExperimentalLayoutApi::class)

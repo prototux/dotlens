@@ -4,11 +4,14 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import net.prototux.dotlens.core.data.SecretStore
 import net.prototux.dotlens.core.data.config.AppConfig
-import net.prototux.dotlens.core.data.config.EndpointConfig
 import net.prototux.dotlens.core.data.config.NetworkConfig
 import net.prototux.dotlens.core.data.config.WeatherConfig
 import net.prototux.dotlens.core.device.NotificationApp
@@ -17,25 +20,25 @@ import net.prototux.dotlens.core.features.notifications.NotificationsFeature
 import net.prototux.dotlens.core.net.FeatureId
 import net.prototux.dotlens.core.net.HttpFactory
 import net.prototux.dotlens.core.providers.builtinProviders
+import net.prototux.dotlens.core.providers.calendar.CalendarProvider
 import net.prototux.dotlens.core.providers.news.NewsProvider
 import net.prototux.dotlens.core.providers.settings.SettingValue
+import net.prototux.dotlens.core.providers.stocks.StocksProvider
 import net.prototux.dotlens.core.providers.weather.WeatherProvider
+import net.prototux.dotlens.ui.graph.live.ProviderBuilder
 import net.prototux.dotlens.ui.graph.live.SettingsFeatureConfig
 import net.prototux.dotlens.ui.graph.live.SettingsProviders
-import net.prototux.dotlens.ui.graph.live.SharedClients
 import net.prototux.dotlens.ui.graph.live.id
 import net.prototux.dotlens.ui.graph.live.netSettings
+import net.prototux.dotlens.ui.graph.live.withProviderValue
 import net.prototux.dotlens.ui.graph.live.withSettings
 import net.prototux.dotlens.ui.model.AppSettings
 import net.prototux.dotlens.ui.model.Endpoint
 import net.prototux.dotlens.ui.model.EndpointKind
 import net.prototux.dotlens.ui.model.Feature
 import net.prototux.dotlens.ui.model.NotificationSettings
+import net.prototux.dotlens.ui.model.ProviderRef
 import net.prototux.dotlens.ui.model.WidgetKind
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 class SettingsBridgeTest {
     private val chat = NotificationApp("org.example.chat", "Chat", enabled = true)
@@ -88,27 +91,58 @@ class SettingsBridgeTest {
     }
 
     @Test
-    fun providersAreBuiltFromTheConfigAndRebuiltOnlyWhenItChanges() {
-        val http = SharedClients(MockFactory())
+    fun theDashboardsProvidersFollowTheConfigTheProvidersScreenAndTheStoredKeys() = runTest {
         val config = MutableStateFlow(AppConfig().copy(news = AppConfig().news.copy(feeds = emptyList())))
         val log = mutableListOf<String>()
-        val providers = SettingsProviders(config, builtinProviders(), http, log::add)
+        val secrets = MemorySecrets()
+        val builder = ProviderBuilder(builtinProviders(), secrets, MockFactory(), log::add)
+        val providers = SettingsProviders(config, builder, log::add)
         assertTrue(providers.all(NewsProvider).isEmpty(), "no feed URL yet")
-        assertTrue(log.any { "feeds" in it }, "$log")
+        assertTrue(providers.all(NewsProvider).isEmpty())
+        assertEquals(1, log.count { "feeds" in it }, "said once, not at every refresh: $log")
         assertTrue(providers.all(WeatherProvider).isEmpty(), "Open-Meteo needs a location")
 
         config.value = config(AppSettings(endpoints = mapOf(EndpointKind.News to Endpoint(EndpointKind.News, "https://feeds.example/rss"))))
             .copy(weather = WeatherConfig(lat = 45.76, lon = 4.84, city = "Lyon"))
-        val news = providers.all(NewsProvider).single()
-        assertSame(news, providers.all(NewsProvider).single(), "an unchanged config reuses the providers")
+        assertEquals(1, providers.all(NewsProvider).size)
         assertEquals(1, providers.all(WeatherProvider).size, "the config's location builds Open-Meteo")
-        config.value = config.value.copy(llm = EndpointConfig("https://llm.example/v1"))
-        assertSame(news, providers.all(NewsProvider).single(), "sections the dashboard does not use change nothing")
-        http.close()
+
+        // Typed on the Providers screen only, never in [stocks].
+        assertTrue(providers.all(StocksProvider).isEmpty())
+        config.value = config.value
+            .withProviderValue(ProviderRef("stocks", "json"), "custom_url", SettingValue.Text("https://quotes.example/{symbol}"))
+            .withProviderValue(ProviderRef("stocks", "json"), "symbols", SettingValue.TextList(listOf("AIR.PA")))
+        assertEquals(1, providers.all(StocksProvider).size, "$log")
+        builder.close()
+    }
+
+    @Test
+    fun theDashboardsCalDavCalendarSignsInWithTheAccount() = runTest {
+        val log = mutableListOf<String>()
+        val picked = AppSettings().let { s -> s.copy(dashboard = s.dashboard.update(WidgetKind.Calendar) { it.copy(provider = "caldav") }) }
+        val config = MutableStateFlow(config(picked))
+        val builder = ProviderBuilder(builtinProviders(), MemorySecrets(), MockFactory(), log::add)
+        val providers = SettingsProviders(config, builder, log::add)
+        assertTrue(providers.all(CalendarProvider).isEmpty(), "no account yet")
+        config.value = config.value.withProviderValue(ProviderRef("caldav_account", "caldav"), "url", SettingValue.Text("https://dav.example/cal/"))
+        assertEquals(1, providers.all(CalendarProvider).size, "$log")
+        builder.close()
     }
 
     private class MockFactory : HttpFactory {
         override fun client(feature: FeatureId, configure: HttpClientConfig<*>.() -> Unit): HttpClient =
             HttpClient(MockEngine { respond("") })
+    }
+}
+
+private class MemorySecrets : SecretStore {
+    private val map = mutableMapOf<String, String>()
+
+    override suspend fun get(key: String): String? = map[key]
+    override suspend fun put(key: String, value: String) {
+        map[key] = value
+    }
+    override suspend fun delete(key: String) {
+        map -= key
     }
 }

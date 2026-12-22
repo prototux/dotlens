@@ -61,6 +61,8 @@ class ConfigSettingsStore(
 
     override suspend fun remember(change: SettingChange): Outcome = updateConfig { it.remember(change) }
 
+    override val canTransfer: Boolean get() = transfer != null
+
     override suspend fun export(): Outcome = transfer?.export() ?: Outcome.Unsupported(NO_TRANSFER)
 
     override suspend fun import(): Outcome = transfer?.import() ?: Outcome.Unsupported(NO_TRANSFER)

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.device.DoubleTapAction
 import net.prototux.dotlens.core.features.FeatureConfigSource
 import net.prototux.dotlens.core.features.conversate.ConversateFeature
 import net.prototux.dotlens.core.features.dashboard.DashboardFeature
@@ -12,6 +13,7 @@ import net.prototux.dotlens.core.features.evenai.EvenAiConfigs
 import net.prototux.dotlens.core.features.evenai.EvenAiFeature
 import net.prototux.dotlens.core.features.input.InputFeature
 import net.prototux.dotlens.core.features.navigate.NavigateFeature
+import net.prototux.dotlens.core.features.notes.QuickNotesFeature
 import net.prototux.dotlens.core.features.notifications.NotificationsFeature
 import net.prototux.dotlens.core.features.notes.NotesFeature
 import net.prototux.dotlens.core.features.quicklist.QuickListFeature
@@ -27,6 +29,7 @@ import net.prototux.dotlens.ui.model.Cleartext
 import net.prototux.dotlens.ui.model.Feature
 import net.prototux.dotlens.ui.model.WidgetKind
 import net.prototux.dotlens.core.features.Feature as RunnableFeature
+import net.prototux.dotlens.core.features.brief.BriefFeature
 
 /**
  * The features read config.toml (decision D25) through [config]. Keys the config does not set are left out, so
@@ -54,6 +57,11 @@ internal fun featureValues(c: AppConfig, id: FeatureId): Map<String, SettingValu
         "refresh_s" to SettingValue.Real(c.dashboard.refreshS.coerceIn(MIN_REFRESH_S, MAX_REFRESH_S).toDouble()),
         "days_ahead" to SettingValue.Integer(c.calendar.daysAhead.coerceIn(1, MAX_DAYS_AHEAD).toLong()),
         "clear_on_connect" to SettingValue.Flag(c.dashboard.clearOnConnect),
+        "layout" to SettingValue.Text(c.look().layout.name),
+        "pane" to SettingValue.Text(c.look().pane.name),
+        "date_order" to SettingValue.Text(c.look().date.name),
+        "fahrenheit" to SettingValue.Flag(c.look().fahrenheit),
+        "twelve_hours" to SettingValue.Flag(c.look().twelveHours),
     )
     SettingsFeature.ID -> glassesSettingsValues(c) + (RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)))
     InputFeature.ID -> buildMap {
@@ -79,8 +87,9 @@ internal fun featureValues(c: AppConfig, id: FeatureId): Map<String, SettingValu
         "show_done" to SettingValue.Flag(c.quicklist.showDone),
         "poll_s" to SettingValue.Integer(c.quicklist.pollS.coerceIn(30, 86_400).toLong()),
     )
-    NotesFeature.ID -> mapOf(
-        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
+    // One switch and one back-end for both kinds of glasses.
+    NotesFeature.ID, QuickNotesFeature.ID -> mapOf(
+        RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(NotesFeature.ID)),
         "backend" to SettingValue.Text(c.notes.backend),
     )
     NavigateFeature.ID -> navigateValues(c.navigation) + (RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)))
@@ -97,6 +106,13 @@ internal fun featureValues(c: AppConfig, id: FeatureId): Map<String, SettingValu
         RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
         TranscribeFeature.LANGUAGE to SettingValue.Text(c.transcribe.language),
         TranscribeFeature.SAVE_TO_NOTES to SettingValue.Flag(c.transcribe.saveToNotes),
+    )
+    BriefFeature.ID -> mapOf(
+        RunnableFeature.ENABLED to SettingValue.Flag(c.brief.enabled),
+        BriefFeature.LANGUAGE to SettingValue.Text(c.brief.language),
+        // The feature's range; the config allows more, which would disable the feature.
+        BriefFeature.INTERVAL to SettingValue.Integer(c.brief.updateIntervalS.toLong().coerceIn(BriefFeature.MIN_INTERVAL, BriefFeature.MAX_INTERVAL)),
+        BriefFeature.SAVE_TO_NOTES to SettingValue.Flag(c.brief.saveToNotes),
     )
     TeleprompterFeature.ID -> mapOf(
         RunnableFeature.ENABLED to SettingValue.Flag(c.enabled(id)),
@@ -121,6 +137,10 @@ private fun glassesSettingsValues(c: AppConfig): Map<String, SettingValue> {
         d.headUpAngle?.let { put("head_up_angle", SettingValue.Integer(it.toLong())) }
         d.wearDetection?.let { put("wear_detection", SettingValue.Flag(it)) }
         d.silentMode?.let { put("silent_mode", SettingValue.Flag(it)) }
+        c.g1.height?.let { put("display_height", SettingValue.Integer(it.toLong())) }
+        c.g1.depth?.let { put("display_depth", SettingValue.Integer(it.toLong())) }
+        c.g1.doubleTap?.let { name -> DoubleTapAction.entries.firstOrNull { it.configName() == name } }?.let { put("double_tap", SettingValue.Text(it.name)) }
+        c.g1.language?.let { put("language", SettingValue.Text(it)) }
     }
 }
 

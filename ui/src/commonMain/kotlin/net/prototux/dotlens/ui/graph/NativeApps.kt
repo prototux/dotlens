@@ -13,6 +13,7 @@ interface NativeApps {
     val secrets: AppSecrets get() = Unwired.Secrets
     val conversate: ConversateBackend get() = Unwired.Conversate
     val teleprompt: TelepromptBackend get() = Unwired.Teleprompt
+    val brief: BriefBackend get() = Unwired.Brief
     val transcribe: TranscribeBackend get() = Unwired.Transcribe
     val navigate: NavigateBackend get() = Unwired.Navigate
     val quickList: QuickListBackend get() = Unwired.QuickList

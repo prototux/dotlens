@@ -13,6 +13,7 @@ import net.prototux.dotlens.core.data.db.teleprompt.ScriptRepository
 import net.prototux.dotlens.core.features.teleprompt.TeleprompterFeature
 import net.prototux.dotlens.ui.graph.AppSecrets
 import net.prototux.dotlens.ui.graph.AppSessions
+import net.prototux.dotlens.ui.graph.BriefBackend
 import net.prototux.dotlens.ui.graph.ConversateBackend
 import net.prototux.dotlens.ui.graph.NavigateBackend
 import net.prototux.dotlens.ui.graph.QuickListBackend
@@ -38,6 +39,7 @@ class LiveNativeApps(
     override val navigate: NavigateBackend,
     override val quickList: QuickListBackend,
     override val terminal: TerminalBackend,
+    override val brief: BriefBackend,
     scope: CoroutineScope,
 ) : NativeApps {
     override val secrets: AppSecrets get() = appSecrets

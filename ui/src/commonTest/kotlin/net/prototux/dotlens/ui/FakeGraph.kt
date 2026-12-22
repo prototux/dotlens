@@ -87,8 +87,8 @@ class FakeDevices : DeviceBackend {
         return Outcome.Ok()
     }
 
-    override suspend fun pairGlasses(left: BdAddr, right: BdAddr): Outcome {
-        calls += "pairGlasses $left $right"
+    override suspend fun pairGlasses(model: GlassesModel, left: BdAddr, right: BdAddr): Outcome {
+        calls += "pairGlasses $model $left $right"
         pairing.value = Pairing(GlassesModel.G2, mapOf(Lens.Left to left, Lens.Right to right), null, Instant.fromEpochSeconds(0))
         return Outcome.Ok()
     }

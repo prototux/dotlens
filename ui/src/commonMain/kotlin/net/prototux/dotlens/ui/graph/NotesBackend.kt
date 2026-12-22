@@ -1,5 +1,6 @@
 package net.prototux.dotlens.ui.graph
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import net.prototux.dotlens.ui.model.CalDavAccount
 import net.prototux.dotlens.ui.model.NotesBackendId
@@ -48,6 +49,11 @@ data class FolderPick(val location: String, val label: String)
 
 /** Notes on the back-end in the settings; the glasses' Notes app reads them. */
 interface NotesBackend {
+    /** The note being dictated with its text on the glasses (G1), as heard so far; null when none is. */
+    val dictation: StateFlow<String?> get() = MutableStateFlow(null)
+    suspend fun startDictation(): Outcome = Outcome.Unsupported("not in this build")
+    suspend fun finishDictation(): Outcome = Outcome.Unsupported("not in this build")
+
     /** Back-ends this platform can run. */
     val backends: Set<NotesBackendId>
 

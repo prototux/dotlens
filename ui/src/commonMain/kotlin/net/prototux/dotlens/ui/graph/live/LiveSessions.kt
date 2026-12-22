@@ -33,6 +33,7 @@ class LiveSessions(sessions: StateFlow<GlassesSession?>, scope: CoroutineScope) 
             SessionApp.Conversate -> a.conversate.start()
             SessionApp.Translate -> a.translate.start()
             SessionApp.Transcribe -> a.transcribe.start()
+            SessionApp.Brief -> a.brief.start()
             SessionApp.Teleprompt, SessionApp.Navigate ->
                 return Outcome.Unsupported("${app.label} starts from its own screen (it needs a script or a destination)")
         }
@@ -45,13 +46,19 @@ class LiveSessions(sessions: StateFlow<GlassesSession?>, scope: CoroutineScope) 
             SessionApp.Conversate -> a.conversate.stop()
             SessionApp.Translate -> a.translate.stop()
             SessionApp.Transcribe -> a.transcribe.stop()
+            SessionApp.Brief -> a.brief.stop()
             SessionApp.Teleprompt -> a.teleprompter.stop()
             SessionApp.Navigate -> true.also { a.navigate.stop() }
         }
         return if (sent) Outcome.Ok() else notRunning(app)
     }
 
-    private fun runningOf(a: NativeFeatures): Flow<Set<SessionApp>> = combine(
+    private fun runningOf(a: NativeFeatures): Flow<Set<SessionApp>> = combine(copies(a), a.brief.state.map { it.running }) { apps, brief ->
+        if (brief) apps + SessionApp.Brief else apps
+    }
+
+    /** The apps that run on the firmware's own screens. */
+    private fun copies(a: NativeFeatures): Flow<Set<SessionApp>> = combine(
         a.conversate.state.map { it.running },
         a.translate.pair.map { it != null },
         a.transcribe.session.map { it != null },

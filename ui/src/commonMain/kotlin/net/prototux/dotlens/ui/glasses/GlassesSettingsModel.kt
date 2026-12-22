@@ -7,8 +7,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import net.prototux.dotlens.core.device.DoubleTapAction
+import net.prototux.dotlens.core.device.GlassesModel
 import net.prototux.dotlens.core.device.GlassesSettings
 import net.prototux.dotlens.core.device.Hand
+import net.prototux.dotlens.core.device.HeadLevelStep
 import net.prototux.dotlens.core.device.SettingChange
 import net.prototux.dotlens.core.device.ShortcutAction
 import net.prototux.dotlens.ui.common.ActionStatus
@@ -20,6 +23,12 @@ import net.prototux.dotlens.ui.graph.toOutcome
 data class GlassesSettingsUi(
     /** False until the glasses report their settings; the values below are then defaults. */
     val reported: Boolean = false,
+    /** A G1: its own settings below, and fixed touch bars instead of the shortcut matrix. */
+    val g1: Boolean = false,
+    val height: Int = GlassesLimits.HEIGHT_DEFAULT,
+    val depth: Int = GlassesLimits.DEPTH_DEFAULT,
+    val doubleTap: DoubleTapAction? = null,
+    val levelling: Boolean = false,
     val brightness: Int = GlassesLimits.BRIGHTNESS_DEFAULT,
     val autoBrightness: Boolean = false,
     val headUpEnabled: Boolean = false,
@@ -41,7 +50,9 @@ class GlassesSettingsModel(private val graph: AppGraph, scope: CoroutineScope) {
     private val draft = MutableStateFlow<ShortcutMatrix?>(null)
 
     val state: StateFlow<GlassesSettingsUi> =
-        combine(graph.devices.glassesSettings, draft, actions.status) { s, d, a -> toUi(s, d, a) }
+        combine(graph.devices.glassesSettings, draft, actions.status, graph.devices.capabilities) { s, d, a, c ->
+            toUi(s, d, a).copy(g1 = c?.model == GlassesModel.G1)
+        }
             .stateIn(scope, SharingStarted.Eagerly, GlassesSettingsUi())
 
     fun setBrightness(level: Int, auto: Boolean) =
@@ -55,6 +66,15 @@ class GlassesSettingsModel(private val graph: AppGraph, scope: CoroutineScope) {
     fun setWearDetection(on: Boolean) = send(WEAR_DETECTION, SettingChange.WearDetection(on))
 
     fun setSilentMode(on: Boolean) = send(SILENT_MODE, SettingChange.SilentMode(on))
+
+    fun setPosition(height: Int, depth: Int) =
+        send(POSITION, SettingChange.DisplayPosition(height.coerceIn(GlassesLimits.HEIGHT_RANGE), depth.coerceIn(GlassesLimits.DEPTH_RANGE)))
+
+    fun setDoubleTap(action: DoubleTapAction) = send(DOUBLE_TAP, SettingChange.DoubleTap(action))
+
+    fun setLanguage(code: String) = send(LANGUAGE, SettingChange.Language(code))
+
+    fun level(step: HeadLevelStep) = send(HEAD_LEVEL, SettingChange.HeadLevel(step))
 
     fun setShortcut(slot: ShortcutSlot, action: ShortcutAction) = draft.update { (it ?: current()).with(slot, action) }
 
@@ -90,6 +110,10 @@ class GlassesSettingsModel(private val graph: AppGraph, scope: CoroutineScope) {
         headUpAngle = s?.headUpAngle ?: GlassesLimits.HEAD_UP_DEFAULT,
         wearDetection = s?.wearDetection ?: false,
         silentMode = s?.silentMode ?: false,
+        height = s?.displayHeight ?: GlassesLimits.HEIGHT_DEFAULT,
+        depth = s?.displayDepth ?: GlassesLimits.DEPTH_DEFAULT,
+        doubleTap = s?.doubleTap,
+        levelling = s?.levelling ?: false,
         shortcuts = d ?: ShortcutMatrix.from(s?.shortcuts.orEmpty()),
         shortcutsEdited = d != null,
         actions = a,
@@ -101,6 +125,10 @@ class GlassesSettingsModel(private val graph: AppGraph, scope: CoroutineScope) {
         const val WEAR_DETECTION = "Wear detection"
         const val SILENT_MODE = "Silent mode"
         const val SHORTCUTS = "Shortcuts"
+        const val POSITION = "Picture position"
+        const val DOUBLE_TAP = "Double tap"
+        const val LANGUAGE = "Language"
+        const val HEAD_LEVEL = "Level head position"
     }
 }
 
@@ -112,6 +140,12 @@ object GlassesLimits {
 
     /** As :device:g2 `SettingMessages.HEAD_UP_ANGLE_RANGE`; the official app's arc is 0-60 (app-guidelines.md). */
     val HEAD_UP_RANGE = 0..60
+
+    /** The G1's (its own scales, without a unit). */
+    val HEIGHT_RANGE = 0..8
+    const val HEIGHT_DEFAULT = 4
+    val DEPTH_RANGE = 1..9
+    const val DEPTH_DEFAULT = 2
 
     /** The official app's default and "Reset to default" value (v1 assets/even-ui/app-guidelines.md). */
     const val HEAD_UP_DEFAULT = 25

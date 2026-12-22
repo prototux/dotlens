@@ -43,6 +43,7 @@ fun NotesSection(model: NotesModel) {
     }
     if (ui.unsynced.isNotEmpty()) UnsyncedCard(ui.unsynced, ui.actions.isRunning(NotesModel.SEND_AGAIN) || ui.actions.isRunning(NotesModel.CHOOSE), model)
     if (ui.conflicts.isNotEmpty()) ConflictsCard(ui.conflicts, ui.openConflict, model)
+    if (ui.canDictate) DictationCard(ui.dictation, model)
     NotesListCard(ui, model)
     SectionCard("Kept in") {
         RadioOptions(
@@ -54,6 +55,18 @@ fun NotesSection(model: NotesModel) {
         NotesBackendId.MarkdownFolder -> FolderCard(ui, model)
         NotesBackendId.CalDavJournal -> ProviderLinkCard(model.caldav, "Notes are kept as journal entries in your CalDAV account. iCloud does not support journals.")
         NotesBackendId.Local -> Unit
+    }
+}
+
+/** [text] null: no dictation runs. */
+@Composable
+private fun DictationCard(text: String?, model: NotesModel) {
+    SectionCard("On the glasses") {
+        SupportingText("The dashboard shows your first four notes. Hold the right touch bar to record a note; it is written down once the phone is near.")
+        if (text != null) Text(text.ifEmpty { "Listening…" })
+        ThemedButton(onClick = if (text == null) model::startDictation else model::finishDictation) {
+            Text(if (text == null) "Dictate a note" else "Finish and save")
+        }
     }
 }
 

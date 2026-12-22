@@ -164,7 +164,7 @@ internal fun ScanCard(scan: ScanUi, model: DevicesModel, title: String = "Scan",
 private fun GlassesRow(c: GlassesCandidate, model: DevicesModel) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Even G2 \u00b7 ${c.pairKey}", style = MaterialTheme.typography.bodyLarge)
+            Text("Even ${c.model.name} \u00b7 ${c.pairKey}", style = MaterialTheme.typography.bodyLarge)
             SupportingText("Left lens: ${c.left.describe()}")
             SupportingText("Right lens: ${c.right.describe()}")
         }

@@ -21,26 +21,29 @@ import net.prototux.dotlens.core.data.FilePairingStore
 import net.prototux.dotlens.core.data.config.FileConfigStore
 import net.prototux.dotlens.core.data.config.PrivateLinkStore
 import net.prototux.dotlens.core.data.db.AndroidDatabase
+import net.prototux.dotlens.core.data.firmware.FileFirmwarePackages
+import net.prototux.dotlens.core.device.GlassesDriver
+import net.prototux.dotlens.core.device.GlassesModel
 import net.prototux.dotlens.core.device.NotificationApp
 import net.prototux.dotlens.core.device.RingDriver
+import net.prototux.dotlens.core.features.firmware.FlashActivity
+import net.prototux.dotlens.core.features.firmware.LinkQualityMonitor
+import net.prototux.dotlens.core.features.plugins.PluginRegistry
 import net.prototux.dotlens.core.link.metrics.LinkMetricRecorder
 import net.prototux.dotlens.core.net.NetPolicy
 import net.prototux.dotlens.core.net.OkHttpFactory
 import net.prototux.dotlens.core.net.systemReverseLookup
 import net.prototux.dotlens.core.providers.builtinProviders
-import net.prototux.dotlens.core.providers.nav.BitmapTileDecoder
-import net.prototux.dotlens.device.g2.G2Driver
-import net.prototux.dotlens.device.g2.G2DriverConfig
-import net.prototux.dotlens.device.g2.firmware.EvenPackageInspector
-import net.prototux.dotlens.core.data.firmware.FileFirmwarePackages
-import net.prototux.dotlens.core.features.firmware.LinkQualityMonitor
 import net.prototux.dotlens.core.providers.firmware.FirmwareDownloadGate
 import net.prototux.dotlens.core.providers.firmware.JdkFirmwareHashes
 import net.prototux.dotlens.core.providers.firmware.JdkHmac
+import net.prototux.dotlens.core.providers.nav.BitmapTileDecoder
 import net.prototux.dotlens.core.sim.firmware.SimFirmwareRig
-import net.prototux.dotlens.ui.graph.FirmwareBackend
-import net.prototux.dotlens.ui.graph.live.FirmwareGraph
-import net.prototux.dotlens.ui.graph.live.RehearsalRig
+import net.prototux.dotlens.device.g1.G1Driver
+import net.prototux.dotlens.device.g1.G1DriverConfig
+import net.prototux.dotlens.device.g2.G2Driver
+import net.prototux.dotlens.device.g2.G2DriverConfig
+import net.prototux.dotlens.device.g2.firmware.EvenPackageInspector
 import net.prototux.dotlens.device.g2.ring.R1Driver
 import net.prototux.dotlens.device.g2.ring.R1DriverConfig
 import net.prototux.dotlens.device.g2.ring.RingHealthStore
@@ -50,17 +53,16 @@ import net.prototux.dotlens.platform.android.audio.ForegroundMic
 import net.prototux.dotlens.platform.android.audio.Lc3Jni
 import net.prototux.dotlens.platform.android.calendar.CalendarContractSource
 import net.prototux.dotlens.platform.android.companion.AndroidCompanion
-import net.prototux.dotlens.ui.graph.BackgroundAccess
-import net.prototux.dotlens.ui.graph.live.LiveBackgroundAccess
-import net.prototux.dotlens.platform.android.link.LinkedWakePolicy
 import net.prototux.dotlens.platform.android.link.ForegroundType
+import net.prototux.dotlens.platform.android.link.LinkedWakePolicy
 import net.prototux.dotlens.platform.android.link.WakePolicy
 import net.prototux.dotlens.platform.android.metrics.DownloadsExport
 import net.prototux.dotlens.platform.android.metrics.LinkMetricsFile
 import net.prototux.dotlens.platform.android.nav.AndroidPositions
-import net.prototux.dotlens.platform.android.nav.ForegroundPositions
 import net.prototux.dotlens.platform.android.nav.CoMapsNavigation
+import net.prototux.dotlens.platform.android.nav.ForegroundPositions
 import net.prototux.dotlens.platform.android.nav.OsmAndNavigation
+import net.prototux.dotlens.platform.android.net.onlineFlow
 import net.prototux.dotlens.platform.android.notify.PhoneNotificationFeed
 import net.prototux.dotlens.platform.android.saf.SafNoteFolder
 import net.prototux.dotlens.platform.android.secret.androidSecretStore
@@ -68,42 +70,45 @@ import net.prototux.dotlens.platform.android.tasks.AndroidTaskProviders
 import net.prototux.dotlens.ui.graph.AppGraph
 import net.prototux.dotlens.ui.graph.Assistant
 import net.prototux.dotlens.ui.graph.BackendMode
+import net.prototux.dotlens.ui.graph.BackgroundAccess
+import net.prototux.dotlens.ui.graph.DebugBundle
+import net.prototux.dotlens.ui.graph.FirmwareBackend
 import net.prototux.dotlens.ui.graph.NativeApps
 import net.prototux.dotlens.ui.graph.Outcome
+import net.prototux.dotlens.ui.graph.PermissionGate
 import net.prototux.dotlens.ui.graph.ProviderConfig
+import net.prototux.dotlens.ui.graph.QueuedPermissionGate
+import net.prototux.dotlens.ui.graph.TaskAppStatus
 import net.prototux.dotlens.ui.graph.live.AssistantGraph
 import net.prototux.dotlens.ui.graph.live.Backend
 import net.prototux.dotlens.ui.graph.live.ConfigSettingsStore
+import net.prototux.dotlens.ui.graph.live.FirmwareGraph
 import net.prototux.dotlens.ui.graph.live.GlassesSession
 import net.prototux.dotlens.ui.graph.live.LiveAppSecrets
+import net.prototux.dotlens.ui.graph.live.LiveBackgroundAccess
+import net.prototux.dotlens.ui.graph.live.LiveBrief
 import net.prototux.dotlens.ui.graph.live.LiveDevices
 import net.prototux.dotlens.ui.graph.live.LiveNativeApps
 import net.prototux.dotlens.ui.graph.live.LiveNotes
 import net.prototux.dotlens.ui.graph.live.LiveSessions
-import net.prototux.dotlens.ui.graph.DebugBundle
-import net.prototux.dotlens.ui.graph.PermissionGate
-import net.prototux.dotlens.ui.graph.QueuedPermissionGate
-import net.prototux.dotlens.core.features.firmware.FlashActivity
-import net.prototux.dotlens.core.features.plugins.PluginRegistry
-import net.prototux.dotlens.ui.graph.live.livePlugins
-import net.prototux.dotlens.ui.plugins.PluginsBackend
-import net.prototux.dotlens.ui.model.NotesBackendId
-import net.prototux.dotlens.ui.model.QuickListBackendId
-import net.prototux.dotlens.ui.model.TaskProviderApp
-import net.prototux.dotlens.ui.graph.TaskAppStatus
-import net.prototux.dotlens.platform.android.net.onlineFlow
 import net.prototux.dotlens.ui.graph.live.LiveTeleprompt
 import net.prototux.dotlens.ui.graph.live.LogDiagnostics
 import net.prototux.dotlens.ui.graph.live.NativeAppsGraph
 import net.prototux.dotlens.ui.graph.live.NativePlatform
 import net.prototux.dotlens.ui.graph.live.NetEndpointTester
+import net.prototux.dotlens.ui.graph.live.ProviderBuilder
+import net.prototux.dotlens.ui.graph.live.RehearsalRig
 import net.prototux.dotlens.ui.graph.live.SettingsFeatureConfig
 import net.prototux.dotlens.ui.graph.live.SettingsProviders
-import net.prototux.dotlens.ui.graph.live.SharedClients
 import net.prototux.dotlens.ui.graph.live.featureSession
+import net.prototux.dotlens.ui.graph.live.livePlugins
 import net.prototux.dotlens.ui.graph.live.netSettings
 import net.prototux.dotlens.ui.model.AppSettings
+import net.prototux.dotlens.ui.model.NotesBackendId
+import net.prototux.dotlens.ui.model.QuickListBackendId
+import net.prototux.dotlens.ui.model.TaskProviderApp
 import net.prototux.dotlens.ui.model.WidgetKind
+import net.prototux.dotlens.ui.plugins.PluginsBackend
 
 /**
  * The phone's hand-wired graph (PLAN §2): the G2 driver and the P2 features on the phone's Bluetooth or the
@@ -130,7 +135,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
     private val http = OkHttpFactory(NetPolicy({ settings.config.value.netSettings().copy(scopedGrant = firmwareGate.grant.value) }, ::systemReverseLookup))
     private val phoneCalendar = CalendarContractSource(app)
     private val registry = builtinProviders(phoneCalendar, secrets)
-    private val featureProviders = SettingsProviders(settings.config, registry, SharedClients(http), diagnostics::append)
+    private val featureProviders = SettingsProviders(settings.config, ProviderBuilder(registry, secrets, http, diagnostics::append), diagnostics::append)
     override val endpoints = NetEndpointTester(http)
 
     /** Fed by the system's notification listener; the Notifications feature filters it again. */
@@ -159,12 +164,20 @@ internal class AndroidGraph(context: Context) : AppGraph {
     /** P8: built once, so the glasses menu, the sessions and the Plugins screen share the same plugins. */
     private val pluginRegistry = PluginRegistry.builtIn()
     private val g2Metrics = metrics.sink("g2")
+    private val g1Metrics = metrics.sink("g1")
+    private val lc3 = Lc3Jni.decoders().also { if (it == null) diagnostics.append("audio: no LC3 decoder; the glasses' microphone is off") }
     private val driverConfig = G2DriverConfig(
         utcOffset = ::systemOffset,
         log = diagnostics::append,
         metrics = { m -> g2Metrics(m); linkQuality.record(m) },
         frameTrace = diagnostics.frameTrace,
-        lc3 = Lc3Jni.decoders().also { if (it == null) diagnostics.append("audio: no LC3 decoder; the glasses' microphone is off") },
+        lc3 = lc3,
+    )
+    private val g1Config = G1DriverConfig(
+        utcOffset = ::systemOffset,
+        log = diagnostics::append,
+        metrics = { m -> g1Metrics(m); linkQuality.record(m) },
+        lc3 = lc3,
     )
 
     /** Wake lock only while a link is linked; the Bluetooth stack holds the pending reconnects (decision D26). */
@@ -234,13 +247,19 @@ internal class AndroidGraph(context: Context) : AppGraph {
     private fun newRing(b: Backend): RingDriver =
         R1Driver(b.central(), b.pairing, RingHealthStore.NONE, R1DriverConfig(log = diagnostics::append))
 
+    /** By the paired model; a new pairing starts a new session. With nothing paired either driver just returns. */
+    private fun newDriver(b: Backend): GlassesDriver = when (b.pairing.state.value?.model) {
+        GlassesModel.G1 -> G1Driver(b.central(), b.pairing, diagnostics, g1Config)
+        GlassesModel.G2, null -> G2Driver(b.central(), b.pairing, diagnostics, driverConfig)
+    }
+
     override val devices: LiveDevices = LiveDevices(
         scope = scope,
         backends = backends.associateBy(Backend::mode),
         initial = BackendMode.Bluetooth,
         newSession = { b ->
             featureSession(
-                G2Driver(b.central(), b.pairing, diagnostics, driverConfig),
+                newDriver(b),
                 featureProviders,
                 SettingsFeatureConfig(settings.config),
                 notificationFeed.events,
@@ -251,6 +270,7 @@ internal class AndroidGraph(context: Context) : AppGraph {
                 paused = flashing.active,
                 plugins = pluginRegistry,
                 utcOffset = ::systemOffset,
+                dismissedNotifications = notificationFeed.dismissed,
             )
         },
         log = diagnostics::append,
@@ -300,11 +320,12 @@ internal class AndroidGraph(context: Context) : AppGraph {
         appSessions,
         // No SAF folder picker yet (it needs the Activity's result API) and the screen has no folder field, so
         // the Markdown folder is not offered here; a folder already in config.toml still opens (SafNoteFolder).
-        LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet() - NotesBackendId.MarkdownFolder, scope),
+        LiveNotes(native::notesBackend, native.unsynced, native.notesProblem, NotesBackendId.entries.toSet() - NotesBackendId.MarkdownFolder, scope, sessions = devices.session),
         conversate = native.conversateScreen(quickList::add, ai.providerConfig.storedSecrets, scope),
         navigate = native.navigateScreen(devices.session, scope),
         quickList = quickList,
         terminal = native.terminalScreen(),
+        brief = LiveBrief(devices.session, scope),
         scope = scope,
     )
 

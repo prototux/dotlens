@@ -1,10 +1,13 @@
 package net.prototux.dotlens.ui.graph.live
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -40,7 +43,19 @@ class LiveNotes(
     override val backends: Set<NotesBackendId>,
     scope: CoroutineScope,
     private val folderPicker: suspend () -> Loaded<FolderPick> = { Loaded.Failed(Outcome.Unsupported(NO_PICKER)) },
+    private val sessions: StateFlow<GlassesSession?> = MutableStateFlow(null),
 ) : NotesBackend {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val dictation: StateFlow<String?> = sessions
+        .flatMapLatest { it?.apps?.quickNotes?.dictation ?: flowOf(null) }
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    override suspend fun startDictation(): Outcome =
+        if (sessions.value?.apps?.quickNotes?.startDictation() == true) Outcome.Ok() else Outcome.Failed("The glasses are not connected")
+
+    override suspend fun finishDictation(): Outcome =
+        if (sessions.value?.apps?.quickNotes?.finishDictation() == true) Outcome.Ok() else Outcome.Failed("No note is being dictated")
+
     private val stored = MutableStateFlow<List<Note>>(emptyList())
 
     /** Phone edits the back-end refused as stale, by note id, with the back-end's copy (null: deleted there). */

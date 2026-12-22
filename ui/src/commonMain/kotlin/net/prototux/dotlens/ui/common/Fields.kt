@@ -1,13 +1,11 @@
 package net.prototux.dotlens.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -86,13 +84,10 @@ fun <T> RadioOptions(
 ) {
     options.forEach { option ->
         val why = disabledWhy(option)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = option == selected, onClick = { onPick(option) }, enabled = why == null)
-            Column(Modifier.weight(1f)) {
-                Text(label(option), style = MaterialTheme.typography.bodyLarge)
-                help(option)?.let { SupportingText(it) }
-                why?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
-            }
+        RadioRow(option == selected, { onPick(option) }, enabled = why == null) {
+            Text(label(option), style = MaterialTheme.typography.bodyLarge)
+            help(option)?.let { SupportingText(it) }
+            why?.let { SupportingText(it, MaterialTheme.colorScheme.error) }
         }
     }
 }

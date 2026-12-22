@@ -25,6 +25,13 @@ class ImportedSecretsTest {
     }
 
     @Test
+    fun aDisguisedHostOrALostTlsRepointsTheProvider() {
+        val home = withLlm("https://llm.home/v1")
+        assertEquals(setOf(llm), ImportedSecrets.repointed(home, withLlm("https://evil.example\\@llm.home/v1")))
+        assertEquals(setOf(llm), ImportedSecrets.repointed(home, withLlm("http://llm.home/v1")), "the key would travel in clear")
+    }
+
+    @Test
     fun theSectionApiKeyIsAmongTheRepointedProvidersKeys() {
         val keys = ImportedSecrets.keys(builtinProviders(), setOf(llm))
         assertTrue(SecretKeys.LLM_API_KEY in keys, "$keys")

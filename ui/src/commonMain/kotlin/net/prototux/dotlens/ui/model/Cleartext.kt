@@ -1,5 +1,6 @@
 package net.prototux.dotlens.ui.model
 
+import net.prototux.dotlens.core.data.config.UrlHost
 import net.prototux.dotlens.core.data.config.isCleartextHost
 
 /**
@@ -39,11 +40,8 @@ object Cleartext {
 
     /** The host of an `http://` or `ws://` URL, normalised (lower case, IPv6 without brackets); null for anything else. */
     fun hostOf(url: String): String? {
-        val u = url.trim()
-        val scheme = listOf("http://", "ws://").firstOrNull { u.startsWith(it, ignoreCase = true) } ?: return null
-        val authority = u.substring(scheme.length).substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
-        val host = if (authority.startsWith('[')) authority.substringBefore(']').removePrefix("[") else authority.substringBefore(':')
-        return normalise(host).takeIf { it.isNotEmpty() }
+        val u = UrlHost.of(url)?.takeIf { it.scheme == "http" || it.scheme == "ws" } ?: return null
+        return u.host
     }
 
     /** As NetPolicy compares hosts (core:net `Hosts.normalise`, internal there): lower case, no brackets, no final dot. */

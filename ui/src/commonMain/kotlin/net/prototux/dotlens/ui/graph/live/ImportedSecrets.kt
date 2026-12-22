@@ -3,6 +3,7 @@ package net.prototux.dotlens.ui.graph.live
 import kotlinx.coroutines.CancellationException
 import net.prototux.dotlens.core.data.SecretStore
 import net.prototux.dotlens.core.data.config.AppConfig
+import net.prototux.dotlens.core.data.config.UrlHost
 import net.prototux.dotlens.core.providers.ProviderInstances
 import net.prototux.dotlens.core.providers.ProviderRegistry
 import net.prototux.dotlens.core.providers.settings.SettingType
@@ -76,15 +77,8 @@ object ImportedSecrets {
             is SettingValue.Pairs -> v.values.map { it.second }
             else -> emptyList()
         }
-    }.mapNotNullTo(mutableSetOf(), ::hostOf)
-
-    /** The lower-case host of any `scheme://host...` value; null for a value that is not a URL. */
-    private fun hostOf(text: String): String? {
-        val t = text.trim()
-        val scheme = t.substringBefore("://", "")
-        if (scheme.isEmpty() || scheme.any { !it.isLetter() }) return null
-        val authority = t.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
-        val host = if (authority.startsWith('[')) authority.substringBefore(']').removePrefix("[") else authority.substringBefore(':')
-        return host.lowercase().trimEnd('.').takeIf { it.isNotEmpty() }
+    }.mapNotNullTo(mutableSetOf()) { text ->
+        // The same host without TLS counts as another one: the key would cross the network in clear.
+        UrlHost.of(text)?.let { if (it.secure) it.host else "${it.host} (not encrypted)" }
     }
 }

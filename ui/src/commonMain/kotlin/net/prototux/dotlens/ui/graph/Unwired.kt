@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
+import net.prototux.dotlens.core.features.brief.BriefAsk
+import net.prototux.dotlens.core.features.brief.BriefState
 import net.prototux.dotlens.ui.model.CalDavAccount
 import net.prototux.dotlens.ui.model.DecisionBackendId
 import net.prototux.dotlens.ui.model.NavSource
@@ -47,6 +49,11 @@ internal object Unwired {
         override suspend fun import() = no
         override suspend fun start(id: String) = no
         override suspend fun stop() = no
+    }
+
+    object Brief : BriefBackend {
+        override val state = none(BriefState())
+        override suspend fun ask(what: BriefAsk): Outcome = no
     }
 
     object Transcribe : TranscribeBackend {

@@ -100,8 +100,9 @@ fun featureSession(
     paused: Flow<Boolean> = flowOf(false),
     plugins: PluginRegistry? = null,
     utcOffset: (Instant) -> Duration = { Duration.ZERO },
+    dismissedNotifications: Flow<Long> = emptyFlow(),
 ): GlassesSession {
-    val dashboard = DashboardFeature()
+    val dashboard = DashboardFeature(apps?.let { it::positions } ?: { null })
     val input = InputFeature()
     val native = apps?.features()
     val assistant = evenAi?.let { deps -> EvenAiFeature(native?.let { deps.withApps(it.evenAiApps()) } ?: deps) }
@@ -109,7 +110,7 @@ fun featureSession(
         listOfNotNull(SettingsFeature(), input, MenuFeature(plugins?.let { it::menuEntries } ?: { emptyList() }), NotificationsFeature(), dashboard, assistant) + native?.all.orEmpty(),
     )
     val all = apps?.let { CombinedProviders(providers, it.providers) } ?: providers
-    val host = FeatureHost(driver, registry, all, config, phoneNotifications, log = log, paused = paused)
+    val host = FeatureHost(driver, registry, all, config, phoneNotifications, log = log, paused = paused, dismissedNotifications = dismissedNotifications)
     val pluginHost = plugins?.let { PluginHost(driver, it, all, utcOffset = utcOffset, log = log, paused = paused) }
     return GlassesSession(driver, host, dashboard, ring, log, input, assistant, native, pluginHost)
 }

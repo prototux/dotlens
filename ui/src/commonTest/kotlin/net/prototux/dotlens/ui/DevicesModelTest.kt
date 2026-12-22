@@ -79,7 +79,7 @@ class DevicesModelTest {
         val model = DevicesModel(graph, backgroundScope)
         model.pair(GlassesCandidate("32", left, right))
         runCurrent()
-        assertEquals(listOf("pairGlasses $LEFT $RIGHT"), graph.devices.calls)
+        assertEquals(listOf("pairGlasses G2 $LEFT $RIGHT"), graph.devices.calls)
         assertEquals(LEFT, model.state.value.pairing?.lenses?.values?.first())
     }
 

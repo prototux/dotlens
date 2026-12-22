@@ -1,5 +1,6 @@
 package net.prototux.dotlens.ui.home
 
+import net.prototux.dotlens.core.device.GlassesModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,7 +47,8 @@ fun HomeScreen(model: HomeModel, evenAi: EvenAiModel, onOpen: (Route) -> Unit) {
         OngoingCards(ui, model, onOpen)
         StartCard(ui, model, onOpen)
         AskCard(ask.ask, evenAi, title = "Ask Even AI")
-        DashboardPreview(ui, onOpen)
+        // The G1 has no dashboard this app can fill.
+        if (ui.model == GlassesModel.G2) DashboardPreview(ui, onOpen)
         QuickActions(ui, model)
     }
 }
@@ -57,7 +59,7 @@ private fun DevicesCard(ui: HomeUi, onOpen: (Route) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GlyphIcon(Glyph.Glasses, null, size = 32.dp)
             Column(Modifier.weight(1f)) {
-                Text("Even G2", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                Text("Even ${ui.model.name}", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 Text(ui.glasses.label, style = MaterialTheme.typography.bodyMedium, color = connectionColor(ui.glasses))
             }
             if (ui.glasses != Connection.NotPaired) {

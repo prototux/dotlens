@@ -9,6 +9,7 @@ data class AppsSettings(
     val conversate: ConversateSettings = ConversateSettings(),
     val translate: TranslateSettings = TranslateSettings(),
     val transcribe: TranscribeSettings = TranscribeSettings(),
+    val brief: BriefSettings = BriefSettings(),
     val teleprompt: TelepromptSettings = TelepromptSettings(),
     val navigate: NavigateSettings = NavigateSettings(),
     val quickList: QuickListSettings = QuickListSettings(),

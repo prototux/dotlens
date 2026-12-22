@@ -68,6 +68,23 @@ class DesktopConfigTransferTest {
     }
 
     @Test
+    fun anImportKeepsACopyThatBringsTheOldSettingsBack() = runTest {
+        val other = FileConfigStore.open(dir.resolve("other.toml"))
+        other.update { it.copy(ui = UiConfig(theme = "nothing")) }
+        DesktopConfigTransfer(FakePicker(bundle), other, null).export()
+
+        val here = FileConfigStore.open(dir.resolve("here.toml"))
+        here.update { it.copy(ui = UiConfig(theme = "even")) }
+        val transfer = DesktopConfigTransfer(FakePicker(bundle), here, null, backups = dir.resolve("backups")) { day }
+        val imported = assertIs<Outcome.Ok>(transfer.import())
+        val copy = dir.resolve("backups/before-import-2026-11-22-1.zip")
+        assertTrue(imported.detail!!.contains(copy.toString()), imported.detail)
+        assertEquals("nothing", here.config.value.ui.theme)
+        assertIs<Outcome.Ok>(DesktopConfigTransfer(FakePicker(copy), here, null).import())
+        assertEquals("even", here.config.value.ui.theme)
+    }
+
+    @Test
     fun aClosedChooserChangesNothingAndIsNotAFailure() = runTest {
         val store = FileConfigStore.open(dir.resolve("c.toml"))
         val before = store.config.value

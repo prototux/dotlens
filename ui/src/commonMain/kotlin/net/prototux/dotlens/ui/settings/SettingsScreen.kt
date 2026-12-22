@@ -18,6 +18,7 @@ import net.prototux.dotlens.ui.common.SupportingText
 import net.prototux.dotlens.ui.common.SwitchRow
 import net.prototux.dotlens.ui.model.AppSettings
 import net.prototux.dotlens.ui.model.DarkMode
+import net.prototux.dotlens.ui.model.Feature
 import net.prototux.dotlens.ui.model.ThemeId
 import net.prototux.dotlens.ui.shell.Route
 import net.prototux.dotlens.ui.shell.RouteLink
@@ -38,7 +39,7 @@ fun SettingsScreen(model: SettingsModel, onOpen: (Route) -> Unit, onRunSetup: ()
         EvenCloudCard(ui, model)
         NetworkCard(ui, model)
         FeaturesCard(ui.settings, model)
-        SectionCard("Configuration") {
+        if (model.canTransferConfig) SectionCard("Configuration") {
             SupportingText(
                 "Export saves these settings, Providers, Even AI and the dashboard to one file; Import replaces them " +
                     "from such a file. API keys stay in the secret store and are never exported.",
@@ -79,7 +80,8 @@ private fun AppearanceCard(s: AppSettings, model: SettingsModel) {
 private fun FeaturesCard(s: AppSettings, model: SettingsModel) {
     SectionCard("Features") {
         SupportingText("Turn off what you do not use; its glasses app then gets no data from this phone.")
-        s.features.keys.sortedBy { it.ordinal }.forEach { f ->
+        // Firmware updates have no glasses app to switch off: each check and download is asked for on its own screen.
+        s.features.keys.filter { it != Feature.Firmware }.sortedBy { it.ordinal }.forEach { f ->
             SwitchRow(f.label, s.feature(f).enabled, { model.setFeatureEnabled(f, it) })
         }
     }

@@ -12,6 +12,7 @@ import net.prototux.dotlens.ui.apps.terminal.TerminalModel
 import net.prototux.dotlens.ui.apps.transcribe.TranscribeModel
 import net.prototux.dotlens.ui.apps.translate.TranslateModel
 import net.prototux.dotlens.ui.graph.AppGraph
+import net.prototux.dotlens.ui.apps.brief.BriefModel
 
 class ConversateModels(graph: AppGraph, scope: CoroutineScope) {
     val settings = ConversateModel(graph, scope)
@@ -23,6 +24,7 @@ class ConversateModels(graph: AppGraph, scope: CoroutineScope) {
 class AppsModels(graph: AppGraph, scope: CoroutineScope) {
     val hub = AppsHubModel(graph, scope)
     val conversate = ConversateModels(graph, scope)
+    val brief = BriefModel(graph, scope)
     val translate = TranslateModel(graph, scope)
     val transcribe = TranscribeModel(graph, scope)
     val teleprompt = TelepromptModel(graph, scope)

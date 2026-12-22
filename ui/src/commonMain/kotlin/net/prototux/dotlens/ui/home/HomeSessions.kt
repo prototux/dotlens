@@ -24,12 +24,14 @@ import net.prototux.dotlens.ui.graph.SessionApp
 import net.prototux.dotlens.ui.shell.Route
 import net.prototux.dotlens.ui.theme.LocalThemeSpec
 import net.prototux.dotlens.ui.theme.ThemedOutlinedButton
+import net.prototux.dotlens.core.device.GlassesModel
 
 /** The app screen of each session app. */
 internal val SessionApp.route: Route get() = when (this) {
     SessionApp.Conversate -> Route.Conversate
     SessionApp.Translate -> Route.Translate
     SessionApp.Transcribe -> Route.Transcribe
+    SessionApp.Brief -> Route.Brief
     SessionApp.Teleprompt -> Route.Teleprompt
     SessionApp.Navigate -> Route.Navigate
 }
@@ -63,7 +65,10 @@ internal fun OngoingCards(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun StartCard(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit) {
-    val idle = SessionApp.entries.filter { it !in ui.sessions.running }
+    // Everything but the brief is an app of the G2's firmware. An experiment that is off is not advertised here.
+    val idle = SessionApp.entries.filter {
+        it !in ui.sessions.running && if (it == SessionApp.Brief) it !in ui.sessions.off else ui.model == GlassesModel.G2
+    }
     if (idle.isEmpty()) return
     SectionCard("Start on the glasses") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -82,7 +87,7 @@ internal fun StartCard(ui: HomeUi, model: HomeModel, onOpen: (Route) -> Unit) {
         if (idle.any { !it.startsFromHome }) SupportingText("Teleprompt and Navigate open their screen first, to pick a script or a destination.")
         when {
             idle.any { it in ui.sessions.off } -> SupportingText("Greyed out: turned off in Settings > Features.")
-            !ui.connected -> SupportingText("Conversate, Translate and Transcribe need the glasses connected.")
+            !ui.connected -> SupportingText("These need the glasses connected.")
         }
     }
 }

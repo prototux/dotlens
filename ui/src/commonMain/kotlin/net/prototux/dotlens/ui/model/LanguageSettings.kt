@@ -28,6 +28,19 @@ data class TranslateSettings(
     val showOriginal: Boolean = true,
 )
 
+/** The live brief's settings; its switch is [Feature.Brief]. */
+data class BriefSettings(
+    val language: String = Languages.AUTO,
+    /** Seconds between two updates of the brief while people talk. */
+    val intervalSeconds: Int = 20,
+    /** Save each finished talk as a note. */
+    val saveToNotes: Boolean = false,
+) {
+    companion object {
+        val INTERVALS = listOf(10, 20, 30, 60)
+    }
+}
+
 data class TranscribeSettings(
     /** The language the speech-to-text provider is told, or [Languages.AUTO]. */
     val language: String = Languages.AUTO,

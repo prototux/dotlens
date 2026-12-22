@@ -97,7 +97,7 @@ internal class NotificationRoute(private val primary: DesktopNotifier?, private 
     fun show(n: DesktopNotification) {
         if (primary?.show(n) == true) return
         if (fallback?.invoke(n) == true) return
-        log("notification not shown (no notification server or tray): ${n.title}")
+        log("notification not shown (no notification server or tray)")
     }
 
     override fun close() {

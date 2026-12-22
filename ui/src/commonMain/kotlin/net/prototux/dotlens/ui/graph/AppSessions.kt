@@ -10,6 +10,7 @@ enum class SessionApp(val label: String, val startsFromHome: Boolean) {
     Conversate("Conversate", true),
     Translate("Translate", true),
     Transcribe("Transcribe", true),
+    Brief("Live brief", true),
     Teleprompt("Teleprompt", false),
     Navigate("Navigate", false),
 }

@@ -1,5 +1,7 @@
 package net.prototux.dotlens.ui.model
 
+import net.prototux.dotlens.core.data.config.UrlHost
+
 /**
  * Who decides which moments of a conversation get a cue card (PLAN §5 P5: rules -> Laya -> Jev). Every one of
  * them only gates; the cue text always comes from the user's LLM.
@@ -40,14 +42,10 @@ data class ConversateSettings(
             return "Laya on $host answers anyone who can reach it: set LAYA_API_KEY on the server and store it here, or bind it to localhost"
         }
 
-        private val LOOPBACK = setOf("localhost", "127.0.0.1", "::1", "[::1]")
+        private val LOOPBACK = setOf("localhost", "127.0.0.1", "::1")
 
-        private fun hostOf(url: String): String? {
-            val u = url.trim()
-            if (u.isEmpty()) return null
-            val authority = u.substringAfter("://").substringBefore('/').substringBefore('?').substringAfterLast('@')
-            val host = if (authority.startsWith('[')) authority.substringBefore(']') + "]" else authority.substringBefore(':')
-            return host.lowercase().takeIf { it.isNotEmpty() }
-        }
+        /** A URL typed without a scheme still names a server that would be exposed. */
+        private fun hostOf(url: String): String? =
+            UrlHost.of(if ("://" in url) url else "http://${url.trim()}")?.host
     }
 }

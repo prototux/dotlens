@@ -108,7 +108,7 @@ class DevicesModel(
             return
         }
         stopScan()
-        actions.run(PAIR_GLASSES) { devices.pairGlasses(left.addr, right.addr) }
+        actions.run(PAIR_GLASSES) { devices.pairGlasses(candidate.model, left.addr, right.addr) }
     }
 
     fun pairRing(ring: Advert) {

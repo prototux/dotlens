@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import net.prototux.dotlens.core.device.notes.QuickNotePort
 import net.prototux.dotlens.ui.apps.editApps
 import net.prototux.dotlens.ui.apps.refused
 import net.prototux.dotlens.ui.common.ActionStatus
@@ -41,6 +42,9 @@ data class NotesUi(
     /** The conflict shown in full, by id. */
     val openConflict: String? = null,
     val actions: ActionStatus = ActionStatus(),
+    /** The connected glasses show a note while it is dictated (G1). */
+    val canDictate: Boolean = false,
+    val dictation: String? = null,
 )
 
 /**
@@ -86,6 +90,10 @@ class NotesModel(graph: AppGraph, scope: CoroutineScope) {
             openConflict = d.openConflict?.takeIf { id -> d.conflicts.any { it.id == id } },
             actions = a,
         )
+    }.let { base ->
+        combine(base, backend.dictation, graph.devices.capabilities) { ui, d, c ->
+            ui.copy(dictation = d, canDictate = c?.supports(QuickNotePort) == true)
+        }
     }.stateIn(scope, SharingStarted.Eagerly, NotesUi(graph.settings.settings.value.apps.notes, available = backend.backends))
 
     /** A Markdown folder back-end needs a folder: picking it without one opens the picker first. */
@@ -105,6 +113,10 @@ class NotesModel(graph: AppGraph, scope: CoroutineScope) {
             }
         }
     }
+
+    fun startDictation() = actions.run(DICTATE) { backend.startDictation() }
+
+    fun finishDictation() = actions.run(DICTATE) { backend.finishDictation() }
 
     fun resolve(conflictId: String, choice: ConflictChoice) = actions.run(RESOLVE) {
         backend.resolve(conflictId, choice).also { if (it is Outcome.Ok) openConflict.update { o -> o.takeUnless { o == conflictId } } }
@@ -169,6 +181,7 @@ class NotesModel(graph: AppGraph, scope: CoroutineScope) {
     private fun edit(name: String, change: (NotesSettings) -> NotesSettings) = editor.editApps(name) { it.copy(notes = change(it.notes)) }
 
     companion object {
+        const val DICTATE = "Dictate a note"
         const val SAVE = "Save Notes settings"
         const val PICK = "Pick the notes folder"
         const val RESOLVE = "Settle conflict"

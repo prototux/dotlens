@@ -13,13 +13,16 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import net.prototux.dotlens.ui.common.NoticeBar
 import net.prototux.dotlens.ui.common.ScreenColumn
 import net.prototux.dotlens.ui.common.SectionCard
 import net.prototux.dotlens.ui.common.SupportingText
 import net.prototux.dotlens.ui.common.SwitchRow
-import kotlin.math.roundToInt
 
 @Composable
 fun GlassesSettingsScreen(model: GlassesSettingsModel) {
@@ -46,13 +49,13 @@ fun GlassesSettingsScreen(model: GlassesSettingsModel) {
             SwitchRow("Wear detection", ui.wearDetection, model::setWearDetection, supporting = "The glasses only display while worn; Home shows whether they are")
             SwitchRow("Silent mode", ui.silentMode, model::setSilentMode, supporting = "No notifications on the glasses")
         }
-        ShortcutMatrixCard(ui, model)
+        if (ui.g1) G1Cards(ui, model) else ShortcutMatrixCard(ui, model)
     }
 }
 
 /** Shows the value while dragging and sends it once on release, so a drag is one change on the glasses. */
 @Composable
-private fun LabeledSlider(label: String, value: Int, range: IntRange, enabled: Boolean, onDone: (Int) -> Unit) {
+internal fun LabeledSlider(label: String, value: Int, range: IntRange, enabled: Boolean, onDone: (Int) -> Unit) {
     var dragging by remember { mutableFloatStateOf(Float.NaN) }
     val shown = if (dragging.isNaN()) value.toFloat() else dragging
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -60,6 +63,7 @@ private fun LabeledSlider(label: String, value: Int, range: IntRange, enabled: B
         Text(shown.roundToInt().toString(), style = MaterialTheme.typography.bodyMedium)
     }
     Slider(
+        modifier = Modifier.semantics { contentDescription = label },
         value = shown,
         onValueChange = { dragging = it },
         valueRange = range.first.toFloat()..range.last.toFloat(),

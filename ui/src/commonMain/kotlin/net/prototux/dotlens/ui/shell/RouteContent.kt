@@ -23,6 +23,7 @@ import net.prototux.dotlens.ui.notifications.NotificationsScreen
 import net.prototux.dotlens.ui.plugins.PluginsScreen
 import net.prototux.dotlens.ui.providers.ProvidersScreen
 import net.prototux.dotlens.ui.settings.SettingsScreen
+import net.prototux.dotlens.ui.apps.brief.BriefSection
 
 /** The screen of [route]. Screens with their own title use it; the P5 app sections get [Route.title]. */
 @Composable
@@ -36,6 +37,7 @@ internal fun RouteContent(route: Route, models: ScreenModels, open: (Route) -> U
 
         Route.EvenAi -> EvenAiScreen(models.evenAi)
         Route.Conversate -> AppColumn(route) { ConversateSection(apps.conversate) }
+        Route.Brief -> AppColumn(route) { BriefSection(apps.brief) }
         Route.Translate -> AppColumn(route) { TranslateSection(apps.translate) }
         Route.Transcribe -> AppColumn(route) { TranscribeSection(apps.transcribe) }
         Route.Teleprompt -> AppColumn(route) { TelepromptSection(apps.teleprompt) }

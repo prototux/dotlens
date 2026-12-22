@@ -3,7 +3,6 @@ package net.prototux.dotlens.ui.apps.quicklist
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import net.prototux.dotlens.ui.apps.FeatureOffNote
+import net.prototux.dotlens.ui.common.CheckRow
 import net.prototux.dotlens.ui.common.EmptyState
 import net.prototux.dotlens.ui.common.ErrorState
 import net.prototux.dotlens.ui.common.Glyph
@@ -75,11 +75,12 @@ private fun ListCard(ui: QuickListUi, model: QuickListModel) {
 @Composable
 private fun ItemRow(item: TaskItem, model: QuickListModel) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked = item.done, onCheckedChange = { model.setDone(item.id, it) })
-        Text(
-            item.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
-            textDecoration = if (item.done) TextDecoration.LineThrough else null,
-        )
+        CheckRow(item.done, { model.setDone(item.id, it) }, Modifier.weight(1f)) {
+            Text(
+                item.title, style = MaterialTheme.typography.bodyLarge,
+                textDecoration = if (item.done) TextDecoration.LineThrough else null,
+            )
+        }
         TextButton(onClick = { model.delete(item.id) }) { Text("Delete") }
     }
 }

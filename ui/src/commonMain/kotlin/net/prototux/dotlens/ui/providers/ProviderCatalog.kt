@@ -17,10 +17,10 @@ internal object ProviderCatalog {
 
     /** From the app graph's `build(kind, ...)` calls (NativeAppsGraph, AssistantProviders) and D44. */
     private val USED_BY = mapOf(
-        "stt" to listOf("Even AI", "Conversate", "Translate", "Transcribe", "Teleprompt", "Notes", "Terminal"),
+        "stt" to listOf("Even AI", "Conversate", "Live brief", "Translate", "Transcribe", "Teleprompt", "Notes", "Terminal"),
         "tts" to listOf("Even AI"),
         "diarisation" to listOf("Conversate"),
-        "llm" to listOf("Even AI", "Conversate", "Translate"),
+        "llm" to listOf("Even AI", "Conversate", "Live brief", "Translate"),
         "decision" to listOf("Conversate"),
         "assistant" to listOf("Even AI"),
         "translate" to listOf("Translate"),
