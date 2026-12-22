@@ -1,14 +1,24 @@
 package net.prototux.dotlens.core.features.conversate
 
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.prototux.dotlens.core.device.Port
 import net.prototux.dotlens.core.device.PortKey
+import net.prototux.dotlens.core.device.audio.AudioIn
 import net.prototux.dotlens.core.device.conversate.ConversatePort
 import net.prototux.dotlens.core.device.conversate.ConversateRequest
 import net.prototux.dotlens.core.device.conversate.CueKind
@@ -16,12 +26,6 @@ import net.prototux.dotlens.core.device.conversate.PrepNoteItem
 import net.prototux.dotlens.core.features.Harness
 import net.prototux.dotlens.core.providers.llm.ChatRequest
 import net.prototux.dotlens.core.providers.settings.SettingValue
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 /** The feature end to end on a fake glasses port: picker, captions, cues, dwell, the end and what is kept. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,12 +57,13 @@ class ConversateFeatureTest {
         store: FakeStore,
         mic: Boolean = true,
         sink: QuickListSink? = null,
+        phoneMic: AudioIn? = null,
     ): Rig {
         val port = FakeConversatePort()
         val llm = llm()
         val deps = ConversateDeps(
             services = { ConversateServices(stt = ScriptedStt(said), llm = llm) },
-            phoneMic = if (mic) ScriptedMic(said.size, 2.seconds) { delay(it) } else null,
+            phoneMic = phoneMic ?: if (mic) ScriptedMic(said.size, 2.seconds) { delay(it) } else null,
             store = store,
             knowledge = knowledge,
             quickList = sink,
@@ -120,6 +125,40 @@ class ConversateFeatureTest {
         val state = r.feature.state.value
         assertEquals(false, state.running)
         assertEquals(listOf("Q3 plan"), state.insights?.topics)
+    }
+
+    @Test
+    fun aPauseClosesTheMicrophoneUntilTheWearerResumes() = runTest {
+        val store = FakeStore()
+        val talk = ScriptedMic(100, 2.seconds) { delay(it) }
+        var open = 0
+        var blocks = 0
+        val mic = object : AudioIn {
+            override val name = "counting mic"
+            override fun capture() = talk.capture().onStart { open++ }.onEach { blocks++ }.onCompletion { open-- }
+        }
+        val r = rig(FakeKnowledge(), store, phoneMic = mic)
+        r.port.requests.emit(ConversateRequest.NoteSkipped)
+        // In the middle of the first sentence.
+        advanceTimeBy(800.milliseconds)
+        assertEquals(1, open)
+
+        r.port.requests.emit(ConversateRequest.Paused)
+        runCurrent()
+        assertEquals(0, open, "the microphone is closed")
+        val before = blocks
+        advanceTimeBy(60.seconds)
+        assertEquals(before, blocks, "nothing is recorded during the pause")
+        assertTrue(r.port.captions.none { it.second }, "nothing is shown during the pause")
+
+        r.port.requests.emit(ConversateRequest.Resumed)
+        advanceTimeBy(2900.milliseconds)
+        assertEquals(1, open)
+        assertEquals(listOf(said[1]), r.port.captions.filter { it.second }.map { it.first })
+        r.port.requests.emit(ConversateRequest.EndRequested)
+        advanceTimeBy(10.seconds)
+        val transcript = store.finished.last().transcript
+        assertTrue(said.all { it in transcript }, "what was said before the pause is kept: $transcript")
     }
 
     @Test

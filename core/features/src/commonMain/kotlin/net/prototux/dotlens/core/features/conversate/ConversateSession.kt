@@ -5,7 +5,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -15,6 +18,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import net.prototux.dotlens.core.device.PortResult
 import net.prototux.dotlens.core.device.audio.AudioException
 import net.prototux.dotlens.core.device.audio.AudioIn
+import net.prototux.dotlens.core.device.audio.Pcm16k
 import net.prototux.dotlens.core.device.conversate.ConversatePort
 import net.prototux.dotlens.core.device.conversate.CueCard
 import net.prototux.dotlens.core.device.conversate.CueKind
@@ -83,7 +87,7 @@ internal class ConversateSession(
 
     @Volatile private var lastSpeech = Duration.ZERO
     @Volatile private var captions = s.captions
-    @Volatile private var paused = false
+    private val paused = MutableStateFlow(false)
     @Volatile private var language = s.language
     @Volatile private var sessionId: Long? = null
     @Volatile private var warned = emptySet<String>()
@@ -116,7 +120,9 @@ internal class ConversateSession(
             warn("audio", "conversate: no ${if (audio == null) "microphone" else "speech-to-text server"}, no captions")
         } else {
             launch { listen(audio, SpeechCaptions(stt, options = { SttOptions(language = language.ifBlank { null }) })) }
-            services.diarisation?.let { d -> launch { d.label(audio.capture()).collect { t -> lock.withLock { turns += t } } } }
+            services.diarisation?.let { d ->
+                launch { whileNotPaused(audio) { pcm -> d.label(pcm).collect { t -> lock.withLock { turns += t } } } }
+            }
         }
         launch { watchPauses() }
         if (s.summaryEvery > Duration.ZERO && insights != null) {
@@ -129,9 +135,32 @@ internal class ConversateSession(
         }
     }
 
-    /** The glasses paused or resumed the session: nothing is sent meanwhile. */
+    /** The glasses paused or resumed the session: meanwhile the microphone is closed and nothing is shown. */
     fun pause(on: Boolean) {
-        paused = on
+        // The pause itself is not a silence to react to.
+        if (!on) lastSpeech = now()
+        paused.value = on
+        if (on) show { it.copy(partial = "") }
+    }
+
+    /** Runs [use] on the microphone's sound, once more after each pause; what was heard before a pause is finished. */
+    private suspend fun whileNotPaused(audio: AudioIn, use: suspend (Flow<Pcm16k>) -> Unit) {
+        do {
+            paused.first { !it }
+            var cut = false
+            use(
+                channelFlow {
+                    val capture = launch { audio.capture().collect { send(it) } }
+                    val watch = launch {
+                        paused.first { it }
+                        cut = true
+                        capture.cancel()
+                    }
+                    capture.join()
+                    watch.cancel()
+                },
+            )
+        } while (cut)
     }
 
     /** The wearer switched captions or cues on the glasses. */
@@ -179,7 +208,7 @@ internal class ConversateSession(
 
     private suspend fun listen(audio: AudioIn, speech: SpeechCaptions) {
         try {
-            speech.captions(audio.capture()).collect { onCaption(it) }
+            whileNotPaused(audio) { pcm -> speech.captions(pcm).collect { onCaption(it) } }
         } catch (e: AudioException) {
             ctx.log("conversate: microphone failed: ${e.message}")
             show { it.copy(problem = "microphone failed: ${e.message}") }
@@ -190,12 +219,12 @@ internal class ConversateSession(
         when (e) {
             is CaptionEvent.Partial -> {
                 lastSpeech = now()
-                if (captions && !paused) captionResult(port.caption(e.text, final = false))
-                show { it.copy(partial = e.text) }
+                if (captions && !paused.value) captionResult(port.caption(e.text, final = false))
+                if (!paused.value) show { it.copy(partial = e.text) }
             }
             is CaptionEvent.Final -> {
                 lastSpeech = now()
-                if (captions && !paused) captionResult(port.caption(e.text, final = true))
+                if (captions && !paused.value) captionResult(port.caption(e.text, final = true))
                 val at = now()
                 val heard = lock.withLock {
                     lines += CaptionLine(at, e.speaker, e.text)
@@ -223,7 +252,7 @@ internal class ConversateSession(
     private suspend fun watchPauses() {
         while (true) {
             delay(s.pauseWatch)
-            if (paused) continue
+            if (paused.value) continue
             val request = lock.withLock { engine.onSilence(now() - lastSpeech, now()) } ?: continue
             makeCue(request)
         }
@@ -242,7 +271,7 @@ internal class ConversateSession(
         if (written == null) return lock.withLock { engine.reject(now()).also { publish() } }
         if (dropIfStale(request)) return
         val id = lock.withLock { ++tagId }
-        val sent = if (paused) PortResult.Unsupported else port.cue(CueCard(id, request.kind, written.title, written.text))
+        val sent = if (paused.value) PortResult.Unsupported else port.cue(CueCard(id, request.kind, written.title, written.text))
         if (sent != PortResult.Ok) {
             ctx.log("conversate: cue not shown: $sent")
             return lock.withLock { engine.reject(now()).also { publish() } }
